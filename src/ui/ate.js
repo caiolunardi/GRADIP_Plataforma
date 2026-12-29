@@ -17,6 +17,9 @@ export const inicioDoDia=dia=>new Date(dia+'T00:00:00-03:00').toISOString();
 export const fimDoDia=dia=>new Date(Date.parse(inicioDoDia(dia))+86400000).toISOString();
 // Hoje vai como "agora" (null): meia-noite de hoje já passou.
 export const inicioEscolhido=(dia,hoje)=>!dia||dia===hoje?null:inicioDoDia(dia);
+// O que já começou não muda de início: a janela mostra e envia o que está
+// gravado, mesmo que outra data tenha sido escolhida antes de começar.
+export const inicioEditado=(x,campos)=>!x||x.situacao==='PROGRAMADA'?campos.inicio:undefined;
 export const br=dia=>dia?dia.split('-').reverse().join('/'):'';
 export const dataBr=iso=>br(diaDe(iso));
 export const dataHora=iso=>iso?dataBr(iso)+' às '+new Date(iso).toLocaleTimeString('pt-BR',{timeZone:FUSO,hour:'2-digit',minute:'2-digit'}).replace(':','h'):'';
@@ -54,7 +57,7 @@ export const MENSAGENS={
  SUBSTITUICAO_ANTES_DA_CHEFIA:'Há substituição marcada para antes do novo início da chefia. Mude ou encerre a substituição em Serviços e destinos e depois mude o início aqui.',
  PESSOA_FORA_DO_SETOR:'A pessoa não tem vínculo ativo neste setor.',PESSOA_INEXISTENTE:'Esta pessoa não está mais no cadastro.',PESSOA_SEM_VINCULO:'A pessoa não tem vínculo ativo de servidor ou docente.',
  PESSOA_SEM_ACESSO:'Pessoa sem acesso: ela precisa da permissão de alterar no menu do serviço, em Comunidade IPUSP.',BLOQUEIO_PESSOAL:'A pessoa tem bloqueio em um dos serviços do setor. Escolha outra pessoa ou peça à administração do portal para rever o bloqueio em Comunidade IPUSP.',
- PESSOA_AFASTADA:'A pessoa tem afastamento nesse período.',PERIODO_INVALIDO:'Confira as datas: o fim precisa ser depois do início e não pode já ter passado.',INICIO_RETROATIVO:'O início não pode ser antes de hoje.',INICIO_JA_PASSOU:'O período já começou, então o início não muda mais. Mude só o fim.',
+ PESSOA_AFASTADA:'A pessoa tem afastamento nesse período.',PERIODO_INVALIDO:'Confira as datas: o fim precisa ser depois do início e não pode já ter passado.',INICIO_RETROATIVO:'O início não pode ser antes de hoje.',INICIO_JA_PASSOU:'O início escolhido não vale mais, porque o período já começou ou a data já passou. A lista foi atualizada. Confira o período nesta janela e confirme de novo.',
  CARGO_INEXISTENTE:'Este cargo não existe mais. A lista foi atualizada.',CARGO_ENCERRADO:'Este cargo já terminou. A lista foi atualizada.',CHEFIA_INEXISTENTE:'A chefia deste setor já terminou. A lista foi atualizada.',FORA_DO_PERIODO_DA_CHEFIA:'A substituição precisa caber no período da chefia.',
  CHEFIA_DE_OUTRA_PESSOA:'Quem indica a substituição é a própria chefia daquele período ou a administração do portal.',SUBSTITUTA_E_A_TITULAR:'Escolha outra pessoa: esta já é a chefia.',SUBSTITUTA_NAO_MUDOU:'Escolha outra pessoa: esta já está na substituição.',SUBSTITUICAO_JA_EXISTE:'Já existe substituição nesse período. Na aba Substituição da chefia, use Trocar pessoa para colocar outra no lugar ou Mudar para ajustar as datas.',
  AFASTAMENTO_DEPENDE:'O afastamento da chefia depende desta substituição. Para colocar outra pessoa no lugar, use Trocar pessoa. Para encerrar ou encurtar, mude ou encerre o afastamento antes.',
@@ -64,9 +67,15 @@ export const MENSAGENS={
  PRAZO_INVALIDO:'O prazo precisa ser um número inteiro de dias úteis, de 1 a 365.',VALOR_FORA_DO_LIMITE:'O valor está fora do limite permitido.',CALENDARIO_NAO_SE_APLICA:'Este serviço não tem calendário próprio.',
  AFASTAMENTO_EXIGE_SUBSTITUICAO:'Quem está na chefia só se afasta com uma substituição que valha no período todo, em cada período de chefia, neste e nos outros setores. Se falta alguma, está sem efeito ou é mais curta, ajuste antes na aba Substituição da chefia: Indicar substituição, Trocar pessoa ou Mudar.',AFASTAMENTO_JA_EXISTE:'A pessoa já tem afastamento nesse período.',PESSOA_EM_SUBSTITUICAO:'A pessoa está em substituição à chefia nesse período. Encerre ou troque a substituição antes.',
  COBERTURA_FORA_DO_SETOR:'Quem cobre precisa ser outra pessoa, com vínculo ativo neste setor.',COBERTURA_AFASTADA:'Quem cobre também tem afastamento nesse período.',SUBSTITUICAO_SEM_CHEFIA:'A pessoa não ocupa a chefia deste setor nesse período.',AFASTAMENTO_INEXISTENTE:'Este afastamento não existe mais. A lista foi atualizada.',AFASTAMENTO_ENCERRADO:'Este afastamento já terminou. A lista foi atualizada.',
+ COBERTURA_MUDOU:'Nada foi salvo. O período a cobrir na chefia mudou enquanto esta janela estava aberta. A lista foi atualizada. Confira as datas e confirme de novo.',
+ TELA_DESATUALIZADA:'Nada foi salvo. Esta página foi aberta antes de uma atualização do portal. Recarregue a página no navegador, confira as datas e confirme de novo.',
  CAMPO_INVALIDO:'Preencha todos os campos obrigatórios.',
 };
 export const mensagem=e=>MENSAGENS[e.codigo]??e.message??'Não foi possível concluir.';
+
+// Se a releitura depois da recusa também falha, nada do que está na janela é
+// novo: a frase não pode dizer que a lista foi atualizada.
+export const semReleitura=texto=>`${texto.replace(/\s*A lista foi atualizada[^.]*\./g,'')} Não foi possível atualizar a lista, então o que aparece aqui pode estar desatualizado. Suas escolhas continuam nesta tela. Confirme de novo para tentar outra vez.`;
 
 // ---- Gravação ----
 // Depois de uma resposta incerta, a mesma gravação repete o mesmo
@@ -171,14 +180,18 @@ export function criarTelaAte({config,tela,onDirty=()=>{},aoGravar=()=>{},cliente
  }
  // Grava uma mudança. Na recusa, as escolhas continuam na tela; se o que está
  // gravado mudou no meio-tempo, a lista é relida e a pessoa confere de novo.
- async function salvar(operacao,dados,{ok,aoConcluir=()=>{},novoId=null,jaGravado=()=>false,mensagens={}}){
+ // aoRecusar, com a lista relida: tira da janela a escolha que perdeu a
+ // validade e devolve a explicação, ou null se tudo continua valendo.
+ async function salvar(operacao,dados,{ok,aoConcluir=()=>{},novoId=null,jaGravado=()=>false,mensagens={},aoRecusar=()=>null}){
   if(s.busy)return false;
   s.busy=true;s.erro='';s.ok='';paint();let feito=false,repetido=null;
   try{const r=await gravar(operacao,dados);feito=true;if(r?.resposta==='REPETICAO')repetido=r.resultado??{};}
   catch(e){
    s.erro=mensagens[e.codigo]??mensagem(e);
-   if(e.codigo!=='TRANSPORTE'){try{s.dados=await tela.carregar(api,s);tela.aoCarregar?.(s);}catch(e2){if(foraDeAlcance(e2)){s.dados=null;s.erroCarga=mensagem(e2);}}
-    if(novoId&&jaGravado(novoId)){feito=true;s.erro='';ok='A primeira tentativa já tinha sido gravada. Confira na lista.';}}
+   if(e.codigo!=='TRANSPORTE'){let relida=false;
+    try{s.dados=await tela.carregar(api,s);tela.aoCarregar?.(s);relida=true;}catch(e2){if(foraDeAlcance(e2)){s.dados=null;s.erroCarga=mensagem(e2);}else s.erro=semReleitura(s.erro);}
+    if(novoId&&jaGravado(novoId)){feito=true;s.erro='';ok='A primeira tentativa já tinha sido gravada, e é ela que vale. O que você mudou depois não foi salvo. Confira na lista.';}
+    else if(relida&&s.dados)s.erro=aoRecusar({codigo:e.codigo,texto:s.erro,dados,novoId:()=>crypto.randomUUID()})??s.erro;}
   }
   if(feito){aoConcluir();s.janela=null;s.ok=ok;avisarRascunho();aoGravar(operacao);
    try{s.dados=await tela.carregar(api,s);tela.aoCarregar?.(s);}catch(e){s.erroCarga=mensagem(e);if(foraDeAlcance(e))s.dados=null;}

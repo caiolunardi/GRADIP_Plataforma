@@ -2,7 +2,7 @@
 
 Tudo aqui roda em D1 local descartável, com dados sintéticos e relógio controlado. **Nenhuma linha é observação real.** A semana em observação está pendente e tem [roteiro próprio](OBSERVACAO.md).
 
-Os resultados são das execuções locais de 27 e 28/12/2026, antes de cada commit. As quatro últimas seções trazem as correções da [rodada 232](../../../Contexto/rodadas/2026-12-28-232-chamados-1a-correcoes.md), as decisões da [rodada 233](../../../Contexto/rodadas/2026-12-28-233-chamados-1a-decisoes-do-responsavel.md), as correções da [rodada 234](../../../Contexto/rodadas/2026-12-28-234-chamados-1a-cobertura-e-painel.md) e da [rodada 235](../../../Contexto/rodadas/2026-12-28-235-chamados-1a-nomeacoes-e-troca-em-curso.md) e o que foi repetido por causa delas. A CI e a validação em contêiner do SHA final ficam na descrição do PR. Elas repetem estes mesmos casos: não são casos a mais.
+Os resultados são das execuções locais de 27 a 29/12/2026, antes de cada commit. As cinco últimas seções trazem as correções da [rodada 232](../../../Contexto/rodadas/2026-12-28-232-chamados-1a-correcoes.md), as decisões da [rodada 233](../../../Contexto/rodadas/2026-12-28-233-chamados-1a-decisoes-do-responsavel.md), as correções da [rodada 234](../../../Contexto/rodadas/2026-12-28-234-chamados-1a-cobertura-e-painel.md), da [rodada 235](../../../Contexto/rodadas/2026-12-28-235-chamados-1a-nomeacoes-e-troca-em-curso.md) e da [rodada 236](../../../Contexto/rodadas/2026-12-29-236-chamados-1a-confirmacao-da-substituicao.md) e o que foi repetido por causa delas. A CI e a validação em contêiner do SHA final ficam na descrição do PR. Elas repetem estes mesmos casos: não são casos a mais.
 
 **Comando:** `node --no-warnings --test tests/banco/<arquivo>`, salvo indicação. A coluna Caso traz o começo do nome do teste.
 
@@ -74,7 +74,7 @@ Os resultados são das execuções locais de 27 e 28/12/2026, antes de cada comm
 | Volta | Ligar, gravar, desligar e ligar de novo | `ate_chave` e navegador | Passou | Nenhuma linha criada, mudada ou apagada | — |
 | Telas | Jornadas MES-1 a MES-4, CHE-4 a CHE-7 e SUB-1 | `laboratorio/pessoas-reais/cargos.browser.test.mjs` | Passou | Tela e Worker reais locais. Inclui resposta perdida, conflito, teclado, foco, estado vazio e recarga | Chromium só. CHE-4.2, CHE-8 e a fila da substituta são de etapas seguintes |
 | Acessibilidade | axe nas telas novas, claro e escuro, 1366 e 390 px | Mesmo arquivo | Sem violação | Sem rolagem lateral | Não substitui leitor de tela com pessoa |
-| Módulo das telas | Datas, mensagens, rotas e menu | `node --test tests/frontend/chamados-1a.test.mjs` | 28 de 28 | Eram 10. Seis são das correções da rodada 232, dois das decisões da rodada 233, sete das correções da rodada 234 e três das correções da rodada 235 | — |
+| Módulo das telas | Datas, mensagens, rotas e menu | `node --test tests/frontend/chamados-1a.test.mjs` | 33 de 33 | Eram 10. Seis são das correções da rodada 232, dois das decisões da rodada 233, sete das correções da rodada 234, três das correções da rodada 235 e cinco das correções da rodada 236 | — |
 
 ## Testes que já existiam e mudaram
 
@@ -96,6 +96,7 @@ Os apoios `cenario.mjs` e `p3.mjs` ganharam a troca de conta do P-02, inativa se
 - **Inventário:** a própria CI repete em cada PR.
 - **Navegador:** se mudarem as duas telas, o menu ou a sessão.
 - **Troca, afastamento e lista da observação (rodada 234):** se mudar a gravação de substituição ou de afastamento, a regra de exercício do cargo, a consulta da observação ou a tela dela.
+- **Indicação confirmada (rodada 236):** se mudar o objeto `substituicao`, a gravação de afastamento, o período calculado pela tela ou o tratamento da recusa.
 - **Correções da rodada 232:** se mudar a regra de exercício do cargo, a repetição do caminho comum ou a leitura da observação.
 
 Sem uma dessas mudanças, repetir não acrescenta prova.
@@ -218,3 +219,52 @@ Os mesmos casos rodaram numa cópia do código revisado (`cf4d59a`) e no corrigi
 **Repetido porque a gravação de afastamento, a troca e a tela de destinos mudaram:** todas as suítes `ate_*`, `alcance_*`, `arquitetura`, as três que listam o catálogo do banco e a suíte de tela completa. Um caso de tela da rodada 234 mudou de texto: "já cobre este afastamento" virou "já cobre este afastamento neste setor", porque a tela não vê os outros setores. Nenhum outro foi alterado.
 
 **Herdado do `cf4d59a`, porque não mudou:** painel de observação (AUD-1A02-02, encerrado), migration 0081, regra de exercício do cargo, cálculo do alcance, guarda comum, expansão e volta do banco, e P-02 com conta de chefia. A CI e a validação em contêiner repetem todos eles no SHA final.
+
+## Correções da quarta revisão independente (CHAMADOS-COR-1A04, rodada 236)
+
+Os mesmos casos de banco (`ate_confirmacao`) rodaram numa cópia do código revisado (`d0381ef`) e no corrigido, com a janela real da tela, o serviço real e relógio controlado. São 27: no `d0381ef`, 24 falham e 3 são controles que passam. No corrigido, os 27 passam. Os dias são de março de 2027, no horário de Brasília.
+
+**A reprodução do mandato, com o acesso de Carla em cada dia.** O acesso foi medido por `ATE.CONFIG.CONSULTAR` e por uma gravação de configuração do setor com a conta dela, sem outro cargo:
+
+| Sequência | A janela dizia | No `d0381ef` | Corrigido |
+|---|---|---|---|
+| Principal: a primeira nomeação é coberta e a segunda fica vazia com a janela aberta | Carla de 03 a 05/03 | `SUCESSO`. Carla de 06 a 08/03: negada em 04, **aceita em 07**, negada em 09 | `AFASTAMENTO_EXIGE_SUBSTITUICAO`. Nada gravado. Negada em 04, 07 e 09 |
+| Depois de escolher Carla de novo e confirmar 06 a 08/03 | Carla de 06 a 08/03 | Não havia nova confirmação | `SUCESSO`. Negada em 05, aceita de 06 a 08 e negada a partir de 09/03, 00h00 |
+| Sentido inverso | Carla de 06 a 08/03 | `SUCESSO`. Carla de 03 a 05/03 | `AFASTAMENTO_EXIGE_SUBSTITUICAO`. Nada gravado |
+| Mesma nomeação, fim de 05 para 07/03 | Carla de 03 a 05/03 | `SUCESSO`. Carla de 03 a 07/03 | `COBERTURA_MUDOU`. Nada gravado |
+| Mesma nomeação, começo de 06 para 05/03 | Carla de 06 a 08/03 | `SUCESSO`. Carla de 05 a 08/03 | `COBERTURA_MUDOU`. Nada gravado |
+| Só o tempo passa: confirmada em 06/03 | Carla de 03 a 05/03 | `SUCESSO`. Carla de 06 a 08/03 | `COBERTURA_MUDOU`. Nada gravado |
+
+"Nada gravado" compara o banco depois da recusa com o banco logo depois da ação da outra sessão: chefias, afastamentos, histórico e trilha iguais. Só a auditoria ganha a recusa.
+
+**Casos que falhavam no `d0381ef`:**
+
+| Requisito | Caso | Arquivo | Resultado | Evidência | Limitação |
+|---|---|---|---|---|---|
+| AUD-1A04-01, janela aberta | Principal, inversa, fim para mais e para menos, começo para antes e para depois, nomeação encerrada e definida de novo com as mesmas datas, e só o tempo passando | `ate_confirmacao` | Passou | Oito casos. Recusa inteira, e Carla não exerce em nenhum dia | — |
+| AUD-1A04-01, ao mudar o afastamento | A segunda começa antes. Três nomeações, em que a escolha da terceira iria para a segunda | `ate_confirmacao` | Passou | Afastamento na versão e nas datas de antes | — |
+| AUD-1A04-01, preparar e executar | A cobertura troca de lado, ou as datas mudam, depois do pedido preparado e antes do lote. No registro e na mudança | `ate_confirmacao` | Passou | Quem recusa é o banco, sem efeito parcial | — |
+| AUD-1A04-01, pedido antigo ou incompleto | Sem os três campos novos ou sem um deles. Tipo errado, campo a mais ou fim antes do início | `ate_confirmacao` | Passou | `TELA_DESATUALIZADA` quando falta, `CAMPO_INVALIDO` quando está errado. O servidor não escolhe | No `d0381ef`, o pedido antigo era aceito |
+| AUD-1A04-01, pedido inconsistente | Outra nomeação da titular, nomeação de outro setor, substituição no lugar da nomeação ou identificador inexistente. Limites a um milésimo do certo | `ate_confirmacao` | Passou | `COBERTURA_MUDOU`, no registro e na mudança | É contrato novo. No `d0381ef`, os campos não existiam, e o caso falha por isso, não pelo defeito |
+| AUD-1A04-01, nova confirmação | Recusa, explicação, outra escolha, gravação e virada para 09/03 | `ate_confirmacao` | Passou | Uma substituição e um afastamento, sem duplicar. Acesso por consulta e por gravação antes, durante e depois | — |
+| AUD-1A04-01, releitura que falha | A atualização falha depois da recusa | `ate_confirmacao` | Passou | A janela não diz que atualizou. Confirmar de novo é recusado outra vez | — |
+| AUD-1A04-01, o que fica | A pessoa que ainda serve continua escolhida. A bloqueada sai | `ate_confirmacao` | Passou | Os outros campos ficam | — |
+| AUD-1A04-01, resposta perdida | A gravação entrou, a resposta se perdeu e a pessoa mudou o período antes de tentar de novo | `ate_confirmacao`, `ate_repeticao` | Passou | Recibo da primeira, sem segunda indicação. Conteúdo diferente com a mesma chave é recusado | No `d0381ef` também não gravava em dobro. Mudou o texto, que não dizia qual das duas valia |
+| AUD-1A04-01, variação | Titular de dois setores perde um com a janela aberta | `ate_confirmacao` | Passou | A janela diz que era de outro setor e não envia | No `d0381ef`, o segundo clique dava a Carla a chefia do outro setor |
+| AUD-1A04-01, variação | O mestre está em Indicar substituição e a chefia passa a outra pessoa | `ate_confirmacao` | Passou | A escolha sai e a janela diz de quem é a chefia | No `d0381ef`, o segundo clique dava a Carla a chefia da pessoa nova |
+| Pendência da rodada 235 | **Mudar o afastamento** e **Mudar a substituição**, com o período começando na janela aberta | `ate_confirmacao` | Passou | Campo travado com o início gravado, prévia e envio iguais, os outros campos corrigidos e gravados sem fechar | — |
+| Pendência, parente | A data escolhida passou e o período gravado ainda não começou | `ate_confirmacao` | Passou | O campo continua livre, e o texto não diz que o período começou | — |
+| Telas | Datas sempre na prévia, instante gravado preservado, escolha que fica ou sai, releitura que falha e campo travado também em Cargos | `node --test tests/frontend/chamados-1a.test.mjs` | Passou | Cinco casos novos | — |
+| Jornada com duas sessões | Titular com a janela aberta, mestre em outra sessão muda a cobertura, recusa, nova escolha, gravação, acesso de Carla antes, durante e depois, e o campo travado | `laboratorio/pessoas-reais/cargos.browser.test.mjs` | Passou | Conferidos o texto, o pedido enviado e o banco. axe sem violação e sem rolagem lateral em 1366 e 390 px, claro e escuro | Chromium só |
+
+**Controles, que já passavam no `d0381ef` e continuam passando:**
+
+| Requisito | Caso | Arquivo | Evidência |
+|---|---|---|---|
+| "A partir de agora" | Confirmado num instante e gravado minutos depois | `ate_confirmacao` | Vale da gravação em diante, até o fim confirmado |
+| Sem concorrência | Indicar na primeira ou na segunda. As duas já cobertas | `ate_confirmacao` | A pessoa recebe o que a janela disse, e nada é pedido sem necessidade |
+| Janelas de edição | Período ainda programado e período em curso, mudando só o fim | `ate_confirmacao` | A data nova entra. Em curso, só o fim muda |
+
+**Repetido porque o contrato, a gravação de afastamento e a tela mudaram:** todas as suítes `ate_*`, `alcance_*`, `arquitetura`, as três que listam o catálogo do banco e a suíte de tela completa. Os casos antigos que criavam a substituição junto passaram a enviar os três campos novos, sem mudar o que conferem. Um texto de tela mudou: a prévia diz sempre as datas, em vez de "no mesmo período".
+
+**Herdado do `d0381ef`, porque não mudou:** painel de observação, migration 0081, regra de exercício do cargo, cálculo do alcance, guarda comum, expansão e volta do banco, e P-02 com conta de chefia. A CI e a validação em contêiner repetem todos eles no SHA final.

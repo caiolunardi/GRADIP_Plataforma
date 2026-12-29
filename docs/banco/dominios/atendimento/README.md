@@ -52,7 +52,25 @@ A regra está num lugar só, `impedimentoDoCargo` (`worker/banco/ate-regras.mjs`
 
 **Afastar a chefia.** `ATE.AFASTAMENTO.GRAVAR` exige, para cada chefia da pessoa no período, uma substituição que cubra as datas e que esteja sem `impedimento` (`AFASTAMENTO_EXIGE_SUBSTITUICAO`). Vale ao registrar e ao levar o afastamento para datas novas, antes ou depois das gravadas. Dentro das datas gravadas, a substituta que ficou impedida não impede reduzir, mudar quem cobre os pedidos ou encerrar. `substituicao_id` é quem fica na chefia. `cobertura_pessoa_id`, opcional, é quem recebe os pedidos novos.
 
-**A mesma pessoa em duas nomeações.** A renovação cria outra linha em `ate_chefias`, até no mesmo setor. Cada nomeação é conferida pelo próprio `id`, no trecho em que a vigência dela, o afastamento e o tempo que falta cumprir se encontram. O objeto `substituicao`, que cria uma substituição no mesmo envio, cobre **uma** nomeação: a primeira do setor que ainda não tem quem cubra. As outras precisam já estar cobertas, ou nada é gravado. A tela não cria várias de uma vez. Ela diz cada período que falta e manda acertar em Substituição da chefia.
+**A mesma pessoa em duas nomeações.** A renovação cria outra linha em `ate_chefias`, até no mesmo setor. Cada nomeação é conferida pelo próprio `id`, no trecho em que a vigência dela, o afastamento e o tempo que falta cumprir se encontram. O objeto `substituicao`, que cria uma substituição no mesmo envio, cobre **uma** nomeação, a que vier escrita nele. As outras precisam já estar cobertas, ou nada é gravado. A tela não cria várias de uma vez. Ela diz cada período que falta e manda acertar em Substituição da chefia.
+
+**O que foi confirmado é o que se grava.** O objeto `substituicao` de `REGISTRAR` e de `ALTERAR` leva a intenção inteira:
+
+| Campo | O que é |
+|---|---|
+| `id` | Identificador da substituição nova |
+| `pessoa_id` | Quem substitui |
+| `titular_chefia_id` | A nomeação da titular que a tela mostrou |
+| `inicio` | Começo do trecho mostrado, ou `null` para "a partir de agora" |
+| `fim` | Fim do trecho mostrado, excluído |
+
+Dentro do lote da gravação, com o relógio do banco, o servidor calcula o trecho que o afastamento pede daquela nomeação e compara com o confirmado (precondição `trecho_confirmado`). Os dois limites, a nomeação, o setor e a pessoa afastada precisam bater. Se não batem, a resposta é `COBERTURA_MUDOU` e nada é gravado. O servidor nunca troca de nomeação nem ajusta as datas. Um começo que já chegou e `null` são o mesmo instante, o da gravação, e por isso a demora de quem confirma não gera recusa sozinha.
+
+- Se a mudança deixou **outra** nomeação sem quem cubra, o motivo continua `AFASTAMENTO_EXIGE_SUBSTITUICAO`. Se já há outra substituição no trecho, `SUBSTITUICAO_JA_EXISTE`.
+- Sem um dos três últimos campos, a resposta é `TELA_DESATUALIZADA`: o pedido veio de uma tela aberta antes desta regra, e a pessoa precisa recarregar a página. Tipo errado, campo a mais ou fim antes do início é `CAMPO_INVALIDO`.
+- Os campos entram na impressão do pedido. Repetir com a mesma chave devolve o recibo, sem indicar de novo. Com outra nomeação ou outra data, é `CONTEUDO_DIVERGENTE`.
+
+Na recusa, a tela relê, tira a pessoa indicada se a nomeação, as datas ou ela mesma deixaram de servir, diz o que falta agora e espera outra confirmação. Os outros campos ficam. Se a releitura falha, ela não diz que atualizou. A janela vale só para o setor em que foi aberta.
 
 **Trocar quem substitui.** `ATE.CHEFIA.SUBSTITUIR` com `acao: 'TROCAR'` faz tudo num lote:
 
@@ -60,7 +78,7 @@ A regra está num lugar só, `impedimentoDoCargo` (`worker/banco/ate-regras.mjs`
 2. a de `nova_id` entra nesse mesmo instante e vai até o fim escolhido. Só quando a de `id` ainda não começou dá para escolher outra data de início;
 3. os afastamentos em aberto ligados à primeira passam para a nova, com as mesmas datas, e ganham uma versão. Os que já terminaram continuam ligados a quem substituiu na época.
 
-A nova pessoa passa pelas mesmas conferências de uma indicação. Só a substituição que sai fica fora da conferência de sobreposição, e o gatilho do banco continua valendo. A tela envia a versão da substituição e a lista dos afastamentos que mostrou (`afastamentos`, com `id` e `versao`). Se algum mudou, entrou ou saiu desde então, a resposta é `VERSAO_SUPERADA` e nada é gravado. Encurtar o período a ponto de descobrir um afastamento é recusado (`AFASTAMENTO_DEPENDE`), mesmo que ele tenha sido registrado em outro setor que a pessoa também chefia. Com a substituição em curso, um início futuro é recusado (`INICIO_JA_PASSOU`), porque deixaria um intervalo sem ninguém. Vale o relógio do banco: se ela começou com a janela aberta, a tela relê, mostra a troca a partir de agora e pede nova confirmação.
+A nova pessoa passa pelas mesmas conferências de uma indicação. Só a substituição que sai fica fora da conferência de sobreposição, e o gatilho do banco continua valendo. A tela envia a versão da substituição e a lista dos afastamentos que mostrou (`afastamentos`, com `id` e `versao`). Se algum mudou, entrou ou saiu desde então, a resposta é `VERSAO_SUPERADA` e nada é gravado. Encurtar o período a ponto de descobrir um afastamento é recusado (`AFASTAMENTO_DEPENDE`), mesmo que ele tenha sido registrado em outro setor que a pessoa também chefia. Com a substituição em curso, um início futuro é recusado (`INICIO_JA_PASSOU`), porque deixaria um intervalo sem ninguém. Vale o relógio do banco: se ela começou com a janela aberta, a tela relê, mostra a troca a partir de agora e pede nova confirmação. Nas janelas **Mudar** (afastamento, substituição, chefia e parecerista) é igual: depois que o período começa, o campo travado mostra o início gravado, e é ele que conta na prévia e no envio.
 
 ## 4. Trava entre Graduação e Contabilidade
 

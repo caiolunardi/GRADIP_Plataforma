@@ -10,12 +10,7 @@ import assert from 'node:assert/strict';
 import {cenario1A,SETOR,PESSOA,EDITA_TUDO,em,sql,um,ENV_1A,INICIO} from './apoio/ate.mjs';
 import {relogio} from './apoio/cenario.mjs';
 import {criarServico} from '../../worker/banco/servico.mjs';
-import {telaServicosDestinos,renderServicosDestinos} from '../../src/modules/servicos-destinos.js';
-import {inicioDoDia,fimDoDia} from '../../src/ui/ate.js';
-const G=SETOR.GRAD,BLOQUEIO={...EDITA_TUDO,'gerenciador-trancamento':0};
-const ok=(r,m)=>{assert.equal(r.resposta,'SUCESSO',(m??'')+' '+JSON.stringify(r));return r.resultado;};
-const nao=(r,resposta,motivo,m)=>assert.deepEqual([r.resposta,r.motivo],[resposta,motivo],(m??'')+' '+JSON.stringify(r));
-const pronto=(r,m)=>assert.equal(r.resposta,'SUCESSO','PREPARAÇÃO: '+m+' '+JSON.stringify(r));
+import {G,BLOQUEIO,EXIGE,ok,nao,pronto,dia,das,ate,retrato,configura,semSobreposicao,semSucesso,recusas,oQueFalta,renovada,janelaReal} from './apoio/ate_janela.mjs';
 
 // Titular vigente, SUBST de em(2) a em(9), afastamento da titular de em(2) a
 // em(4) e, depois disso, o bloqueio pessoal que tira o efeito da substituição.
@@ -45,17 +40,12 @@ async function dadosDaTroca(c,pessoa,{sub=c.sub,inicio=null,fim,nova=c.novo(),se
  return {acao:'TROCAR',id:sub,versao:l.versao,unidade_id:setor,nova_id:nova,pessoa_id:PESSOA[pessoa],inicio,fim:fim??l.fim_em,afastamentos:await sql(c.db,'SELECT id,versao FROM ate_afastamentos WHERE substituicao_id=?1 AND fim_em>coalesce((SELECT agora FROM teste_relogio),?2) AND fim_em>inicio_em',sub,em(0)),...x};
 }
 const trocar=async(c,pessoa='SERVIDORA',o={},quem='MESTRE',exec=c.novo())=>{const dados=await dadosDaTroca(c,pessoa,o);return {nova:dados.nova_id,dados,exec,r:await c.op('ATE.CHEFIA.SUBSTITUIR',quem,dados,exec)};};
-const TABELAS=['ate_chefias','ate_afastamentos','ate_historico'];
-const retrato=async c=>{const f={};for(const t of TABELAS)f[t]=await sql(c.db,`SELECT * FROM ${t} ORDER BY id`);f.trilha=(await um(c.db,'SELECT count(*) AS n FROM aud_alteracoes')).n;return f;};
-// Quem substitui a chefia, no papel e de fato, num instante.
-const configura=async(c,quem)=>(await c.op('ATE.CONFIG.CONSULTAR',quem,{unidade_id:G})).resposta==='SUCESSO';
-const semSobreposicao=async c=>assert.deepEqual(await sql(c.db,"SELECT a.id FROM ate_chefias AS a JOIN ate_chefias AS b ON b.unidade_id=a.unidade_id AND b.papel=a.papel AND b.id<>a.id WHERE a.papel='SUBSTITUTA' AND a.fim_em>a.inicio_em AND b.fim_em>b.inicio_em AND a.inicio_em<b.fim_em AND b.inicio_em<a.fim_em"),[],'uma substituta por vez');
 
 // ---- As duas reproduções do mandato, em cenários independentes ----
 for(const quem of ['MESTRE','TITULAR'])test(`COR-1A02-01, reprodução 1 (${quem}): com a substituta bloqueada, dá para colocar outra pessoa numa gravação só, sem desfazer o afastamento`,async t=>{
  const c=await montar(t),antes=await c.afastamento(c.fora),regras=await um(c.db,'SELECT regras_json FROM ace_portal_acessos WHERE pessoa_id=?1',PESSOA.SUBST);
  // Os caminhos separados continuam recusados: cada um deixaria sobreposição ou um período descoberto.
- nao(await c.mudar(c.fora,2,4,{substituicao:{id:c.novo(),pessoa_id:PESSOA.SERVIDORA}},quem),'CONFLITO','SUBSTITUICAO_JA_EXISTE');
+ nao(await c.mudar(c.fora,2,4,{substituicao:{id:c.novo(),pessoa_id:PESSOA.SERVIDORA,titular_chefia_id:c.titular,inicio:em(2),fim:em(4)}},quem),'CONFLITO','SUBSTITUICAO_JA_EXISTE');
  nao(await c.op('ATE.CHEFIA.SUBSTITUIR',quem,{acao:'ENCERRAR',id:c.sub,versao:1,unidade_id:G}),'CONFLITO','AFASTAMENTO_DEPENDE');
  nao((await c.substituir(c.titular,'SERVIDORA',em(2),em(4),quem)).r,'CONFLITO','SUBSTITUICAO_JA_EXISTE');
  const {r,nova}=await trocar(c,'SERVIDORA',{},quem);assert.deepEqual(ok(r,'a troca precisa ser possível'),{id:c.sub,versao:2});
@@ -270,40 +260,7 @@ test('COR-1A02-01: repetir a troca devolve o mesmo recibo e não grava nada; con
 });
 
 // ---- Correção CHAMADOS-COR-1A03: a mesma pessoa em duas nomeações seguidas ----
-// Dias de março de 2027, no horário de Brasília e inclusivos, como na tela. A
-// titular tem a primeira nomeação até 05/03 e a segunda a partir de 06/03.
-const dia=n=>`2027-03-${String(n).padStart(2,'0')}`,das=n=>inicioDoDia(dia(n)),ate=n=>fimDoDia(dia(n));
-const EXIGE='AFASTAMENTO_EXIGE_SUBSTITUICAO';
-async function renovada(t,{primeira=null,segunda=['SUBST',6,9],fora=null,bloquear=false}={}){
- const c=await cenario1A(t);let agora=em(0);c.servico=criarServico({env:ENV_1A,db:c.db,agora:()=>agora});c.andar=async quando=>{agora=quando;await relogio(c.db,quando);};
- const p=await c.chefia('TITULAR',G,{fim:ate(5)}),s=await c.chefia('TITULAR',G,{inicio:das(6)});pronto(p.r,'primeira nomeação');pronto(s.r,'segunda nomeação');Object.assign(c,{primeira:p.id,segunda:s.id});
- const indicar=async(chefia,[pessoa,de,fim],m)=>{const x=await c.substituir(chefia,pessoa,das(de),ate(fim),'MESTRE');pronto(x.r,m);return x.id;};
- if(primeira)c.subPrimeira=await indicar(c.primeira,primeira,'substituição na primeira');if(segunda)c.subSegunda=await indicar(c.segunda,segunda,'substituição na segunda');
- c.linha=id=>um(c.db,'SELECT * FROM ate_chefias WHERE id=?1',id);c.afastamento=id=>um(c.db,'SELECT * FROM ate_afastamentos WHERE id=?1',id);
- // junto: quem substitui, criado no mesmo envio. Devolve também os ids do envio.
- const enviar=async(dados,junto,quem='MESTRE')=>{const substituicao=junto?{id:c.novo(),pessoa_id:PESSOA[junto]}:null,exec=c.novo();return {id:dados.id,sub:substituicao?.id,exec,dados:{...dados,substituicao},r:await c.op('ATE.AFASTAMENTO.GRAVAR',quem,{...dados,substituicao},exec)};};
- c.registrar=(de,fim,junto,x={})=>enviar({acao:'REGISTRAR',id:c.novo(),versao:0,unidade_id:G,pessoa_id:PESSOA.TITULAR,inicio:das(de),fim:ate(fim),cobertura_pessoa_id:null,...x},junto);
- c.alterar=async(de,fim,junto,quem)=>enviar({acao:'ALTERAR',id:c.fora,versao:(await c.afastamento(c.fora)).versao,unidade_id:G,inicio:de===null?null:das(de),fim:ate(fim),cobertura_pessoa_id:null},junto,quem);
- c.bloquear=async(pessoa='SUBST')=>pronto(await c.regras({pessoa:PESSOA[pessoa]},BLOQUEIO),'bloqueio');
- if(fora){const x=await c.registrar(...fora);pronto(x.r,'afastamento');c.fora=x.id;}
- if(bloquear)await c.bloquear();
- return c;
-}
-// A janela de verdade da tela Serviços e destinos: lê o banco, guarda o que a
-// pessoa preenche e grava pela função de envio da tela, sem navegador.
-async function janelaReal(c,tipo,id=c.novo(),quem='MESTRE'){
- const ler=async codigo=>ok(await c.op(codigo,quem,codigo==='ATE.CARGOS.MEUS'?{}:{unidade_id:G}),'PREPARAÇÃO: '+codigo);
- const s={...telaServicosDestinos.inicial(),carregando:false,meus:await ler('ATE.CARGOS.MEUS'),unidade:G,aba:tipo.endsWith('afastamento')?'afastamentos':'substituicao'};
- const j={s,atualizar:async()=>{s.dados=await ler('ATE.CONFIG.CONSULTAR');},abrir(){s.janela={tipo,id,idSubstituicao:c.novo(),campos:{}};},html:()=>renderServicosDestinos(s),
-  preencher:campos=>Object.assign(s.janela.campos,campos),
-  aviso:()=>j.html().split('data-ate-parcial="substituta">')[1].split('data-ate-parcial="efeito"')[0].replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim(),
-  // Como criarTelaAte: na recusa, a janela continua aberta, com os dados relidos.
-  async salvar(){let pedido;telaServicosDestinos.enviar({id:'ate-form'},{s,salvar:(operacao,dados,o)=>{pedido={operacao,dados,o};}});const r=await c.op(pedido.operacao,quem,pedido.dados);await j.atualizar();return {r,dados:pedido.dados,recado:pedido.o.mensagens?.[r.motivo]};}};
- await j.atualizar();j.abrir();return j;
-}
-const semSucesso=async(c,exec)=>assert.equal((await um(c.db,"SELECT count(*) AS n FROM aud_eventos WHERE execucao_id=?1 AND resultado='SUCESSO'",exec)).n,0,'nenhum evento de sucesso');
-const recusas=async c=>(await um(c.db,"SELECT count(*) AS n FROM aud_eventos WHERE operacao_codigo='ATE.AFASTAMENTO.GRAVAR' AND resultado='CONFLITO' AND motivo_codigo=?1",EXIGE)).n;
-
+// O apoio (renovada e janelaReal) está em apoio/ate_janela.mjs.
 test('COR-1A03-01, reprodução pelo servidor: ampliar de 07 para 03 a 08/03, com Carla na primeira nomeação e Bruno sem efeito na segunda, é recusado por inteiro',async t=>{
  const c=await renovada(t,{fora:[7,7],bloquear:true}),antes=await retrato(c),fora=await c.afastamento(c.fora);
  assert.deepEqual([fora.inicio_em,fora.fim_em,fora.versao,fora.substituicao_id],[das(7),ate(7),1,c.subSegunda],'PREPARAÇÃO: o afastamento original');
@@ -323,7 +280,7 @@ test('COR-1A03-01, reprodução pela janela: a tela diz os dois trechos e o que 
  assert.deepEqual([carla.pessoa_id,carla.titular_chefia_id,carla.inicio_em,carla.fim_em],[PESSOA.SERVIDORA,c.primeira,das(3),ate(5)]);assert.deepEqual([davi.titular_chefia_id,davi.inicio_em,davi.fim_em],[c.segunda,das(6),ate(9)]);
  assert.deepEqual([fora.inicio_em,fora.fim_em,fora.substituicao_id],[das(3),ate(8),carla.id]);
  // A lista mostra quem está na chefia em cada trecho, e a janela não fala mais em falta.
- const lista=j.html().split(`data-afastamento="${c.fora}"`)[1].split('</tr>')[0];assert.match(lista,/Na chefia, de 03\/03\/2027 a 05\/03\/2027: Carla Fictícia[\s\S]*Na chefia, de 06\/03\/2027 a 09\/03\/2027: Davi Fictício/);assert.doesNotMatch(j.aviso(),/não dá para salvar/);
+ const lista=j.html().split(`data-afastamento="${c.fora}"`)[1].split('</tr>')[0];assert.match(lista,/Na chefia, de 03\/03\/2027 a 05\/03\/2027: Carla Fictícia[\s\S]*Na chefia, de 06\/03\/2027 a 09\/03\/2027: Davi Fictício/);assert.equal(j.s.janela,null,'gravou e fechou');j.abrir();assert.doesNotMatch(j.aviso(),/não dá para salvar/);
 });
 test('COR-1A03-01: registro novo que atravessa as duas: a substituição criada junto vale só na nomeação que ela cobre, qualquer que seja',async t=>{
  const c=await renovada(t,{segunda:null}),antes=await retrato(c);
@@ -358,7 +315,7 @@ test('COR-1A03-01: a cobertura da outra nomeação é conferida de novo ao grava
   'a substituição da segunda encurtou':async c=>ok(await c.op('ATE.CHEFIA.SUBSTITUIR','MESTRE',{acao:'ALTERAR',id:c.subSegunda,versao:1,unidade_id:G,inicio:null,fim:ate(7)})),
  };
  for(const [caso,mudar] of Object.entries(casos)){
-  const c=await renovada(t),dados={acao:'REGISTRAR',id:c.novo(),versao:0,unidade_id:G,pessoa_id:PESSOA.TITULAR,inicio:das(3),fim:ate(8),cobertura_pessoa_id:null,substituicao:{id:c.novo(),pessoa_id:PESSOA.SERVIDORA}},exec=c.novo();
+  const c=await renovada(t),dados={acao:'REGISTRAR',id:c.novo(),versao:0,unidade_id:G,pessoa_id:PESSOA.TITULAR,inicio:das(3),fim:ate(8),cobertura_pessoa_id:null,substituicao:{id:c.novo(),pessoa_id:PESSOA.SERVIDORA,...await oQueFalta(c,{inicio:das(3),fim:ate(8)})}},exec=c.novo();
   const p=await c.servico.preparar('ATE.AFASTAMENTO.GRAVAR',{identidade:c.conta.MESTRE,execucao_id:exec,dados});assert.ok(p.plano,'PREPARAÇÃO: '+caso+' '+JSON.stringify(p));
   await mudar(c);const antes=await retrato(c);nao(await c.servico.executar(p.plano),'CONFLITO',EXIGE,caso);assert.deepEqual(await retrato(c),antes,caso);assert.deepEqual([await c.linha(dados.substituicao.id),await c.afastamento(dados.id)],[null,null],caso);await semSucesso(c,exec);
  }

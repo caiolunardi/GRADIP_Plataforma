@@ -502,3 +502,13 @@ Mandato CHAMADOS-COR-1A03, às 22h31 de Brasília. O responsável autorizou corr
 3. AUD-1A02-02, o painel de observação, está encerrado.
 
 Continuam sem autorização: aprovação, merge, publicação, migration remota, chave real, semana de observação, Apps Script, outras frentes e etapa 1B. Ver [rodada 235](rodadas/2026-12-28-235-chamados-1a-nomeacoes-e-troca-em-curso.md).
+
+## Chamados — a substituição vale como foi confirmada, na 1A (29/12/2026)
+
+Mandato CHAMADOS-COR-1A04, à 1h56 de Brasília. A prioridade é a segurança. O responsável autorizou corrigir AUD-1A04-01, as variações confirmadas no mesmo fluxo e a pendência das janelas de edição, no próprio PR #154, até o rascunho com as evidências, e definiu que:
+
+1. A pessoa só recebe os poderes de substituta na nomeação e no período que o responsável confirmou.
+2. Se a cobertura mudou e a confirmação deixou de corresponder ao que seria salvo, a gravação inteira é recusada e a tela pede nova confirmação.
+3. O pedido da substituição criada com o afastamento pode ganhar os campos necessários para isso. Uma tela antiga, sem eles, é recusada.
+
+Continuam sem autorização: aprovação, merge, publicação, migration remota, chave real, semana de observação, Apps Script, outras frentes e etapa 1B. Ver [rodada 236](rodadas/2026-12-29-236-chamados-1a-confirmacao-da-substituicao.md).

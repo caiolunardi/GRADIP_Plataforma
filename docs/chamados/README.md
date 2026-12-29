@@ -1,13 +1,13 @@
 # Sistema de chamados
 
-**28/12/2026.** A Frente A foi aceita e integrada à `main` em 27/12 ([PR #153](https://github.com/caiolunardi/GRADIP_Plataforma/pull/153)), sem publicação. A [etapa 1A](etapa-1a/README.md) está implementada, com os achados das três revisões corrigidos e as decisões do responsável aplicadas em 28/12, e volta para a revisão independente. Retome pela [rodada 235](../../Contexto/rodadas/2026-12-28-235-chamados-1a-nomeacoes-e-troca-em-curso.md). Nada foi publicado, nenhuma chave foi ligada e a semana de observação está pendente. Frentes B e C, etapa 1B e seguintes não estão autorizadas.
+**29/12/2026.** A Frente A foi aceita e integrada à `main` em 27/12 ([PR #153](https://github.com/caiolunardi/GRADIP_Plataforma/pull/153)), sem publicação. A [etapa 1A](etapa-1a/README.md) está implementada, com os achados das quatro revisões corrigidos e as decisões do responsável aplicadas em 28/12, e volta para a revisão independente. Retome pela [rodada 236](../../Contexto/rodadas/2026-12-29-236-chamados-1a-confirmacao-da-substituicao.md). Nada foi publicado, nenhuma chave foi ligada e a semana de observação está pendente. Frentes B e C, etapa 1B e seguintes não estão autorizadas.
 
 | Documento | Para quê |
 | --- | --- |
 | [REFERENCIA_USPDEV.md](REFERENCIA_USPDEV.md) | O que aproveitar, o que adaptar e o que deixar de fora do sistema de chamados da USPdev |
 | [BASE_NO_GRADIP.md](BASE_NO_GRADIP.md) | O que o portal já tem pronto, o que falta construir e as perguntas para o mandato |
 
-## Ponto de retomada vigente (28/12)
+## Ponto de retomada vigente (29/12)
 
 | Documento | Uso |
 | --- | --- |

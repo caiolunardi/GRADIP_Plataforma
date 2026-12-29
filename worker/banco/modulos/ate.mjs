@@ -143,17 +143,16 @@ registrar('ATE.CHEFIA.GRAVAR',{entidade:'ate_chefias',uuids:['id','unidade_id','
 // Quem pode substituir no setor: vínculo ativo nele, nenhum bloqueio pessoal
 // (0) em serviço dele, edição em ao menos um serviço, presente no período e
 // sem cargo ou menu do outro lado do BUSP. proprio: a substituição que muda ou
-// que dá lugar à nova; só ela fica fora da conferência de sobreposição. no: de
-// onde vêm ini e fim, quando são de uma linha lida ali mesmo.
-const podeSubstituir=(p,titular,ini,fim,{proprio='$entidade',no=sql=>sql}={})=>[
+// que dá lugar à nova; só ela fica fora da conferência de sobreposição.
+const podeSubstituir=(p,titular,ini,fim,{proprio='$entidade'}={})=>[
  ['pessoa','PESSOA_INEXISTENTE',pessoaVigente(p)],
  ['vinculo','PESSOA_FORA_DO_SETOR',vinculoNoSetor(p,'$setor')],
  ['outra_pessoa','SUBSTITUTA_E_A_TITULAR',`${p}<>${titular}`],
  ['sem_bloqueio','BLOQUEIO_PESSOAL',`NOT ${bloqueadaNoSetor(p,'$setor')}`],
  ['permissao','PESSOA_SEM_ACESSO',`(NOT EXISTS(SELECT 1 FROM ${SERVICOS_DO_SETOR('$setor')}) OR EXISTS(SELECT 1 FROM ${SERVICOS_DO_SETOR('$setor')} AND ${temEdicao(p,caminhoDaColuna('s.menu_id'))}))`],
- ['presente','PESSOA_AFASTADA',no(`NOT EXISTS(SELECT 1 FROM ate_afastamentos AS a WHERE a.pessoa_id=${p} AND ${sobrepoe('a',ini,fim)})`)],
- ['substituicao_livre','SUBSTITUICAO_JA_EXISTE',no(`NOT EXISTS(SELECT 1 FROM ate_chefias AS c WHERE c.unidade_id=$setor AND c.papel='SUBSTITUTA' AND c.id<>${proprio} AND ${sobrepoe('c',ini,fim)})`)],
- ['segregacao','FUNCOES_INCOMPATIVEIS',no(`NOT ${incompativel(p,'$setor',a=>`${a}.id<>${proprio} AND ${sobrepoe(a,ini,fim)}`)}`)],
+ ['presente','PESSOA_AFASTADA',`NOT EXISTS(SELECT 1 FROM ate_afastamentos AS a WHERE a.pessoa_id=${p} AND ${sobrepoe('a',ini,fim)})`],
+ ['substituicao_livre','SUBSTITUICAO_JA_EXISTE',`NOT EXISTS(SELECT 1 FROM ate_chefias AS c WHERE c.unidade_id=$setor AND c.papel='SUBSTITUTA' AND c.id<>${proprio} AND ${sobrepoe('c',ini,fim)})`],
+ ['segregacao','FUNCOES_INCOMPATIVEIS',`NOT ${incompativel(p,'$setor',a=>`${a}.id<>${proprio} AND ${sobrepoe(a,ini,fim)}`)}`],
 ];
 // Cada titular indica quem a substitui (CAR-R04), não quem substituirá outra
 // chefia do mesmo setor, como a que já está programada para depois.
@@ -395,20 +394,29 @@ configuracao({codigo:'ATE.PARAMETRO.GRAVAR',tabela:'ate_parametros',registro:'PA
 // ---------------------------------------------------------------------
 // Afastamentos (DIS-R04, CAR-R07): chefia em exercício ou mestre
 // ---------------------------------------------------------------------
+// substituicao: quem fica na chefia, indicado no mesmo envio. Diz exatamente o
+// que a pessoa confirmou: quem, em qual nomeação da titular, de quando (null é
+// "a partir de agora") até quando. O servidor confere e nunca escolhe por ela.
+const CONFIRMADO=['titular_chefia_id','inicio','fim'];
+function substituicaoJunta(s,idDoAfastamento){
+ if(s==null)return null;
+ if(typeof s!=='object'||Array.isArray(s)||Object.keys(s).some(k=>!['id','pessoa_id',...CONFIRMADO].includes(k))||!ehUuid(s.id)||!ehUuid(s.pessoa_id)||s.id===idDoAfastamento)return invalido('substituicao');
+ // Tela aberta antes desta regra: sem o período confirmado, nada a adivinhar.
+ if(CONFIRMADO.some(k=>s[k]===undefined))return {motivo:'TELA_DESATUALIZADA',campo:'substituicao'};
+ return exige(ehUuid(s.titular_chefia_id)&&instanteOuNada(s.inicio)&&ehInstante(s.fim)&&(s.inicio===null||s.inicio<s.fim),'substituicao');
+}
 registrar('ATE.AFASTAMENTO.GRAVAR',{entidade:'ate_afastamentos',uuids:['id','unidade_id','pessoa_id','cobertura_pessoa_id'],entidadeId:d=>d.id,
  // Criar a substituição junto é indicar substituta: quem substitui não pode.
  autoridade:d=>d.substituicao?'TITULAR':'CHEFIA',
  validar(d){
   const f=forma(d,{REGISTRAR:['unidade_id','pessoa_id','inicio','fim','cobertura_pessoa_id','substituicao'],ALTERAR:['unidade_id','inicio','fim','cobertura_pessoa_id','substituicao'],ENCERRAR:['unidade_id']},'REGISTRAR')??exige(ehUuid(d.unidade_id),'unidade_id');
   if(f||d.acao==='ENCERRAR')return f;
-  const s=d.substituicao;
   return primeiro(d.acao==='REGISTRAR'?exige(ehUuid(d.pessoa_id),'pessoa_id'):null,exige(instanteOuNada(d.inicio),'inicio'),exige(ehInstante(d.fim),'fim'),
-   exige(d.cobertura_pessoa_id==null||ehUuid(d.cobertura_pessoa_id),'cobertura_pessoa_id'),
-   exige(s==null||(typeof s==='object'&&!Array.isArray(s)&&Object.keys(s).every(k=>['id','pessoa_id'].includes(k))&&ehUuid(s.id)&&ehUuid(s.pessoa_id)&&s.id!==d.id),'substituicao'));
+   exige(d.cobertura_pessoa_id==null||ehUuid(d.cobertura_pessoa_id),'cobertura_pessoa_id'),substituicaoJunta(d.substituicao,d.id));
  },
  montar({dados:d}){
-  const com=!!d.substituicao;
-  const params=base(d,{setor:d.unidade_id,pessoa:d.pessoa_id??null,cobertura:d.cobertura_pessoa_id??null,substituicao:d.substituicao?.id??null,substituta:d.substituicao?.pessoa_id??null});
+  const s=d.substituicao,com=!!s;
+  const params=base(d,{setor:d.unidade_id,pessoa:d.pessoa_id??null,cobertura:d.cobertura_pessoa_id??null,substituicao:s?.id??null,substituta:s?.pessoa_id??null,sub_titular:s?.titular_chefia_id??null,sub_inicio:s?.inicio??null,sub_fim:s?.fim??null});
   const leituras=[gravado('ate_afastamentos')];const detalheSucesso=detalhe(com?papelQueIndica(INSTANTE):papelNoSetor(INSTANTE),",'setor',$setor");
   const linha=c=>`(SELECT ${c} FROM ate_afastamentos WHERE id=$entidade)`;
   const aberto=[versaoLida('ate_afastamentos'),['afastamento','AFASTAMENTO_INEXISTENTE','EXISTS(SELECT 1 FROM ate_afastamentos WHERE id=$entidade AND unidade_id=$setor)'],['em_aberto','AFASTAMENTO_ENCERRADO',`EXISTS(SELECT 1 FROM ate_afastamentos AS a WHERE a.id=$entidade AND ${aindaVale('a',INSTANTE)})`]];
@@ -428,13 +436,16 @@ registrar('ATE.AFASTAMENTO.GRAVAR',{entidade:'ate_afastamentos',uuids:['id','uni
   // que já estava gravado: dentro das datas dele, dá para reduzir ou mudar quem
   // cobre a fila. Passar dessas datas, para antes ou para depois, é como registrar.
   const noGravado=novo?'':`(${ini}>=${linha('inicio_em')} AND $fim<=${linha('fim_em')}) OR `;
+  const doSetor=coluna=>`(SELECT ${coluna} FROM ate_chefias AS c WHERE c.unidade_id=$setor AND ${chefiaNoPeriodo('c')} ORDER BY c.inicio_em LIMIT 1)`;
   // A mesma pessoa pode ter mais de uma nomeação no período, até no mesmo setor
-  // (a renovação). A substituição criada junto cobre uma só: a primeira do setor
-  // que ainda não tem quem cubra. As outras são conferidas como sempre.
-  const doSetor=(colunas,ordem='c.inicio_em')=>`(SELECT ${colunas} FROM ate_chefias AS c WHERE c.unidade_id=$setor AND ${chefiaNoPeriodo('c')} ORDER BY ${ordem} LIMIT 1)`;
-  const aCobrir=colunas=>doSetor(colunas,`${cobertaPor('c')} IS NOT NULL,c.inicio_em`);
-  const noTrecho=sql=>`EXISTS(SELECT 1 FROM ${aCobrir(`${de('c')} AS inicio,${ate('c')} AS fim`)} AS nc WHERE ${sql})`;
-  const asOutras=com?` AND c.id IS NOT ${aCobrir('c.id')}`:'';
+  // (a renovação). A substituição criada junto é a que a pessoa confirmou: uma
+  // nomeação e um trecho dela. O que se grava é o confirmado, e só se ainda for
+  // o que o afastamento pede dessa nomeação, com os dados e o relógio desta
+  // gravação. "A partir de agora" e um começo que já chegou são o mesmo instante.
+  // As outras nomeações são conferidas como sempre.
+  const subInicio=maior(`coalesce($sub_inicio,${INSTANTE})`,INSTANTE);
+  const trechoConfirmado=`EXISTS(SELECT 1 FROM ate_chefias AS c WHERE c.id=$sub_titular AND c.unidade_id=$setor AND ${chefiaNoPeriodo('c')} AND ${de('c')}=${subInicio} AND ${ate('c')}=$sub_fim)`;
+  const asOutras=com?' AND c.id<>$sub_titular':'';
   const precondicao=[
    ...(novo?[idLivre('ate_afastamentos')]:[...aberto,['inicio_preservado','INICIO_JA_PASSOU',`(${ini}=${linha('inicio_em')} OR ${linha('inicio_em')}>${INSTANTE})`]]),
    ['setor','SETOR_INEXISTENTE',setorAtivo('$setor')],
@@ -443,17 +454,18 @@ registrar('ATE.AFASTAMENTO.GRAVAR',{entidade:'ate_afastamentos',uuids:['id','uni
    ['periodo','PERIODO_INVALIDO',`($fim>${ini} AND $fim>${INSTANTE})`],
    ['sem_repeticao','AFASTAMENTO_JA_EXISTE',`NOT EXISTS(SELECT 1 FROM ate_afastamentos AS a WHERE a.pessoa_id=${p} AND a.id<>$entidade AND ${sobrepoe('a',ini,'$fim')})`],
    ['nao_substitui','PESSOA_EM_SUBSTITUICAO',`NOT EXISTS(SELECT 1 FROM ate_chefias AS c WHERE c.pessoa_id=${p} AND c.papel='SUBSTITUTA' AND ${aindaVale('c',INSTANTE)} AND ${sobrepoe('c',ini,'$fim')})`],
+   ...(com?[['substitui_chefia','SUBSTITUICAO_SEM_CHEFIA',`${doSetor('c.id')} IS NOT NULL`],['trecho_confirmado','COBERTURA_MUDOU',trechoConfirmado]]:[]),
    ['chefia_coberta','AFASTAMENTO_EXIGE_SUBSTITUICAO',`NOT EXISTS(SELECT 1 FROM ate_chefias AS c WHERE ${chefiaNoPeriodo('c')} AND ${cobertaPor('c')} IS NULL${asOutras})`],
    ['cobertura_do_setor','COBERTURA_FORA_DO_SETOR',`($cobertura IS NULL OR ($cobertura<>${p} AND ${vinculoNoSetor('$cobertura','$setor')}))`],
    ['cobertura_presente','COBERTURA_AFASTADA',`($cobertura IS NULL OR NOT EXISTS(SELECT 1 FROM ate_afastamentos AS a WHERE a.pessoa_id=$cobertura AND ${sobrepoe('a',ini,'$fim')}))`],
-   ...(com?[daPropriaChefia(p),['substitui_chefia','SUBSTITUICAO_SEM_CHEFIA',`${doSetor('c.id')} IS NOT NULL`],['substituicao_nova','VERSAO_SUPERADA','NOT EXISTS(SELECT 1 FROM ate_chefias WHERE id=$substituicao)'],
-     ...podeSubstituir('$substituta',p,'nc.inicio','nc.fim',{proprio:'$substituicao',no:noTrecho}).map(([n,m,s])=>['sub_'+n,m,s])]:[]),
+   ...(com?[daPropriaChefia(p),['substituicao_nova','VERSAO_SUPERADA','NOT EXISTS(SELECT 1 FROM ate_chefias WHERE id=$substituicao)'],
+     ...podeSubstituir('$substituta',p,subInicio,'$sub_fim',{proprio:'$substituicao'}).map(([n,m,s])=>['sub_'+n,m,s])]:[]),
    // Por último, porque a profundidade da expressão tem limite no D1 (100).
    ['cobertura_vale','AFASTAMENTO_EXIGE_SUBSTITUICAO',`(${noGravado}NOT EXISTS(SELECT 1 FROM ate_chefias AS c JOIN ate_chefias AS cb ON ${cobre('cb','c')} WHERE ${chefiaNoPeriodo('c')}${asOutras} AND ${impedimentoDoCargo('cb',de('c'))} IS NOT NULL))`],
   ];
   const ligada=com?'$substituicao':doSetor(cobertaPor('c'));
   const escritas=[
-   ...(com?incluirSubstituicao('$substituicao','$substituta',aCobrir('c.id'),aCobrir(de('c')),aCobrir(ate('c'))):[]),
+   ...(com?incluirSubstituicao('$substituicao','$substituta','$sub_titular',subInicio,'$sub_fim'):[]),
    ...(novo?[
     `INSERT INTO ate_afastamentos(id,unidade_id,pessoa_id,cobertura_pessoa_id,substituicao_id,inicio_em,fim_em,registrado_em,registrado_por_pessoa_id) SELECT $entidade,$setor,$pessoa,$cobertura,${ligada},${ini},$fim,${INSTANTE},${ATOR} WHERE ${MARCA}`,
     ...trilhaNova('ate_afastamentos','$entidade',{pessoa_id:'$pessoa',cobertura_pessoa_id:'$cobertura',inicio_em:ini,fim_em:'$fim'}),

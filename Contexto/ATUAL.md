@@ -1,8 +1,12 @@
 # Estado atual — GRADIP Plataforma
 
+## Chamados — a substituição vale como foi confirmada, rodada 236 (29/12/2026)
+
+A quarta revisão independente da 1A apontou AUD-1A04-01 no `d0381ef`: se outra pessoa mudasse a cobertura com a janela do afastamento aberta, a substituta podia receber a chefia em dias que ninguém confirmou. Corrigido no mesmo [PR #154](https://github.com/caiolunardi/GRADIP_Plataforma/pull/154), em rascunho. O pedido leva a nomeação e as datas mostradas, o banco confere na gravação e recusa tudo se mudaram, e a tela pede nova confirmação. Também foi resolvida a pendência do campo de início travado. Sem migration e sem mudança no adaptador. **Nada publicado; chave desligada.** Falta a revisão independente do delta e o aceite do responsável. **Parar aqui.** [Registro da rodada](rodadas/2026-12-29-236-chamados-1a-confirmacao-da-substituicao.md).
+
 ## Chamados — duas nomeações seguidas e troca em curso, rodada 235 (28/12/2026)
 
-A terceira revisão independente da 1A encerrou o achado do painel e apontou dois pontos no `cf4d59a`, corrigidos no mesmo [PR #154](https://github.com/caiolunardi/GRADIP_Plataforma/pull/154), em rascunho. Um afastamento que atravessa duas nomeações da mesma pessoa agora exige substituição que valha em cada uma, e a tela diz qual período falta. A troca de uma substituição já em curso vale no instante da gravação, sem intervalo. Sem migration e sem mudança no adaptador. **Nada publicado; chave desligada.** Falta a revisão independente do delta e o aceite do responsável. **Parar aqui.** [Registro da rodada](rodadas/2026-12-28-235-chamados-1a-nomeacoes-e-troca-em-curso.md).
+A terceira revisão independente da 1A encerrou o achado do painel e apontou dois pontos no `cf4d59a`, corrigidos no mesmo [PR #154](https://github.com/caiolunardi/GRADIP_Plataforma/pull/154), em rascunho. Um afastamento que atravessa duas nomeações da mesma pessoa agora exige substituição que valha em cada uma, e a tela diz qual período falta. A troca de uma substituição já em curso vale no instante da gravação, sem intervalo. Sem migration e sem mudança no adaptador. **Nada publicado; chave desligada.** A revisão pediu as correções da rodada 236, acima. [Registro da rodada](rodadas/2026-12-28-235-chamados-1a-nomeacoes-e-troca-em-curso.md).
 
 ## Chamados — cobertura do afastamento e painel de observação, rodada 234 (28/12/2026)
 

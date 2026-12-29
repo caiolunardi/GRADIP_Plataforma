@@ -60,7 +60,7 @@ test('G-03: quem substitui não indica outra pessoa, não cadastra chefia, não 
  ok(await destino(c,'SUBST'),'a substituição está valendo');
  nao((await c.substituir(id,'SERVIDORA',em(6),em(7),'SUBST')).r,'NEGADO','SUBSTITUTA_NAO_DELEGA');
  nao(await c.op('ATE.CHEFIA.SUBSTITUIR','SUBST',{acao:'ALTERAR',id:s.id,versao:1,unidade_id:SETOR.GRAD,fim:em(20)}),'NEGADO','SUBSTITUTA_NAO_DELEGA','nem estica a própria');
- nao(await c.op('ATE.AFASTAMENTO.GRAVAR','SUBST',{acao:'REGISTRAR',id:c.novo(),versao:0,unidade_id:SETOR.GRAD,pessoa_id:PESSOA.TITULAR,inicio:em(6),fim:em(8),cobertura_pessoa_id:null,substituicao:{id:c.novo(),pessoa_id:PESSOA.SERVIDORA}}),'NEGADO','SUBSTITUTA_NAO_DELEGA','nem pelo afastamento');
+ nao(await c.op('ATE.AFASTAMENTO.GRAVAR','SUBST',{acao:'REGISTRAR',id:c.novo(),versao:0,unidade_id:SETOR.GRAD,pessoa_id:PESSOA.TITULAR,inicio:em(6),fim:em(8),cobertura_pessoa_id:null,substituicao:{id:c.novo(),pessoa_id:PESSOA.SERVIDORA,titular_chefia_id:id,inicio:em(6),fim:em(8)}}),'NEGADO','SUBSTITUTA_NAO_DELEGA','nem pelo afastamento');
  for(const quem of ['SUBST','TITULAR','SERVIDORA']){
   nao(await c.op('ATE.CHEFIA.GRAVAR',quem,{acao:'CONCEDER',id:c.novo(),versao:0,unidade_id:SETOR.SEC,pessoa_id:PESSOA.DOCENTE,nome_exibido:'Chefia'}),'NEGADO','SOMENTE_MESTRE',quem);
   assert.equal((await c.op('ACE.PORTAL.CONFIGURAR',quem,{id:PESSOA.SERVIDORA,tipo:'PESSOA',regras:{setores:2},versao:0,config_nova_id:c.novo()})).resposta,'NEGADO',quem);
@@ -128,12 +128,12 @@ test('CAR-R04: a titular indica quem a substitui, não quem substituirá a chefi
  nao(await chamar('TITULAR',{acao:'ALTERAR',id:s.id,versao:1,inicio:null,fim:em(13)}),'CONFLITO','CHEFIA_DE_OUTRA_PESSOA');
  nao(await chamar('TITULAR',{acao:'ENCERRAR',id:s.id,versao:1}),'CONFLITO','CHEFIA_DE_OUTRA_PESSOA');
  // Pelo afastamento, que também cria substituição, vale o mesmo.
- const afastar=(quem,pessoa,ini,fim)=>c.op('ATE.AFASTAMENTO.GRAVAR',quem,{acao:'REGISTRAR',id:c.novo(),versao:0,unidade_id:SETOR.GRAD,pessoa_id:PESSOA[pessoa],inicio:ini,fim,cobertura_pessoa_id:null,substituicao:{id:c.novo(),pessoa_id:PESSOA.SUBST}});
- nao(await afastar('TITULAR','SERVIDORA',em(14),em(15)),'CONFLITO','CHEFIA_DE_OUTRA_PESSOA');
+ const afastar=(quem,pessoa,ini,fim,titular_chefia_id)=>c.op('ATE.AFASTAMENTO.GRAVAR',quem,{acao:'REGISTRAR',id:c.novo(),versao:0,unidade_id:SETOR.GRAD,pessoa_id:PESSOA[pessoa],inicio:ini,fim,cobertura_pessoa_id:null,substituicao:{id:c.novo(),pessoa_id:PESSOA.SUBST,titular_chefia_id,inicio:ini,fim}});
+ nao(await afastar('TITULAR','SERVIDORA',em(14),em(15),seguinte.id),'CONFLITO','CHEFIA_DE_OUTRA_PESSOA');
  assert.deepEqual(await sql(c.db,"SELECT id,versao FROM ate_chefias WHERE papel='SUBSTITUTA'"),[{id:s.id,versao:1}]);assert.deepEqual(await sql(c.db,'SELECT id FROM ate_afastamentos'),[]);
  // A própria substituição continua com a titular, inclusive a que o mestre indicou.
  const propria=await c.substituir(id,'SUBST',em(1),em(2),'MESTRE');ok(propria.r);ok(await chamar('TITULAR',{acao:'ENCERRAR',id:propria.id,versao:1}));
- ok(await afastar('TITULAR','TITULAR',em(3),em(4)));
+ ok(await afastar('TITULAR','TITULAR',em(3),em(4),id));
 });
 
 test('Encerrar ou encurtar a chefia corta as substituições na mesma gravação; o que acabou não muda',async t=>{

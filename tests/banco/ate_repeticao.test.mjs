@@ -50,7 +50,7 @@ test('COR-03: todos os gravadores de um registro devolvem, na repetição, o que
   ['ATE.AFASTAMENTO.GRAVAR','TITULAR',{acao:'REGISTRAR',id:af,versao:0,unidade_id:G,pessoa_id:PESSOA.SERVIDORA,inicio:em(1),fim:em(4),cobertura_pessoa_id:PESSOA.SERVIDOR},1],
   ['ATE.AFASTAMENTO.GRAVAR','TITULAR',{acao:'ALTERAR',id:af,versao:1,unidade_id:G,fim:em(3),cobertura_pessoa_id:null},2],
   // Afastamento da chefia que cria a substituição na mesma gravação.
-  ['ATE.AFASTAMENTO.GRAVAR','TITULAR',{acao:'REGISTRAR',id:af2,versao:0,unidade_id:G,pessoa_id:PESSOA.TITULAR,inicio:em(10),fim:em(12),cobertura_pessoa_id:null,substituicao:{id:sub2,pessoa_id:PESSOA.SUBST}},1],
+  ['ATE.AFASTAMENTO.GRAVAR','TITULAR',{acao:'REGISTRAR',id:af2,versao:0,unidade_id:G,pessoa_id:PESSOA.TITULAR,inicio:em(10),fim:em(12),cobertura_pessoa_id:null,substituicao:{id:sub2,pessoa_id:PESSOA.SUBST,titular_chefia_id:titular,inicio:em(10),fim:em(12)}},1],
   // A troca: o recibo é o da substituição que saiu; a nova e o afastamento mudam junto.
   ['ATE.CHEFIA.SUBSTITUIR','TITULAR',{acao:'TROCAR',id:sub2,versao:1,unidade_id:G,nova_id:sub3,pessoa_id:PESSOA.SERVIDOR,inicio:null,fim:em(12),afastamentos:[{id:af2,versao:1}]},2],
   ['ATE.SERVICO.SETOR','MESTRE',{id:ss[0],servico:'TRT',unidade_id:SETOR.SEC,versao:0},1],

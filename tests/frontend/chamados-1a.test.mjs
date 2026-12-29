@@ -2,7 +2,7 @@
 // destinos, sem navegador: datas, menu, avisos, recusas e repetição do envio.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {MENSAGENS,criarGravador,mudouDepois,diaDe,ultimoDia,inicioDoDia,fimDoDia,inicioEscolhido,periodo,fraseDoHistorico} from '../../src/ui/ate.js';
+import {MENSAGENS,semReleitura,criarGravador,mudouDepois,diaDe,ultimoDia,inicioDoDia,fimDoDia,inicioEscolhido,periodo,fraseDoHistorico} from '../../src/ui/ate.js';
 import {criarChamados1a,telasDoCargo} from '../../src/modules/chamados-1a.js';
 import {setoresDaConta,avisosDeCargo,hojeIria,renderServicosDestinos,telaServicosDestinos} from '../../src/modules/servicos-destinos.js';
 import {renderCargos,telaCargos,diferencasDaLista} from '../../src/modules/cargos.js';
@@ -21,7 +21,7 @@ test('datas: a tela fala em dias de Brasília, a API em instantes, e o último d
 test('toda recusa das operações novas tem uma frase própria',()=>{
  const motivos=new Set(),UU='00000000-0000-4000-8000-000000000001',I='2027-03-10T12:00:00.000Z',F='2027-04-10T12:00:00.000Z';
  const casos={'ATE.CHEFIA.GRAVAR':['CONCEDER','ALTERAR','ENCERRAR'],'ATE.CHEFIA.SUBSTITUIR':['INDICAR','ALTERAR','ENCERRAR'],'ATE.AUTORIZACAO.GRAVAR':['CONCEDER','ALTERAR','ENCERRAR'],'ATE.PARECERISTA.GRAVAR':['CADASTRAR','ALTERAR','ENCERRAR'],'ATE.AFASTAMENTO.GRAVAR':['REGISTRAR','ALTERAR','ENCERRAR'],'ATE.SERVICO.SETOR':[null],'ATE.DESTINO.GRAVAR':[null],'ATE.PRAZO.GRAVAR':[null],'ATE.PARAMETRO.GRAVAR':[null],'ATE.CONFIG.CONSULTAR':[null]};
- for(const o of operacoes)for(const acao of casos[o.codigo]??[]){const m=o.montar({dados:{acao,id:UU,unidade_id:UU,pessoa_id:UU,titular_id:UU,titular_chefia_id:UU,inicio:I,fim:F,itens:[],substituicao:{id:UU,pessoa_id:UU},servico:'TRT',versao:0,condicao:'TITULAR'}});for(const [,motivo] of m.precondicao??[])motivos.add(motivo);}
+ for(const o of operacoes)for(const acao of casos[o.codigo]??[]){const m=o.montar({dados:{acao,id:UU,unidade_id:UU,pessoa_id:UU,titular_id:UU,titular_chefia_id:UU,inicio:I,fim:F,itens:[],substituicao:{id:UU,pessoa_id:UU,titular_chefia_id:UU,inicio:I,fim:F},servico:'TRT',versao:0,condicao:'TITULAR'}});for(const [,motivo] of m.precondicao??[])motivos.add(motivo);}
  assert.ok(motivos.size>=30,String(motivos.size));assert.deepEqual([...motivos].filter(m=>!MENSAGENS[m]),[]);
 });
 test('resposta incerta repete o mesmo execucao_id; dados diferentes ou recusa pedem um novo',async()=>{
@@ -249,7 +249,7 @@ test('COR-1A02-01: a janela do afastamento da chefia diz, pelas datas, se falta 
  assert.match(parte(janelaDe({...novo,fim:'2027-03-20'})),/A substituição de Bruno, de 09\/03\/2027 a 20\/03\/2027, já cobre este afastamento neste setor\./);
  assert.match(parte(janelaDe({...novo,fim:'2027-03-21'})),/Deste jeito não dá para salvar\.[\s\S]*não cobre o período todo\. Mude as datas dela/);
  assert.match(parte(janelaDe({...novo,fim:'2027-03-20'},{impedimento:'BLOQUEIO_PESSOAL'})),/Deste jeito não dá para salvar\.[\s\S]*está sem efeito\. Use Trocar pessoa antes, e depois volte aqui\./);
- const livre=janelaDe({pessoa:'p1',inicio:'2027-04-01',fim:'2027-04-03',substituta:'p2'});assert.match(parte(livre),/name="substituta"[^>]*required/);assert.deepEqual(envio(livre)[1].substituicao,{id:'s2',pessoa_id:'p2'});
+ const livre=janelaDe({pessoa:'p1',inicio:'2027-04-01',fim:'2027-04-03',substituta:'p2'});assert.match(parte(livre),/name="substituta"[^>]*required/);assert.deepEqual(envio(livre)[1].substituicao,{id:'s2',pessoa_id:'p2',titular_chefia_id:'c1',inicio:inicioDoDia('2027-04-01'),fim:fimDoDia('2027-04-03')});
  // Uma escolha feita antes de mudar as datas não vai junto quando não cabe mais.
  assert.equal(envio(janelaDe({...novo,fim:'2027-03-20',substituta:'p2'}))[1].substituicao,null);assert.equal(parte(janelaDe({pessoa:'p2',inicio:'2027-03-12',fim:'2027-03-13'})),'','quem não é chefia não precisa');
  // O já gravado continua podendo diminuir; passar das datas dele pede a troca antes.
@@ -265,9 +265,9 @@ const aviso=s=>renderServicosDestinos(s).split('data-ate-parcial="substituta">')
 test('COR-1A03-01: a janela do afastamento olha todas as nomeações da pessoa e diz o período que falta e como acertar cada um',()=>{
  const b1=['c1','Bruno','2027-03-12','2027-03-14'],b2=['c2','Bruno','2027-03-15','2027-03-20'],sem={impedimento:'BLOQUEIO_PESSOAL'};
  // Falta uma só: a janela pede quem fica nela, com as datas, e manda junto. Vale para a primeira e para a segunda.
- for(const [subs,falta,ha] of [[[b2],'12/03/2027 a 14/03/2027','15/03/2027 a 17/03/2027'],[[b1],'15/03/2027 a 17/03/2027','12/03/2027 a 14/03/2027']]){
+ for(const [subs,falta,ha,trecho] of [[[b2],'12/03/2027 a 14/03/2027','15/03/2027 a 17/03/2027',{titular_chefia_id:'c1',inicio:inicioDoDia('2027-03-12'),fim:fimDoDia('2027-03-14')}],[[b1],'15/03/2027 a 17/03/2027','12/03/2027 a 14/03/2027',{titular_chefia_id:'c2',inicio:inicioDoDia('2027-03-15'),fim:fimDoDia('2027-03-17')}]]){
   const s=comRenovacao(subs);s.janela.campos.substituta='p2';assert.ok(aviso(s).includes(`De ${falta}, ninguém substitui a chefia: escolha quem fica. De ${ha}, já há a substituição de Bruno.`),aviso(s));assert.match(renderServicosDestinos(s),/name="substituta"[^>]*required/);
-  assert.ok(efeitos(renderServicosDestinos(s)).includes(`Bruno substitui a chefia de ${falta}.`));assert.deepEqual(envio(s)[1].substituicao,{id:'s9',pessoa_id:'p2'});}
+  assert.ok(efeitos(renderServicosDestinos(s)).includes(`Bruno substitui a chefia de ${falta}.`));assert.deepEqual(envio(s)[1].substituicao,{id:'s9',pessoa_id:'p2',...trecho});}
  // Falta mais de uma coisa: nada de escolher uma pessoa e parecer resolvido. O envio também não leva a escolha antiga.
  for(const [subs,textos] of [
   [[],['De 12/03/2027 a 14/03/2027, ninguém substitui. Use Indicar substituição.','De 15/03/2027 a 17/03/2027, ninguém substitui. Use Indicar substituição.']],
@@ -296,6 +296,53 @@ test('COR-1A03-02: a janela da troca, relida depois que a substituição começo
  s.dados.agora=inicioDoDia('2027-03-11');s.dados.chefias.find(x=>x.id==='s1').situacao='EM_EXERCICIO';const html=renderServicosDestinos(s);
  assert.match(html,/A substituição já começou, então a troca vale a partir de agora/);assert.match(html.split('name="inicio"')[1].split('>')[0],/value="2027-03-11"[^>]*disabled/);assert.match(efeitos(html),/Bruno deixa a substituição agora\.[\s\S]*Davi substitui a chefia de agora a 18\/03\/2027\./);
  const [,dados,o]=envio(s);assert.deepEqual([dados.inicio,dados.fim],[null,fimDoDia('2027-03-18')]);for(const k of ['INICIO_JA_PASSOU','INICIO_RETROATIVO','AFASTAMENTO_DEPENDE'])assert.match(o.mensagens[k],/confirme de novo\.$/,k);assert.deepEqual(envio(comRenovacao())[2].mensagens,{},'só na troca');
+});
+
+// ---- Correção CHAMADOS-COR-1A04 ----
+// O caminho inteiro, com o serviço e o banco, está em tests/banco/ate_confirmacao.test.mjs.
+const recusar=(s,codigo,texto='Recusa do servidor.')=>{const [,dados,o]=envio(s);return depois=>{depois?.(s.dados);const r=o.aoRecusar({codigo,texto,dados,novoId:()=>'s99'});return {recado:r,substituta:s.janela.campos.substituta,id:s.janela.idSubstituicao};};};
+test('AUD-1A04-01: "Ao salvar" diz sempre as datas da substituição, também quando é o afastamento inteiro, e o que já chegou vai como "a partir de agora"',()=>{
+ const s=estado({janela:{tipo:'novo-afastamento',id:'a9',idSubstituicao:'s9',campos:{pessoa:'p1',inicio:'2027-03-12',fim:'2027-03-14',substituta:'p2'}}});assert.match(efeitos(renderServicosDestinos(s)),/Bruno substitui a chefia de 12\/03\/2027 a 14\/03\/2027\./);assert.deepEqual(envio(s)[1].substituicao,{id:'s9',pessoa_id:'p2',titular_chefia_id:'c1',inicio:inicioDoDia('2027-03-12'),fim:fimDoDia('2027-03-14')});
+ for(const inicio of [undefined,'2027-03-10','2027-03-08']){s.janela.campos.inicio=inicio;assert.match(efeitos(renderServicosDestinos(s)),/Bruno substitui a chefia de 10\/03\/2027 a 14\/03\/2027\./);assert.equal(envio(s)[1].substituicao.inicio,null,String(inicio));}
+});
+test('AUD-1A04-01: ao mudar um afastamento, o que a pessoa não mexeu vai com o instante gravado, e não com o começo ou o fim do dia',()=>{
+ const s=comTroca({},{tipo:'editar-afastamento',id:'a1',campos:{substituta:'p2'}});s.dados.chefias.pop();const [ini,fim]=['2027-03-12T14:30:00.000Z','2027-03-14T18:15:00.000Z'];s.dados.afastamentos=[{...FORA,substituicao_id:null,inicio:ini,fim}];
+ let [,d]=envio(s);assert.deepEqual([d.inicio,d.fim,d.substituicao.inicio,d.substituicao.fim],[null,fim,ini,fim]);s.janela.campos.fim='2027-03-16';[,d]=envio(s);assert.deepEqual([d.fim,d.substituicao.inicio,d.substituicao.fim],[fimDoDia('2027-03-16'),ini,fimDoDia('2027-03-16')]);
+});
+test('AUD-1A04-01: na recusa, a escolha só fica se a nomeação, as datas e a pessoa continuam as mesmas; a explicação diz o que falta agora',()=>{
+ const b2=['c2','Dora','2027-03-15','2027-03-20'],nova=()=>{const s=comRenovacao([b2]);s.janela.campos.substituta='p2';return s;};
+ const igual=recusar(nova(),'COBERTURA_AFASTADA')();assert.deepEqual([igual.recado,igual.substituta,igual.id],[null,'p2','s99'],'nada mudou no trecho; a próxima tentativa usa outro id');
+ // Um dia depois do começo, o trecho de 12 a 14 é o mesmo, a partir de agora.
+ const andou=recusar(nova(),'COBERTURA_AFASTADA')(d=>{d.agora='2027-03-13T15:00:00.000Z';});assert.deepEqual([andou.recado,andou.substituta],[null,'p2']);
+ const casos={
+  'a cobertura mudou de lado':[d=>{d.chefias.pop();d.chefias.push({...SUBSTITUTA,id:'s8',titular_chefia_id:'c1',pessoa:'Davi',inicio:inicioDoDia('2027-03-12'),fim:fimDoDia('2027-03-14')});},/Agora falta quem fique na chefia de 15\/03\/2027 a 17\/03\/2027\. Escolha a pessoa e confirme de novo\.$/],
+  'a primeira termina um dia antes':[d=>{d.chefias[0].fim=fimDoDia('2027-03-13');},/Agora falta quem fique na chefia de 12\/03\/2027 a 13\/03\/2027\./],
+  'agora faltam as duas':[d=>{d.chefias.pop();},/Veja abaixo como ficou a chefia nestas datas e confirme de novo\.$/],
+  'agora já há quem cubra tudo':[d=>{d.chefias.push({...SUBSTITUTA,id:'s8',titular_chefia_id:'c1',inicio:inicioDoDia('2027-03-12'),fim:fimDoDia('2027-03-14')});},/Veja abaixo como ficou a chefia nestas datas e confirme de novo\.$/],
+  'a pessoa deixou a chefia':[d=>{d.chefias=[];},/Nestas datas, a pessoa não está mais na chefia deste setor\. Confira e confirme de novo\.$/],
+ };
+ for(const [caso,[mudar,texto]] of Object.entries(casos)){const x=recusar(nova(),'AFASTAMENTO_EXIGE_SUBSTITUICAO')(mudar);assert.ok(x.recado.startsWith('Nada foi salvo. O período a cobrir na chefia mudou enquanto esta janela estava aberta. A indicação de Bruno, de 12/03/2027 a 14/03/2027, não serve mais e foi retirada. '),caso+': '+x.recado);assert.match(x.recado,texto,caso);assert.equal(x.substituta,undefined,caso);}
+ // Outro motivo do servidor continua dito, antes da explicação; quem perdeu o acesso sai da escolha.
+ assert.match(recusar(nova(),'COBERTURA_AFASTADA','Quem cobre também tem afastamento nesse período.')(casos['a primeira termina um dia antes'][0]).recado,/^Quem cobre também tem afastamento nesse período\. O período a cobrir na chefia mudou/);
+ for(const mudar of [d=>{d.pessoas[1].bloqueio=1;},d=>{d.pessoas[1].edita=[];},d=>{d.pessoas=d.pessoas.filter(p=>p.id!=='p2');}]){const x=recusar(nova(),'PESSOA_SEM_ACESSO','Pessoa sem acesso.')(mudar);assert.match(x.recado,/^Pessoa sem acesso\. A indicação de .+ foi retirada, porque a pessoa não pode mais substituir a chefia\. Escolha outra e confirme de novo\.$/);assert.equal(x.substituta,undefined);}
+ // Sem indicação no pedido, ou com o registro já encerrado, a mensagem do servidor basta.
+ assert.equal(recusar(comRenovacao([]),'AFASTAMENTO_EXIGE_SUBSTITUICAO')().recado,null);const some=comTroca({},{tipo:'editar-afastamento',id:'a1',campos:{substituta:'p2'}});some.dados.chefias.pop();some.dados.afastamentos=[{...FORA,substituicao_id:null}];assert.equal(recusar(some,'AFASTAMENTO_ENCERRADO')(d=>{d.afastamentos=[];}).recado,null);
+});
+test('AUD-1A04-01: sem conseguir reler, nenhuma frase diz que a lista foi atualizada; tela antiga lê que precisa recarregar',()=>{
+ const daTroca=envio(comTroca({},{campos:{pessoa:'p9'}}))[2].mensagens;for(const [k,texto] of Object.entries({...MENSAGENS,...daTroca})){const x=semReleitura(texto);assert.doesNotMatch(x,/foi atualizada|\s\s|undefined/,k);assert.match(x,/Não foi possível atualizar a lista, então o que aparece aqui pode estar desatualizado\. .*Confirme de novo para tentar outra vez\.$/,k);}
+ assert.match(MENSAGENS.TELA_DESATUALIZADA,/^Nada foi salvo\. .*Recarregue a página no navegador/);
+});
+test('Pendência da rodada 235: o que já começou mostra e envia o início gravado, no afastamento, na substituição e nas duas janelas de Cargos',()=>{
+ const inicioDe=html=>{const x=html.split('name="inicio"')[1].split('>')[0];return [x.match(/value="([^"]*)"/)[1],/disabled/.test(x)];};
+ const casos=[
+  ['Mudar o afastamento',s=>s.dados.afastamentos[0],()=>comTroca({impedimento:null},{tipo:'editar-afastamento',id:'a1',campos:{inicio:'2027-03-13'}}),renderServicosDestinos,telaServicosDestinos,'2027-03-12',/Ana fica em afastamento de 12\/03\/2027 a 14\/03\/2027/],
+  ['Mudar a substituição',s=>s.dados.chefias.at(-1),()=>comTroca({impedimento:null,situacao:'PROGRAMADA',inicio:inicioDoDia('2027-03-11')},{tipo:'editar-substituicao',id:'s1',campos:{inicio:'2027-03-13'}}),renderServicosDestinos,telaServicosDestinos,'2027-03-11',/de 11\/03\/2027 a 20\/03\/2027\. Termina sozinho/],
+  ['Mudar a chefia',s=>s.dados.chefias[0],()=>({...telaCargos.inicial(),carregando:false,dados:{...DADOS_CARGOS,chefias:[{...CONFIG.chefias[0],unidade_id:'u1',nome:'Chefia fictícia',situacao:'PROGRAMADA',inicio:inicioDoDia('2027-03-11')}]},janela:{tipo:'editar-chefia',id:'c1',campos:{inicio:'2027-03-13'}}}),renderCargos,telaCargos,'2027-03-11',/Ana continua na chefia de GRAD, a partir de 11\/03\/2027/],
+  ['Mudar o cadastro de parecerista',s=>s.dados.pareceristas[0],()=>({...telaCargos.inicial(),aba:'pareceristas',carregando:false,dados:{...DADOS_CARGOS,pareceristas:[{id:'r1',versao:1,orgao:'CG',pessoa_id:'p1',pessoa:'Ana',condicao:'TITULAR',titular_id:null,titular:null,afastada_inicio:null,afastada_fim:null,inicio:inicioDoDia('2027-03-11'),fim:fimDoDia('2027-06-30'),situacao:'PROGRAMADA'}]},janela:{tipo:'editar-parecerista',id:'r1',campos:{inicio:'2027-03-13'}}}),renderCargos,telaCargos,'2027-03-11',/de 11\/03\/2027 a 30\/06\/2027/],
+ ];
+ for(const [nome,linha,abrir,render,tela,gravado,previa] of casos){const s=abrir(),enviar=()=>{let d;tela.enviar({id:'ate-form'},{s,salvar:(_o,x)=>{d=x;}});return d;};
+  assert.deepEqual(inicioDe(render(s)),['2027-03-13',false],nome);assert.equal(enviar().inicio,inicioDoDia('2027-03-13'),nome);
+  linha(s).situacao='EM_EXERCICIO';const html=render(s);assert.deepEqual(inicioDe(html),[gravado,true],nome+': travado, com o gravado');assert.match(efeitos(html),previa,nome);assert.equal(enviar().inicio,null,nome+': o novo envio não insiste na data');assert.equal(s.janela.campos.inicio,'2027-03-13');}
 });
 
 // ---- Decisões de 28/12/2026: pareceristas e serviço aberto ao setor ----

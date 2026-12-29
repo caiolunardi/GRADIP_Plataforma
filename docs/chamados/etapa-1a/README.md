@@ -1,6 +1,6 @@
 # Chamados, etapa 1A: cargos, configuração e alcance em observação
 
-**Estado em 28/12/2026: candidato para revisão, no PR da branch `feat/chamados-1a-cargos-observacao`. Nada publicado. Chave desligada.** Implementada na [rodada 231](../../../Contexto/rodadas/2026-12-28-231-chamados-1a-cargos-observacao.md) (CHAMADOS-IMP-1A01), corrigida na [rodada 232](../../../Contexto/rodadas/2026-12-28-232-chamados-1a-correcoes.md) (CHAMADOS-COR-1A01), ajustada na [rodada 233](../../../Contexto/rodadas/2026-12-28-233-chamados-1a-decisoes-do-responsavel.md) por decisão do responsável e corrigida de novo na [rodada 234](../../../Contexto/rodadas/2026-12-28-234-chamados-1a-cobertura-e-painel.md) (CHAMADOS-COR-1A02) e na [rodada 235](../../../Contexto/rodadas/2026-12-28-235-chamados-1a-nomeacoes-e-troca-em-curso.md) (CHAMADOS-COR-1A03).
+**Estado em 29/12/2026: candidato para revisão, no PR da branch `feat/chamados-1a-cargos-observacao`. Nada publicado. Chave desligada.** Implementada na [rodada 231](../../../Contexto/rodadas/2026-12-28-231-chamados-1a-cargos-observacao.md) (CHAMADOS-IMP-1A01), corrigida na [rodada 232](../../../Contexto/rodadas/2026-12-28-232-chamados-1a-correcoes.md) (CHAMADOS-COR-1A01), ajustada na [rodada 233](../../../Contexto/rodadas/2026-12-28-233-chamados-1a-decisoes-do-responsavel.md) por decisão do responsável e corrigida de novo na [rodada 234](../../../Contexto/rodadas/2026-12-28-234-chamados-1a-cobertura-e-painel.md) (CHAMADOS-COR-1A02), na [rodada 235](../../../Contexto/rodadas/2026-12-28-235-chamados-1a-nomeacoes-e-troca-em-curso.md) (CHAMADOS-COR-1A03) e na [rodada 236](../../../Contexto/rodadas/2026-12-29-236-chamados-1a-confirmacao-da-substituicao.md) (CHAMADOS-COR-1A04).
 
 | Documento | Para quê |
 |---|---|
@@ -84,6 +84,7 @@ Desligada, as duas telas não aparecem, os endereços delas voltam para a Centra
 | Trocar quem substitui a chefia é **uma** gravação (CAR-R12) | Encerrar e indicar em dois passos deixaria o afastamento da chefia descoberto no meio |
 | Afastamento em datas novas exige substituição que valha, no registro e na mudança | Sem isso, mudar as datas aceitava a cobertura que o registro recusa |
 | Cada nomeação que o afastamento atravessa precisa da própria substituição | A renovação da mesma pessoa é outra nomeação. Cobrir uma não cobre a outra |
+| A substituição criada junto com o afastamento leva a nomeação e as datas que a tela mostrou | Só com a pessoa, o servidor escolhia a nomeação ao gravar. Se a cobertura mudasse no meio, ela recebia a chefia em dias que ninguém confirmou |
 | A lista da observação só é "completa" se bater com os totais, em linhas e em ocorrências | Chegar à última parte não prova que nada entrou durante a leitura |
 | Todo pedido sem responsável gravado sai como "Falta informação" | O vínculo só existe na 1B. Adivinhar daria falsa segurança |
 
@@ -101,3 +102,5 @@ Desligada, as duas telas não aparecem, os endereços delas voltam para a Centra
 10. A 1B depende de **chefia em exercício em todo setor que recebe pedido**, menos naquele em que todos os serviços estão em "Qualquer pessoa do setor". A aba Chefias mostra os que faltam.
 11. **Trocar pessoa não agenda a passagem para outro dia.** Se a substituição que sai já está valendo, a troca vale no instante da gravação, e uma data futura é recusada. Para trocar num dia certo, a pessoa faz a troca nesse dia.
 12. **Duas pessoas no mesmo pedido.** Com o setor inteiro na fila, a 1B precisa mostrar quem pegou o pedido. A versão do registro já impede a segunda gravação.
+13. **Tela aberta antes de publicar uma versão nova.** O servidor recusa com segurança a indicação sem nomeação e datas. A frase que manda atualizar a página existe a partir desta versão. Uma tela mais antiga mostraria só a mensagem geral de falha. Como a chave nunca foi ligada, nenhuma tela assim está em uso.
+14. **Mestre que também está como substituta num setor.** Em Serviços e destinos, a tela trata a pessoa como substituta e não mostra Indicar, Trocar e Mudar naquele setor, embora o servidor aceite. É uma restrição da tela, sem risco de acesso. Está nas [pendências](../../../Contexto/PENDENCIAS.md).

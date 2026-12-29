@@ -1,6 +1,6 @@
 import {esc} from '../ui/escape.js';
 import {trtConfig} from './trancamento-total.js';
-import {criarTelaAte,mensagem,avisosDaTela,semDados,janela,avisoDaEtapa,abas,tabela,vazio,botao,campo,campoData,opcao,opcoesDePessoas,efeito,selo,seloDoCargo,alertaDoCargo,historico,periodo,dataBr,dataHora,diaDe,ultimoDia,br,inicioEscolhido,inicioDoDia,fimDoDia} from '../ui/ate.js';
+import {criarTelaAte,mensagem,avisosDaTela,semDados,janela,avisoDaEtapa,abas,tabela,vazio,botao,campo,campoData,opcao,opcoesDePessoas,efeito,selo,seloDoCargo,alertaDoCargo,historico,periodo,dataBr,dataHora,diaDe,ultimoDia,br,inicioEscolhido,inicioEditado,inicioDoDia,fimDoDia} from '../ui/ate.js';
 
 // Cargos (chamados, etapa 1A): tela da administração do portal. Define a
 // chefia de cada setor, o setor que cuida de cada serviço, os pareceristas e
@@ -42,7 +42,7 @@ function janelaChefia(s){
  const d=s.dados,j=s.janela,v=j.campos,c=j.tipo==='editar-chefia'?d.chefias.find(x=>x.id===j.id):null,u=d.setores.find(x=>x.id===(c?.unidade_id??j.unidade));
  const programada=c?.situacao==='PROGRAMADA',pessoas=u?doSetor(d,u.id):[];
  const quem=c?c.pessoa:pessoas.find(p=>p.id===v.pessoa)?.nome;
- const inicio=v.inicio??(c?diaDe(c.inicio):hojeDe(d)),fim=v.fim??(c?ultimoDia(c.fim):'');
+ const inicio=inicioEditado(c,v)??(c?diaDe(c.inicio):hojeDe(d)),fim=v.fim??(c?ultimoDia(c.fim):'');
  // Substituição que ficaria antes da chefia: o servidor recusa, e a tela avisa antes.
  const antes=programada&&inicio?abertas(d.chefias).filter(x=>x.titular_chefia_id===c.id&&inicio>diaDe(c.inicio)&&x.inicio<inicioDoDia(inicio)):[];
  const cortadas=c?abertas(d.chefias).filter(x=>x.titular_chefia_id===c.id&&fim&&x.fim>fimDoDia(fim)):[];
@@ -75,7 +75,7 @@ function pareceristas(d){
 }
 function janelaParecerista(s){
  const d=s.dados,j=s.janela,v=j.campos,x=j.tipo==='editar-parecerista'?d.pareceristas.find(p=>p.id===j.id):null,programada=x?.situacao==='PROGRAMADA';
- const orgao=v.orgao??x?.orgao??d.orgaos[0]?.codigo,condicao=v.condicao??x?.condicao??'TITULAR',inicio=v.inicio??(x?diaDe(x.inicio):hojeDe(d)),fim=v.fim??(x?ultimoDia(x.fim):'');
+ const orgao=v.orgao??x?.orgao??d.orgaos[0]?.codigo,condicao=v.condicao??x?.condicao??'TITULAR',inicio=inicioEditado(x,v)??(x?diaDe(x.inicio):hojeDe(d)),fim=v.fim??(x?ultimoDia(x.fim):'');
  const titulares=abertas(d.pareceristas).filter(p=>p.condicao==='TITULAR'&&p.orgao===orgao),quem=x?.pessoa??d.pessoas.find(p=>p.id===v.pessoa)?.nome;
  return janela(s,{id:'parecerista',kicker:'Pareceristas',titulo:x?'Mudar o cadastro de parecerista':'Cadastrar parecerista',subtitulo:x?`${x.pessoa}. Gravado agora: ${periodo(x.inicio,x.fim)}.`:'',confirmar:x?'Salvar mudança':'Cadastrar',
   corpo:`${x?'':`${campo('orgao','Órgão',`<select name="orgao" aria-label="Órgão" required>${d.orgaos.map(o=>opcao(o.codigo,o.nome,orgao)).join('')}</select>`)}
@@ -178,14 +178,14 @@ const montarFim=dia=>dia?fimDoDia(dia):null;
 function enviarChefia(s){
  const j=s.janela,v=j.campos,d=s.dados;
  if(j.tipo==='nova-chefia'){const u=d.setores.find(x=>x.id===j.unidade);return ['ATE.CHEFIA.GRAVAR',{acao:'CONCEDER',id:j.id,versao:0,unidade_id:j.unidade,pessoa_id:v.pessoa,nome_exibido:(v.nome??`Chefia de ${u.sigla}`).trim(),inicio:inicioEscolhido(v.inicio??hojeDe(d),hojeDe(d)),fim:montarFim(v.fim)},'Chefia definida.'];}
- const c=d.chefias.find(x=>x.id===j.id);
- return ['ATE.CHEFIA.GRAVAR',{acao:'ALTERAR',id:c.id,versao:c.versao,nome_exibido:(v.nome??c.nome).trim(),inicio:v.inicio&&v.inicio!==diaDe(c.inicio)?inicioDoDia(v.inicio):null,fim:v.fim===undefined?c.fim:montarFim(v.fim)},'Mudança salva.'];
+ const c=d.chefias.find(x=>x.id===j.id),comeca=inicioEditado(c,v);
+ return ['ATE.CHEFIA.GRAVAR',{acao:'ALTERAR',id:c.id,versao:c.versao,nome_exibido:(v.nome??c.nome).trim(),inicio:comeca&&comeca!==diaDe(c.inicio)?inicioDoDia(comeca):null,fim:v.fim===undefined?c.fim:montarFim(v.fim)},'Mudança salva.'];
 }
 function enviarParecerista(s){
  const j=s.janela,v=j.campos,d=s.dados;
  if(j.tipo==='novo-parecerista'){const condicao=v.condicao??'TITULAR';return ['ATE.PARECERISTA.GRAVAR',{acao:'CADASTRAR',id:j.id,versao:0,orgao:v.orgao??d.orgaos[0].codigo,pessoa_id:v.pessoa,condicao,titular_id:condicao==='SUBSTITUTA'?v.titular:null,inicio:inicioEscolhido(v.inicio??hojeDe(d),hojeDe(d)),fim:montarFim(v.fim)},'Parecerista no cadastro.'];}
- const x=d.pareceristas.find(p=>p.id===j.id),afi=v.af_inicio??diaDe(x.afastada_inicio),aff=v.af_fim??ultimoDia(x.afastada_fim);
- return ['ATE.PARECERISTA.GRAVAR',{acao:'ALTERAR',id:x.id,versao:x.versao,inicio:v.inicio&&v.inicio!==diaDe(x.inicio)?inicioDoDia(v.inicio):null,fim:v.fim===undefined?x.fim:montarFim(v.fim),afastada_inicio:afi?inicioDoDia(afi):null,afastada_fim:aff?fimDoDia(aff):null},'Mudança salva.'];
+ const x=d.pareceristas.find(p=>p.id===j.id),comeca=inicioEditado(x,v),afi=v.af_inicio??diaDe(x.afastada_inicio),aff=v.af_fim??ultimoDia(x.afastada_fim);
+ return ['ATE.PARECERISTA.GRAVAR',{acao:'ALTERAR',id:x.id,versao:x.versao,inicio:comeca&&comeca!==diaDe(x.inicio)?inicioDoDia(comeca):null,fim:v.fim===undefined?x.fim:montarFim(v.fim),afastada_inicio:afi?inicioDoDia(afi):null,afastada_fim:aff?fimDoDia(aff):null},'Mudança salva.'];
 }
 function enviarAutorizacao(s){
  const j=s.janela,v=j.campos,d=s.dados;

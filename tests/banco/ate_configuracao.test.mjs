@@ -116,9 +116,9 @@ test('G-20 e CAR-R07: afastamento da chefia só com substituição no período i
  // Na mesma gravação: se a substituta não serve, nenhum dos dois fica.
  await c.regras({pessoa:PESSOA.SERVIDOR},{...EDITA_TUDO,diplomas:0});
  const antes=(await um(c.db,'SELECT count(*) AS n FROM ate_chefias')).n;
- nao((await afast(c,'TITULAR',em(1),em(5),{substituicao:{id:c.novo(),pessoa_id:PESSOA.SERVIDOR}})).r,'CONFLITO','BLOQUEIO_PESSOAL');
+ nao((await afast(c,'TITULAR',em(1),em(5),{substituicao:{id:c.novo(),pessoa_id:PESSOA.SERVIDOR,titular_chefia_id:c.ch,inicio:em(1),fim:em(5)}})).r,'CONFLITO','BLOQUEIO_PESSOAL');
  assert.deepEqual([(await um(c.db,'SELECT count(*) AS n FROM ate_chefias')).n,(await um(c.db,'SELECT count(*) AS n FROM ate_afastamentos')).n],[antes,0]);
- const sub=c.novo(),a=await afast(c,'TITULAR',em(1),em(5),{substituicao:{id:sub,pessoa_id:PESSOA.SUBST}});ok(a.r);
+ const sub=c.novo(),a=await afast(c,'TITULAR',em(1),em(5),{substituicao:{id:sub,pessoa_id:PESSOA.SUBST,titular_chefia_id:c.ch,inicio:em(1),fim:em(5)}});ok(a.r);
  assert.deepEqual(await um(c.db,'SELECT papel,pessoa_id,titular_chefia_id,inicio_em,fim_em FROM ate_chefias WHERE id=?1',sub),{papel:'SUBSTITUTA',pessoa_id:PESSOA.SUBST,titular_chefia_id:c.ch,inicio_em:em(1),fim_em:em(5)});
  assert.equal((await um(c.db,'SELECT substituicao_id FROM ate_afastamentos WHERE id=?1',a.id)).substituicao_id,sub);
  // A substituição que sustenta o afastamento não encerra nem encurta sozinha.
