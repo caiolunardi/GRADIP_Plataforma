@@ -12,10 +12,12 @@ O responsável pediu, às 16h16 de Brasília, para fechar a arquitetura da avali
 2. A etapa 7, de rotina e relatórios, sai do cronograma.
 3. Os chamados são finalizados para guardar dados pesquisáveis, e não para implementar o Hermes.
 4. A chefia vê as notas por servidor, e cada servidor vê só o próprio resumo, sem comentários (D-63). Muda a §14.6 da REV-02, que continua sem ranking.
+5. Pedido cancelado conta na estatística e também pode ser avaliado, para ajudar a encontrar gargalos administrativos (D-67).
+6. Aceitos os quatro registros, a lista da chefia, a etapa 4 na entrega definitiva e as regras `SAT` (D-62, D-64, D-66 e D-68).
 
 ## O que entrou
 
-- [CHAMADOS-ARQ-02](../../docs/chamados/avaliacao/CHAMADOS-ARQ-02_AVALIACAO_E_REGISTROS.md): quatro acréscimos aos registros, regras `SAT-R01` a `SAT-R15`, visibilidade, lista da chefia, trechos substituídos na REV-02 e critérios `SA-01` a `SA-13`.
+- [CHAMADOS-ARQ-02](../../docs/chamados/avaliacao/CHAMADOS-ARQ-02_AVALIACAO_E_REGISTROS.md): quatro acréscimos aos registros, regras `SAT-R01` a `SAT-R15`, visibilidade, lista da chefia, trechos substituídos na REV-02 e critérios `SA-01` a `SA-14`.
 - [Cronograma vigente](../../docs/chamados/CRONOGRAMA.md): etapas com os acréscimos, Frente D e conferência final.
 - Ligação no [índice dos chamados](../../docs/chamados/README.md).
 
@@ -23,7 +25,7 @@ O pacote REV-02 continua como foi ratificado.
 
 ## O que falta
 
-- Revisão independente do GPT e aceite do responsável. As decisões D-62, D-64, D-65 e D-66 são propostas até lá.
+- Revisão independente do GPT e aceite do responsável. A D-65, da ficha do servidor, ainda é proposta.
 - Depois da integração do PR #154 e da rodada 238, levar as decisões a `Contexto/DECISOES.md`, `ATUAL.md` e `PENDENCIAS.md`. Eles não foram tocados aqui para não conflitar com aqueles trabalhos.
 - Mandato próprio da Frente D, se for aceita.
 

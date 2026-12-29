@@ -21,11 +21,13 @@ Duas coisas, com o mesmo cuidado.
 | D-59 | Avaliação de 1 a 5 estrelas com comentário opcional. Sem questionário. Guardar só o fato | Decidida pelo responsável em 29/12/2026 |
 | D-60 | A etapa 7 (rotina e relatórios) sai do cronograma. Os relatórios ficam para o Hermes, em mandato próprio | Decidida pelo responsável em 29/12/2026 |
 | D-61 | Os chamados são finalizados para guardar dados que possam ser pesquisados e sustentar um raciocínio, e não para implementar o Hermes | Decidida pelo responsável em 29/12/2026 |
-| D-62 | Os quatro acréscimos da seção 3 | Proposta |
+| D-62 | Os quatro acréscimos da seção 3 | Aceita pelo responsável em 29/12/2026 |
 | D-63 | Quem vê as notas: a chefia por servidor, e cada um só o próprio resumo (seção 6) | Decidida pelo responsável em 29/12/2026, às 16h21 de Brasília |
-| D-64 | Lista simples das avaliações para a chefia, com planilha, na etapa 2 (seção 7) | Proposta |
-| D-65 | Corrigir a perda do setor antigo na ficha do servidor, em PR próprio (seção 8) | Proposta |
-| D-66 | A etapa 4 passa a fazer parte da entrega definitiva, porque é ela que leva a avaliação aos formulários | Proposta |
+| D-64 | Lista simples das avaliações para a chefia, com planilha, na etapa 2 (seção 7) | Aceita pelo responsável em 29/12/2026 |
+| D-65 | Corrigir a perda do setor antigo na ficha do servidor, em PR próprio (seção 8) | Proposta, à espera da resposta do responsável |
+| D-66 | A etapa 4 passa a fazer parte da entrega definitiva, porque é ela que leva a avaliação aos formulários | Aceita pelo responsável em 29/12/2026 |
+| D-67 | Pedido cancelado não fica de fora: conta na estatística e também pode ser avaliado. Ajuda a encontrar gargalos administrativos | Decidida pelo responsável em 29/12/2026, às 17h35 de Brasília |
+| D-68 | As regras `SAT-R01` a `SAT-R15` da seção 4 e o texto da seção 5 | Aceitos pelo responsável em 29/12/2026, com a mudança da D-67 |
 
 ## 3. O que muda nos registros
 
@@ -71,24 +73,26 @@ Identidade, responsável, setor, assunto e desfecho **não** se repetem aqui. To
 | Regra | Texto |
 | --- | --- |
 | SAT-R01 | Avalia quem pediu, com a própria conta. O servidor confere o direito pelo pedido, em toda gravação |
-| SAT-R02 | Podem ser avaliados os ciclos concluídos como Atendido, Orientado ou Não atendido. Ficam fora Cancelado pelo solicitante, Duplicado e Sem resposta |
+| SAT-R02 | Podem ser avaliados os ciclos concluídos como Atendido, Orientado ou Não atendido, e também os cancelados. Ficam fora só Duplicado, porque a avaliação é a do pedido principal, e Sem resposta |
 | SAT-R03 | Uma avaliação por ciclo, sem edição e sem exclusão pela tela. Reabrir e concluir de novo permite uma nova, e a anterior continua |
 | SAT-R04 | Envio repetido não cria outra avaliação e devolve a que já existe |
 | SAT-R05 | A tela envia o número do ciclo que mostrou. Se o pedido foi reaberto nesse meio-tempo, o servidor recusa, explica e preserva o texto digitado |
 | SAT-R06 | O prazo é de 30 dias corridos depois da conclusão, ou até o pedido reabrir. Não há lembrete |
 | SAT-R07 | O comentário tem até 1.000 caracteres e é tratado sempre como texto |
 | SAT-R08 | Pedido registrado pela equipe para quem não tem conta não recebe convite. Quem digitou nunca avalia. Quem era responsável na conclusão também não avalia o próprio atendimento |
-| SAT-R09 | O convite vai no aviso "Pedido concluído", que já existe, e na página do pedido. Nenhum e-mail novo. O e-mail não leva nota nem comentário |
-| SAT-R10 | Convite oferecido é aviso de conclusão enviado. `cha_notificacoes` e `int_mensagens` já provam isso. O portal não registra quem viu nem quem dispensou |
+| SAT-R09 | O convite vai no aviso "Pedido concluído", que já existe, e na página do pedido. Quando a própria pessoa cancela, ele aparece na tela que confirma o cancelamento. Nenhum e-mail novo. O e-mail não leva nota nem comentário |
+| SAT-R10 | Convite oferecido é aviso de conclusão enviado, o que `cha_notificacoes` e `int_mensagens` já provam, ou cancelamento feito pela própria pessoa, que o evento já prova. O portal não registra quem viu nem quem dispensou |
 | SAT-R11 | A avaliação nunca atrasa nem condiciona o download, a resposta ou a reabertura |
 | SAT-R12 | Nota e comentário não aparecem na ficha, na fila, nos avisos, na busca nem na auditoria do pedido. A regra vale para o dado no servidor, e não só para a tela |
 | SAT-R13 | Assunto restrito: a avaliação é gravada, mas não entra em lista nem planilha |
 | SAT-R14 | Colação e diploma são uma experiência só. O convite sai do pedido de colação, que se conclui quando o diploma é expedido. Processo de diploma sem pedido não recebe convite (etapa 4) |
-| SAT-R15 | Nos formulários, pedido indeferido também pode ser avaliado. A análise separa os grupos pelo estado (etapa 4) |
+| SAT-R15 | Nos formulários, pedido indeferido ou cancelado também pode ser avaliado. A análise separa os grupos pelo estado (etapa 4) |
 
 **Por que a nota fica fora da ficha (SAT-R12).** Quem reabre em até 10 dias volta para o mesmo responsável (PRZ-R15). A pessoa precisa poder criticar sem receio.
 
-**Por que guardar o desfecho de todos (SAT-R02).** A equipe escolhe o desfecho, e alguns não geram convite. Como o desfecho fica em cada ciclo, dá para ver quantos ficaram de fora e se isso mudou com o tempo.
+**Todo pedido conta na estatística, avaliado ou não.** Nenhum desfecho sai do banco. No cancelamento, os registros dizem depois de quanto tempo a pessoa desistiu, em que situação o pedido estava, com quem e em que setor. É por aí que um gargalo aparece, mesmo sem nota. As notas de pedidos cancelados são lidas à parte das demais, para não misturar desistência com atendimento concluído.
+
+**Por que guardar o desfecho de todos (SAT-R02).** A equipe escolhe o desfecho, e o de Duplicado não gera convite. Como o desfecho fica em cada ciclo, dá para ver quantos ficaram de fora e se isso mudou com o tempo.
 
 ## 5. O que a pessoa vê
 
@@ -175,6 +179,7 @@ A §15.2 **não muda**. Quando o Hermes tiver mandato, ele consome operações l
 | Quanto tempo foi espera por quem pediu? | Pausa | Etapa 2 |
 | Quanto tempo foi espera por outra área, e por qual? | Eventos, com o acréscimo 3.3 | Etapa 2 |
 | A data prometida mudou? Houve cobrança? | Previsão e cobrança | Etapa 2 |
+| Depois de quanto tempo, e em que ponto, a pessoa cancelou? | Ciclo, eventos e movimento | Etapa 2 |
 | Como terminou cada vez? | Ciclo, com o acréscimo 3.2. Nos formulários, `sol_eventos` | Etapa 2. Formulários, já hoje |
 | Houve parecer? De quem, em que função? | Pedido de parecer e parecer | Etapa 2B |
 | Quem recebeu o convite para avaliar? | Notificação e mensagem enviada | Etapa 2 |
@@ -205,7 +210,7 @@ Dados fictícios. Todos os avisos foram enviados e todas as notas chegaram em ja
 | A | 2 | Janeiro | Atendido | 5 |
 | B | 1 | Janeiro | Atendido | Sem resposta |
 | C | 1 | Janeiro | Orientado | 4 |
-| D | 1 | Janeiro | Cancelado pelo solicitante | Não se aplica |
+| D | 1 | Janeiro | Duplicado | Não se aplica |
 
 | Medida | Resultado |
 | --- | --- |
@@ -225,7 +230,7 @@ Dados fictícios. Todos os avisos foram enviados e todas as notas chegaram em ja
 | SA-03 | Aguardar duas áreas diferentes no mesmo pedido. As duas aparecem no histórico, com início e fim | 2 |
 | SA-04 | Enviar a avaliação duas vezes e em duas abas. Fica um registro | 2 |
 | SA-05 | Avaliar com a aba antiga depois de reabrir. O servidor recusa e o texto fica na tela | 2 |
-| SA-06 | Avaliar pedido de outra pessoa, pedido registrado pela equipe sem conta, ciclo cancelado, duplicado ou fora do prazo. Recusado, inclusive em chamada direta | 2 |
+| SA-06 | Avaliar pedido de outra pessoa, pedido registrado pela equipe sem conta, ciclo duplicado ou fora do prazo. Recusado, inclusive em chamada direta | 2 |
 | SA-07 | Procurar a nota na ficha, na fila, nos avisos, na busca e na auditoria do pedido. Não aparece. O responsável que chama a operação da chefia é recusado | 2 |
 | SA-08 | Abrir a lista e a planilha como chefia do setor, como chefia de outro setor e como servidor comum. Só a primeira vê. Sem protocolo e sem dados de quem pediu. Assunto restrito fora. Comentário iniciado por `=`, `+`, `-` ou `@` sai como texto | 2 |
 | SA-09 | Trocar o texto da pergunta com uma aba aberta. A resposta guarda a versão que a pessoa leu | 2 |
@@ -233,6 +238,7 @@ Dados fictícios. Todos os avisos foram enviados e todas as notas chegaram em ja
 | SA-11 | Colação com diploma: um convite só, na conclusão do pedido. Processo sem pedido: nenhum | 4 |
 | SA-12 | Externo avalia com a própria conta, com as mesmas recusas | 5 e 6 |
 | SA-13 | Mudar o setor na ficha de um servidor. O setor anterior e as datas continuam consultáveis, e o acesso da pessoa segue correto | Frente D |
+| SA-14 | Cancelar um pedido em espera por outra área e avaliar na tela de confirmação. A nota fica gravada, e os registros dizem quanto tempo o pedido durou, em que situação estava e qual área se aguardava | 2 |
 
 ## 13. Como foi conferido
 

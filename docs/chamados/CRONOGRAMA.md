@@ -46,7 +46,7 @@ flowchart LR
 | **Frente D** | **Mudança de setor ou cargo na ficha deixa histórico** | É a própria frente. `SA-13` | Nada | Proposta |
 | 1A | Cargos, configuração e alcance em observação | **Nada. O PR #154 não muda** | Portal estável | Em revisão (PR #154) |
 | 1B | Filas, painel, transferência e recusa no servidor | Setor de origem e de destino na movimentação. `SA-01` | 1A e uma semana de observação | Não autorizada |
-| 2 | Outros assuntos, com prazo | Desfecho em cada ciclo, área aguardada no evento, avaliação, lista da chefia com planilha e página de leitura. `SA-02` a `SA-10` e `T-07` | 1B, uma semana de uso e Frente A em produção | Não autorizada |
+| 2 | Outros assuntos, com prazo | Desfecho em cada ciclo, área aguardada no evento, avaliação, lista da chefia com planilha e página de leitura. `SA-02` a `SA-10`, `SA-14` e `T-07` | 1B, uma semana de uso e Frente A em produção | Não autorizada |
 | 2B | Pareceres | Nada | 2 | Não autorizada |
 | 3 | Documentos pelo portal | Nada | 2 | Não autorizada |
 | 4 | Prazo nos formulários | A mesma avaliação nos formulários, com convite único para colação e diploma. `SA-11` | 2 | Não autorizada |
