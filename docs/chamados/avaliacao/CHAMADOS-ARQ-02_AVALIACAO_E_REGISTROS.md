@@ -22,7 +22,7 @@ Duas coisas, com o mesmo cuidado.
 | D-60 | A etapa 7 (rotina e relatórios) sai do cronograma. Os relatórios ficam para o Hermes, em mandato próprio | Decidida pelo responsável em 29/12/2026 |
 | D-61 | Os chamados são finalizados para guardar dados que possam ser pesquisados e sustentar um raciocínio, e não para implementar o Hermes | Decidida pelo responsável em 29/12/2026 |
 | D-62 | Os quatro acréscimos da seção 3 | Proposta |
-| D-63 | Quem vê as notas: a chefia por servidor, e cada um só o próprio resumo (seção 6) | Proposta. O responsável ainda vai escolher entre três opções |
+| D-63 | Quem vê as notas: a chefia por servidor, e cada um só o próprio resumo (seção 6) | Decidida pelo responsável em 29/12/2026, às 16h21 de Brasília |
 | D-64 | Lista simples das avaliações para a chefia, com planilha, na etapa 2 (seção 7) | Proposta |
 | D-65 | Corrigir a perda do setor antigo na ficha do servidor, em PR próprio (seção 8) | Proposta |
 | D-66 | A etapa 4 passa a fazer parte da entrega definitiva, porque é ela que leva a avaliação aos formulários | Proposta |
@@ -117,23 +117,20 @@ Em inglês:
 
 A tela do solicitante mostra "Serviço de Graduação", e nunca o nome de quem atende (§14.3). Por isso a nota é do **atendimento**, que pode ter passado por mais de uma pessoa. Para um assunto ou um setor, a leitura é direta. Para um servidor, ela depende de volume e do julgamento da chefia.
 
-**Proposta (D-63).**
+**Decidido (D-63).**
 
 | Quem | Vê |
 | --- | --- |
 | Chefia em exercício e mestre | As avaliações do próprio setor, com filtro por período, assunto, desfecho e responsável na conclusão |
-| Servidor | Só o próprio resumo: quantas respostas e quantas de cada nota, a partir de 5 respostas. Sem comentário e sem pedido |
+| Servidor | Só o próprio resumo: quantas respostas e quantas de cada nota. Sem comentário e sem pedido |
 | Quem pediu | A própria resposta |
 | Qualquer outra pessoa | Nada, nem a quantidade |
 
-Não há ranking nem comparação lado a lado entre servidores, em nenhuma opção.
+Não há ranking nem comparação lado a lado entre servidores.
 
-**Se o responsável escolher outra opção.**
+**Proteção proposta para o resumo do servidor.** Ele só aparece a partir de 5 respostas. Com uma ou duas, seria fácil adivinhar quem avaliou.
 
-| Opção | O que muda |
-| --- | --- |
-| Só a chefia | Sai a linha do servidor |
-| Ninguém por servidor | Sai também o filtro por responsável na conclusão. A §14.6 fica como está nesse ponto |
+**A equipe sabe antes.** Antes de a etapa 2 ser ligada, cada servidor é informado do que é avaliado, de quem vê e do que ele próprio vê.
 
 ## 7. A lista da chefia
 
@@ -143,7 +140,7 @@ A saída da etapa 7 deixa a chefia sem relatório até o Hermes chegar. Para ess
 - **Fora da lista e da planilha:** protocolo, nome, número USP e e-mail de quem pediu.
 - **Planilha:** o mesmo conteúdo filtrado, para baixar. Comentário que comece com sinal de fórmula sai como texto.
 - **Registro:** abrir a lista e baixar a planilha ficam na auditoria, sem o conteúdo.
-- **Operações:** `ATE.AVALIACAO.ENVIAR`, para quem pediu; `ATE.AVALIACAO.LISTAR` e `ATE.AVALIACAO.EXPORTAR`, para a chefia em exercício e o mestre; `ATE.AVALIACAO.RESUMIR`, para o próprio servidor, se a D-63 for aceita.
+- **Operações:** `ATE.AVALIACAO.ENVIAR`, para quem pediu; `ATE.AVALIACAO.LISTAR` e `ATE.AVALIACAO.EXPORTAR`, para a chefia em exercício e o mestre; `ATE.AVALIACAO.RESUMIR`, para o próprio servidor.
 
 ## 8. Uma perda que já acontece hoje
 
@@ -160,7 +157,7 @@ Salvar a ficha de um servidor com outro setor ou cargo troca o valor no mesmo v�
 | §13.2, Evento | A entrada em `AGUARDANDO_AREA` guarda a área informada |
 | §13.2, módulo `ate` | Mais o registro Avaliação |
 | §13.4 | Mais as operações da seção 7 |
-| §14.6 e tela `CHE-11.1` | Não há relatório próprio. Ficam o painel, para distribuir, e a lista da seção 7. Continua sem ranking e sem comparação entre servidores. O número por pessoa segue a D-63 |
+| §14.6 e tela `CHE-11.1` | Não há relatório próprio. Ficam o painel, para distribuir, e a lista da seção 7. Continua sem ranking e sem comparação entre servidores. O número por servidor existe só para as notas, como na D-63 |
 | §18, etapa 7 | Retirada (D-60). O lembrete de outra área (`SRV-7.2`) e o do parecer (PAR-R10) não eram dela e continuam nas etapas 2 e 2B. O teste `T-07` passa para a etapa 2 |
 | D-09 e PRZ-R17, encerramento por falta de resposta | Continua desligado, agora sem etapa marcada. Só volta com pedido expresso. O desfecho "Sem resposta" fica reservado |
 

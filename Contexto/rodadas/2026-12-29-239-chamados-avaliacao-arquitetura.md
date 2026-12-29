@@ -11,6 +11,7 @@ O responsável pediu, às 16h16 de Brasília, para fechar a arquitetura da avali
 1. Avaliação de 1 a 5 estrelas, com comentário opcional e sem questionário. Guardar só o fato.
 2. A etapa 7, de rotina e relatórios, sai do cronograma.
 3. Os chamados são finalizados para guardar dados pesquisáveis, e não para implementar o Hermes.
+4. A chefia vê as notas por servidor, e cada servidor vê só o próprio resumo, sem comentários (D-63). Muda a §14.6 da REV-02, que continua sem ranking.
 
 ## O que entrou
 
@@ -22,8 +23,7 @@ O pacote REV-02 continua como foi ratificado.
 
 ## O que falta
 
-- O responsável escolher quem vê as notas por servidor (D-63). É preciso antes da etapa 2.
-- Revisão independente do GPT e aceite do responsável. As decisões D-62 a D-66 são propostas até lá.
+- Revisão independente do GPT e aceite do responsável. As decisões D-62, D-64, D-65 e D-66 são propostas até lá.
 - Depois da integração do PR #154 e da rodada 238, levar as decisões a `Contexto/DECISOES.md`, `ATUAL.md` e `PENDENCIAS.md`. Eles não foram tocados aqui para não conflitar com aqueles trabalhos.
 - Mandato próprio da Frente D, se for aceita.
 
