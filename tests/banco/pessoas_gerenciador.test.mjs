@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {cenario,P,I,S,UNIDADE,uuid,um,sql,AGORA,ENV_TESTE} from './apoio/cenario.mjs';
+import {cenario,relogio,P,I,S,UNIDADE,uuid,um,sql,AGORA,ENV_TESTE} from './apoio/cenario.mjs';
 let n=710000;const novo=()=>uuid(++n);
 const ficha=(extra={})=>({id:novo(),versao:0,nome:'Estudante Fictícia',numero_usp:String(n),email_usp:`fixture-${n}@usp.br`,email_alternativo:'',drive_pasta_id:'',pasta_nova_id:novo(),vinculos:[{id:novo(),tipo_codigo:'ALUNO',ingresso_ano:2024,ingresso_semestre:1}],...extra});
 async function criar(t){const c=await cenario({env:{...ENV_TESTE,MODULOS_HABILITADOS:ENV_TESTE.MODULOS_HABILITADOS+',trt'}});t.after(()=>c.fechar());
@@ -79,4 +79,88 @@ test('Pessoas: não concede por e-mail, remoção do último vínculo encerra so
  await c.db.prepare("INSERT INTO ace_atribuicoes(id,pessoa_id,modulo_codigo,perfil_codigo,inicio_em,concedida_em,concedida_por_pessoa_id) VALUES (?1,?2,'pes','ADMINISTRADOR',?3,?3,?2)").bind(novo(),P.GESTOR,AGORA).run();
  const remove=ficha({id:P.EQUIPE,versao:1,email_usp:'nova-pessoa@usp.br',vinculos:[]});passou(await c.chamar('PES.FICHA.SALVAR',remove,c.quem.gestor));assert.equal((await um(c.db,'SELECT count(*) n FROM ace_atribuicoes WHERE pessoa_id=?1 AND revogada_em IS NULL',P.EQUIPE)).n,0);assert.equal((await um(c.db,"SELECT count(*) n FROM ace_sessoes WHERE identidade_id=?1 AND portal='EQUIPE' AND encerrada_em IS NULL",I.EQUIPE)).n,0);
  const alunos=await um(c.db,'SELECT encerrada_em FROM ace_sessoes WHERE id=?1',S.ALUNO);assert.equal(alunos.encerrada_em,null);const historico=passou(await c.chamar('PES.FICHA.ABRIR',{id:P.EQUIPE},c.quem.gestor));assert.deepEqual(historico.vinculos,[]);passou(await c.chamar('PES.FICHA.SALVAR',{...remove,versao:historico.versao,nome:'Cadastro histórico editado'},c.quem.gestor));
+});
+
+// PES-R10 (D-65): onde a pessoa trabalhou não se perde na troca. A sessão de
+// teste vale até 2030, porque os casos andam meses no relógio.
+const SETOR_B=uuid(720001),SETOR_C=uuid(720002);
+async function comSetores(t){const c=await criar(t);await c.db.prepare("UPDATE ace_sessoes SET expira_em='2030-01-01T00:00:00.000Z'").run();
+ for(const [id,sigla] of [[SETOR_B,'SFB'],[SETOR_C,'SFC']])await c.db.prepare("INSERT INTO ins_unidades(id,sigla,nome,ambito,tipo_codigo,criada_em,atualizada_em) VALUES (?1,?2,?2,'IPUSP','DEPARTAMENTO',?3,?3)").bind(id,sigla,AGORA).run();
+ c.salvar=async(f,extra={})=>passou(await c.chamar('PES.FICHA.SALVAR',{id:f.id,versao:f.versao,nome:f.nome,numero_usp:f.numero_usp,email_usp:f.email_usp,email_alternativo:f.email_alternativo,drive_pasta_id:f.drive_pasta_id,pasta_nova_id:novo(),vinculos:f.vinculos,...extra}));
+ c.trocar=(f,muda)=>c.salvar(f,{vinculos:f.vinculos.map(v=>v.tipo_codigo==='ALUNO'?v:{...v,...muda})});
+ c.periodos=id=>sql(c.db,"SELECT id,unidade_id,cargo,inicio,encerrado_em,motivo_encerramento FROM pes_vinculos WHERE pessoa_id=?1 AND tipo_codigo='SERVIDOR' ORDER BY registrado_em,rowid",id);
+ c.servidor=async(extra={})=>passou(await c.chamar('PES.FICHA.SALVAR',ficha({vinculos:[{id:novo(),tipo_codigo:'SERVIDOR',unidade_id:UNIDADE,cargo:'Secretaria',...extra}]})));
+ return c;}
+
+test('Histórico: mudar o setor ou o cargo encerra o período e abre outro, com as datas de São Paulo',async t=>{
+ const c=await comSetores(t),f=await c.servidor(),primeiro=f.vinculos[0].id;
+ // 02h30 UTC de 10/04 ainda é 09/04 em São Paulo.
+ await relogio(c.db,'2027-04-10T02:30:00.000Z');const g=await c.trocar(f,{unidade_id:SETOR_B});
+ assert.equal(g.vinculos.length,1);assert.equal(g.vinculos[0].unidade_id,SETOR_B);assert.notEqual(g.vinculos[0].id,primeiro);
+ await relogio(c.db,'2027-08-02T15:00:00.000Z');const h=await c.trocar(g,{cargo:'Chefia técnica'});
+ const p=await c.periodos(f.id);
+ assert.deepEqual(p.map(x=>[x.unidade_id,x.cargo,x.inicio,x.encerrado_em]),[[UNIDADE,'Secretaria',null,'2027-04-09'],[SETOR_B,'Secretaria','2027-04-09','2027-08-02'],[SETOR_B,'Chefia técnica','2027-08-02',null]]);
+ assert.equal(p[0].id,primeiro);assert.ok(p.slice(0,2).every(x=>x.motivo_encerramento==='Mudança de setor ou cargo na ficha.'));assert.equal(h.vinculos[0].id,p[2].id);
+ // Tirar o setor também é mudança: o anterior fica e o atual passa a vazio.
+ await relogio(c.db,'2027-09-01T15:00:00.000Z');const s=await c.trocar(h,{unidade_id:null});assert.equal(s.vinculos[0].unidade_id,null);assert.equal((await c.periodos(f.id)).length,4);
+ assert.deepEqual(await sql(c.db,'PRAGMA foreign_key_check'),[]);
+});
+
+test('Histórico: salvar sem mudança, completar campo vazio ou corrigir no mesmo dia não cria período',async t=>{
+ const c=await comSetores(t);
+ const vazio=await c.servidor({unidade_id:null,cargo:null});await relogio(c.db,'2027-05-10T15:00:00.000Z');
+ const cheio=await c.trocar(vazio,{unidade_id:UNIDADE,cargo:'Secretaria'});
+ assert.deepEqual((await c.periodos(vazio.id)).map(x=>[x.unidade_id,x.cargo,x.inicio,x.encerrado_em]),[[UNIDADE,'Secretaria',null,null]],'completar não afirma uma data de início');
+ const igual=await c.salvar(cheio,{nome:'Nome corrigido'});assert.equal(igual.vinculos[0].id,vazio.vinculos[0].id);assert.equal((await c.periodos(vazio.id)).length,1);
+ // Setor escolhido por engano e corrigido no mesmo dia: vale só o certo.
+ await relogio(c.db,'2027-06-01T13:00:00.000Z');const engano=await c.trocar(igual,{unidade_id:SETOR_C});
+ await relogio(c.db,'2027-06-01T13:05:00.000Z');await c.trocar(engano,{unidade_id:SETOR_B});
+ assert.deepEqual((await c.periodos(vazio.id)).map(x=>[x.unidade_id,x.inicio,x.encerrado_em]),[[UNIDADE,null,'2027-06-01'],[SETOR_B,'2027-06-01',null]]);
+ // A correção sem período novo continua explicada na trilha.
+ const trilha=await sql(c.db,"SELECT valor_anterior,valor_novo FROM aud_alteracoes WHERE tabela='pes_vinculos' AND campo='unidade_id' AND operacao_registro='ALTERACAO' ORDER BY id");
+ assert.deepEqual(trilha,[{valor_anterior:null,valor_novo:UNIDADE},{valor_anterior:SETOR_C,valor_novo:SETOR_B}]);
+ assert.ok(!JSON.stringify(await sql(c.db,'SELECT * FROM aud_alteracoes')).includes('Secretaria'),'cargo é texto livre e não entra na trilha');
+});
+
+test('Histórico: docente e servidor têm períodos próprios, e o vínculo de aluno não muda',async t=>{
+ const c=await comSetores(t);
+ const f=passou(await c.chamar('PES.FICHA.SALVAR',ficha({vinculos:[{id:novo(),tipo_codigo:'ALUNO',ingresso_ano:2024,ingresso_semestre:1},{id:novo(),tipo_codigo:'SERVIDOR',unidade_id:UNIDADE,cargo:'Secretaria'},{id:novo(),tipo_codigo:'DOCENTE',unidade_id:UNIDADE,cargo:'Professor'}]})));
+ const id=(x,tipo)=>x.vinculos.find(v=>v.tipo_codigo===tipo).id;
+ await relogio(c.db,'2027-04-10T15:00:00.000Z');
+ const g=await c.salvar(f,{vinculos:f.vinculos.map(v=>v.tipo_codigo==='SERVIDOR'?{...v,unidade_id:SETOR_B}:v)});
+ assert.notEqual(id(g,'SERVIDOR'),id(f,'SERVIDOR'));assert.equal(id(g,'DOCENTE'),id(f,'DOCENTE'));assert.equal(id(g,'ALUNO'),id(f,'ALUNO'));
+ assert.equal(g.vinculos.find(v=>v.tipo_codigo==='ALUNO').ingresso_ano,2024);
+ // Sair e voltar: o vínculo que volta não herda a data da mudança antiga.
+ await relogio(c.db,'2027-05-10T15:00:00.000Z');const fora=await c.salvar(g,{vinculos:g.vinculos.filter(v=>v.tipo_codigo!=='SERVIDOR')});
+ await relogio(c.db,'2027-07-10T15:00:00.000Z');await c.salvar(fora,{vinculos:[...fora.vinculos,{id:novo(),tipo_codigo:'SERVIDOR',unidade_id:SETOR_B,cargo:'Secretaria'}]});
+ assert.deepEqual((await c.periodos(f.id)).map(x=>[x.unidade_id,x.inicio,x.encerrado_em]),[[UNIDADE,null,'2027-04-10'],[SETOR_B,'2027-04-10','2027-05-10'],[SETOR_B,null,null]]);
+});
+
+test('Histórico: o alcance por setor segue só o setor atual, e o acesso da pessoa não cai na troca',async t=>{
+ const c=await comSetores(t),f=await c.servidor();
+ await c.db.prepare("INSERT INTO ace_atribuicoes(id,pessoa_id,modulo_codigo,perfil_codigo,escopo_unidade_id,inicio_em,concedida_em,concedida_por_pessoa_id) VALUES (?1,?2,'pes','LEITOR',?3,?4,?4,?5)").bind(novo(),P.LEITOR,UNIDADE,AGORA,P.GESTOR).run();
+ const ve=async()=>passou(await c.chamar('PES.PESSOAS.LISTAR',{indice:true},c.quem.leitor)).pessoas.some(p=>p.id===f.id);
+ assert.equal(await ve(),true);
+ passou(await c.chamar('ACE.PERFIL.SALVAR',{id:f.id,modulo:'gh',perfil:'OPERADOR',escopo_unidade_id:null,versao:0,atribuicao_nova_id:novo()}));
+ await relogio(c.db,'2027-03-02T15:00:00.000Z');
+ const g=await c.trocar(f,{unidade_id:SETOR_B});
+ assert.equal(await ve(),false,'quem só alcança o setor antigo deixa de ver a pessoa');assert.equal((await c.periodos(f.id)).length,2);
+ assert.equal((await um(c.db,'SELECT count(*) n FROM ace_atribuicoes WHERE pessoa_id=?1 AND revogada_em IS NULL',f.id)).n,1);
+ assert.equal(passou(await c.chamar('PES.PESSOAS.LISTAR',{indice:true})).pessoas.filter(p=>p.id===f.id).length,1);
+ // Volta ao setor antigo: terceiro período, sem reabrir o primeiro.
+ await relogio(c.db,'2027-03-02T19:00:00.000Z');await c.db.prepare("UPDATE pes_vinculos SET registrado_em='2027-03-01T15:00:00.000Z' WHERE id=?1").bind(g.vinculos[0].id).run();
+ await c.trocar(g,{unidade_id:UNIDADE});assert.equal(await ve(),true);assert.equal((await c.periodos(f.id)).length,3);
+});
+
+test('Histórico: mestre troca o próprio setor sem perder o acesso; repetição e falha não duplicam período',async t=>{
+ const c=await comSetores(t);await c.db.prepare("INSERT INTO pes_emails(endereco,pessoa_id,tipo,principal,origem,registrado_em) VALUES ('mestre-ficticio@usp.br',?1,'INSTITUCIONAL',1,'EQUIPE',?2)").bind(P.GESTOR,AGORA).run();
+ await c.db.prepare("UPDATE ace_identidades SET email_login='mestre-ficticio@usp.br' WHERE id=?1").bind(I.GESTOR).run();
+ await relogio(c.db,'2027-03-02T15:00:00.000Z');
+ const f=passou(await c.chamar('PES.FICHA.ABRIR',{id:P.GESTOR})),d={id:f.id,versao:f.versao,nome:f.nome,numero_usp:'4000001',email_usp:'mestre-ficticio@usp.br',email_alternativo:'',drive_pasta_id:'',pasta_nova_id:novo(),vinculos:f.vinculos.map(v=>({...v,unidade_id:SETOR_B}))};
+ await c.db.prepare("CREATE TRIGGER fixture_falha_periodo BEFORE INSERT ON pes_vinculos BEGIN SELECT RAISE(ABORT,'falha ficticia'); END").run();
+ assert.equal((await c.chamar('PES.FICHA.SALVAR',d)).resposta,'FALHA');assert.deepEqual((await c.periodos(P.GESTOR)).map(x=>[x.unidade_id,x.encerrado_em]),[[UNIDADE,null]]);
+ await c.db.prepare('DROP TRIGGER fixture_falha_periodo').run();
+ const exec=novo();passou(await c.chamar('PES.FICHA.SALVAR',d,c.quem.gestor,exec));assert.equal((await c.chamar('PES.FICHA.SALVAR',d,c.quem.gestor,exec)).resposta,'REPETICAO');
+ assert.equal((await c.periodos(P.GESTOR)).length,2);assert.equal((await um(c.db,'SELECT count(*) n FROM ace_mestres WHERE pessoa_id=?1',P.GESTOR)).n,1);
+ assert.equal((await um(c.db,'SELECT encerrada_em FROM ace_sessoes WHERE id=?1',S.GESTOR)).encerrada_em,null);passou(await c.chamar('PES.FICHA.ABRIR',{id:P.GESTOR}));
 });
