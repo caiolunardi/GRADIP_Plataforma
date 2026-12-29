@@ -267,4 +267,6 @@ Os mesmos casos de banco (`ate_confirmacao`) rodaram numa cópia do código revi
 
 **Repetido porque o contrato, a gravação de afastamento e a tela mudaram:** todas as suítes `ate_*`, `alcance_*`, `arquitetura`, as três que listam o catálogo do banco e a suíte de tela completa. Os casos antigos que criavam a substituição junto passaram a enviar os três campos novos, sem mudar o que conferem. Um texto de tela mudou: a prévia diz sempre as datas, em vez de "no mesmo período".
 
+**Um teste da rodada 234 dependia de sorte.** "De duas trocas simultâneas, só uma vence" (`ate_troca`) às vezes punha na disputa quem já estava na substituição. Se esse pedido chegasse primeiro ao banco, a recusa era `SUBSTITUTA_NAO_MUDOU`, e o teste só esperava `VERSAO_SUPERADA`. Falhou assim uma vez na CI. As duas ordens foram repetidas no `d0381ef` e no corrigido, com o mesmo resultado: uma troca entra e a outra é recusada. Agora a disputa é sempre entre duas pessoas que ainda não estão na substituição, e o resto do teste não mudou.
+
 **Herdado do `d0381ef`, porque não mudou:** painel de observação, migration 0081, regra de exercício do cargo, cálculo do alcance, guarda comum, expansão e volta do banco, e P-02 com conta de chefia. A CI e a validação em contêiner repetem todos eles no SHA final.

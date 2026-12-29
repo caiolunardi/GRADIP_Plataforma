@@ -75,6 +75,8 @@ Por caso, com o comportamento anterior e os controles separados, na [matriz de a
 
 A CI e a validação em contêiner do SHA final ficam na descrição do PR, para não gerar outro commit.
 
+O primeiro envio, `cd2defe`, teve uma falha em 625 casos de banco na CI: um teste de concorrência da rodada 234 que dependia da ordem de chegada. O comportamento estava certo nas duas ordens, também no `d0381ef`. O teste foi corrigido sem afrouxar o que confere, e o código do produto não mudou entre os dois envios. A explicação está na matriz.
+
 **Herdado do `d0381ef`, porque não mudou:** painel de observação, migration 0081, regra de exercício do cargo, cálculo do alcance, guarda comum, expansão e volta do banco, e P-02 com conta de chefia.
 
 ## Fora do escopo, registrado

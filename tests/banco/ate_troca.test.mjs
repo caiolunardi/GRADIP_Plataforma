@@ -210,12 +210,14 @@ test('COR-1A02-01: o afastamento de quem chefia dois setores também segura a su
 
 // ---- Concorrência, falha e repetição ----
 test('COR-1A02-01 em paralelo: de duas trocas simultâneas, só uma vence',async t=>{
- const c=await montar(t);let atual=c.sub;
+ // As duas são sempre por quem ainda não está na substituição: assim o motivo de
+ // quem perde é a versão, qualquer que seja a primeira a chegar ao banco.
+ const c=await montar(t);let atual=c.sub,quem=null;
  for(let i=0;i<4;i++){
-  const [p,q]=i%2?['SERVIDORA','SERVIDOR']:['SERVIDOR','MESTRE'],pares=[await dadosDaTroca(c,p,{sub:atual}),await dadosDaTroca(c,q,{sub:atual})];
+  const livres=['SERVIDOR','SERVIDORA','MESTRE'].filter(p=>p!==quem),dupla=i%2?[livres[1],livres[0]]:livres.slice(0,2),pares=[];for(const p of dupla)pares.push(await dadosDaTroca(c,p,{sub:atual}));
   const r=await Promise.all(pares.map((d,k)=>c.op('ATE.CHEFIA.SUBSTITUIR',k?'TITULAR':'MESTRE',d)));
   assert.deepEqual(r.map(x=>x.resposta).sort(),['CONFLITO','SUCESSO']);assert.equal(r.find(x=>x.resposta==='CONFLITO').motivo,'VERSAO_SUPERADA');
-  atual=pares[r.findIndex(x=>x.resposta==='SUCESSO')].nova_id;assert.equal((await c.afastamento(c.fora)).substituicao_id,atual);await semSobreposicao(c);
+  const venceu=r.findIndex(x=>x.resposta==='SUCESSO');atual=pares[venceu].nova_id;quem=dupla[venceu];assert.equal((await c.afastamento(c.fora)).substituicao_id,atual);await semSobreposicao(c);
  }
  assert.equal((await um(c.db,"SELECT count(*) AS n FROM ate_chefias WHERE papel='SUBSTITUTA'")).n,5);assert.equal((await c.afastamento(c.fora)).versao,5);
 });
