@@ -63,8 +63,9 @@ Convenções de nomes, tipos, datas e chaves: [MODELO_LOGICO.md](MODELO_LOGICO.m
 | [80_gh_edicao_no_semestre.sql](ddl/proposta/80_gh_edicao_no_semestre.sql) | 0080_gh_edicao_no_semestre.sql | 0 | 0 | 0 |
 | [81_ate.sql](ddl/proposta/81_ate.sql) | 0081_ate_cargos_e_configuracao.sql | 14 | 1 | 5 |
 | [82_ate_responsabilidade.sql](ddl/proposta/82_ate_responsabilidade.sql) | 0082_ate_responsabilidade.sql | 8 | 2 | 10 |
+| [83_cha.sql](ddl/proposta/83_cha.sql) | 0083_cha_chamados.sql | 36 | 2 | 47 |
 
-Total: 157 tabelas, 306 índices criados explicitamente, 5 visões e 87 gatilhos.
+Total: 193 tabelas, 337 índices criados explicitamente, 7 visões e 134 gatilhos.
 
 ## Dependências entre módulos
 
@@ -77,15 +78,22 @@ Chaves estrangeiras de uma tabela de um módulo para uma tabela de outro módulo
 | ace (NUCLEO) | sis (TRANSVERSAL) | ace_operacoes (modulo_codigo) → sis_modulos; ace_perfis (modulo_codigo) → sis_modulos |
 | ate (DOMINIO) | ace (NUCLEO) | ate_observacoes (operacao_codigo) → ace_operacoes |
 | ate (DOMINIO) | aud (TRANSVERSAL) | ate_movimentos (evento_seq) → aud_eventos |
-| ate (DOMINIO) | ins (NUCLEO) | ate_afastamentos (unidade_id) → ins_unidades; ate_alcances_em_curso (unidade_id) → ins_unidades; ate_chefias (unidade_id) → ins_unidades; ate_destinos (unidade_id) → ins_unidades; ate_historico (unidade_id) → ins_unidades; ate_itens (unidade_id) → ins_unidades; ate_lotes (unidade_id) → ins_unidades; ate_movimentos (unidade_destino_id) → ins_unidades; ate_movimentos (unidade_origem_id) → ins_unidades; ate_parametros (unidade_id) → ins_unidades; ate_prazos (unidade_id) → ins_unidades; ate_servico_setores (unidade_id) → ins_unidades |
+| ate (DOMINIO) | ins (NUCLEO) | ate_afastamentos (unidade_id) → ins_unidades; ate_alcances_em_curso (unidade_id) → ins_unidades; ate_avisos_setor (unidade_id) → ins_unidades; ate_chefias (unidade_id) → ins_unidades; ate_destinos (unidade_id) → ins_unidades; ate_historico (unidade_id) → ins_unidades; ate_itens (unidade_id) → ins_unidades; ate_lotes (unidade_id) → ins_unidades; ate_movimentos (unidade_destino_id) → ins_unidades; ate_movimentos (unidade_origem_id) → ins_unidades; ate_parametros (unidade_id) → ins_unidades; ate_prazos (unidade_id) → ins_unidades; ate_resumos (unidade_id) → ins_unidades; ate_servico_setores (unidade_id) → ins_unidades |
 | ate (DOMINIO) | int (TRANSVERSAL) | ate_avisos (mensagem_id) → int_mensagens |
-| ate (DOMINIO) | pes (NUCLEO) | ate_afastamentos (registrado_por_pessoa_id) → pes_pessoas; ate_afastamentos (encerrado_por_pessoa_id) → pes_pessoas; ate_afastamentos (cobertura_pessoa_id) → pes_pessoas; ate_afastamentos (pessoa_id) → pes_pessoas; ate_alcances_em_curso (pessoa_id) → pes_pessoas; ate_autorizacoes (concedida_por_pessoa_id) → pes_pessoas; ate_autorizacoes (encerrada_por_pessoa_id) → pes_pessoas; ate_autorizacoes (pessoa_id) → pes_pessoas; ate_avisos (pessoa_id) → pes_pessoas; ate_chefias (concedida_por_pessoa_id) → pes_pessoas; ate_chefias (encerrada_por_pessoa_id) → pes_pessoas; ate_chefias (pessoa_id) → pes_pessoas; ate_consultas (encerrada_por_pessoa_id) → pes_pessoas; ate_consultas (liberada_por_pessoa_id) → pes_pessoas; ate_consultas (pessoa_id) → pes_pessoas; ate_destinos (definido_por_pessoa_id) → pes_pessoas; ate_destinos (pessoa_id) → pes_pessoas; ate_historico (pessoa_id) → pes_pessoas; ate_historico (autor_pessoa_id) → pes_pessoas; ate_itens (responsavel_pessoa_id) → pes_pessoas; ate_lotes (autor_pessoa_id) → pes_pessoas; ate_movimentos (autor_pessoa_id) → pes_pessoas; ate_movimentos (para_pessoa_id) → pes_pessoas; ate_movimentos (de_pessoa_id) → pes_pessoas; ate_parametros (definido_por_pessoa_id) → pes_pessoas; ate_pareceristas (cadastrada_por_pessoa_id) → pes_pessoas; ate_pareceristas (encerrada_por_pessoa_id) → pes_pessoas; ate_pareceristas (pessoa_id) → pes_pessoas; ate_prazos (definido_por_pessoa_id) → pes_pessoas; ate_servico_setores (definido_por_pessoa_id) → pes_pessoas; ate_viradas (autor_pessoa_id) → pes_pessoas |
+| ate (DOMINIO) | pes (NUCLEO) | ate_afastamentos (registrado_por_pessoa_id) → pes_pessoas; ate_afastamentos (encerrado_por_pessoa_id) → pes_pessoas; ate_afastamentos (cobertura_pessoa_id) → pes_pessoas; ate_afastamentos (pessoa_id) → pes_pessoas; ate_alcances_em_curso (pessoa_id) → pes_pessoas; ate_autorizacoes (concedida_por_pessoa_id) → pes_pessoas; ate_autorizacoes (encerrada_por_pessoa_id) → pes_pessoas; ate_autorizacoes (pessoa_id) → pes_pessoas; ate_avisos (pessoa_id) → pes_pessoas; ate_avisos_setor (definido_por_pessoa_id) → pes_pessoas; ate_chefias (concedida_por_pessoa_id) → pes_pessoas; ate_chefias (encerrada_por_pessoa_id) → pes_pessoas; ate_chefias (pessoa_id) → pes_pessoas; ate_consultas (encerrada_por_pessoa_id) → pes_pessoas; ate_consultas (liberada_por_pessoa_id) → pes_pessoas; ate_consultas (pessoa_id) → pes_pessoas; ate_destinos (definido_por_pessoa_id) → pes_pessoas; ate_destinos (pessoa_id) → pes_pessoas; ate_historico (pessoa_id) → pes_pessoas; ate_historico (autor_pessoa_id) → pes_pessoas; ate_itens (responsavel_pessoa_id) → pes_pessoas; ate_lotes (autor_pessoa_id) → pes_pessoas; ate_movimentos (autor_pessoa_id) → pes_pessoas; ate_movimentos (para_pessoa_id) → pes_pessoas; ate_movimentos (de_pessoa_id) → pes_pessoas; ate_parametros (definido_por_pessoa_id) → pes_pessoas; ate_pareceristas (cadastrada_por_pessoa_id) → pes_pessoas; ate_pareceristas (encerrada_por_pessoa_id) → pes_pessoas; ate_pareceristas (pessoa_id) → pes_pessoas; ate_prazos (definido_por_pessoa_id) → pes_pessoas; ate_previsoes (autor_pessoa_id) → pes_pessoas; ate_servico_setores (definido_por_pessoa_id) → pes_pessoas; ate_viradas (autor_pessoa_id) → pes_pessoas |
 | aud (TRANSVERSAL) | ace (NUCLEO) | aud_eventos (sessao_id) → ace_sessoes; aud_eventos (ator_identidade_id) → ace_identidades; aud_eventos (operacao_codigo) → ace_operacoes; aud_navegacao (sessao_id) → ace_sessoes |
 | aud (TRANSVERSAL) | int (TRANSVERSAL) | aud_ancoras (tarefa_id) → int_tarefas |
 | aud (TRANSVERSAL) | pes (NUCLEO) | aud_eventos (ator_pessoa_id) → pes_pessoas |
 | aud (TRANSVERSAL) | sis (TRANSVERSAL) | aud_navegacao (modulo_codigo) → sis_modulos |
 | busp (DOMINIO) | pes (NUCLEO) | busp_configuracao (atualizada_por_pessoa_id) → pes_pessoas; busp_pedidos (confirmado_por_pessoa_id) → pes_pessoas; busp_pedidos (cancelado_por_pessoa_id) → pes_pessoas; busp_pedidos (aviso_retirada_por_pessoa_id) → pes_pessoas; busp_pedidos (emitido_por_pessoa_id) → pes_pessoas |
 | busp (DOMINIO) | sol (TRANSVERSAL) | busp_pedidos (solicitacao_id, tipo_codigo) → sol_solicitacoes |
+| cha (DOMINIO) | ace (NUCLEO) | cha_chamados (identidade_id) → ace_identidades |
+| cha (DOMINIO) | ate (DOMINIO) | cha_assunto_formularios (servico_codigo) → ate_servicos; cha_assuntos (codigo) → ate_servicos |
+| cha (DOMINIO) | aud (TRANSVERSAL) | cha_classificacoes (evento_seq) → aud_eventos; cha_eventos (evento_seq) → aud_eventos |
+| cha (DOMINIO) | doc (TRANSVERSAL) | cha_internos_documentos (documento_id) → doc_documentos; cha_mensagem_documentos (documento_id) → doc_documentos; cha_pastas (pasta_id) → doc_pastas |
+| cha (DOMINIO) | ins (NUCLEO) | cha_prontas (unidade_id) → ins_unidades |
+| cha (DOMINIO) | int (TRANSVERSAL) | cha_notificacoes (mensagem_id) → int_mensagens |
+| cha (DOMINIO) | pes (NUCLEO) | cha_assunto_pessoas (retirada_por_pessoa_id) → pes_pessoas; cha_assunto_pessoas (incluida_por_pessoa_id) → pes_pessoas; cha_assunto_pessoas (pessoa_id) → pes_pessoas; cha_chamados (registrado_por_pessoa_id) → pes_pessoas; cha_chamados (solicitante_pessoa_id) → pes_pessoas; cha_classificacoes (autor_pessoa_id) → pes_pessoas; cha_entradas (autor_pessoa_id) → pes_pessoas; cha_eventos (ator_pessoa_id) → pes_pessoas; cha_internos_documentos (anexado_por_pessoa_id) → pes_pessoas; cha_mensagens (autor_pessoa_id) → pes_pessoas; cha_notas_internas (autor_pessoa_id) → pes_pessoas |
 | col (DOMINIO) | ace (NUCLEO) | col_versoes (identidade_id) → ace_identidades |
 | col (DOMINIO) | doc (TRANSVERSAL) | col_documentos (documento_id) → doc_documentos; col_documentos (tipo_codigo) → doc_tipos; col_pedidos (pasta_id) → doc_pastas |
 | col (DOMINIO) | ins (NUCLEO) | col_configuracao (periodo_letivo_id) → ins_periodos_letivos; col_pedidos (colacao_periodo_id) → ins_periodos_letivos; col_versao_habilitacoes (habilitacao_id) → ins_habilitacoes |
@@ -310,7 +318,7 @@ Futura migration: `0002_ins_estrutura_institucional.sql`. Linhas de referência 
 | Atualização | Operação INS.UNIDADE.SALVAR, auditada. Mudança de sigla é alteração da mesma linha (o id não muda). |
 | Exclusão | Nunca; encerramento por encerrada_em. |
 | Migration | 0002_ins_estrutura_institucional.sql (proposta) |
-| Referenciada por | ace_admissoes (unidade_id), ace_atribuicoes (escopo_unidade_id), ace_atribuicoes (unidade_id), ace_identidades (unidade_id), ace_portal_acessos (unidade_id), ate_afastamentos (unidade_id), ate_alcances_em_curso (unidade_id), ate_chefias (unidade_id), ate_destinos (unidade_id), ate_historico (unidade_id), ate_itens (unidade_id), ate_lotes (unidade_id), ate_movimentos (unidade_destino_id), ate_movimentos (unidade_origem_id), ate_parametros (unidade_id), ate_prazos (unidade_id), ate_servico_setores (unidade_id), ec_ajustes_disciplina (departamento_id), ec_disciplinas (departamento_id), ec_disciplinas (unidade_id), ec_disciplinas (unidade_atendida_id), gh_avais (departamento_id), gh_entregas (departamento_id), gh_grupos (departamento_id), gh_ministrantes (departamento_id), gh_turmas (departamento_id), ins_contatos_setor (unidade_id), ins_cursos (unidade_id), ins_unidades (unidade_superior_id), pes_vinculos (unidade_id) |
+| Referenciada por | ace_admissoes (unidade_id), ace_atribuicoes (escopo_unidade_id), ace_atribuicoes (unidade_id), ace_identidades (unidade_id), ace_portal_acessos (unidade_id), ate_afastamentos (unidade_id), ate_alcances_em_curso (unidade_id), ate_avisos_setor (unidade_id), ate_chefias (unidade_id), ate_destinos (unidade_id), ate_historico (unidade_id), ate_itens (unidade_id), ate_lotes (unidade_id), ate_movimentos (unidade_destino_id), ate_movimentos (unidade_origem_id), ate_parametros (unidade_id), ate_prazos (unidade_id), ate_resumos (unidade_id), ate_servico_setores (unidade_id), cha_prontas (unidade_id), ec_ajustes_disciplina (departamento_id), ec_disciplinas (departamento_id), ec_disciplinas (unidade_id), ec_disciplinas (unidade_atendida_id), gh_avais (departamento_id), gh_entregas (departamento_id), gh_grupos (departamento_id), gh_ministrantes (departamento_id), gh_turmas (departamento_id), ins_contatos_setor (unidade_id), ins_cursos (unidade_id), ins_unidades (unidade_superior_id), pes_vinculos (unidade_id) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -660,7 +668,7 @@ Regras citadas: —. Decisões pendentes e lacunas citadas: DP-04.
 | Atualização | Só o módulo pes grava (regra PES-R08, um escritor por recurso), pelas operações PES.PESSOA.SALVAR e PES.PESSOA.INCORPORAR, e a decisão de identificação de solicitações (SOL.IDENTIFICACAO.DECIDIR) pode criar pessoa chamando o serviço de pes. |
 | Exclusão | Não. Duplicidade resolvida por incorporação (incorporada_por_id), regra PES-R04. |
 | Migration | 0003_pes_cadastro_unico.sql (proposta) |
-| Referenciada por | ace_admissoes (revogada_por_pessoa_id), ace_admissoes (admitida_por_pessoa_id), ace_admissoes (pessoa_id), ace_atribuicoes (revogada_por_pessoa_id), ace_atribuicoes (concedida_por_pessoa_id), ace_atribuicoes (pessoa_id), ace_identidades (pessoa_id), ace_mestres (pessoa_id), ace_portal_acessos (atualizada_por_pessoa_id), ace_portal_acessos (pessoa_id), ate_afastamentos (registrado_por_pessoa_id), ate_afastamentos (encerrado_por_pessoa_id), ate_afastamentos (cobertura_pessoa_id), ate_afastamentos (pessoa_id), ate_alcances_em_curso (pessoa_id), ate_autorizacoes (concedida_por_pessoa_id), ate_autorizacoes (encerrada_por_pessoa_id), ate_autorizacoes (pessoa_id), ate_avisos (pessoa_id), ate_chefias (concedida_por_pessoa_id), ate_chefias (encerrada_por_pessoa_id), ate_chefias (pessoa_id), ate_consultas (encerrada_por_pessoa_id), ate_consultas (liberada_por_pessoa_id), ate_consultas (pessoa_id), ate_destinos (definido_por_pessoa_id), ate_destinos (pessoa_id), ate_historico (pessoa_id), ate_historico (autor_pessoa_id), ate_itens (responsavel_pessoa_id), ate_lotes (autor_pessoa_id), ate_movimentos (autor_pessoa_id), ate_movimentos (para_pessoa_id), ate_movimentos (de_pessoa_id), ate_parametros (definido_por_pessoa_id), ate_pareceristas (cadastrada_por_pessoa_id), ate_pareceristas (encerrada_por_pessoa_id), ate_pareceristas (pessoa_id), ate_prazos (definido_por_pessoa_id), ate_servico_setores (definido_por_pessoa_id), ate_viradas (autor_pessoa_id), aud_eventos (ator_pessoa_id), busp_configuracao (atualizada_por_pessoa_id), busp_pedidos (confirmado_por_pessoa_id), busp_pedidos (cancelado_por_pessoa_id), busp_pedidos (aviso_retirada_por_pessoa_id), busp_pedidos (emitido_por_pessoa_id), dip_analises_historico (confirmado_por_pessoa_id), dip_analises_historico (pessoa_id), dip_notas (autor_pessoa_id), dip_processo_documentos (vinculado_por_pessoa_id), dip_processo_etapas (atualizada_por_pessoa_id), dip_processos (criado_por_pessoa_id), dip_processos (pessoa_id), dip_signatarios (registrado_por_pessoa_id), doc_documentos (conferido_por_pessoa_id), doc_documentos (pessoa_id), doc_pastas (pessoa_id), doc_pastas_importadas (pessoa_id), ec_ajustes_disciplina (alterado_por_pessoa_id), ec_ajustes_oferta (alterado_por_pessoa_id), ec_disciplinas (atualizada_por_pessoa_id), ec_disciplinas (criada_por_pessoa_id), ec_historico (pessoa_id), ec_importacoes (realizada_por_pessoa_id), exc_itens (decidida_por_pessoa_id), gh_avais (registrado_por_pessoa_id), gh_ciclos (criado_por_pessoa_id), gh_ciclos (liberado_por_pessoa_id), gh_entregas (enviada_por_pessoa_id), gh_envios (aplicado_por_pessoa_id), gh_escopos_edicao (definido_por_pessoa_id), gh_linha_docentes (pessoa_id), gh_linhas (atualizada_por_pessoa_id), gh_ministrantes (retirado_por_pessoa_id), gh_ministrantes (declarado_por_pessoa_id), gh_ministrantes (pessoa_id), gh_publicacoes (retirada_por_pessoa_id), gh_publicacoes (publicada_por_pessoa_id), gh_turmas (fechada_por_pessoa_id), gh_turmas (alterada_por_pessoa_id), gh_turmas (turma_aberta_por_pessoa_id), gh_turmas (vagas_registradas_por_pessoa_id), int_divergencias (resolvida_por_pessoa_id), int_mensagem_destinatarios (pessoa_id), mig_divergencias (resolvida_por_pessoa_id), mig_equivalencias (definida_por_pessoa_id), mig_lotes (executado_por_pessoa_id), mix_itens (decidida_por_pessoa_id), pes_contatos (pessoa_id), pes_emails (pessoa_id), pes_importacoes (responsavel_pessoa_id), pes_pessoas (incorporada_por_id), pes_vinculos (pessoa_id), rc_conjuntos (ultima_revisao_por_pessoa_id), rc_conjuntos (criado_por_pessoa_id), rc_revisoes (registrada_por_pessoa_id), sol_decisoes_identificacao (decidida_por_pessoa_id), sol_decisoes_identificacao (pessoa_id), sol_eventos (ator_pessoa_id), sol_notas (autor_pessoa_id), sol_solicitacoes (pessoa_provavel_id), sol_solicitacoes (solicitante_pessoa_id), trp_itens (decidida_por_pessoa_id) |
+| Referenciada por | ace_admissoes (revogada_por_pessoa_id), ace_admissoes (admitida_por_pessoa_id), ace_admissoes (pessoa_id), ace_atribuicoes (revogada_por_pessoa_id), ace_atribuicoes (concedida_por_pessoa_id), ace_atribuicoes (pessoa_id), ace_identidades (pessoa_id), ace_mestres (pessoa_id), ace_portal_acessos (atualizada_por_pessoa_id), ace_portal_acessos (pessoa_id), ate_afastamentos (registrado_por_pessoa_id), ate_afastamentos (encerrado_por_pessoa_id), ate_afastamentos (cobertura_pessoa_id), ate_afastamentos (pessoa_id), ate_alcances_em_curso (pessoa_id), ate_autorizacoes (concedida_por_pessoa_id), ate_autorizacoes (encerrada_por_pessoa_id), ate_autorizacoes (pessoa_id), ate_avisos (pessoa_id), ate_avisos_setor (definido_por_pessoa_id), ate_chefias (concedida_por_pessoa_id), ate_chefias (encerrada_por_pessoa_id), ate_chefias (pessoa_id), ate_consultas (encerrada_por_pessoa_id), ate_consultas (liberada_por_pessoa_id), ate_consultas (pessoa_id), ate_destinos (definido_por_pessoa_id), ate_destinos (pessoa_id), ate_historico (pessoa_id), ate_historico (autor_pessoa_id), ate_itens (responsavel_pessoa_id), ate_lotes (autor_pessoa_id), ate_movimentos (autor_pessoa_id), ate_movimentos (para_pessoa_id), ate_movimentos (de_pessoa_id), ate_parametros (definido_por_pessoa_id), ate_pareceristas (cadastrada_por_pessoa_id), ate_pareceristas (encerrada_por_pessoa_id), ate_pareceristas (pessoa_id), ate_prazos (definido_por_pessoa_id), ate_previsoes (autor_pessoa_id), ate_servico_setores (definido_por_pessoa_id), ate_viradas (autor_pessoa_id), aud_eventos (ator_pessoa_id), busp_configuracao (atualizada_por_pessoa_id), busp_pedidos (confirmado_por_pessoa_id), busp_pedidos (cancelado_por_pessoa_id), busp_pedidos (aviso_retirada_por_pessoa_id), busp_pedidos (emitido_por_pessoa_id), cha_assunto_pessoas (retirada_por_pessoa_id), cha_assunto_pessoas (incluida_por_pessoa_id), cha_assunto_pessoas (pessoa_id), cha_chamados (registrado_por_pessoa_id), cha_chamados (solicitante_pessoa_id), cha_classificacoes (autor_pessoa_id), cha_entradas (autor_pessoa_id), cha_eventos (ator_pessoa_id), cha_internos_documentos (anexado_por_pessoa_id), cha_mensagens (autor_pessoa_id), cha_notas_internas (autor_pessoa_id), dip_analises_historico (confirmado_por_pessoa_id), dip_analises_historico (pessoa_id), dip_notas (autor_pessoa_id), dip_processo_documentos (vinculado_por_pessoa_id), dip_processo_etapas (atualizada_por_pessoa_id), dip_processos (criado_por_pessoa_id), dip_processos (pessoa_id), dip_signatarios (registrado_por_pessoa_id), doc_documentos (conferido_por_pessoa_id), doc_documentos (pessoa_id), doc_pastas (pessoa_id), doc_pastas_importadas (pessoa_id), ec_ajustes_disciplina (alterado_por_pessoa_id), ec_ajustes_oferta (alterado_por_pessoa_id), ec_disciplinas (atualizada_por_pessoa_id), ec_disciplinas (criada_por_pessoa_id), ec_historico (pessoa_id), ec_importacoes (realizada_por_pessoa_id), exc_itens (decidida_por_pessoa_id), gh_avais (registrado_por_pessoa_id), gh_ciclos (criado_por_pessoa_id), gh_ciclos (liberado_por_pessoa_id), gh_entregas (enviada_por_pessoa_id), gh_envios (aplicado_por_pessoa_id), gh_escopos_edicao (definido_por_pessoa_id), gh_linha_docentes (pessoa_id), gh_linhas (atualizada_por_pessoa_id), gh_ministrantes (retirado_por_pessoa_id), gh_ministrantes (declarado_por_pessoa_id), gh_ministrantes (pessoa_id), gh_publicacoes (retirada_por_pessoa_id), gh_publicacoes (publicada_por_pessoa_id), gh_turmas (fechada_por_pessoa_id), gh_turmas (alterada_por_pessoa_id), gh_turmas (turma_aberta_por_pessoa_id), gh_turmas (vagas_registradas_por_pessoa_id), int_divergencias (resolvida_por_pessoa_id), int_mensagem_destinatarios (pessoa_id), mig_divergencias (resolvida_por_pessoa_id), mig_equivalencias (definida_por_pessoa_id), mig_lotes (executado_por_pessoa_id), mix_itens (decidida_por_pessoa_id), pes_contatos (pessoa_id), pes_emails (pessoa_id), pes_importacoes (responsavel_pessoa_id), pes_pessoas (incorporada_por_id), pes_vinculos (pessoa_id), rc_conjuntos (ultima_revisao_por_pessoa_id), rc_conjuntos (criado_por_pessoa_id), rc_revisoes (registrada_por_pessoa_id), sol_decisoes_identificacao (decidida_por_pessoa_id), sol_decisoes_identificacao (pessoa_id), sol_eventos (ator_pessoa_id), sol_notas (autor_pessoa_id), sol_solicitacoes (pessoa_provavel_id), sol_solicitacoes (solicitante_pessoa_id), trp_itens (decidida_por_pessoa_id) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -870,7 +878,7 @@ Futura migration: `0004_ace_identidade_e_permissoes.sql`. Linhas de referência 
 | Atualização | Criada no primeiro login (ACE.SESSAO.INICIAR); vínculo manual e bloqueio pelas operações ACE.IDENTIDADE.VINCULAR e ACE.IDENTIDADE.BLOQUEAR. |
 | Exclusão | Não. |
 | Migration | 0004_ace_identidade_e_permissoes.sql (proposta) |
-| Referenciada por | ace_admissoes (identidade_id), ace_mestres (identidade_id), ace_sessoes (identidade_id), aud_eventos (ator_identidade_id), col_versoes (identidade_id), doc_leituras (identidade_id), ec_revisao_paginas (identidade_id), sol_solicitacoes (identidade_id) |
+| Referenciada por | ace_admissoes (identidade_id), ace_mestres (identidade_id), ace_sessoes (identidade_id), aud_eventos (ator_identidade_id), cha_chamados (identidade_id), col_versoes (identidade_id), doc_leituras (identidade_id), ec_revisao_paginas (identidade_id), sol_solicitacoes (identidade_id) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -1407,7 +1415,7 @@ Regras citadas: —. Decisões pendentes e lacunas citadas: DP-11.
 | Atualização | Só o módulo int. RASCUNHO e PRONTA podem ser editadas pelo módulo dono antes do envio; depois só o estado muda. |
 | Exclusão | Não. |
 | Migration | 0005_int_fila_de_tarefas.sql (proposta) |
-| Referenciada por | ate_avisos (mensagem_id), dip_comunicacoes (mensagem_id), int_mensagem_destinatarios (mensagem_id), sol_notificacoes (mensagem_id) |
+| Referenciada por | ate_avisos (mensagem_id), cha_notificacoes (mensagem_id), dip_comunicacoes (mensagem_id), int_mensagem_destinatarios (mensagem_id), sol_notificacoes (mensagem_id) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -1570,7 +1578,7 @@ Futura migration: `0006_aud_auditoria.sql`. Linhas de referência semeadas: ace_
 | Atualização | Só inserção, sempre pelo Worker, no mesmo batch da operação (AUD-R01, AUD-R02). Nenhuma atualização. |
 | Exclusão | Nunca (gatilho aud_eventos_sem_exclusao). |
 | Migration | 0006_aud_auditoria.sql (proposta) |
-| Referenciada por | ate_movimentos (evento_seq), aud_alteracoes (evento_seq), aud_eventos (causa_execucao_id), aud_selos (evento_seq), dip_encaminhamentos (execucao_id), gh_envios (execucao_id), rc_revisoes (execucao_id), sol_eventos (execucao_id) |
+| Referenciada por | ate_movimentos (evento_seq), aud_alteracoes (evento_seq), aud_eventos (causa_execucao_id), aud_selos (evento_seq), cha_classificacoes (evento_seq), cha_eventos (evento_seq), dip_encaminhamentos (execucao_id), gh_envios (execucao_id), rc_revisoes (execucao_id), sol_eventos (execucao_id) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -1984,7 +1992,7 @@ Regras citadas: DOC-R01. Decisões pendentes e lacunas citadas: —.
 | Atualização | Criada pelo serviço de doc junto com a tarefa DRIVE.PASTA.CRIAR; o ID do Drive chega na conclusão da tarefa. |
 | Exclusão | Não. A plataforma nunca apaga pasta (regra DOC-R04, herdada da 4.0.1 do Gerenciador de Diplomas). |
 | Migration | 0007_doc_documentos.sql (proposta) |
-| Referenciada por | col_pedidos (pasta_id), doc_documentos (pasta_id), doc_pastas (pasta_superior_id), doc_pastas_solicitacoes (pasta_id) |
+| Referenciada por | cha_pastas (pasta_id), col_pedidos (pasta_id), doc_documentos (pasta_id), doc_pastas (pasta_superior_id), doc_pastas_solicitacoes (pasta_id) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -2038,7 +2046,7 @@ Regras citadas: DOC-R04. Decisões pendentes e lacunas citadas: —.
 | Atualização | Só o módulo doc: registro no envio, conclusão da transferência, conferência pela equipe, mudança de pasta (tarefa DRIVE.ARQUIVO.MOVER). |
 | Exclusão | Não (DOC-R04 e INT-R06). |
 | Migration | 0007_doc_documentos.sql (proposta) |
-| Referenciada por | col_documentos (documento_id), dip_analises_historico (documento_id), dip_processo_documentos (documento_id), doc_bilhetes (documento_id), doc_documentos (substitui_documento_id), doc_leituras (documento_id), doc_solicitacao_documentos (documento_id) |
+| Referenciada por | cha_internos_documentos (documento_id), cha_mensagem_documentos (documento_id), col_documentos (documento_id), dip_analises_historico (documento_id), dip_processo_documentos (documento_id), doc_bilhetes (documento_id), doc_documentos (substitui_documento_id), doc_leituras (documento_id), doc_solicitacao_documentos (documento_id) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -7203,7 +7211,7 @@ Futura migration: `0081_ate_cargos_e_configuracao.sql`. Linhas de referência se
 | Atualização | Só por migration. |
 | Exclusão | Não. |
 | Migration | 0081_ate_cargos_e_configuracao.sql (proposta) |
-| Referenciada por | ate_alcances_em_curso (servico_codigo), ate_avisos (servico_codigo), ate_consultas (servico_codigo), ate_destinos (servico_codigo), ate_historico (servico_codigo), ate_itens (servico_codigo), ate_movimentos (servico_codigo), ate_prazos (servico_codigo), ate_servico_setores (servico_codigo) |
+| Referenciada por | ate_alcances_em_curso (servico_codigo), ate_avisos (servico_codigo), ate_ciclos (servico_codigo), ate_consultas (servico_codigo), ate_destinos (servico_codigo), ate_historico (servico_codigo), ate_itens (servico_codigo), ate_movimentos (servico_codigo), ate_prazos (servico_codigo), ate_servico_setores (servico_codigo), cha_assunto_formularios (servico_codigo), cha_assuntos (codigo) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -8351,3 +8359,1686 @@ BEFORE UPDATE em `ate_viradas`.
 ### Gatilho ate_viradas_sem_exclusao
 
 BEFORE DELETE em `ate_viradas`.
+
+## 83_cha.sql
+
+Futura migration: `0083_cha_chamados.sql`. Linhas de referência semeadas: ace_areas_permissao_menus (1), ace_operacoes (34), ate_avaliacao_entradas (1), ate_avaliacao_perguntas (1), ate_avisos_modos (3), ate_desfechos (6), ate_movimentos_tipos (2), ate_parametros_tipos (3), ate_servicos (7), cha_assunto_formularios (2), cha_assuntos (7), cha_autores_tipos (4), cha_canais (5), cha_eventos_tipos (20), cha_naturezas (5), cha_origens (3), doc_finalidades_pasta (1), sis_modulos (1).
+
+### ins_dias_sem_expediente
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Núcleo — Institucional |
+| Módulo | ins |
+| Finalidade | Dias sem expediente, um calendário só para todos os setores. Sábado e domingo não entram aqui. Usado na conta de dias úteis (PRZ-R03). |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Novo (arquitetura dos chamados, seção 13.2). |
+| Consumidores | Cálculo de prazo do módulo ate; tela Cargos. |
+| Atualização | INS.DIAS.GRAVAR, só pelo mestre; retirar preenche retirado_em e não apaga. |
+| Exclusão | Nunca. |
+| Migration | 0083_cha_chamados.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N0 | Identificador. |
+| `dia` | TEXT | não |  |  | N0 | Data no calendário de Brasília. |
+| `descricao` | TEXT | não |  |  | N0 | Feriado, recesso ou outro motivo institucional. |
+| `cadastrado_em` | TEXT | não |  |  | N0 | Instante (UTC, relógio do banco). |
+| `cadastro_execucao_id` | TEXT | não |  |  | N0 | Execução que cadastrou; aud_eventos diz quem foi. |
+| `retirado_em` | TEXT | sim |  |  | N0 | Quando saiu do calendário; NULL = vale. |
+| `retirada_execucao_id` | TEXT | sim |  |  | N0 | Execução que retirou; aud_eventos diz quem foi. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
+- `dia`: `dia GLOB '[0-9][0-9][0-9][0-9]-[01][0-9]-[0-3][0-9]'`
+- `descricao`: `length(trim(descricao)) BETWEEN 2 AND 120`
+- `cadastrado_em`: `cadastrado_em GLOB '????-??-??T??:??:??.???Z'`
+- `cadastro_execucao_id`: `length(cadastro_execucao_id) = 36 AND cadastro_execucao_id NOT GLOB '*[^0-9a-f-]*' AND substr(cadastro_execucao_id, 9, 1) \|\| substr(cadastro_execucao_id, 14, 1) \|\| substr(cadastro_execucao_id, 19, 1) \|\| substr(cadastro_execucao_id, 24, 1) = '----' AND length(replace(cadastro_execucao_id, '-', '')) = 32`
+- `retirado_em`: `retirado_em IS NULL OR retirado_em GLOB '????-??-??T??:??:??.???Z'`
+- `retirada_execucao_id`: `retirada_execucao_id IS NULL OR (length(retirada_execucao_id) = 36 AND retirada_execucao_id NOT GLOB '*[^0-9a-f-]*' AND substr(retirada_execucao_id, 9, 1) \|\| substr(retirada_execucao_id, 14, 1) \|\| substr(retirada_execucao_id, 19, 1) \|\| substr(retirada_execucao_id, 24, 1) = '----' AND length(replace(retirada_execucao_id, '-', '')) = 32)`
+- tabela: `CHECK ((retirado_em IS NULL) = (retirada_execucao_id IS NULL))`
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ins_dias_sem_expediente_dia` | sim | dia | retirado_em IS NULL | Uma linha em vigor por dia; busca do cálculo de prazo. |
+
+Regras citadas: PRZ-R03. Decisões pendentes e lacunas citadas: —.
+
+### ate_desfechos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | ate |
+| Finalidade | Como um atendimento terminou. Fica em cada ciclo, e não no pedido, para que reabrir não troque o que já aconteceu (D-62, CHAMADOS-ARQ-02, seção 3.2). |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Arquitetura dos chamados, seção 4.3. |
+| Consumidores | Ciclos, conversa e avaliação. |
+| Atualização | Só por migration. |
+| Exclusão | Não. |
+| Migration | 0083_cha_chamados.sql (proposta) |
+| Referenciada por | ate_ciclos (desfecho_codigo) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `codigo` | TEXT | não |  | PK; única | N0 | Código. |
+| `nome` | TEXT | não |  |  | N0 | Texto para a equipe. |
+| `nome_publico` | TEXT | não |  |  | N0 | Texto que quem pediu lê. |
+| `avaliavel` | INTEGER | não |  |  | N0 | 1 = quem pediu pode avaliar (SAT-R02). |
+| `equipe_escolhe` | INTEGER | não |  |  | N0 | 1 = a equipe escolhe ao concluir; 0 = só o sistema grava. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `codigo`: `length(codigo) BETWEEN 3 AND 40 AND codigo NOT GLOB '*[^A-Z_]*'`
+- `nome`: `length(trim(nome)) BETWEEN 2 AND 80`
+- `nome_publico`: `length(trim(nome_publico)) BETWEEN 2 AND 80`
+- `avaliavel`: `avaliavel IN (0, 1)`
+- `equipe_escolhe`: `equipe_escolhe IN (0, 1)`
+
+Regras citadas: SAT-R02. Decisões pendentes e lacunas citadas: —.
+
+### ate_ciclos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | ate |
+| Finalidade | Cada abertura e cada reabertura de um atendimento, com início, primeira resposta, prazo e conclusão próprios. Reabrir cria o ciclo seguinte; o anterior não muda mais. Vale para qualquer origem; na etapa 2 só os chamados têm ciclo. |
+| Classe | N1 |
+| Retenção | A mesma do pedido. |
+| Origem | Novo (arquitetura dos chamados, seções 5.1 e 13.2). |
+| Consumidores | Prazo, cobrança, fila, avaliação e relatórios. |
+| Atualização | Enquanto aberto, só a primeira resposta, o prazo (pausa ou dia sem expediente, com o valor antigo em ate_prazos_historico) e a conclusão. |
+| Exclusão | Nunca. |
+| Migration | 0083_cha_chamados.sql (proposta) |
+| Referenciada por | ate_cobrancas (origem, origem_id, ciclo), ate_pausas (origem, origem_id, ciclo), ate_prazos_historico (origem, origem_id, ciclo), ate_previsoes (origem, origem_id, ciclo) |
+| Chave estrangeira sem índice (exceção declarada) | (servico_codigo), (desfecho_codigo): o ciclo é lido pelo pedido; nenhuma dessas linhas se apaga. |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `origem` | TEXT | não |  | PK | N0 | Onde o pedido mora, como em ate_itens. |
+| `origem_id` | TEXT | não |  | PK | N1 | Pedido ou processo. |
+| `numero` | INTEGER | não |  | PK | N1 | 1 na abertura; soma 1 a cada reabertura. |
+| `servico_codigo` | TEXT | não |  | FK → ate_servicos.codigo | N0 | Serviço que deu o prazo, no início do ciclo. |
+| `inicio_em` | TEXT | não |  |  | N1 | Abertura ou reabertura (UTC, relógio do banco). |
+| `prazo_dias` | INTEGER | sim |  |  | N1 | Dias úteis prometidos no início; NULL = segue o calendário da cerimônia, sem data. |
+| `prazo_original` | TEXT | sim |  |  | N1 | Data prometida no início. Não muda. |
+| `prazo_em` | TEXT | sim |  |  | N1 | Data prometida em vigor, depois de pausas e de dias sem expediente. Em pausa, guarda a última. |
+| `primeira_resposta_em` | TEXT | sim |  |  | N1 | Primeira mensagem da equipe ou do parecerista neste ciclo. |
+| `encerrado_em` | TEXT | sim |  |  | N1 | Conclusão; NULL = ciclo aberto. |
+| `desfecho_codigo` | TEXT | sim |  | FK → ate_desfechos.codigo | N1 | Como terminou. |
+| `reabrir_ate` | TEXT | sim |  |  | N1 | Último dia em que responder reabre, com o valor do setor na conclusão. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `origem`: `origem IN ('SOL', 'DIP', 'CHA')`
+- `origem_id`: `length(origem_id) = 36 AND origem_id NOT GLOB '*[^0-9a-f-]*' AND substr(origem_id, 9, 1) \|\| substr(origem_id, 14, 1) \|\| substr(origem_id, 19, 1) \|\| substr(origem_id, 24, 1) = '----' AND length(replace(origem_id, '-', '')) = 32`
+- `numero`: `typeof(numero) = 'integer' AND numero >= 1`
+- `inicio_em`: `inicio_em GLOB '????-??-??T??:??:??.???Z'`
+- `prazo_dias`: `prazo_dias IS NULL OR (typeof(prazo_dias) = 'integer' AND prazo_dias BETWEEN 1 AND 365)`
+- `prazo_original`: `prazo_original IS NULL OR prazo_original GLOB '[0-9][0-9][0-9][0-9]-[01][0-9]-[0-3][0-9]'`
+- `prazo_em`: `prazo_em IS NULL OR prazo_em GLOB '[0-9][0-9][0-9][0-9]-[01][0-9]-[0-3][0-9]'`
+- `primeira_resposta_em`: `primeira_resposta_em IS NULL OR primeira_resposta_em GLOB '????-??-??T??:??:??.???Z'`
+- `encerrado_em`: `encerrado_em IS NULL OR encerrado_em GLOB '????-??-??T??:??:??.???Z'`
+- `reabrir_ate`: `reabrir_ate IS NULL OR reabrir_ate GLOB '[0-9][0-9][0-9][0-9]-[01][0-9]-[0-3][0-9]'`
+- tabela: `PRIMARY KEY (origem, origem_id, numero)`
+- tabela: `CHECK ((encerrado_em IS NULL) = (desfecho_codigo IS NULL))`
+- tabela: `CHECK (reabrir_ate IS NULL OR encerrado_em IS NOT NULL)`
+- tabela: `CHECK ((prazo_dias IS NULL) = (prazo_original IS NULL) AND (prazo_dias IS NULL) = (prazo_em IS NULL))`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (desfecho_codigo) | ate_desfechos (codigo) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (servico_codigo) | ate_servicos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ate_ciclos_aberto` | sim | origem, origem_id | encerrado_em IS NULL | Um ciclo aberto por pedido. |
+| `ate_ciclos_prazo` | não | prazo_em | encerrado_em IS NULL AND prazo_em IS NOT NULL | Prazos abertos: vencimento e recálculo por dia sem expediente. |
+| `ate_ciclos_encerrado` | não | origem, encerrado_em | encerrado_em IS NOT NULL | Conclusões de um período. |
+
+### ate_pausas
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | ate |
+| Finalidade | Cada período em que o prazo ficou parado à espera de quem pediu, com os dias úteis que faltavam (PRZ-R07). |
+| Classe | N1 |
+| Retenção | A mesma do pedido. |
+| Origem | Novo (arquitetura dos chamados, seção 13.2). |
+| Consumidores | Prazo e relatórios. |
+| Atualização | Inserção no começo; o fim é preenchido uma vez. |
+| Exclusão | Nunca. |
+| Migration | 0083_cha_chamados.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `origem` | TEXT | não |  | PK; FK → ate_ciclos.origem | N0 | Onde o pedido mora. |
+| `origem_id` | TEXT | não |  | PK; FK → ate_ciclos.origem_id | N1 | Pedido ou processo. |
+| `ciclo` | INTEGER | não |  | PK; FK → ate_ciclos.numero | N1 | Ciclo pausado. |
+| `numero` | INTEGER | não |  | PK | N1 | Ordem da pausa no ciclo. |
+| `inicio_em` | TEXT | não |  |  | N1 | Quando parou (UTC). |
+| `saldo_dias` | INTEGER | sim |  |  | N1 | Dias úteis que faltavam para o prazo; NULL = o prazo já tinha vencido, ou o pedido não tem data. |
+| `saldo_previsao` | INTEGER | sim |  |  | N1 | O mesmo para a previsão informada; NULL = não havia, ou já tinha passado. |
+| `fim_em` | TEXT | sim |  |  | N1 | Quando voltou a contar; NULL = parado agora. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `origem`: `origem IN ('SOL', 'DIP', 'CHA')`
+- `origem_id`: `length(origem_id) = 36 AND origem_id NOT GLOB '*[^0-9a-f-]*' AND substr(origem_id, 9, 1) \|\| substr(origem_id, 14, 1) \|\| substr(origem_id, 19, 1) \|\| substr(origem_id, 24, 1) = '----' AND length(replace(origem_id, '-', '')) = 32`
+- `ciclo`: `typeof(ciclo) = 'integer' AND ciclo >= 1`
+- `numero`: `typeof(numero) = 'integer' AND numero >= 1`
+- `inicio_em`: `inicio_em GLOB '????-??-??T??:??:??.???Z'`
+- `saldo_dias`: `saldo_dias IS NULL OR (typeof(saldo_dias) = 'integer' AND saldo_dias >= 0)`
+- `saldo_previsao`: `saldo_previsao IS NULL OR (typeof(saldo_previsao) = 'integer' AND saldo_previsao >= 0)`
+- `fim_em`: `fim_em IS NULL OR fim_em GLOB '????-??-??T??:??:??.???Z'`
+- tabela: `PRIMARY KEY (origem, origem_id, ciclo, numero)`
+- tabela: `FOREIGN KEY (origem, origem_id, ciclo) REFERENCES ate_ciclos (origem, origem_id, numero)`
+- tabela: `CHECK (fim_em IS NULL OR fim_em >= inicio_em)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (origem, origem_id, ciclo) | ate_ciclos (origem, origem_id, numero) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ate_pausas_aberta` | sim | origem, origem_id | fim_em IS NULL | Uma pausa aberta por pedido; as pausas não se sobrepõem. |
+
+Regras citadas: PRZ-R07. Decisões pendentes e lacunas citadas: —.
+
+### ate_previsoes
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | ate |
+| Finalidade | Nova data informada pela equipe, com a frase a quem pediu. Vale a última do ciclo. A data prometida no início não se apaga (PRZ-R14). |
+| Classe | N1 |
+| Retenção | A mesma do pedido. |
+| Origem | Novo (arquitetura dos chamados, seção 13.2). |
+| Consumidores | Página do pedido, cobrança e fila. |
+| Atualização | Só inserção: pela equipe, ou pelo sistema na volta de uma pausa. |
+| Exclusão | Nunca. |
+| Migration | 0083_cha_chamados.sql (proposta) |
+| Referenciada por | — |
+| Chave estrangeira sem índice (exceção declarada) | (autor_pessoa_id): lida pelo pedido; pessoas não se apagam. |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `origem` | TEXT | não |  | PK; FK → ate_ciclos.origem | N0 | Onde o pedido mora. |
+| `origem_id` | TEXT | não |  | PK; FK → ate_ciclos.origem_id | N1 | Pedido ou processo. |
+| `ciclo` | INTEGER | não |  | PK; FK → ate_ciclos.numero | N1 | Ciclo. |
+| `numero` | INTEGER | não |  | PK | N1 | Ordem no ciclo. |
+| `data` | TEXT | não |  |  | N1 | Nova data, um dia útil. |
+| `frase` | TEXT | sim |  |  | N2 | Motivo que quem pediu lê; NULL quando a data só andou por causa de uma pausa. |
+| `motivo` | TEXT | não |  |  | N0 | INFORMADA pela equipe; RETOMADA = a mesma previsão, recalculada na volta da pausa. |
+| `autor_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem informou; NULL na retomada. |
+| `registrada_em` | TEXT | não |  |  | N1 | Instante (UTC, relógio do banco). |
+| `execucao_id` | TEXT | não |  |  | N0 | Execução que gravou; liga com aud_eventos. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `origem`: `origem IN ('SOL', 'DIP', 'CHA')`
+- `origem_id`: `length(origem_id) = 36 AND origem_id NOT GLOB '*[^0-9a-f-]*' AND substr(origem_id, 9, 1) \|\| substr(origem_id, 14, 1) \|\| substr(origem_id, 19, 1) \|\| substr(origem_id, 24, 1) = '----' AND length(replace(origem_id, '-', '')) = 32`
+- `ciclo`: `typeof(ciclo) = 'integer' AND ciclo >= 1`
+- `numero`: `typeof(numero) = 'integer' AND numero >= 1`
+- `data`: `data GLOB '[0-9][0-9][0-9][0-9]-[01][0-9]-[0-3][0-9]'`
+- `frase`: `frase IS NULL OR length(trim(frase)) BETWEEN 1 AND 500`
+- `motivo`: `motivo IN ('INFORMADA', 'RETOMADA')`
+- `registrada_em`: `registrada_em GLOB '????-??-??T??:??:??.???Z'`
+- `execucao_id`: `length(execucao_id) = 36 AND execucao_id NOT GLOB '*[^0-9a-f-]*' AND substr(execucao_id, 9, 1) \|\| substr(execucao_id, 14, 1) \|\| substr(execucao_id, 19, 1) \|\| substr(execucao_id, 24, 1) = '----' AND length(replace(execucao_id, '-', '')) = 32`
+- tabela: `PRIMARY KEY (origem, origem_id, ciclo, numero)`
+- tabela: `FOREIGN KEY (origem, origem_id, ciclo) REFERENCES ate_ciclos (origem, origem_id, numero)`
+- tabela: `CHECK ((motivo = 'INFORMADA') = (frase IS NOT NULL) AND (motivo = 'INFORMADA') = (autor_pessoa_id IS NOT NULL))`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (origem, origem_id, ciclo) | ate_ciclos (origem, origem_id, numero) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (autor_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+
+Regras citadas: PRZ-R14. Decisões pendentes e lacunas citadas: —.
+
+### ate_cobrancas
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | ate |
+| Finalidade | Cada "Cobrar resposta" de quem pediu, só com o prazo vencido e fora do intervalo do setor (PRZ-R13). |
+| Classe | N1 |
+| Retenção | A mesma do pedido. |
+| Origem | Novo (arquitetura dos chamados, seção 13.2). |
+| Consumidores | Ordem da fila, página do pedido e relatórios. |
+| Atualização | Só inserção. |
+| Exclusão | Nunca. |
+| Migration | 0083_cha_chamados.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `origem` | TEXT | não |  | PK; FK → ate_ciclos.origem | N0 | Onde o pedido mora. |
+| `origem_id` | TEXT | não |  | PK; FK → ate_ciclos.origem_id | N1 | Pedido ou processo. |
+| `ciclo` | INTEGER | não |  | PK; FK → ate_ciclos.numero | N1 | Ciclo cobrado. |
+| `numero` | INTEGER | não |  | PK | N1 | Ordem no ciclo. |
+| `proxima_em` | TEXT | não |  |  | N1 | Primeiro dia em que cabe nova cobrança, com o intervalo do setor naquele momento. |
+| `registrada_em` | TEXT | não |  |  | N1 | Instante (UTC, relógio do banco). |
+| `execucao_id` | TEXT | não |  |  | N0 | Execução que gravou. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `origem`: `origem IN ('SOL', 'DIP', 'CHA')`
+- `origem_id`: `length(origem_id) = 36 AND origem_id NOT GLOB '*[^0-9a-f-]*' AND substr(origem_id, 9, 1) \|\| substr(origem_id, 14, 1) \|\| substr(origem_id, 19, 1) \|\| substr(origem_id, 24, 1) = '----' AND length(replace(origem_id, '-', '')) = 32`
+- `ciclo`: `typeof(ciclo) = 'integer' AND ciclo >= 1`
+- `numero`: `typeof(numero) = 'integer' AND numero >= 1`
+- `proxima_em`: `proxima_em GLOB '[0-9][0-9][0-9][0-9]-[01][0-9]-[0-3][0-9]'`
+- `registrada_em`: `registrada_em GLOB '????-??-??T??:??:??.???Z'`
+- `execucao_id`: `length(execucao_id) = 36 AND execucao_id NOT GLOB '*[^0-9a-f-]*' AND substr(execucao_id, 9, 1) \|\| substr(execucao_id, 14, 1) \|\| substr(execucao_id, 19, 1) \|\| substr(execucao_id, 24, 1) = '----' AND length(replace(execucao_id, '-', '')) = 32`
+- tabela: `PRIMARY KEY (origem, origem_id, ciclo, numero)`
+- tabela: `FOREIGN KEY (origem, origem_id, ciclo) REFERENCES ate_ciclos (origem, origem_id, numero)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (origem, origem_id, ciclo) | ate_ciclos (origem, origem_id, numero) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+Regras citadas: PRZ-R13. Decisões pendentes e lacunas citadas: —.
+
+### ate_prazos_historico
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | ate |
+| Finalidade | Cada mudança da data prometida de um ciclo aberto, com o valor antigo e o motivo (PRZ-R04, PRZ-R07). |
+| Classe | N1 |
+| Retenção | A mesma do pedido. |
+| Origem | Novo (arquitetura dos chamados, seção 5.1). |
+| Consumidores | Histórico do pedido e relatórios. |
+| Atualização | Só inserção. |
+| Exclusão | Nunca. |
+| Migration | 0083_cha_chamados.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | INTEGER | não |  | PK | N0 | Sequencial. |
+| `origem` | TEXT | não |  | FK → ate_ciclos.origem | N0 | Onde o pedido mora. |
+| `origem_id` | TEXT | não |  | FK → ate_ciclos.origem_id | N1 | Pedido ou processo. |
+| `ciclo` | INTEGER | não |  | FK → ate_ciclos.numero | N1 | Ciclo. |
+| `prazo_anterior` | TEXT | não |  |  | N1 | Data que valia. |
+| `prazo_novo` | TEXT | não |  |  | N1 | Data que passou a valer. |
+| `motivo` | TEXT | não |  |  | N0 | Por que mudou. |
+| `registrado_em` | TEXT | não |  |  | N1 | Instante (UTC, relógio do banco). |
+| `execucao_id` | TEXT | não |  |  | N0 | Execução que gravou. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `origem`: `origem IN ('SOL', 'DIP', 'CHA')`
+- `origem_id`: `length(origem_id) = 36 AND origem_id NOT GLOB '*[^0-9a-f-]*' AND substr(origem_id, 9, 1) \|\| substr(origem_id, 14, 1) \|\| substr(origem_id, 19, 1) \|\| substr(origem_id, 24, 1) = '----' AND length(replace(origem_id, '-', '')) = 32`
+- `ciclo`: `typeof(ciclo) = 'integer' AND ciclo >= 1`
+- `prazo_anterior`: `prazo_anterior GLOB '[0-9][0-9][0-9][0-9]-[01][0-9]-[0-3][0-9]'`
+- `prazo_novo`: `prazo_novo GLOB '[0-9][0-9][0-9][0-9]-[01][0-9]-[0-3][0-9]'`
+- `motivo`: `motivo IN ('RETOMADA', 'DIA_SEM_EXPEDIENTE')`
+- `registrado_em`: `registrado_em GLOB '????-??-??T??:??:??.???Z'`
+- `execucao_id`: `length(execucao_id) = 36 AND execucao_id NOT GLOB '*[^0-9a-f-]*' AND substr(execucao_id, 9, 1) \|\| substr(execucao_id, 14, 1) \|\| substr(execucao_id, 19, 1) \|\| substr(execucao_id, 24, 1) = '----' AND length(replace(execucao_id, '-', '')) = 32`
+- tabela: `FOREIGN KEY (origem, origem_id, ciclo) REFERENCES ate_ciclos (origem, origem_id, numero)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (origem, origem_id, ciclo) | ate_ciclos (origem, origem_id, numero) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ate_prazos_historico_ciclo` | não | origem, origem_id, ciclo, id | — | Chave estrangeira; mudanças de um pedido na ordem. |
+
+Regras citadas: PRZ-R04, PRZ-R07. Decisões pendentes e lacunas citadas: —.
+
+### ate_avaliacao_perguntas
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | ate |
+| Finalidade | Texto da pergunta de avaliação em cada versão. A avaliação guarda a versão que a pessoa leu. |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | CHAMADOS-ARQ-02, seções 3.4 e 5. |
+| Consumidores | Página do pedido e leitura das avaliações. |
+| Atualização | Só por migration. |
+| Exclusão | Não. |
+| Migration | 0083_cha_chamados.sql (proposta) |
+| Referenciada por | ate_avaliacoes (pergunta_versao) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `versao` | INTEGER | não |  | PK | N0 | Versão do texto. |
+| `pergunta` | TEXT | não |  |  | N0 | Em português. |
+| `pergunta_en` | TEXT | não |  |  | N0 | Em inglês. |
+| `ativa` | INTEGER | não | 1 |  | N0 | 1 = é a que a tela mostra. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `versao`: `versao >= 1`
+- `pergunta`: `length(pergunta) BETWEEN 5 AND 200`
+- `pergunta_en`: `length(pergunta_en) BETWEEN 5 AND 200`
+- `ativa`: `ativa IN (0, 1)`
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ate_avaliacao_perguntas_ativa` | sim | ativa | ativa = 1 | Uma versão em uso. |
+
+### ate_avaliacao_entradas
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | ate |
+| Finalidade | Por onde a avaliação chegou. Entrada nova é uma linha, sem refazer a tabela das avaliações (D-69). |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | CHAMADOS-ARQ-02, seção 3.6. |
+| Consumidores | ate_avaliacoes. |
+| Atualização | Só por migration. |
+| Exclusão | Não. |
+| Migration | 0083_cha_chamados.sql (proposta) |
+| Referenciada por | ate_avaliacoes (entrada_codigo) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `codigo` | TEXT | não |  | PK; única | N0 | Código. |
+| `nome` | TEXT | não |  |  | N0 | Texto exibido. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `codigo`: `length(codigo) BETWEEN 3 AND 40 AND codigo NOT GLOB '*[^A-Z_]*'`
+- `nome`: `length(trim(nome)) BETWEEN 2 AND 80`
+
+### ate_avaliacoes
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | ate |
+| Finalidade | Nota de 1 a 5 e comentário de quem pediu, um por conclusão. Guarda só o fato: identidade, responsável, setor, assunto e desfecho são lidos do próprio pedido, pela visão das conclusões. Nunca aparece na ficha, na fila, nos avisos, na busca nem na auditoria (SAT-R12). |
+| Classe | N2 |
+| Retenção | A mesma do pedido. |
+| Origem | Novo (CHAMADOS-ARQ-02, seção 3.4; D-59 a D-69). |
+| Consumidores | Lista e planilha da chefia; resumo do próprio servidor; a própria pessoa. |
+| Atualização | Só inserção, por quem pediu. |
+| Exclusão | Nunca. |
+| Migration | 0083_cha_chamados.sql (proposta) |
+| Referenciada por | — |
+| Chave estrangeira sem índice (exceção declarada) | (entrada_codigo), (pergunta_versao): listas pequenas, que não se apagam. |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N1 | Identificador. |
+| `origem` | TEXT | não |  |  | N0 | Origem administrativa do que foi avaliado, como em ate_itens. Não é o canal por onde o pedido entrou. |
+| `origem_id` | TEXT | não |  |  | N1 | Pedido avaliado. |
+| `ciclo` | INTEGER | não |  |  | N1 | Conclusão avaliada. |
+| `nota` | INTEGER | não |  |  | N2 | De 1 a 5. Quem não responde não gera linha. |
+| `comentario` | TEXT | sim |  |  | N2 | Opcional, sempre tratado como texto. |
+| `avaliado_em` | TEXT | não |  |  | N1 | Instante (UTC, relógio do banco). |
+| `pergunta_versao` | INTEGER | não |  | FK → ate_avaliacao_perguntas.versao | N0 | Texto que a pessoa leu. |
+| `entrada_codigo` | TEXT | não |  | FK → ate_avaliacao_entradas.codigo | N0 | Por onde a avaliação chegou. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
+- `origem`: `origem IN ('SOL', 'DIP', 'CHA')`
+- `origem_id`: `length(origem_id) = 36 AND origem_id NOT GLOB '*[^0-9a-f-]*' AND substr(origem_id, 9, 1) \|\| substr(origem_id, 14, 1) \|\| substr(origem_id, 19, 1) \|\| substr(origem_id, 24, 1) = '----' AND length(replace(origem_id, '-', '')) = 32`
+- `ciclo`: `typeof(ciclo) = 'integer' AND ciclo >= 1`
+- `nota`: `typeof(nota) = 'integer' AND nota BETWEEN 1 AND 5`
+- `comentario`: `comentario IS NULL OR length(trim(comentario)) BETWEEN 1 AND 1000`
+- `avaliado_em`: `avaliado_em GLOB '????-??-??T??:??:??.???Z'`
+- tabela: `UNIQUE (origem, origem_id, ciclo)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (entrada_codigo) | ate_avaliacao_entradas (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (pergunta_versao) | ate_avaliacao_perguntas (versao) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ate_avaliacoes_data` | não | avaliado_em | — | Avaliações de um período. |
+
+Regras citadas: SAT-R12. Decisões pendentes e lacunas citadas: —.
+
+### ate_avisos_modos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | ate |
+| Finalidade | O que quem pediu fica sabendo quando o pedido muda de mãos (arquitetura, seção 7.2). |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Arquitetura dos chamados, seção 7.2. |
+| Consumidores | ate_avisos_setor; página do pedido. |
+| Atualização | Só por migration. |
+| Exclusão | Não. |
+| Migration | 0083_cha_chamados.sql (proposta) |
+| Referenciada por | ate_avisos_setor (transferencia_codigo) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `codigo` | TEXT | não |  | PK; única | N0 | Código. |
+| `nome` | TEXT | não |  |  | N0 | Texto exibido. |
+| `ordem` | INTEGER | não |  |  | N0 | Posição na tela. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `codigo`: `length(codigo) BETWEEN 3 AND 40 AND codigo NOT GLOB '*[^A-Z_]*'`
+- `nome`: `length(trim(nome)) BETWEEN 2 AND 80`
+- `ordem`: `typeof(ordem) = 'integer' AND ordem >= 0`
+
+### ate_avisos_setor
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | ate |
+| Finalidade | Escolhas de aviso de cada setor: o que quem pediu fica sabendo na transferência e o resumo diário à chefia. Vale a versão mais nova do setor; sem linha, valem "Vê no pedido" e resumo desligado (AVI-R13). |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Novo (arquitetura dos chamados, seções 7.2 e 12.2). |
+| Consumidores | Transferência, resumo diário e configurações do setor. |
+| Atualização | Só inserção: cada mudança é uma versão nova. |
+| Exclusão | Nunca. |
+| Migration | 0083_cha_chamados.sql (proposta) |
+| Referenciada por | — |
+| Chave estrangeira sem índice (exceção declarada) | (transferencia_codigo), (definido_por_pessoa_id): poucas linhas; nenhuma se apaga. |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `unidade_id` | TEXT | não |  | PK; FK → ins_unidades.id | N0 | Setor. |
+| `versao` | INTEGER | não |  | PK | N0 | Versão no setor. |
+| `transferencia_codigo` | TEXT | não |  | FK → ate_avisos_modos.codigo | N0 | O que quem pediu fica sabendo. |
+| `resumo_diario` | INTEGER | não |  |  | N0 | 1 = um e-mail por dia útil à chefia, se houver pedido parado sem responsável. |
+| `definido_por_pessoa_id` | TEXT | não |  | FK → pes_pessoas.id | N1 | Quem definiu. |
+| `papel` | TEXT | não |  |  | N1 | Em que papel. |
+| `definido_em` | TEXT | não |  |  | N0 | Desde quando vale (UTC, relógio do banco). |
+| `execucao_id` | TEXT | não |  |  | N0 | Execução que gravou. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- `resumo_diario`: `resumo_diario IN (0, 1)`
+- `papel`: `papel IN ('MESTRE', 'TITULAR', 'SUBSTITUTA')`
+- `definido_em`: `definido_em GLOB '????-??-??T??:??:??.???Z'`
+- `execucao_id`: `length(execucao_id) = 36 AND execucao_id NOT GLOB '*[^0-9a-f-]*' AND substr(execucao_id, 9, 1) \|\| substr(execucao_id, 14, 1) \|\| substr(execucao_id, 19, 1) \|\| substr(execucao_id, 24, 1) = '----' AND length(replace(execucao_id, '-', '')) = 32`
+- tabela: `PRIMARY KEY (unidade_id, versao)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (definido_por_pessoa_id) | pes_pessoas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (transferencia_codigo) | ate_avisos_modos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (unidade_id) | ins_unidades (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+Regras citadas: AVI-R13. Decisões pendentes e lacunas citadas: —.
+
+### ate_resumos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | ate |
+| Finalidade | Dia em que o resumo de "Sem responsável" foi preparado para cada setor. Impede um segundo no mesmo dia (AVI-R13). |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Novo (arquitetura dos chamados, seção 7.3). |
+| Consumidores | ATE.ROTINA.RESUMIR. |
+| Atualização | Só inserção, pela rotina. |
+| Exclusão | Nunca. |
+| Migration | 0083_cha_chamados.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `unidade_id` | TEXT | não |  | PK; FK → ins_unidades.id | N0 | Setor. |
+| `dia` | TEXT | não |  | PK | N0 | Dia útil, no calendário de Brasília. |
+| `quantidade` | INTEGER | não |  |  | N0 | Pedidos parados que o resumo contou. |
+| `registrado_em` | TEXT | não |  |  | N0 | Instante (UTC, relógio do banco). |
+| `execucao_id` | TEXT | não |  |  | N0 | Execução da rotina. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `dia`: `dia GLOB '[0-9][0-9][0-9][0-9]-[01][0-9]-[0-3][0-9]'`
+- `quantidade`: `typeof(quantidade) = 'integer' AND quantidade >= 1`
+- `registrado_em`: `registrado_em GLOB '????-??-??T??:??:??.???Z'`
+- `execucao_id`: `length(execucao_id) = 36 AND execucao_id NOT GLOB '*[^0-9a-f-]*' AND substr(execucao_id, 9, 1) \|\| substr(execucao_id, 14, 1) \|\| substr(execucao_id, 19, 1) \|\| substr(execucao_id, 24, 1) = '----' AND length(replace(execucao_id, '-', '')) = 32`
+- tabela: `PRIMARY KEY (unidade_id, dia)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (unidade_id) | ins_unidades (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+Regras citadas: AVI-R13. Decisões pendentes e lacunas citadas: —.
+
+### cha_entradas
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | cha |
+| Finalidade | A chave dos chamados, em três posições: DESLIGADA, EQUIPE (a equipe configura, registra e atende) e ABERTA (quem pede também abre). Sem linha, desligada. Vale a última. |
+| Classe | N1 |
+| Retenção | Permanente. |
+| Origem | Novo (arquitetura dos chamados, seção 18.4). |
+| Consumidores | Todas as operações do módulo; textos dos e-mails a quem pede. |
+| Atualização | Só inserção, por CHA.ENTRADA.GRAVAR, só pelo mestre. |
+| Exclusão | Nunca. |
+| Migration | 0083_cha_chamados.sql (proposta) |
+| Referenciada por | — |
+| Chave estrangeira sem índice (exceção declarada) | (autor_pessoa_id): poucas linhas; pessoas não se apagam. |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `versao` | INTEGER | não |  | PK | N0 | Sequencial; também é a versão que a tela confere. |
+| `posicao` | TEXT | não |  |  | N0 | Posição da chave. |
+| `registrada_em` | TEXT | não |  |  | N1 | Instante (UTC, relógio do banco). |
+| `autor_pessoa_id` | TEXT | não |  | FK → pes_pessoas.id | N1 | Quem fez. |
+| `execucao_id` | TEXT | não |  |  | N0 | Execução que gravou. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `versao`: `versao >= 1`
+- `posicao`: `posicao IN ('DESLIGADA', 'EQUIPE', 'ABERTA')`
+- `registrada_em`: `registrada_em GLOB '????-??-??T??:??:??.???Z'`
+- `execucao_id`: `length(execucao_id) = 36 AND execucao_id NOT GLOB '*[^0-9a-f-]*' AND substr(execucao_id, 9, 1) \|\| substr(execucao_id, 14, 1) \|\| substr(execucao_id, 19, 1) \|\| substr(execucao_id, 24, 1) = '----' AND length(replace(execucao_id, '-', '')) = 32`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (autor_pessoa_id) | pes_pessoas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+### cha_sequencias_protocolo
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | cha |
+| Finalidade | Último número de protocolo de cada semestre (CHA-AAAAS-NNNNN). Número usado não volta. |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Novo (arquitetura dos chamados, seção 13.2); não depende de sol_tipos. |
+| Consumidores | Abertura e registro de chamado. |
+| Atualização | Soma 1 na gravação do chamado. |
+| Exclusão | Nunca. |
+| Migration | 0083_cha_chamados.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `periodo_chave` | TEXT | não |  | PK; única | N0 | Ano e semestre da abertura, no calendário de Brasília. |
+| `ultimo_numero` | INTEGER | não |  |  | N0 | Último número dado. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `periodo_chave`: `length(periodo_chave) = 5 AND periodo_chave GLOB '[0-9][0-9][0-9][0-9][12]'`
+- `ultimo_numero`: `typeof(ultimo_numero) = 'integer' AND ultimo_numero BETWEEN 0 AND 99999`
+
+### cha_origens
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | cha |
+| Finalidade | Quem abriu o chamado e por onde. Entrada nova é uma linha, sem refazer a tabela dos chamados (D-69). |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Arquitetura dos chamados, seção 13.2; CHAMADOS-ARQ-02, seção 3.6. |
+| Consumidores | cha_chamados. |
+| Atualização | Só por migration. |
+| Exclusão | Não. |
+| Migration | 0083_cha_chamados.sql (proposta) |
+| Referenciada por | cha_chamados (origem_codigo) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `codigo` | TEXT | não |  | PK; única | N0 | Código. |
+| `nome` | TEXT | não |  |  | N0 | Texto exibido à equipe. |
+| `ativo` | INTEGER | não | 1 |  | N0 | 0 = nenhuma operação aceita ainda. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `codigo`: `length(codigo) BETWEEN 3 AND 40 AND codigo NOT GLOB '*[^A-Z_]*'`
+- `nome`: `length(trim(nome)) BETWEEN 2 AND 80`
+- `ativo`: `ativo IN (0, 1)`
+
+### cha_canais
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | cha |
+| Finalidade | Por onde chegou o pedido que a equipe registrou. Opcional na tela. |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Arquitetura dos chamados, seção 13.2. |
+| Consumidores | cha_chamados. |
+| Atualização | Só por migration. |
+| Exclusão | Não. |
+| Migration | 0083_cha_chamados.sql (proposta) |
+| Referenciada por | cha_chamados (canal_codigo) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `codigo` | TEXT | não |  | PK; única | N0 | Código. |
+| `nome` | TEXT | não |  |  | N0 | Texto exibido. |
+| `ordem` | INTEGER | não |  |  | N0 | Posição na tela. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `codigo`: `length(codigo) BETWEEN 3 AND 40 AND codigo NOT GLOB '*[^A-Z_]*'`
+- `nome`: `length(trim(nome)) BETWEEN 2 AND 80`
+- `ordem`: `typeof(ordem) = 'integer' AND ordem >= 0`
+
+### cha_autores_tipos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | cha |
+| Finalidade | De que lado vem cada mensagem da conversa. |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Arquitetura dos chamados, seção 13.2. |
+| Consumidores | cha_mensagens. |
+| Atualização | Só por migration. |
+| Exclusão | Não. |
+| Migration | 0083_cha_chamados.sql (proposta) |
+| Referenciada por | cha_mensagens (autor_tipo) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `codigo` | TEXT | não |  | PK; única | N0 | Código. |
+| `nome` | TEXT | não |  |  | N0 | Texto exibido. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `codigo`: `length(codigo) BETWEEN 3 AND 40 AND codigo NOT GLOB '*[^A-Z_]*'`
+- `nome`: `length(trim(nome)) BETWEEN 2 AND 80`
+
+### cha_naturezas
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | cha |
+| Finalidade | O que cada mensagem é na conversa: abertura, resposta, pergunta, complemento ou reabertura. |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Arquitetura dos chamados, seção 13.2. |
+| Consumidores | cha_mensagens. |
+| Atualização | Só por migration. |
+| Exclusão | Não. |
+| Migration | 0083_cha_chamados.sql (proposta) |
+| Referenciada por | cha_mensagens (natureza_codigo) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `codigo` | TEXT | não |  | PK; única | N0 | Código. |
+| `nome` | TEXT | não |  |  | N0 | Texto exibido. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `codigo`: `length(codigo) BETWEEN 3 AND 40 AND codigo NOT GLOB '*[^A-Z_]*'`
+- `nome`: `length(trim(nome)) BETWEEN 2 AND 80`
+
+### cha_eventos_tipos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | cha |
+| Finalidade | Tipos de acontecimento de um chamado, com o texto do histórico da equipe e se quem pediu vê a linha. |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Arquitetura dos chamados, seções 4.4 e 13.2. |
+| Consumidores | cha_eventos. |
+| Atualização | Só por migration. |
+| Exclusão | Não. |
+| Migration | 0083_cha_chamados.sql (proposta) |
+| Referenciada por | cha_eventos (tipo_codigo) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `codigo` | TEXT | não |  | PK; única | N0 | Código. |
+| `nome` | TEXT | não |  |  | N0 | Texto no histórico da equipe. |
+| `nome_publico` | TEXT | sim |  |  | N0 | Texto que quem pediu lê; NULL = só a equipe vê. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `codigo`: `length(codigo) BETWEEN 3 AND 40 AND codigo NOT GLOB '*[^A-Z_]*'`
+- `nome`: `length(trim(nome)) BETWEEN 2 AND 120`
+- `nome_publico`: `nome_publico IS NULL OR length(trim(nome_publico)) BETWEEN 2 AND 120`
+
+### cha_assuntos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | cha |
+| Finalidade | Do que trata um chamado. Cada assunto é também um serviço de ate_servicos, com o nome, o setor, o destino e o prazo; aqui ficam a orientação e o público. |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Novo (arquitetura dos chamados, seções 12.3 e 13.2). |
+| Consumidores | Tela "Outros assuntos", registro pela equipe e configurações do setor. |
+| Atualização | CHA.ASSUNTO.GRAVAR, pela chefia em exercício no setor do assunto ou pelo mestre; versão conferida. |
+| Exclusão | Nunca; assunto fora de uso fica com ativo = 0. |
+| Migration | 0083_cha_chamados.sql (proposta) |
+| Referenciada por | cha_assunto_formularios (assunto_codigo), cha_assunto_pessoas (assunto_codigo), cha_chamados (assunto_codigo), cha_classificacoes (assunto_novo), cha_classificacoes (assunto_anterior), cha_eventos (assunto_codigo), cha_prontas (assunto_codigo) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `codigo` | TEXT | não |  | PK; FK → ate_servicos.codigo; única | N0 | Código do serviço, com o prefixo CHA. É o que vai no endereço da tela. |
+| `orientacao` | TEXT | sim |  |  | N0 | O que a pessoa lê antes de escrever. |
+| `publico` | TEXT | não |  |  | N0 | CADASTRO = quem tem cadastro; TODOS = também quem não tem, a partir da etapa 5; EQUIPE = só para classificar. |
+| `restrito` | INTEGER | não | 0 |  | N0 | 1 = só as pessoas de cha_assunto_pessoas podem receber. |
+| `fixo` | INTEGER | não | 0 |  | N0 | 1 = existe sempre e não se desativa (CHA-R04). |
+| `ativo` | INTEGER | não | 1 |  | N0 | 0 = não se escolhe mais; os pedidos que o usam continuam. |
+| `versao` | INTEGER | não | 1 |  | N0 | Concorrência otimista. |
+| `alterado_em` | TEXT | não |  |  | N0 | Última mudança (UTC). |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `codigo`: `codigo GLOB 'CHA.[A-Z]*'`
+- `orientacao`: `orientacao IS NULL OR length(trim(orientacao)) BETWEEN 2 AND 600`
+- `publico`: `publico IN ('CADASTRO', 'TODOS', 'EQUIPE')`
+- `restrito`: `restrito IN (0, 1)`
+- `fixo`: `fixo IN (0, 1)`
+- `ativo`: `ativo IN (0, 1)`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- `alterado_em`: `alterado_em GLOB '????-??-??T??:??:??.???Z'`
+- tabela: `CHECK (fixo = 0 OR (ativo = 1 AND restrito = 0 AND publico = 'TODOS'))`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (codigo) | ate_servicos (codigo) | 1:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `cha_assuntos_fixo` | sim | fixo | fixo = 1 | Um assunto que existe sempre. |
+
+Regras citadas: CHA-R04. Decisões pendentes e lacunas citadas: —.
+
+### cha_assunto_formularios
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | cha |
+| Finalidade | Formulários próprios que a tela oferece antes de abrir um chamado do assunto (CHA-R05). |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Novo (arquitetura dos chamados, seção 12.3). |
+| Consumidores | Tela "Outros assuntos". |
+| Atualização | CHA.ASSUNTO.GRAVAR troca a lista do assunto. |
+| Exclusão | Sim, na troca da lista; a trilha de alterações guarda o que havia. |
+| Migration | 0083_cha_chamados.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `assunto_codigo` | TEXT | não |  | PK; FK → cha_assuntos.codigo | N0 | Assunto. |
+| `servico_codigo` | TEXT | não |  | PK; FK → ate_servicos.codigo | N0 | Formulário oferecido. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `servico_codigo`: `servico_codigo IN ('TRT', 'TRP', 'EXC', 'HAB', 'MIX_INC', 'MIX_EXC', 'COL', 'BUSP')`
+- tabela: `PRIMARY KEY (assunto_codigo, servico_codigo)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (servico_codigo) | ate_servicos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (assunto_codigo) | cha_assuntos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `cha_assunto_formularios_servico` | não | servico_codigo | — | Chave estrangeira. |
+
+Regras citadas: CHA-R05. Decisões pendentes e lacunas citadas: —.
+
+### cha_assunto_pessoas
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | cha |
+| Finalidade | Quem pode receber os pedidos de um assunto restrito. Limita, não dá permissão: a pessoa continua precisando do acesso ao serviço. |
+| Classe | N1 |
+| Retenção | Permanente. |
+| Origem | Novo (arquitetura dos chamados, seção 13.2). |
+| Consumidores | Alcance e destinos dos chamados. |
+| Atualização | Inserção ao incluir; a retirada preenche o fim. |
+| Exclusão | Nunca. |
+| Migration | 0083_cha_chamados.sql (proposta) |
+| Referenciada por | — |
+| Chave estrangeira sem índice (exceção declarada) | (incluida_por_pessoa_id), (retirada_por_pessoa_id): lida pelo assunto; pessoas não se apagam. |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N0 | Identificador. |
+| `assunto_codigo` | TEXT | não |  | FK → cha_assuntos.codigo | N0 | Assunto restrito. |
+| `pessoa_id` | TEXT | não |  | FK → pes_pessoas.id | N1 | Quem pode receber. |
+| `inicio_em` | TEXT | não |  |  | N1 | Desde quando (UTC). |
+| `incluida_por_pessoa_id` | TEXT | não |  | FK → pes_pessoas.id | N1 | Quem incluiu. |
+| `fim_em` | TEXT | sim |  |  | N1 | Quando saiu; NULL = vale. |
+| `retirada_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem retirou. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
+- `inicio_em`: `inicio_em GLOB '????-??-??T??:??:??.???Z'`
+- `fim_em`: `fim_em IS NULL OR fim_em GLOB '????-??-??T??:??:??.???Z'`
+- tabela: `CHECK ((fim_em IS NULL) = (retirada_por_pessoa_id IS NULL))`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (retirada_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (incluida_por_pessoa_id) | pes_pessoas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (pessoa_id) | pes_pessoas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (assunto_codigo) | cha_assuntos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `cha_assunto_pessoas_vigente` | sim | assunto_codigo, pessoa_id | fim_em IS NULL | Uma inclusão em vigor por pessoa e assunto. |
+| `cha_assunto_pessoas_pessoa` | não | pessoa_id | — | Chave estrangeira. |
+
+### cha_chamados
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | cha |
+| Finalidade | Cada pedido de "Outros assuntos", aberto por quem pede ou registrado pela equipe. Fonte única da situação. Não usa sol_solicitacoes. O desfecho fica no ciclo (ate_ciclos), e a conversa, em cha_mensagens. |
+| Classe | N2 |
+| Retenção | A mesma dos demais pedidos (a validar institucionalmente); nada se apaga. |
+| Origem | Novo (arquitetura dos chamados, seção 13.2). |
+| Consumidores | Pedidos de quem pediu, conversa da equipe, filas e avaliação. |
+| Atualização | Operações CHA, sempre com a versão conferida e um evento em cha_eventos. |
+| Exclusão | Nunca (PRZ-R18). |
+| Migration | 0083_cha_chamados.sql (proposta) |
+| Referenciada por | cha_chamados (principal_id), cha_classificacoes (chamado_id), cha_eventos (chamado_id), cha_internos_documentos (chamado_id), cha_mensagens (chamado_id), cha_notas_internas (chamado_id), cha_notificacoes (chamado_id), cha_pastas (chamado_id), cha_verificacoes (chamado_id), cha_vistos (chamado_id) |
+| Chave estrangeira sem índice (exceção declarada) | (origem_codigo), (canal_codigo), (registrado_por_pessoa_id): listas pequenas ou lidas a partir da linha; nada disso se apaga. |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N1 | Identificador, usado no endereço da página. |
+| `protocolo` | TEXT | não |  | única | N1 | CHA-AAAAS-NNNNN. |
+| `chave_envio` | TEXT | não |  | única | N1 | Chave da tela: repetir o envio devolve o mesmo pedido (CHA-R02). |
+| `envio_impressao` | TEXT | não |  |  | N1 | Impressão do conteúdo enviado, para reconhecer a repetição. |
+| `origem_codigo` | TEXT | não |  | FK → cha_origens.codigo | N0 | Quem abriu e por onde. Não é a origem administrativa das filas, que aqui é sempre CHA. |
+| `canal_codigo` | TEXT | sim |  | FK → cha_canais.codigo | N0 | Por onde chegou o que a equipe registrou. |
+| `solicitante_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem pediu, quando tem cadastro. |
+| `identidade_id` | TEXT | sim |  | FK → ace_identidades.id | N1 | Conta que abriu; NULL no registro pela equipe. |
+| `nome_informado` | TEXT | sim |  |  | N2 | Nome digitado pela equipe para quem não tem cadastro. |
+| `email_contato` | TEXT | sim |  |  | N2 | Contato de quem não tem cadastro, se foi informado. Não recebe aviso automático (AVI-R06). |
+| `registrado_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem digitou, no registro pela equipe. Nunca é quem pediu. |
+| `assunto_codigo` | TEXT | não |  | FK → cha_assuntos.codigo | N0 | Assunto atual; as trocas ficam em cha_classificacoes. |
+| `resumo` | TEXT | não |  |  | N2 | Uma linha. Não vai a e-mail, log nem título de página (CHA-R16). |
+| `situacao` | TEXT | não |  |  | N1 | As quatro situações da seção 4.1. |
+| `area_aguardada` | TEXT | sim |  |  | N1 | Área que se espera agora, se foi informada; cada espera fica também no evento. |
+| `lembrete_em` | TEXT | sim |  |  | N1 | Dia em que o pedido volta a "Para fazer" por conta própria. |
+| `aguardando_desde` | TEXT | sim |  |  | N1 | Desde quando espera (UTC). |
+| `ciclo` | INTEGER | não | 1 |  | N1 | Ciclo atual, em ate_ciclos. |
+| `ultima_mensagem` | INTEGER | não | 0 |  | N1 | Número da última mensagem; a resposta confere este número (CHA-R09). |
+| `principal_id` | TEXT | sim |  | FK → cha_chamados.id | N1 | Pedido principal, quando este foi encerrado como duplicado. Só a equipe vê. |
+| `relacionado_origem` | TEXT | sim |  |  | N0 | Onde mora o pedido sobre o qual se pergunta. |
+| `relacionado_id` | TEXT | sim |  |  | N1 | Pedido sobre o qual se pergunta, ou o anterior já fechado (PRZ-R16). |
+| `recebido_em` | TEXT | não |  |  | N1 | Abertura (UTC, relógio do banco). |
+| `situacao_alterada_em` | TEXT | não |  |  | N1 | Última mudança de situação (UTC). |
+| `encerrado_em` | TEXT | sim |  |  | N1 | Conclusão em vigor; volta a NULL ao reabrir. |
+| `versao` | INTEGER | não | 1 |  | N1 | Concorrência otimista; soma 1 a cada mudança. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
+- `protocolo`: `length(protocolo) = 15 AND protocolo GLOB 'CHA-?????-?????' AND substr(protocolo, 5, 5) \|\| substr(protocolo, 11, 5) NOT GLOB '*[^0-9]*'`
+- `chave_envio`: `length(chave_envio) = 36 AND chave_envio NOT GLOB '*[^0-9a-f-]*' AND substr(chave_envio, 9, 1) \|\| substr(chave_envio, 14, 1) \|\| substr(chave_envio, 19, 1) \|\| substr(chave_envio, 24, 1) = '----' AND length(replace(chave_envio, '-', '')) = 32`
+- `envio_impressao`: `length(envio_impressao) = 64`
+- `nome_informado`: `nome_informado IS NULL OR length(trim(nome_informado)) BETWEEN 2 AND 200`
+- `email_contato`: `email_contato IS NULL OR (length(email_contato) BETWEEN 3 AND 254 AND email_contato LIKE '%_@_%')`
+- `resumo`: `length(trim(resumo)) BETWEEN 3 AND 120`
+- `situacao`: `situacao IN ('ABERTO', 'AGUARDANDO_SOLICITANTE', 'AGUARDANDO_AREA', 'ENCERRADO')`
+- `area_aguardada`: `area_aguardada IS NULL OR length(trim(area_aguardada)) BETWEEN 2 AND 120`
+- `lembrete_em`: `lembrete_em IS NULL OR lembrete_em GLOB '[0-9][0-9][0-9][0-9]-[01][0-9]-[0-3][0-9]'`
+- `aguardando_desde`: `aguardando_desde IS NULL OR aguardando_desde GLOB '????-??-??T??:??:??.???Z'`
+- `ciclo`: `typeof(ciclo) = 'integer' AND ciclo >= 1`
+- `ultima_mensagem`: `typeof(ultima_mensagem) = 'integer' AND ultima_mensagem >= 0`
+- `principal_id`: `principal_id IS NULL OR principal_id <> id`
+- `relacionado_origem`: `relacionado_origem IS NULL OR relacionado_origem IN ('SOL', 'DIP', 'CHA')`
+- `relacionado_id`: `relacionado_id IS NULL OR (length(relacionado_id) = 36 AND relacionado_id NOT GLOB '*[^0-9a-f-]*' AND substr(relacionado_id, 9, 1) \|\| substr(relacionado_id, 14, 1) \|\| substr(relacionado_id, 19, 1) \|\| substr(relacionado_id, 24, 1) = '----' AND length(replace(relacionado_id, '-', '')) = 32)`
+- `recebido_em`: `recebido_em GLOB '????-??-??T??:??:??.???Z'`
+- `situacao_alterada_em`: `situacao_alterada_em GLOB '????-??-??T??:??:??.???Z'`
+- `encerrado_em`: `encerrado_em IS NULL OR encerrado_em GLOB '????-??-??T??:??:??.???Z'`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- tabela: `CHECK ((situacao = 'ENCERRADO') = (encerrado_em IS NOT NULL))`
+- tabela: `CHECK ((situacao IN ('AGUARDANDO_SOLICITANTE', 'AGUARDANDO_AREA')) = (aguardando_desde IS NOT NULL))`
+- tabela: `CHECK (situacao = 'AGUARDANDO_AREA' OR (area_aguardada IS NULL AND lembrete_em IS NULL))`
+- tabela: `CHECK ((relacionado_origem IS NULL) = (relacionado_id IS NULL))`
+- tabela: `CHECK (solicitante_pessoa_id IS NOT NULL OR nome_informado IS NOT NULL)`
+- tabela: `CHECK ((origem_codigo = 'EQUIPE') = (registrado_por_pessoa_id IS NOT NULL))`
+- tabela: `CHECK (canal_codigo IS NULL OR origem_codigo = 'EQUIPE')`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (principal_id) | cha_chamados (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (assunto_codigo) | cha_assuntos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (registrado_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (identidade_id) | ace_identidades (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (solicitante_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (canal_codigo) | cha_canais (codigo) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (origem_codigo) | cha_origens (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `cha_chamados_solicitante` | não | solicitante_pessoa_id, recebido_em | solicitante_pessoa_id IS NOT NULL | Chave estrangeira; pedidos de uma pessoa. |
+| `cha_chamados_conta` | não | identidade_id, recebido_em | identidade_id IS NOT NULL | Chave estrangeira; pedidos de uma conta. |
+| `cha_chamados_assunto` | não | assunto_codigo, situacao, recebido_em | — | Chave estrangeira; fila de um assunto. |
+| `cha_chamados_abertos` | não | recebido_em | situacao <> 'ENCERRADO' | Abertos, para as filas e a trava de desligar. |
+| `cha_chamados_encerrados` | não | encerrado_em | situacao = 'ENCERRADO' | Concluídos de um período. |
+| `cha_chamados_lembrete` | não | lembrete_em | situacao = 'AGUARDANDO_AREA' | Esperas de outra área, para a rotina do lembrete. |
+| `cha_chamados_principal` | não | principal_id | principal_id IS NOT NULL | Chave estrangeira; duplicados de um pedido. |
+| `cha_chamados_relacionado` | não | relacionado_origem, relacionado_id | relacionado_id IS NOT NULL | Perguntas sobre um pedido. |
+
+Regras citadas: AVI-R06, CHA-R02, CHA-R09, CHA-R16, PRZ-R16, PRZ-R18. Decisões pendentes e lacunas citadas: —.
+
+### cha_mensagens
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | cha |
+| Finalidade | A conversa pública de cada chamado, numerada. Tudo o que está aqui quem pediu lê; nota interna fica em outra tabela. |
+| Classe | N2 |
+| Retenção | A mesma do chamado. |
+| Origem | Novo (arquitetura dos chamados, seção 13.2). |
+| Consumidores | Página do pedido e conversa da equipe. |
+| Atualização | Só inserção (CHA-R06). |
+| Exclusão | Nunca. |
+| Migration | 0083_cha_chamados.sql (proposta) |
+| Referenciada por | cha_eventos (mensagem_id), cha_mensagem_documentos (mensagem_id), cha_mensagem_prontas (mensagem_id) |
+| Chave estrangeira sem índice (exceção declarada) | (autor_tipo), (natureza_codigo), (autor_pessoa_id): a conversa é lida pelo chamado; nenhuma dessas linhas se apaga. |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N1 | Identificador, a que os arquivos se ligam. |
+| `chamado_id` | TEXT | não |  | FK → cha_chamados.id | N1 | Chamado. |
+| `numero` | INTEGER | não |  |  | N1 | Ordem na conversa. |
+| `ciclo` | INTEGER | não |  |  | N1 | Ciclo em que foi escrita. |
+| `autor_tipo` | TEXT | não |  | FK → cha_autores_tipos.codigo | N1 | De que lado vem. |
+| `autor_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem escreveu; NULL para conta sem cadastro e para o sistema. Quem pediu nunca lê o nome de quem atende (AVI-R12). |
+| `funcao_publica` | TEXT | sim |  |  | N0 | O que quem pediu lê no lugar do nome. |
+| `natureza_codigo` | TEXT | não |  | FK → cha_naturezas.codigo | N1 | O que a mensagem é. |
+| `texto` | TEXT | não |  |  | N2 | Texto da mensagem. |
+| `enviada_em` | TEXT | não |  |  | N1 | Instante (UTC, relógio do banco). |
+| `execucao_id` | TEXT | não |  |  | N0 | Execução que gravou; liga com aud_eventos. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
+- `numero`: `typeof(numero) = 'integer' AND numero >= 1`
+- `ciclo`: `typeof(ciclo) = 'integer' AND ciclo >= 1`
+- `funcao_publica`: `funcao_publica IS NULL OR length(trim(funcao_publica)) BETWEEN 2 AND 120`
+- `texto`: `length(trim(texto)) >= 1 AND length(texto) <= 4000`
+- `enviada_em`: `enviada_em GLOB '????-??-??T??:??:??.???Z'`
+- `execucao_id`: `length(execucao_id) = 36 AND execucao_id NOT GLOB '*[^0-9a-f-]*' AND substr(execucao_id, 9, 1) \|\| substr(execucao_id, 14, 1) \|\| substr(execucao_id, 19, 1) \|\| substr(execucao_id, 24, 1) = '----' AND length(replace(execucao_id, '-', '')) = 32`
+- tabela: `UNIQUE (chamado_id, numero)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (natureza_codigo) | cha_naturezas (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (autor_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (autor_tipo) | cha_autores_tipos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (chamado_id) | cha_chamados (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+Regras citadas: AVI-R12, CHA-R06. Decisões pendentes e lacunas citadas: —.
+
+### cha_mensagem_documentos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | cha |
+| Finalidade | Arquivos de cada mensagem pública. Arquivo sem linha aqui não chega a quem pediu (CHA-R08). |
+| Classe | N1 |
+| Retenção | A mesma do chamado. |
+| Origem | Novo (arquitetura dos chamados, seção 13.2). |
+| Consumidores | Conversa, pasta do Drive e leitura de arquivo. |
+| Atualização | Só inserção, na gravação da mensagem. |
+| Exclusão | Nunca. |
+| Migration | 0083_cha_chamados.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `documento_id` | TEXT | não |  | PK; FK → doc_documentos.id; única | N1 | Arquivo. |
+| `mensagem_id` | TEXT | não |  | FK → cha_mensagens.id | N1 | Mensagem que o levou. |
+| `natureza` | TEXT | não | 'PESSOAL' |  | N1 | PESSOAL é o padrão; COMUM = modelo ou orientação (CHA-R18). |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `natureza`: `natureza IN ('PESSOAL', 'COMUM')`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (mensagem_id) | cha_mensagens (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (documento_id) | doc_documentos (id) | 1:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `cha_mensagem_documentos_mensagem` | não | mensagem_id | — | Chave estrangeira; arquivos de uma mensagem. |
+
+Regras citadas: CHA-R08, CHA-R18. Decisões pendentes e lacunas citadas: —.
+
+### cha_internos_documentos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | cha |
+| Finalidade | Arquivos de trabalho da equipe num chamado. Nenhuma operação de quem pediu lê esta tabela. Usada a partir da etapa 3. |
+| Classe | N1 |
+| Retenção | A mesma do chamado. |
+| Origem | Novo (arquitetura dos chamados, seções 8.4 e 13.2). |
+| Consumidores | Conversa da equipe. |
+| Atualização | Só inserção. |
+| Exclusão | Nunca. |
+| Migration | 0083_cha_chamados.sql (proposta) |
+| Referenciada por | — |
+| Chave estrangeira sem índice (exceção declarada) | (anexado_por_pessoa_id): lida pelo chamado; pessoas não se apagam. |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `documento_id` | TEXT | não |  | PK; FK → doc_documentos.id; única | N1 | Arquivo. |
+| `chamado_id` | TEXT | não |  | FK → cha_chamados.id | N1 | Chamado. |
+| `anexado_por_pessoa_id` | TEXT | não |  | FK → pes_pessoas.id | N1 | Quem anexou. |
+| `anexado_em` | TEXT | não |  |  | N1 | Instante (UTC, relógio do banco). |
+| `execucao_id` | TEXT | não |  |  | N0 | Execução que gravou. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `anexado_em`: `anexado_em GLOB '????-??-??T??:??:??.???Z'`
+- `execucao_id`: `length(execucao_id) = 36 AND execucao_id NOT GLOB '*[^0-9a-f-]*' AND substr(execucao_id, 9, 1) \|\| substr(execucao_id, 14, 1) \|\| substr(execucao_id, 19, 1) \|\| substr(execucao_id, 24, 1) = '----' AND length(replace(execucao_id, '-', '')) = 32`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (anexado_por_pessoa_id) | pes_pessoas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (chamado_id) | cha_chamados (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (documento_id) | doc_documentos (id) | 1:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `cha_internos_documentos_chamado` | não | chamado_id | — | Chave estrangeira; arquivos internos de um chamado. |
+
+### cha_notas_internas
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | cha |
+| Finalidade | Notas que só a equipe lê. Não tem coluna de visibilidade de propósito: nenhuma consulta pode torná-la pública (CHA-R07). |
+| Classe | N2 |
+| Retenção | A mesma do chamado. |
+| Origem | Novo (arquitetura dos chamados, seção 13.2). |
+| Consumidores | Conversa da equipe. |
+| Atualização | Só inserção. |
+| Exclusão | Nunca. |
+| Migration | 0083_cha_chamados.sql (proposta) |
+| Referenciada por | — |
+| Chave estrangeira sem índice (exceção declarada) | (autor_pessoa_id): lida pelo chamado; pessoas não se apagam. |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N1 | Identificador. |
+| `chamado_id` | TEXT | não |  | FK → cha_chamados.id | N1 | Chamado. |
+| `autor_pessoa_id` | TEXT | não |  | FK → pes_pessoas.id | N1 | Quem escreveu. |
+| `texto` | TEXT | não |  |  | N2 | Texto da nota. |
+| `registrada_em` | TEXT | não |  |  | N1 | Instante (UTC, relógio do banco). |
+| `execucao_id` | TEXT | não |  |  | N0 | Execução que gravou. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
+- `texto`: `length(trim(texto)) >= 1 AND length(texto) <= 4000`
+- `registrada_em`: `registrada_em GLOB '????-??-??T??:??:??.???Z'`
+- `execucao_id`: `length(execucao_id) = 36 AND execucao_id NOT GLOB '*[^0-9a-f-]*' AND substr(execucao_id, 9, 1) \|\| substr(execucao_id, 14, 1) \|\| substr(execucao_id, 19, 1) \|\| substr(execucao_id, 24, 1) = '----' AND length(replace(execucao_id, '-', '')) = 32`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (autor_pessoa_id) | pes_pessoas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (chamado_id) | cha_chamados (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `cha_notas_internas_chamado` | não | chamado_id, registrada_em | — | Chave estrangeira; notas de um chamado na ordem. |
+
+Regras citadas: CHA-R07. Decisões pendentes e lacunas citadas: —.
+
+### cha_eventos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | cha |
+| Finalidade | Tudo o que aconteceu com cada chamado, na ordem da auditoria. É o histórico e o ponto de comparação de "mudou algo". Nunca leva texto de mensagem nem de nota. |
+| Classe | N1 |
+| Retenção | A mesma do chamado. |
+| Origem | Novo (arquitetura dos chamados, seção 13.2). |
+| Consumidores | Histórico, visão das conclusões, novidades e relatórios. |
+| Atualização | Só inserção. |
+| Exclusão | Nunca. |
+| Migration | 0083_cha_chamados.sql (proposta) |
+| Referenciada por | — |
+| Chave estrangeira sem índice (exceção declarada) | (tipo_codigo), (assunto_codigo), (ator_pessoa_id), (mensagem_id), (evento_seq): o histórico é lido pelo chamado; nenhuma dessas linhas se apaga. |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | INTEGER | não |  | PK | N0 | Sequencial. |
+| `chamado_id` | TEXT | não |  | FK → cha_chamados.id | N1 | Chamado. |
+| `tipo_codigo` | TEXT | não |  | FK → cha_eventos_tipos.codigo | N1 | O que aconteceu. |
+| `situacao_anterior` | TEXT | sim |  |  | N1 | Situação antes; NULL na abertura. |
+| `situacao_nova` | TEXT | não |  |  | N1 | Situação depois. |
+| `assunto_codigo` | TEXT | não |  | FK → cha_assuntos.codigo | N0 | Assunto naquele momento. |
+| `ciclo` | INTEGER | não |  |  | N1 | Ciclo naquele momento. |
+| `versao` | INTEGER | não |  |  | N1 | Versão do chamado depois do acontecimento. |
+| `mensagem_id` | TEXT | sim |  | FK → cha_mensagens.id | N1 | Mensagem gravada junto, se houve. |
+| `detalhe` | TEXT | sim |  |  | N1 | Área aguardada, data informada ou motivo do envio que falhou. Nunca texto de mensagem. |
+| `ator_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem fez; NULL para conta sem cadastro e para o sistema. |
+| `cargo` | TEXT | sim |  |  | N1 | Cargo em exercício de quem fez, no setor do assunto. |
+| `autoridade` | TEXT | não |  |  | N1 | O que permitiu o ato. |
+| `ocorrido_em` | TEXT | não |  |  | N1 | Instante (UTC, relógio do banco). |
+| `execucao_id` | TEXT | não |  |  | N0 | Execução que gravou. |
+| `evento_seq` | INTEGER | não |  | FK → aud_eventos.seq | N0 | Número do evento na auditoria; dá a ordem entre mover e concluir. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `situacao_anterior`: `situacao_anterior IS NULL OR situacao_anterior IN ('ABERTO', 'AGUARDANDO_SOLICITANTE', 'AGUARDANDO_AREA', 'ENCERRADO')`
+- `situacao_nova`: `situacao_nova IN ('ABERTO', 'AGUARDANDO_SOLICITANTE', 'AGUARDANDO_AREA', 'ENCERRADO')`
+- `ciclo`: `typeof(ciclo) = 'integer' AND ciclo >= 1`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- `detalhe`: `detalhe IS NULL OR length(trim(detalhe)) BETWEEN 1 AND 200`
+- `cargo`: `cargo IS NULL OR cargo IN ('TITULAR', 'SUBSTITUTA')`
+- `autoridade`: `autoridade IN ('SOLICITANTE', 'RESPONSAVEL', 'CHEFIA', 'EQUIPE', 'MESTRE', 'PARECERISTA', 'SISTEMA')`
+- `ocorrido_em`: `ocorrido_em GLOB '????-??-??T??:??:??.???Z'`
+- `execucao_id`: `length(execucao_id) = 36 AND execucao_id NOT GLOB '*[^0-9a-f-]*' AND substr(execucao_id, 9, 1) \|\| substr(execucao_id, 14, 1) \|\| substr(execucao_id, 19, 1) \|\| substr(execucao_id, 24, 1) = '----' AND length(replace(execucao_id, '-', '')) = 32`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (evento_seq) | aud_eventos (seq) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (ator_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (mensagem_id) | cha_mensagens (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (assunto_codigo) | cha_assuntos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (tipo_codigo) | cha_eventos_tipos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (chamado_id) | cha_chamados (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `cha_eventos_chamado` | não | chamado_id, id | — | Chave estrangeira; histórico de um chamado na ordem. |
+| `cha_eventos_conclusoes` | não | ocorrido_em | situacao_nova = 'ENCERRADO' | Conclusões de um período. |
+
+### cha_classificacoes
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | cha |
+| Finalidade | Cada troca de assunto de um chamado, com o anterior e o novo. Não altera ciclo nem prazo (CHA-R12). |
+| Classe | N1 |
+| Retenção | A mesma do chamado. |
+| Origem | Novo (arquitetura dos chamados, seção 13.2). |
+| Consumidores | Histórico do chamado e relatórios. |
+| Atualização | Só inserção. |
+| Exclusão | Nunca. |
+| Migration | 0083_cha_chamados.sql (proposta) |
+| Referenciada por | — |
+| Chave estrangeira sem índice (exceção declarada) | (assunto_anterior), (assunto_novo), (autor_pessoa_id), (evento_seq): lida pelo chamado; nada disso se apaga. |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | INTEGER | não |  | PK | N0 | Sequencial. |
+| `chamado_id` | TEXT | não |  | FK → cha_chamados.id | N1 | Chamado. |
+| `assunto_anterior` | TEXT | não |  | FK → cha_assuntos.codigo | N0 | Antes. |
+| `assunto_novo` | TEXT | não |  | FK → cha_assuntos.codigo | N0 | Depois. |
+| `autor_pessoa_id` | TEXT | não |  | FK → pes_pessoas.id | N1 | Quem trocou. |
+| `ocorrido_em` | TEXT | não |  |  | N1 | Instante (UTC, relógio do banco). |
+| `execucao_id` | TEXT | não |  |  | N0 | Execução que gravou. |
+| `evento_seq` | INTEGER | não |  | FK → aud_eventos.seq | N0 | Número do evento na auditoria. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `ocorrido_em`: `ocorrido_em GLOB '????-??-??T??:??:??.???Z'`
+- `execucao_id`: `length(execucao_id) = 36 AND execucao_id NOT GLOB '*[^0-9a-f-]*' AND substr(execucao_id, 9, 1) \|\| substr(execucao_id, 14, 1) \|\| substr(execucao_id, 19, 1) \|\| substr(execucao_id, 24, 1) = '----' AND length(replace(execucao_id, '-', '')) = 32`
+- tabela: `CHECK (assunto_anterior <> assunto_novo)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (evento_seq) | aud_eventos (seq) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (autor_pessoa_id) | pes_pessoas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (assunto_novo) | cha_assuntos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (assunto_anterior) | cha_assuntos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (chamado_id) | cha_chamados (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `cha_classificacoes_chamado` | não | chamado_id, id | — | Chave estrangeira; trocas de um chamado na ordem. |
+
+Regras citadas: CHA-R12. Decisões pendentes e lacunas citadas: —.
+
+### cha_notificacoes
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | cha |
+| Finalidade | Liga cada e-mail a quem pediu ao chamado e ao ciclo que o motivaram. É por aqui que se sabe se o aviso saiu, se falhou e a qual conclusão pertence o convite de avaliação (ressalvas 01 e 02). |
+| Classe | N1 |
+| Retenção | A mesma da mensagem. |
+| Origem | Novo (arquitetura dos chamados, seção 13.2). |
+| Consumidores | Conversa da equipe, reenvio e leitura das avaliações. |
+| Atualização | Só inserção, na gravação que cria a mensagem. |
+| Exclusão | Nunca. |
+| Migration | 0083_cha_chamados.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `mensagem_id` | TEXT | não |  | PK; FK → int_mensagens.id; única | N1 | Mensagem de e-mail. |
+| `chamado_id` | TEXT | não |  | FK → cha_chamados.id | N1 | Chamado. |
+| `finalidade` | TEXT | não |  |  | N0 | Qual aviso é (RECIBO, RESPOSTA, PERGUNTA, CONCLUSAO...). |
+| `ciclo` | INTEGER | não |  |  | N1 | Ciclo do aviso. |
+| `criada_em` | TEXT | não |  |  | N1 | Instante (UTC, relógio do banco). |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `finalidade`: `length(finalidade) BETWEEN 3 AND 40 AND finalidade NOT GLOB '*[^A-Z_]*'`
+- `ciclo`: `typeof(ciclo) = 'integer' AND ciclo >= 1`
+- `criada_em`: `criada_em GLOB '????-??-??T??:??:??.???Z'`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (chamado_id) | cha_chamados (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (mensagem_id) | int_mensagens (id) | 1:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `cha_notificacoes_chamado` | não | chamado_id, finalidade, ciclo | — | Chave estrangeira; avisos de um chamado. |
+
+### cha_pastas
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | cha |
+| Finalidade | A pasta do Drive de cada chamado, uma por chamado, criada no primeiro arquivo e fora das pastas dos alunos. |
+| Classe | N1 |
+| Retenção | A mesma do chamado. |
+| Origem | Novo (arquitetura dos chamados, seções 8.3 e 13.2). |
+| Consumidores | Envio de arquivo. |
+| Atualização | Só inserção, na conclusão do primeiro arquivo. |
+| Exclusão | Nunca. |
+| Migration | 0083_cha_chamados.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `chamado_id` | TEXT | não |  | PK; FK → cha_chamados.id; única | N1 | Chamado. |
+| `pasta_id` | TEXT | não |  | FK → doc_pastas.id; única | N1 | Pasta. |
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (pasta_id) | doc_pastas (id) | 1:1, obrigatória | NO ACTION / NO ACTION |
+| (chamado_id) | cha_chamados (id) | 1:1, obrigatória | NO ACTION / NO ACTION |
+
+### cha_vistos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | cha |
+| Finalidade | Até que mensagem alguém da equipe já abriu, para mostrar "Resposta nova" e "Complemento". Não é indicador de produção e não guarda quem abriu. |
+| Classe | N1 |
+| Retenção | A mesma do chamado. |
+| Origem | Novo (arquitetura dos chamados, seção 13.2). |
+| Consumidores | Fila. |
+| Atualização | Só cresce, quando a equipe abre a conversa. |
+| Exclusão | Nunca. |
+| Migration | 0083_cha_chamados.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `chamado_id` | TEXT | não |  | PK; FK → cha_chamados.id; única | N1 | Chamado. |
+| `ultima_mensagem` | INTEGER | não |  |  | N1 | Última mensagem aberta. |
+| `visto_em` | TEXT | não |  |  | N1 | Instante (UTC, relógio do banco). |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `ultima_mensagem`: `typeof(ultima_mensagem) = 'integer' AND ultima_mensagem >= 1`
+- `visto_em`: `visto_em GLOB '????-??-??T??:??:??.???Z'`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (chamado_id) | cha_chamados (id) | 1:1, obrigatória | NO ACTION / NO ACTION |
+
+### cha_prontas
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | cha |
+| Finalidade | Respostas prontas de cada setor, inseridas no rascunho pela equipe. Mudar uma não altera mensagem já enviada. |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Novo (arquitetura dos chamados, seções 12.2 e 13.2). |
+| Consumidores | Conversa da equipe e configurações do setor. |
+| Atualização | CHA.PRONTA.GRAVAR, pela chefia em exercício ou pelo mestre; versão conferida. |
+| Exclusão | Nunca; fora de uso fica com ativa = 0. |
+| Migration | 0083_cha_chamados.sql (proposta) |
+| Referenciada por | cha_mensagem_prontas (pronta_id) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N0 | Identificador. |
+| `unidade_id` | TEXT | não |  | FK → ins_unidades.id | N0 | Setor. |
+| `titulo` | TEXT | não |  |  | N0 | Nome na lista. |
+| `texto` | TEXT | não |  |  | N0 | Texto inserido. |
+| `assunto_codigo` | TEXT | sim |  | FK → cha_assuntos.codigo | N0 | Assunto em que aparece primeiro; NULL = todos. |
+| `ativa` | INTEGER | não | 1 |  | N0 | 0 = não aparece mais. |
+| `versao` | INTEGER | não | 1 |  | N0 | Concorrência otimista. |
+| `alterada_em` | TEXT | não |  |  | N0 | Última mudança (UTC). |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
+- `titulo`: `length(trim(titulo)) BETWEEN 2 AND 80`
+- `texto`: `length(trim(texto)) >= 1 AND length(texto) <= 4000`
+- `ativa`: `ativa IN (0, 1)`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- `alterada_em`: `alterada_em GLOB '????-??-??T??:??:??.???Z'`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (assunto_codigo) | cha_assuntos (codigo) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (unidade_id) | ins_unidades (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `cha_prontas_setor` | não | unidade_id, ativa | — | Chave estrangeira; respostas de um setor. |
+| `cha_prontas_assunto` | não | assunto_codigo | assunto_codigo IS NOT NULL | Chave estrangeira. |
+
+### cha_mensagem_prontas
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | cha |
+| Finalidade | Quais respostas prontas entraram no rascunho de uma mensagem enviada, e em que versão. Serve para conhecer a demanda, não para medir servidor (D-69). |
+| Classe | N1 |
+| Retenção | A mesma do chamado. |
+| Origem | Novo (CHAMADOS-ARQ-02, seção 3.5). |
+| Consumidores | Relatórios. |
+| Atualização | Só inserção, na gravação da mensagem. |
+| Exclusão | Nunca. |
+| Migration | 0083_cha_chamados.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `mensagem_id` | TEXT | não |  | PK; FK → cha_mensagens.id | N1 | Mensagem enviada. |
+| `pronta_id` | TEXT | não |  | PK; FK → cha_prontas.id | N0 | Resposta pronta usada. |
+| `pronta_versao` | INTEGER | não |  |  | N0 | Versão do texto naquele momento. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `pronta_versao`: `typeof(pronta_versao) = 'integer' AND pronta_versao >= 1`
+- tabela: `PRIMARY KEY (mensagem_id, pronta_id)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (pronta_id) | cha_prontas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (mensagem_id) | cha_mensagens (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `cha_mensagem_prontas_pronta` | não | pronta_id | — | Chave estrangeira. |
+
+### cha_verificacoes
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | cha |
+| Finalidade | Cada verificação contra robôs aceita num chamado que passou do ritmo. A contagem recomeça dali (CMP-R09). |
+| Classe | N1 |
+| Retenção | A mesma do chamado. |
+| Origem | Novo (arquitetura dos chamados, seção 5.3). |
+| Consumidores | Controle de ritmo dos envios de quem pediu. |
+| Atualização | Só inserção. |
+| Exclusão | Nunca. |
+| Migration | 0083_cha_chamados.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | INTEGER | não |  | PK | N0 | Sequencial. |
+| `chamado_id` | TEXT | não |  | FK → cha_chamados.id | N1 | Chamado. |
+| `verificada_em` | TEXT | não |  |  | N1 | Instante (UTC, relógio do banco). |
+| `execucao_id` | TEXT | não |  |  | N0 | Execução do envio. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `verificada_em`: `verificada_em GLOB '????-??-??T??:??:??.???Z'`
+- `execucao_id`: `length(execucao_id) = 36 AND execucao_id NOT GLOB '*[^0-9a-f-]*' AND substr(execucao_id, 9, 1) \|\| substr(execucao_id, 14, 1) \|\| substr(execucao_id, 19, 1) \|\| substr(execucao_id, 24, 1) = '----' AND length(replace(execucao_id, '-', '')) = 32`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (chamado_id) | cha_chamados (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `cha_verificacoes_chamado` | não | chamado_id, verificada_em | — | Chave estrangeira; última verificação de um chamado. |
+
+Regras citadas: CMP-R09. Decisões pendentes e lacunas citadas: —.
+
+### Visão ate_vw_fila
+
+Os pedidos de cada serviço, agora com os chamados. É a mesma visão da etapa 1B, com mais uma origem. O D1 aceita cinco partes numa união: a quinta passa a reunir diplomas e chamados numa subconsulta. Na situação do chamado, aguardar quem pediu ou outra área é ESPERA; vencido o prazo ou chegado o lembrete, a rotina devolve o pedido a "Para fazer".
+
+### Visão ate_vw_conclusoes
+
+Cada conclusão de cada serviço, com o setor e o responsável daquele momento, agora também a de cada ciclo dos chamados. A coluna ciclo diz qual conclusão do chamado é; nas outras origens fica vazia até a etapa 4. Reabrir, mudar o assunto ou transferir depois não muda a linha da primeira conclusão (ressalva 06).
+
+### Gatilho ins_dias_sem_expediente_sem_exclusao
+
+BEFORE DELETE em `ins_dias_sem_expediente`.
+
+### Gatilho ate_ciclos_encerrado_nao_muda
+
+BEFORE UPDATE em `ate_ciclos`.
+
+### Gatilho ate_ciclos_inicio_nao_muda
+
+BEFORE UPDATE em `ate_ciclos`.
+
+### Gatilho ate_ciclos_sem_exclusao
+
+BEFORE DELETE em `ate_ciclos`.
+
+### Gatilho ate_pausas_so_fecha
+
+BEFORE UPDATE em `ate_pausas`.
+
+### Gatilho ate_pausas_sem_exclusao
+
+BEFORE DELETE em `ate_pausas`.
+
+### Gatilho ate_previsoes_sem_alteracao
+
+BEFORE UPDATE em `ate_previsoes`.
+
+### Gatilho ate_previsoes_sem_exclusao
+
+BEFORE DELETE em `ate_previsoes`.
+
+### Gatilho ate_cobrancas_sem_alteracao
+
+BEFORE UPDATE em `ate_cobrancas`.
+
+### Gatilho ate_cobrancas_sem_exclusao
+
+BEFORE DELETE em `ate_cobrancas`.
+
+### Gatilho ate_prazos_historico_sem_alteracao
+
+BEFORE UPDATE em `ate_prazos_historico`.
+
+### Gatilho ate_prazos_historico_sem_exclusao
+
+BEFORE DELETE em `ate_prazos_historico`.
+
+### Gatilho ate_avaliacoes_sem_alteracao
+
+BEFORE UPDATE em `ate_avaliacoes`.
+
+### Gatilho ate_avaliacoes_sem_exclusao
+
+BEFORE DELETE em `ate_avaliacoes`.
+
+### Gatilho ate_avisos_setor_sem_alteracao
+
+BEFORE UPDATE em `ate_avisos_setor`.
+
+### Gatilho ate_avisos_setor_sem_exclusao
+
+BEFORE DELETE em `ate_avisos_setor`.
+
+### Gatilho ate_resumos_sem_alteracao
+
+BEFORE UPDATE em `ate_resumos`.
+
+### Gatilho ate_resumos_sem_exclusao
+
+BEFORE DELETE em `ate_resumos`.
+
+### Gatilho cha_entradas_sem_alteracao
+
+BEFORE UPDATE em `cha_entradas`.
+
+### Gatilho cha_entradas_sem_exclusao
+
+BEFORE DELETE em `cha_entradas`.
+
+### Gatilho cha_sequencias_protocolo_so_cresce
+
+BEFORE UPDATE em `cha_sequencias_protocolo`.
+
+### Gatilho cha_sequencias_protocolo_sem_exclusao
+
+BEFORE DELETE em `cha_sequencias_protocolo`.
+
+### Gatilho cha_assuntos_sem_exclusao
+
+BEFORE DELETE em `cha_assuntos`.
+
+### Gatilho cha_assunto_pessoas_sem_exclusao
+
+BEFORE DELETE em `cha_assunto_pessoas`.
+
+### Gatilho cha_chamados_entrada_nao_muda
+
+BEFORE UPDATE em `cha_chamados`.
+
+### Gatilho cha_chamados_sem_exclusao
+
+BEFORE DELETE em `cha_chamados`.
+
+### Gatilho cha_mensagens_sem_alteracao
+
+BEFORE UPDATE em `cha_mensagens`.
+
+### Gatilho cha_mensagens_sem_exclusao
+
+BEFORE DELETE em `cha_mensagens`.
+
+### Gatilho cha_mensagem_documentos_sem_alteracao
+
+BEFORE UPDATE em `cha_mensagem_documentos`.
+
+### Gatilho cha_mensagem_documentos_sem_exclusao
+
+BEFORE DELETE em `cha_mensagem_documentos`.
+
+### Gatilho cha_internos_documentos_sem_alteracao
+
+BEFORE UPDATE em `cha_internos_documentos`.
+
+### Gatilho cha_internos_documentos_sem_exclusao
+
+BEFORE DELETE em `cha_internos_documentos`.
+
+### Gatilho cha_notas_internas_sem_alteracao
+
+BEFORE UPDATE em `cha_notas_internas`.
+
+### Gatilho cha_notas_internas_sem_exclusao
+
+BEFORE DELETE em `cha_notas_internas`.
+
+### Gatilho cha_eventos_sem_alteracao
+
+BEFORE UPDATE em `cha_eventos`.
+
+### Gatilho cha_eventos_sem_exclusao
+
+BEFORE DELETE em `cha_eventos`.
+
+### Gatilho cha_classificacoes_sem_alteracao
+
+BEFORE UPDATE em `cha_classificacoes`.
+
+### Gatilho cha_classificacoes_sem_exclusao
+
+BEFORE DELETE em `cha_classificacoes`.
+
+### Gatilho cha_notificacoes_sem_alteracao
+
+BEFORE UPDATE em `cha_notificacoes`.
+
+### Gatilho cha_notificacoes_sem_exclusao
+
+BEFORE DELETE em `cha_notificacoes`.
+
+### Gatilho cha_pastas_sem_alteracao
+
+BEFORE UPDATE em `cha_pastas`.
+
+### Gatilho cha_pastas_sem_exclusao
+
+BEFORE DELETE em `cha_pastas`.
+
+### Gatilho cha_prontas_sem_exclusao
+
+BEFORE DELETE em `cha_prontas`.
+
+### Gatilho cha_mensagem_prontas_sem_alteracao
+
+BEFORE UPDATE em `cha_mensagem_prontas`.
+
+### Gatilho cha_mensagem_prontas_sem_exclusao
+
+BEFORE DELETE em `cha_mensagem_prontas`.
+
+### Gatilho cha_verificacoes_sem_alteracao
+
+BEFORE UPDATE em `cha_verificacoes`.
+
+### Gatilho cha_verificacoes_sem_exclusao
+
+BEFORE DELETE em `cha_verificacoes`.

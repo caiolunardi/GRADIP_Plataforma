@@ -76,6 +76,9 @@ erDiagram
     TEXT codigo_jupiter UK
     TEXT unidade_id FK
   }
+  ins_dias_sem_expediente {
+    TEXT id PK
+  }
   ins_habilitacoes {
     TEXT id PK
     TEXT curso_id FK
