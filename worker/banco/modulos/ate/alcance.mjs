@@ -43,10 +43,13 @@ const lista=xs=>xs.map(x=>/^[A-Z][A-Z._]{1,39}$/.test(x)?`'${x}'`:(()=>{throw ne
 //  modo CONJUNTO  lista e totais: diz se a pessoa vê o serviço todo ou só o
 //                 que está com ela; o corte pedido a pedido é de visivelSql;
 //  modo CHEFIA    relatório, configuração, painel e distribuição;
-//  modo CRIACAO   processo novo, que nasce com quem criou (N-04).
+//  modo CRIACAO   processo novo, que nasce com quem criou (N-04);
+//  modo DESFAZER  movimentação que a própria pessoa acabou de fazer ($feita):
+//                 quem transferiu já não alcança o pedido, mas pode voltar
+//                 atrás enquanto ninguém mais mexeu (TRA-R06).
 // servicos é lista de códigos, ou servicoSql (o da modalidade do pedido).
 function grupoSql({servicos,servicoSql,modo,objeto},{t,pessoa,mestre,leitura}){
- const quais=servicoSql?`s.codigo=${servicoSql}`:`s.codigo IN (${lista(servicos)})`;
+ const quais=modo==='DESFAZER'?'s.codigo IN (SELECT md.servico_codigo FROM ate_movimentos AS md WHERE md.execucao_id=$feita)':servicoSql?`s.codigo=${servicoSql}`:`s.codigo IN (${lista(servicos)})`;
  const o=objeto&&`'${objeto.origem}'`,id=objeto?.id;
  const doServico=objeto?`EXISTS(SELECT 1 FROM ate_vw_fila AS fi WHERE fi.origem=${o} AND fi.origem_id=${id} AND fi.servico_codigo=q.servico)`:'1';
  const desde=objeto?`(SELECT fd.recebido_em FROM ate_vw_fila AS fd WHERE fd.origem=${o} AND fd.origem_id=${id} AND fd.servico_codigo=q.servico)`:t;
@@ -55,6 +58,8 @@ function grupoSql({servicos,servicoSql,modo,objeto},{t,pessoa,mestre,leitura}){
    ...(leitura?[`WHEN q.apta AND ${consultaLiberada('q.pessoa',o,id,'q.servico',t)} THEN 'CONSULTA'`]:[]),`WHEN ${mestre} THEN 'MESTRE'`],
   CONJUNTO:()=>["WHEN q.cargo IS NOT NULL THEN 'CHEFIA'",`WHEN ${mestre} THEN 'MESTRE'`,`WHEN q.apta AND ${abertoAEquipe('q.servico','q.setor',t)} THEN 'EQUIPE'`,"WHEN q.apta THEN 'RESPONSAVEL'"],
   CHEFIA:()=>["WHEN q.cargo IS NOT NULL THEN 'CHEFIA'",`WHEN ${mestre} THEN 'MESTRE'`],
+  DESFAZER:()=>{const meu=a=>`EXISTS(SELECT 1 FROM ate_movimentos AS md WHERE md.execucao_id=$feita AND md.servico_codigo=q.servico AND md.autor_pessoa_id=q.pessoa AND md.autoridade='${a}')`;
+   return [`WHEN ${meu('CHEFIA')} AND q.cargo IS NOT NULL THEN 'CHEFIA'`,`WHEN ${meu('RESPONSAVEL')} AND q.apta THEN 'RESPONSAVEL'`,`WHEN ${meu('MESTRE')} AND ${mestre} THEN 'MESTRE'`];},
   CRIACAO:()=>["WHEN q.cargo IS NOT NULL THEN 'CHEFIA'","WHEN q.apta THEN 'RESPONSAVEL'",`WHEN ${mestre} THEN 'MESTRE'`],
  }[modo]();
  return `SELECT q.servico AS servico,q.setor AS setor,q.pessoa AS pessoa,q.cargo AS cargo,CASE WHEN q.setor IS NULL AND NOT ${mestre} THEN NULL WHEN NOT ${doServico} THEN NULL ${casos.join(' ')} END AS autoridade FROM (WITH c AS MATERIALIZED (SELECT s.codigo AS servico,v.unidade_id AS setor,s.menu_id AS menu,${pessoa} AS pessoa,${cargoNoServico(pessoa,'v.unidade_id','s.menu_id',t)} AS cargo FROM ate_servicos AS s JOIN ate_vw_servico_setor AS v ON v.servico_codigo=s.codigo WHERE ${quais}) SELECT c.servico AS servico,c.setor AS setor,c.pessoa AS pessoa,c.cargo AS cargo,${podeAtender('c.pessoa','c.setor','c.menu','c.cargo')} AS apta FROM c) AS q`;

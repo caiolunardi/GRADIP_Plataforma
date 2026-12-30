@@ -17,7 +17,7 @@ import {chamados1aLigada} from '../../worker/banco/ate-regras.mjs';
 import {chamados1bLigada} from '../../worker/banco/modulos/ate/alcance.mjs';
 import {operacoes as OPERACOES_1B} from '../../worker/banco/modulos/ate/filas.mjs';
 import {BRIDGE_ORIGEM,BRIDGE_QUADRO,BRIDGE_ROTAS} from '../../shared/bridge.mjs';
-import {CRON_DIARIO,expirarSessoes,selar,encerrarBilhetes,expurgarNavegacao,ancorar,reconciliar} from '../../worker/banco/rotinas.mjs';
+import {CRON_DIARIO,expirarSessoes,selar,encerrarBilhetes,expurgarNavegacao,ancorar,reconciliar,devolverSemAcesso} from '../../worker/banco/rotinas.mjs';
 export const MARCA='GRADIP-CONGREGACAO-20261130-ISOLADO';
 export const MARCA_REAL='GRADIP-PESSOAS-REAIS-20261129';
 export const ENCERRA_EM='2026-12-02T03:00:00.000Z';
@@ -97,7 +97,7 @@ export async function rotinasDoPortal(cron,env,agora=()=>new Date().toISOString(
  if(marca?.marca!==MARCA_REAL)return {rotina:'IGNORADA',motivo:'BANCO_DO_PILOTO_NAO_CONFIRMADO'};
  const servico=criarServico({env:ambienteDaApi(env,null),db:env.BANCO,agora});
  if(cron!==CRON_DIARIO)return {rotina:'FREQUENTE',resultados:[...(await expirarSessoes(servico,env.BANCO)),...(await selar(servico,env.BANCO,SELO_DO_PORTAL.rodadas,SELO_DO_PORTAL.lote))]};
- const resultados=[...(await encerrarBilhetes(servico)),...(await expurgarNavegacao(servico))];
+ const resultados=[...(await encerrarBilhetes(servico)),...(await expurgarNavegacao(servico)),...(await devolverSemAcesso(servico,env.BANCO))];
  if(env.ROTINAS_INTEGRACAO==='1')resultados.push(...(await selar(servico,env.BANCO,SELO_DO_PORTAL.rodadas,SELO_DO_PORTAL.lote)),...(await ancorar(servico,env.BANCO)),...(await reconciliar(servico)));
  // Rodada diária de conferência do Drive (decisão do Caio, 08/12/2026): entra
  // com os anexos abertos (ENVIO_DIRETO=1, o adaptador já tem o Drive), sem

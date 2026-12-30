@@ -17,7 +17,8 @@ import {ehUuid} from '../uuid.mjs';
 import {preparar,primeira} from '../d1.mjs';
 import {mestreDaConta} from '../portal-politica.mjs';
 import {chamados1aLigada,PESSOA_DA_CONTA,pessoaVigente,setorAtivo,vinculoNoSetor,temEdicao,caminhoDaColuna,emVigor,aindaVale,sobrepoe,setorNoLado,SERVICOS_DO_SETOR,bloqueadaNoSetor,incompativel,impedimentoDoCargo,papelNoSetor,papelQueIndica,fatosDoDestinoSql,destinoPrevisto,MODOS_DE_DESTINO} from '../ate-regras.mjs';
-import {mover} from './ate/movimentos.mjs';
+import {mover,mudarDeSetor,filaDe,recebeSql,FILAS_LIGADAS} from './ate/movimentos.mjs';
+import {chamados1bLigada} from './ate/alcance.mjs';
 
 export const MODULO='ate';
 export const operacoes=[];
@@ -259,6 +260,8 @@ registrar('ATE.SERVICO.SETOR',{entidade:'ate_servico_setores',uuids:['id','unida
     alteracao({tabela:'ate_servico_setores',registro:'$servico',campo:'unidade_id',anterior:atual,novo:'$setor'}),
     `UPDATE ate_servico_setores SET fim_em=${INSTANTE} WHERE servico_codigo=$servico AND fim_em IS NULL AND ${MARCA}`,
     `INSERT INTO ate_servico_setores(id,servico_codigo,unidade_id,versao,inicio_em,definido_por_pessoa_id) SELECT $entidade,$servico,$setor,$versao+1,${INSTANTE},${ATOR} WHERE ${MARCA}`,
+    // Etapa 1B: os pedidos abertos que já têm registro acompanham o serviço.
+    ...mudarDeSetor(),
    ]};
  }});
 
@@ -411,16 +414,32 @@ function substituicaoJunta(s,idDoAfastamento){
  if(CONFIRMADO.some(k=>s[k]===undefined))return {motivo:'TELA_DESATUALIZADA',campo:'substituicao'};
  return exige(ehUuid(s.titular_chefia_id)&&instanteOuNada(s.inicio)&&ehInstante(s.fim)&&(s.inicio===null||s.inicio<s.fim),'substituicao');
 }
+// Etapa 1B (DIS-R05): a chefia pode passar a fila atual para quem cobre, na
+// mesma gravação do afastamento e a partir de agora. levar_fila é a quantidade
+// que a tela mostrou; se a fila mudou, nada é gravado. Acima de cem, a fila vai
+// em lotes, pelo painel. Na volta, nada retorna sozinho.
+const LIMITE_DA_FILA=100;
+const NA_FILA=p=>filaDe(p,'$setor');
+const levarFila=(p,env)=>[
+ ['fila_ligada','FUNCAO_DESLIGADA',chamados1bLigada(env)?'1':'0'],FILAS_LIGADAS,
+ ['fila_vista','FILA_MUDOU',`(SELECT count(*) FROM ${NA_FILA(p)})=$levar`],
+ ['cobertura_atende','PESSOA_SEM_ACESSO',`NOT EXISTS(SELECT 1 FROM (SELECT DISTINCT servico_codigo FROM ${NA_FILA(p)}) AS x JOIN ate_vw_servico_setor AS v ON v.servico_codigo=x.servico_codigo JOIN ate_servicos AS sv ON sv.codigo=x.servico_codigo WHERE NOT ${recebeSql('$cobertura')})`],
+];
+const passarFila=p=>[
+ `INSERT INTO ate_lotes(id,unidade_id,finalidade,quantidade,autor_pessoa_id,registrado_em,execucao_id) SELECT $exec,$setor,'MOVER',$levar,${ATOR},${INSTANTE},$exec WHERE ${MARCA}`,
+ ...mover({de:filaDe(p,'$setor'),tipo:"'REDISTRIBUICAO'",para:'$cobertura',lote:'$exec',cargo:`CASE WHEN ${DO_BANCO} IN ('TITULAR','SUBSTITUTA') THEN ${DO_BANCO} END`,autoridade:`CASE WHEN ${DO_BANCO}='MESTRE' THEN 'MESTRE' ELSE 'CHEFIA' END`}),
+];
 registrar('ATE.AFASTAMENTO.GRAVAR',{entidade:'ate_afastamentos',uuids:['id','unidade_id','pessoa_id','cobertura_pessoa_id'],entidadeId:d=>d.id,
  // Criar a substituição junto é indicar substituta: quem substitui não pode.
  autoridade:d=>d.substituicao?'TITULAR':'CHEFIA',
  validar(d){
-  const f=forma(d,{REGISTRAR:['unidade_id','pessoa_id','inicio','fim','cobertura_pessoa_id','substituicao'],ALTERAR:['unidade_id','inicio','fim','cobertura_pessoa_id','substituicao'],ENCERRAR:['unidade_id']},'REGISTRAR')??exige(ehUuid(d.unidade_id),'unidade_id');
+  const f=forma(d,{REGISTRAR:['unidade_id','pessoa_id','inicio','fim','cobertura_pessoa_id','substituicao','levar_fila'],ALTERAR:['unidade_id','inicio','fim','cobertura_pessoa_id','substituicao','levar_fila'],ENCERRAR:['unidade_id']},'REGISTRAR')??exige(ehUuid(d.unidade_id),'unidade_id');
   if(f||d.acao==='ENCERRAR')return f;
   return primeiro(d.acao==='REGISTRAR'?exige(ehUuid(d.pessoa_id),'pessoa_id'):null,exige(instanteOuNada(d.inicio),'inicio'),exige(ehInstante(d.fim),'fim'),
-   exige(d.cobertura_pessoa_id==null||ehUuid(d.cobertura_pessoa_id),'cobertura_pessoa_id'),substituicaoJunta(d.substituicao,d.id));
+   exige(d.cobertura_pessoa_id==null||ehUuid(d.cobertura_pessoa_id),'cobertura_pessoa_id'),substituicaoJunta(d.substituicao,d.id),
+   exige(d.levar_fila===undefined||(Number.isInteger(d.levar_fila)&&d.levar_fila>=1&&d.levar_fila<=LIMITE_DA_FILA&&!!d.cobertura_pessoa_id),'levar_fila'));
  },
- montar({dados:d}){
+ montar({dados:d,env}){
   const s=d.substituicao,com=!!s;
   const params=base(d,{setor:d.unidade_id,pessoa:d.pessoa_id??null,cobertura:d.cobertura_pessoa_id??null,substituicao:s?.id??null,substituta:s?.pessoa_id??null,sub_titular:s?.titular_chefia_id??null,sub_inicio:s?.inicio??null,sub_fim:s?.fim??null});
   const leituras=[gravado('ate_afastamentos')];const detalheSucesso=detalhe(com?papelDaIndicacao('$sub_titular'):papelNoSetor(INSTANTE),",'setor',$setor");
@@ -469,6 +488,7 @@ registrar('ATE.AFASTAMENTO.GRAVAR',{entidade:'ate_afastamentos',uuids:['id','uni
    // Por último, porque a profundidade da expressão tem limite no D1 (100).
    ['cobertura_vale','AFASTAMENTO_EXIGE_SUBSTITUICAO',`(${noGravado}NOT EXISTS(SELECT 1 FROM ate_chefias AS c JOIN ate_chefias AS cb ON ${cobre('cb','c')} WHERE ${chefiaNoPeriodo('c')}${asOutras} AND ${impedimentoDoCargo('cb',de('c'))} IS NOT NULL))`],
   ];
+  if(d.levar_fila){params.levar=d.levar_fila;precondicao.push(...levarFila(p,env));}
   const ligada=com?'$substituicao':doSetor(cobertaPor('c'));
   const escritas=[
    ...(com?incluirSubstituicao('$substituicao','$substituta','$sub_titular',subInicio,'$sub_fim'):[]),
@@ -480,6 +500,7 @@ registrar('ATE.AFASTAMENTO.GRAVAR',{entidade:'ate_afastamentos',uuids:['id','uni
     historico({registro:'AFASTAMENTO',acao:'ALTEROU',setor:'$setor',pessoa:'a.pessoa_id',anterior:afastamentoJson('a'),novo:afastamentoJson('a',{inicio:'coalesce($inicio,a.inicio_em)',fim:'$fim',cobertura:'$cobertura',substituicao:ligada}),de:'ate_afastamentos AS a',condicao:'a.id=$entidade'}),
     ...mudar('ate_afastamentos',{substituicao_id:ligada,inicio_em:'coalesce($inicio,inicio_em)',fim_em:'$fim',cobertura_pessoa_id:'$cobertura'}),
    ]),
+   ...(d.levar_fila?passarFila(p):[]),
   ];
   return {params,precondicao,escritas,detalheSucesso,leituras};
  }});

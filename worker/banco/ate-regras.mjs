@@ -125,3 +125,10 @@ export function destinoPrevisto(f){
  if(f.cobertura_afastada)return sem('COBERTURA_AFASTADA');
  return {responsavel:f.cobertura,motivo:'COBERTURA'};
 }
+// A mesma decisão de destinoPrevisto em SQL, para o pedido novo já nascer com
+// quem vai atender (chamados, etapa 1B; DIS-R02). Um teste compara as duas em
+// todas as combinações. NULL = "Sem responsável".
+export function responsavelPrevistoSql({servico,menu,setor,t}){
+ const c=caminhoDaColuna(menu);const vale=p=>`(${vinculoNoSetor(p,setor)} AND ${temEdicao(p,c)})`;
+ return `(SELECT CASE WHEN dd.modo_codigo<>'PESSOA' OR NOT ${vale('dd.pessoa_id')} THEN NULL WHEN NOT ${afastada('dd.pessoa_id',t)} THEN dd.pessoa_id ELSE (SELECT cb.pessoa FROM (SELECT ${cobertura('dd.pessoa_id',t)} AS pessoa) AS cb WHERE cb.pessoa IS NOT NULL AND ${vale('cb.pessoa')} AND NOT ${afastada('cb.pessoa',t)}) END FROM ate_destinos AS dd WHERE dd.unidade_id=${setor} AND dd.servico_codigo=${servico} AND ${emVigor('dd',t)} LIMIT 1)`;
+}

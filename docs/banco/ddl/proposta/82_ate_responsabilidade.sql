@@ -293,4 +293,10 @@ INSERT INTO ace_operacoes (codigo, modulo_codigo, natureza, exige, criticidade, 
   ('ATE.VIRADA.CONSULTAR', 'ate', 'LEITURA', 'PERFIL', 'MEDIA', 0, 'Situação das filas, abertos por serviço agora e na virada e o que falta para ligar; somente mestre.', '0.2.0', 1),
   ('ATE.VIRADA.GRAVAR', 'ate', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Põe as filas em vigor ou volta ao comportamento anterior, com a contagem de abertos do instante; somente mestre. Não dá responsável a nenhum pedido.', '0.2.0', 1),
   ('ATE.ITEM.ATRIBUIR', 'ate', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Dá um pedido aberto sem responsável a uma pessoa do setor com edição no serviço; chefia em exercício ou mestre. Não altera o pedido.', '0.2.0', 1),
-  ('ATE.ITEM.HISTORICO', 'ate', 'LEITURA', 'PERFIL', 'MEDIA', 1, 'Com quem o pedido está e por quais pessoas e setores passou; quem alcança o pedido.', '0.2.0', 1);
+  ('ATE.ITEM.HISTORICO', 'ate', 'LEITURA', 'PERFIL', 'MEDIA', 1, 'Com quem o pedido está e por quais pessoas e setores passou; quem alcança o pedido.', '0.2.0', 1),
+  ('ATE.ITEM.TRANSFERIR', 'ate', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Passa o pedido a outra pessoa do setor com edição no serviço, com recado opcional; o responsável ou a chefia em exercício. Não altera o pedido.', '0.2.0', 1),
+  ('ATE.ITEM.DEVOLVER', 'ate', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Devolve um pedido aberto a "Sem responsável", com recado opcional; o responsável ou a chefia em exercício.', '0.2.0', 1),
+  ('ATE.ITEM.DESFAZER', 'ate', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Desfaz a movimentação que a própria pessoa acabou de fazer, se ninguém mexeu depois.', '0.2.0', 1),
+  ('ATE.LOTE.MOVER', 'ate', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Move até cem pedidos abertos de um setor para uma pessoa ou para "Sem responsável", tudo ou nada; chefia em exercício ou mestre.', '0.2.0', 1),
+  ('ATE.DESTINO.LISTAR', 'ate', 'LEITURA', 'PERFIL', 'MEDIA', 0, 'Quem pode receber pedidos dos serviços informados, com ausência e cobertura; a quantidade de cada pessoa só para a chefia.', '0.2.0', 1),
+  ('ATE.ROTINA.ACESSOS', 'ate', 'ALTERACAO', 'SISTEMA', 'MEDIA', 0, 'Rotina: registra a volta a "Sem responsável" dos pedidos abertos de quem perdeu o acesso ao serviço ou ao setor.', '0.2.0', 1);

@@ -25,6 +25,7 @@ import {MESTRE_ATOR} from './pessoas-regras.mjs';
 import {chamados1aLigada} from './ate-regras.mjs';
 import {observarAlcance} from './alcance.mjs';
 import {chamados1bLigada,condicaoDoAlcance,abrirAlcance,FECHAR_ALCANCE,detalheComAlcance,detalheComCargos} from './modulos/ate/alcance.mjs';
+import {entradaNasFilas,criacaoNaFila} from './modulos/ate/movimentos.mjs';
 
 const TESTE_LOCAL = 'teste-local';
 const ESCRITAS_DE_CADASTRO = new Set(['PES.PESSOA.SALVAR','PES.EMAIL.SALVAR','PES.VINCULO.SALVAR','PES.VINCULO.ENCERRAR','PES.PESSOA.INCORPORAR','PES.FICHA.SALVAR']);
@@ -151,6 +152,10 @@ export function criarServico({ env, db, extras = [], agora = () => new Date().to
     // Ato de cargo (configuração, chefias, virada): o evento guarda também os
     // cargos em exercício de quem fez, sem deduzir depois (ressalva 03).
     else if (filas && def.autoridade && def.natureza === 'ALTERACAO') opcoesDaUnidade.detalheSucesso = detalheComCargos(opcoesDaUnidade.detalheSucesso);
+    // Pedido novo entra na fila do serviço na mesma gravação do envio. Depende
+    // só da virada, gravada no banco: vale também no Worker do aluno.
+    const novo = def.envio && (def.registroEnvio ?? 'SOL') === 'SOL' ? entradaNasFilas('SOL') : def.criaProcesso === 'MANUAL' ? criacaoNaFila() : def.criaProcesso ? entradaNasFilas('DIP') : [];
+    if (novo.length) opcoesDaUnidade.escritas = [...opcoesDaUnidade.escritas, ...novo];
     const uw = unidadeDeTrabalho({ operacao: codigo, autorizacao, entidade: def.entidade, envio: !!def.envio, registroEnvio:def.registroEnvio??'SOL', p, canal, ...opcoesDaUnidade });
     return { plano: { def, uw, horaDoWorker, devolver, fatosPublicados } };
   }
