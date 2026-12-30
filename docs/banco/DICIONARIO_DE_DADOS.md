@@ -8362,7 +8362,7 @@ BEFORE DELETE em `ate_viradas`.
 
 ## 83_cha.sql
 
-Futura migration: `0083_cha_chamados.sql`. Linhas de referência semeadas: ace_areas_permissao_menus (1), ace_operacoes (34), ate_avaliacao_entradas (1), ate_avaliacao_perguntas (1), ate_avisos_modos (3), ate_desfechos (6), ate_movimentos_tipos (2), ate_parametros_tipos (3), ate_servicos (7), cha_assunto_formularios (2), cha_assuntos (7), cha_autores_tipos (4), cha_canais (5), cha_eventos_tipos (20), cha_naturezas (5), cha_origens (3), doc_finalidades_pasta (1), sis_modulos (1).
+Futura migration: `0083_cha_chamados.sql`. Linhas de referência semeadas: ace_areas_permissao_menus (1), ace_operacoes (35), ate_avaliacao_entradas (1), ate_avaliacao_perguntas (1), ate_avisos_modos (3), ate_desfechos (6), ate_movimentos_tipos (2), ate_parametros_tipos (3), ate_servicos (7), cha_assunto_formularios (2), cha_assuntos (7), cha_autores_tipos (4), cha_canais (5), cha_eventos_tipos (20), cha_naturezas (5), cha_origens (3), doc_finalidades_pasta (1), sis_modulos (1).
 
 ### ins_dias_sem_expediente
 
@@ -9849,7 +9849,7 @@ Regras citadas: CMP-R09. Decisões pendentes e lacunas citadas: —.
 
 ### Visão ate_vw_fila
 
-Os pedidos de cada serviço, agora com os chamados. É a mesma visão da etapa 1B, com mais uma origem. O D1 aceita cinco partes numa união: a quinta passa a reunir diplomas e chamados numa subconsulta. Na situação do chamado, aguardar quem pediu ou outra área é ESPERA; vencido o prazo ou chegado o lembrete, a rotina devolve o pedido a "Para fazer".
+Os pedidos de cada serviço, agora com os chamados. É a mesma visão da etapa 1B, com mais uma origem. O D1 aceita cinco partes numa união: a quinta passa a reunir diplomas e chamados numa subconsulta. Na situação do chamado, aguardar quem pediu ou outra área é ESPERA; vencido o prazo ou chegado o lembrete, a rotina devolve o pedido a "Para fazer". Os CASTs deixam cada coluna com o mesmo tipo em todas as partes: sem isso, a busca por um pedido leria todos (conferido em ate_painel).
 
 ### Visão ate_vw_conclusoes
 

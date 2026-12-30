@@ -52,6 +52,24 @@ export function instrucoesDeMensagem({ modulo, finalidade, destinatario, entidad
       SELECT ${mensagem}, d.endereco, 'PARA', d.pessoa_id FROM (${destinatario}) AS d WHERE ${MARCA} AND ${condicao}`,
   ];
 }
+// Uma mensagem por linha de uma consulta (Chamados, etapa 2). de: SELECT com
+// chave, endereco, pessoa_id, assunto, corpo e html, e mais o que o módulo usar
+// em ligar. A chave é a intenção: a mesma nunca cria outra mensagem. ligar é a
+// última instrução: a que registra a mensagem no módulo, com l (a linha) e
+// t.entidade_id (a mensagem).
+export function mensagensDe({ modulo, finalidade, de, disponivel = INSTANTE, ligar = null }) {
+  const CRIADA = `(${de}) AS l JOIN int_tarefas AS t ON t.chave_deduplicacao = l.chave AND t.criada_em = ${INSTANTE} AND t.modulo_codigo = '${modulo}'`;
+  return [
+    `INSERT INTO int_tarefas (id, tipo_codigo, modulo_codigo, entidade_tabela, entidade_id, chave_deduplicacao, estado, disponivel_em, criada_em)
+      SELECT ${UUID_SQL}, 'GMAIL.MENSAGEM.ENVIAR', '${modulo}', 'int_mensagens', ${UUID_SQL}, l.chave, 'PENDENTE', ${disponivel}, ${INSTANTE} FROM (${de}) AS l
+      WHERE ${MARCA} AND l.endereco IS NOT NULL AND NOT EXISTS (SELECT 1 FROM int_tarefas AS j WHERE j.chave_deduplicacao = l.chave)`,
+    `INSERT INTO int_mensagens (id, modulo_codigo, finalidade, estado, assunto, corpo_texto, corpo_html, tarefa_id, criada_em)
+      SELECT t.entidade_id, '${modulo}', '${finalidade}', 'PRONTA', l.assunto, l.corpo, l.html, t.id, ${INSTANTE} FROM ${CRIADA} WHERE ${MARCA} AND NOT EXISTS (SELECT 1 FROM int_mensagens AS j WHERE j.id = t.entidade_id)`,
+    `INSERT INTO int_mensagem_destinatarios (mensagem_id, endereco, papel, pessoa_id)
+      SELECT t.entidade_id, l.endereco, 'PARA', l.pessoa_id FROM ${CRIADA} WHERE ${MARCA} AND NOT EXISTS (SELECT 1 FROM int_mensagem_destinatarios AS j WHERE j.mensagem_id = t.entidade_id)`,
+    ...(ligar ? [ligar(CRIADA)] : []),
+  ];
+}
 // Aviso da equipe (não é recibo): "responder para" opcional ($responder,
 // NULL deixa sem) e cópia a um segundo endereço, dado por SQL que devolve
 // uma coluna endereco (ou nenhuma linha).

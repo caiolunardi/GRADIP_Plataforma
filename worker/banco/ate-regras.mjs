@@ -46,6 +46,13 @@ const perfilDoBusp=(p,c)=>`(CASE ${c} ${LADOS.map(l=>`WHEN ${caminhoDoMenu(MENU_
 export const contaLiberada=p=>`(NOT EXISTS(SELECT 1 FROM ace_identidades WHERE pessoa_id=${p}) OR EXISTS(SELECT 1 FROM ace_identidades WHERE pessoa_id=${p} AND bloqueada_em IS NULL))`;
 export const temEdicao=(p,c)=>`((EXISTS(SELECT 1 FROM ace_mestres WHERE pessoa_id=${p}) OR (${nivelPorRegra(p,c)}>=2 AND ${perfilDoBusp(p,c)})) AND ${contaLiberada(p)})`;
 
+// ---- Assunto restrito (Chamados, etapa 2; arquitetura, 12.3) ----
+// Serviço que é assunto restrito: só entra na equipe quem está na lista dele.
+// Para qualquer outro serviço, não muda nada. O cargo não passa por aqui: a
+// chefia em exercício continua alcançando o que é do setor.
+export const naEquipeDoAssunto=(p,servico)=>`(NOT EXISTS(SELECT 1 FROM cha_assuntos AS ras WHERE ras.codigo=${servico} AND ras.restrito=1) OR EXISTS(SELECT 1 FROM cha_assunto_pessoas AS rap WHERE rap.assunto_codigo=${servico} AND rap.pessoa_id=${p} AND rap.fim_em IS NULL))`;
+export const editaServico=(p,menu,servico)=>`(${temEdicao(p,caminhoDaColuna(menu))} AND ${naEquipeDoAssunto(p,servico)})`;
+
 // ---- Vigência ----
 // Início inclusivo, fim exclusivo. Período vazio (encerrado antes de
 // começar) nunca vale.
@@ -110,8 +117,8 @@ const afastada=(p,t)=>`EXISTS(SELECT 1 FROM ate_afastamentos AS af WHERE af.pess
 const cobertura=(p,t)=>`(SELECT af.cobertura_pessoa_id FROM ate_afastamentos AS af WHERE af.pessoa_id=${p} AND ${emVigor('af',t)} ORDER BY af.inicio_em DESC,af.id LIMIT 1)`;
 export function fatosDoDestinoSql({servico='s.codigo',menu='s.menu_id',setor='v.unidade_id',t,quando=t}){
  const d=`FROM ate_destinos AS dd WHERE dd.unidade_id=${setor} AND dd.servico_codigo=${servico} AND ${emVigor('dd',quando)}`;
- const p=`(SELECT dd.pessoa_id ${d})`;const c=caminhoDaColuna(menu);const cob=cobertura(p,quando);
- return `json_object('setor',${setor},'modo',(SELECT dd.modo_codigo ${d}),'pessoa',${p},'pessoa_no_setor',${vinculoNoSetor(p,setor)},'pessoa_edita',${temEdicao(p,c)},'afastada',${afastada(p,quando)},'cobertura',${cob},'cobertura_no_setor',${vinculoNoSetor(cob,setor)},'cobertura_edita',${temEdicao(cob,c)},'cobertura_afastada',${afastada(cob,quando)},'alguem_edita',CASE WHEN (SELECT dd.modo_codigo ${d})='EQUIPE_DO_SETOR' THEN EXISTS(SELECT 1 FROM pes_vinculos AS ve WHERE ve.unidade_id=${setor} AND ${vinculoNoSetor('ve.pessoa_id',setor)} AND ${temEdicao('ve.pessoa_id',c)}) END)`;
+ const p=`(SELECT dd.pessoa_id ${d})`;const edita=q=>editaServico(q,menu,servico);const cob=cobertura(p,quando);
+ return `json_object('setor',${setor},'modo',(SELECT dd.modo_codigo ${d}),'pessoa',${p},'pessoa_no_setor',${vinculoNoSetor(p,setor)},'pessoa_edita',${edita(p)},'afastada',${afastada(p,quando)},'cobertura',${cob},'cobertura_no_setor',${vinculoNoSetor(cob,setor)},'cobertura_edita',${edita(cob)},'cobertura_afastada',${afastada(cob,quando)},'alguem_edita',CASE WHEN (SELECT dd.modo_codigo ${d})='EQUIPE_DO_SETOR' THEN EXISTS(SELECT 1 FROM pes_vinculos AS ve WHERE ve.unidade_id=${setor} AND ${vinculoNoSetor('ve.pessoa_id',setor)} AND ${edita('ve.pessoa_id')}) END)`;
 }
 export function destinoPrevisto(f){
  const sem=motivo=>({responsavel:null,motivo});
@@ -129,6 +136,6 @@ export function destinoPrevisto(f){
 // quem vai atender (chamados, etapa 1B; DIS-R02). Um teste compara as duas em
 // todas as combinações. NULL = "Sem responsável".
 export function responsavelPrevistoSql({servico,menu,setor,t}){
- const c=caminhoDaColuna(menu);const vale=p=>`(${vinculoNoSetor(p,setor)} AND ${temEdicao(p,c)})`;
+ const vale=p=>`(${vinculoNoSetor(p,setor)} AND ${editaServico(p,menu,servico)})`;
  return `(SELECT CASE WHEN dd.modo_codigo<>'PESSOA' OR NOT ${vale('dd.pessoa_id')} THEN NULL WHEN NOT ${afastada('dd.pessoa_id',t)} THEN dd.pessoa_id ELSE (SELECT cb.pessoa FROM (SELECT ${cobertura('dd.pessoa_id',t)} AS pessoa) AS cb WHERE cb.pessoa IS NOT NULL AND ${vale('cb.pessoa')} AND NOT ${afastada('cb.pessoa',t)}) END FROM ate_destinos AS dd WHERE dd.unidade_id=${setor} AND dd.servico_codigo=${servico} AND ${emVigor('dd',t)} LIMIT 1)`;
 }

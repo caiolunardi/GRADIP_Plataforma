@@ -179,7 +179,7 @@ export function criarServico({ env, db, extras = [], agora = () => new Date().to
     else if (filas && def.autoridade && def.natureza === 'ALTERACAO') opcoesDaUnidade.detalheSucesso = detalheComCargos(opcoesDaUnidade.detalheSucesso);
     // Pedido novo entra na fila do serviço na mesma gravação do envio. Depende
     // só da virada, gravada no banco: vale também no Worker do aluno.
-    const novo = def.envio && (def.registroEnvio ?? 'SOL') === 'SOL' ? entradaNasFilas('SOL') : def.criaProcesso === 'MANUAL' ? criacaoNaFila() : def.criaProcesso ? entradaNasFilas('DIP') : [];
+    const novo = def.envio && ['SOL', 'CHA'].includes(def.registroEnvio ?? 'SOL') ? entradaNasFilas(def.registroEnvio ?? 'SOL') : def.criaProcesso === 'MANUAL' ? criacaoNaFila() : def.criaProcesso ? entradaNasFilas('DIP') : [];
     if (novo.length) opcoesDaUnidade.escritas = [...opcoesDaUnidade.escritas, ...novo];
     const uw = unidadeDeTrabalho({ operacao: codigo, autorizacao, entidade: def.entidade, envio: !!def.envio, registroEnvio:def.registroEnvio??'SOL', p, canal, ...opcoesDaUnidade });
     return { plano: { def, uw, horaDoWorker, devolver, fatosPublicados } };

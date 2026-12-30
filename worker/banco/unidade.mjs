@@ -211,9 +211,8 @@ const ou = (lista) => lista.map((s) => `(${s})`).join(' AND ') || '1';
 export function unidadeDeTrabalho({ operacao, autorizacao, precondicao = [], entidade, envio = false, registroEnvio = 'SOL', escritas, antesDoEvento = [], leituras = [], p, detalheConflito, detalheSucesso = null, alcance = null, canal = 'API', ator = '$conta', sessao = '$sessao' }) {
   // Uma correção de Colação é um envio versionado. Mantém a mesma guarda
   // de idempotência e titularidade do núcleo, inclusive entre execuções.
-  if(!['SOL','COL_VERSAO'].includes(registroEnvio))throw new Error('registro de envio desconhecido');
-  const tabelaEnvio=registroEnvio==='COL_VERSAO'?'col_versoes':'sol_solicitacoes';
-  const idEnvio=registroEnvio==='COL_VERSAO'?'solicitacao_id':'id';
+  const [tabelaEnvio,idEnvio]={SOL:['sol_solicitacoes','id'],COL_VERSAO:['col_versoes','solicitacao_id'],CHA:['cha_chamados','id']}[registroEnvio]??[];
+  if(!tabelaEnvio)throw new Error('registro de envio desconhecido');
   const CHAVE_LIVRE=`NOT EXISTS (SELECT 1 FROM ${tabelaEnvio} WHERE chave_envio = $chave)`;
   const CHAVE_DA_CONTA=`EXISTS (SELECT 1 FROM ${tabelaEnvio} WHERE chave_envio = $chave AND identidade_id IS $conta)`;
   if (!CODIGO.test(operacao)) throw new Error(`código de operação fora da forma: ${operacao}`);

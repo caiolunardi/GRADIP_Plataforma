@@ -28,7 +28,7 @@ export const VERSOES_LIDAS=['versao','VERSAO_SUPERADA',todosOsPedidos('coalesce(
 // pareceria só "concluído".
 export const PEDIDOS_EXISTEM=['existe','PEDIDO_NAO_ENCONTRADO',todosNaFila('1')];
 // Quem recebe pode atender no setor do serviço (ATE-R03).
-export const recebeSql=(p,t=INSTANTE)=>podeAtender(p,'v.unidade_id','sv.menu_id',cargoNoServico(p,'v.unidade_id','sv.menu_id',t));
+export const recebeSql=(p,t=INSTANTE)=>podeAtender(p,'v.unidade_id','sv.menu_id',cargoNoServico(p,'v.unidade_id','sv.menu_id',t),'sv.codigo');
 
 // Conferido por serviço, e não por pedido: num lote de cem, a resposta é a mesma.
 export const recebeEmTodos=p=>['pessoa_atende','PESSOA_SEM_ACESSO',`NOT EXISTS(SELECT 1 FROM (SELECT DISTINCT servico_codigo FROM ${PEDIDOS}) AS x JOIN ate_vw_servico_setor AS v ON v.servico_codigo=x.servico_codigo JOIN ate_servicos AS sv ON sv.codigo=x.servico_codigo WHERE NOT ${recebeSql(p)})`];
@@ -37,7 +37,7 @@ export const recebeEmTodos=p=>['pessoa_atende','PESSOA_SEM_ACESSO',`NOT EXISTS(S
 const AUTORIDADE=daDecisao('autoridade','x.servico_codigo');
 // Pedido que não entrou pelas filas: estava aberto na virada, ou chegou com as
 // filas desligadas (HIS-R01). A primeira movimentação diz de onde ele veio.
-export const anteriorSql=(o,id,s)=>`NOT EXISTS(SELECT 1 FROM ate_movimentos AS mp WHERE mp.origem=${o} AND mp.origem_id=${id} AND mp.servico_codigo=${s} AND mp.versao=1 AND mp.tipo_codigo IN ('ENTRADA','CRIACAO'))`;
+export const anteriorSql=(o,id,s)=>`NOT EXISTS(SELECT 1 FROM ate_movimentos AS mp WHERE mp.origem=${o} AND mp.origem_id=${id} AND mp.servico_codigo=${s} AND mp.versao=1 AND mp.tipo_codigo IN ('ENTRADA','CRIACAO','REGISTRO'))`;
 const ANTERIOR=anteriorSql('x.origem','x.origem_id','x.servico_codigo');
 export const tipoPeloAto=para=>`CASE WHEN i.responsavel_pessoa_id IS NULL AND ${para} IS NOT NULL AND ${ANTERIOR} THEN 'ANTERIOR_ATRIBUIDO' WHEN ${para} IS NULL THEN 'DEVOLUCAO' WHEN ${para}=${ATOR} AND ${AUTORIDADE} IN ('CHEFIA','MESTRE') THEN 'FICOU_COM_CHEFIA' WHEN i.responsavel_pessoa_id IS NULL THEN 'ATRIBUICAO' WHEN ${AUTORIDADE} IN ('RESPONSAVEL','EQUIPE') THEN 'TRANSFERENCIA' ELSE 'REDISTRIBUICAO' END`;
 // de: relação com origem, origem_id e servico_codigo. O cargo e a autoridade
@@ -64,6 +64,7 @@ export const mover=opcoes=>[...moverSemAviso(opcoes),...cancelarTarefas(AVISOS_D
 // responsável". A autoria é do sistema: quem enviou não escolheu ninguém.
 const NOVOS={
  SOL:"(SELECT f.origem AS origem,f.origem_id AS origem_id,f.servico_codigo AS servico_codigo FROM ate_vw_fila AS f WHERE f.origem='SOL' AND f.origem_id=$entidade)",
+ CHA:"(SELECT 'CHA' AS origem,c.id AS origem_id,c.assunto_codigo AS servico_codigo FROM cha_chamados AS c WHERE c.id=$entidade)",
  DIP:`(SELECT 'DIP' AS origem,p.id AS origem_id,'DIP' AS servico_codigo FROM dip_processos AS p WHERE (p.id=$entidade OR p.solicitacao_id=$entidade) AND p.criado_em=${INSTANTE})`,
 };
 const PREVISTO=responsavelPrevistoSql({servico:'x.servico_codigo',menu:'sv.menu_id',setor:'v.unidade_id',t:INSTANTE});
@@ -74,14 +75,31 @@ export function entradaNasFilas(origem){
 }
 // Processo de diploma criado à mão fica com quem o cadastrou (DPL-R02, N-04).
 // Quem não pode atender no setor, como o mestre de outro setor, só cadastra: o
-// processo segue o destino.
-export const criacaoNaFila=()=>moverSemAviso({de:NOVOS.DIP,tipo:`CASE WHEN ${recebeSql(ATOR)} THEN 'CRIACAO' ELSE 'ENTRADA' END`,para:`CASE WHEN ${recebeSql(ATOR)} THEN ${ATOR} ELSE ${PREVISTO} END`,
+// processo segue o destino. O chamado que a equipe registra segue a mesma
+// regra (DIS-R07).
+export const criacaoNaFila=(origem='DIP',tipo='CRIACAO')=>moverSemAviso({de:NOVOS[origem],tipo:`CASE WHEN ${recebeSql(ATOR)} THEN '${tipo}' ELSE 'ENTRADA' END`,para:`CASE WHEN ${recebeSql(ATOR)} THEN ${ATOR} ELSE ${PREVISTO} END`,
  autor:`CASE WHEN ${recebeSql(ATOR)} THEN ${ATOR} END`,cargo:`CASE WHEN ${recebeSql(ATOR)} THEN ${cargoNoServico(ATOR,'v.unidade_id','sv.menu_id',INSTANTE)} END`,
  autoridade:`CASE WHEN NOT ${recebeSql(ATOR)} THEN 'SISTEMA' WHEN ${cargoNoServico(ATOR,'v.unidade_id','sv.menu_id',INSTANTE)} IS NOT NULL THEN 'CHEFIA' ELSE 'RESPONSAVEL' END`,condicao:SO_NOVO});
 
 // ---- Chefia ou equipe que atende um pedido sem responsável (ATE-R11) ----
 // Fica com ele, na mesma gravação do atendimento. O mestre atende sem ficar.
+export const itemDoChamado="(SELECT 'CHA' AS origem,$entidade AS origem_id,(SELECT assunto_codigo FROM cha_chamados WHERE id=$entidade) AS servico_codigo)";
 export const atendimentoNaFila=objetos=>mover({de:objetos,tipo:"'ATENDIMENTO'",para:ATOR,condicao:`i.responsavel_pessoa_id IS NULL AND v.unidade_id IS NOT NULL AND ${AUTORIDADE} IN ('CHEFIA','EQUIPE') AND ${VIRADA_EM_VIGOR}`});
+
+// ---- Mudar o assunto de um chamado (CHA-R06, DIS-R08) ----
+// Cada assunto é um serviço: o item passa ao do assunto novo, com o setor e o
+// responsável de onde veio. Fica com quem está, se a pessoa também atende o
+// assunto novo no mesmo setor; se é de outro setor, entra por lá, como pedido
+// novo. $pessoa, quando a chefia ou o responsável já escolhem quem recebe. Vai
+// antes de cha_chamados mudar: a autoridade é a do assunto em que o pedido estava.
+const DE_ONDE="ate_itens AS o WHERE o.origem='CHA' AND o.origem_id=$entidade AND o.servico_codigo=(SELECT assunto_codigo FROM cha_chamados WHERE id=$entidade)";
+const DO_VELHO=campo=>`(SELECT o.${campo} FROM ${DE_ONDE})`;
+export const recebeNoAssunto=p=>`EXISTS(SELECT 1 FROM ate_servicos AS sv JOIN ate_vw_servico_setor AS v ON v.servico_codigo=sv.codigo WHERE sv.codigo=$assunto AND ${recebeSql(p)})`;
+export const mudarDeAssunto=()=>[
+ `INSERT INTO ate_movimentos(origem,origem_id,servico_codigo,versao,tipo_codigo,de_pessoa_id,para_pessoa_id,unidade_origem_id,unidade_destino_id,autor_pessoa_id,cargo,autoridade,ocorrido_em,execucao_id,evento_seq) SELECT x.origem,x.origem_id,x.servico_codigo,coalesce(i.versao,0)+1,'MUDANCA_DE_ASSUNTO',${DO_VELHO('responsavel_pessoa_id')},CASE WHEN $pessoa IS NOT NULL THEN $pessoa WHEN v.unidade_id=${DO_VELHO('unidade_id')} AND ${DO_VELHO('responsavel_pessoa_id')} IS NOT NULL AND ${recebeSql(DO_VELHO('responsavel_pessoa_id'))} THEN ${DO_VELHO('responsavel_pessoa_id')} ELSE ${PREVISTO} END,coalesce(${DO_VELHO('unidade_id')},i.unidade_id),v.unidade_id,${ATOR},${daDecisao('cargo','(SELECT assunto_codigo FROM cha_chamados WHERE id=$entidade)')},${daDecisao('autoridade','(SELECT assunto_codigo FROM cha_chamados WHERE id=$entidade)')},${INSTANTE},$exec,${SEQ_DO_EVENTO} FROM (SELECT 'CHA' AS origem,$entidade AS origem_id,$assunto AS servico_codigo) AS x JOIN ate_vw_servico_setor AS v ON v.servico_codigo=x.servico_codigo JOIN ate_servicos AS sv ON sv.codigo=x.servico_codigo ${ITEM_DE('x')} WHERE ${MARCA}`,
+ ...APLICAR_MOVIMENTOS,
+ ...cancelarTarefas(`SELECT t.id FROM ate_avisos AS av JOIN int_mensagens AS g ON g.id=av.mensagem_id JOIN int_tarefas AS t ON t.id=g.tarefa_id WHERE av.origem='CHA' AND av.origem_id=$entidade AND t.estado IN ('PENDENTE','FALHA_REPROCESSAVEL')`,'PEDIDO_MUDOU_DE_MAOS'),
+];
 
 // ---- O que muda a fila sem ninguém mexer nos pedidos ----
 const ABERTOS_DE=(onde,extra='')=>`(SELECT ia.origem AS origem,ia.origem_id AS origem_id,ia.servico_codigo AS servico_codigo FROM ate_itens AS ia JOIN ate_vw_fila AS f ON f.origem=ia.origem AND f.origem_id=ia.origem_id AND f.servico_codigo=ia.servico_codigo${extra} WHERE f.situacao<>'CONCLUIDO' AND ${onde})`;

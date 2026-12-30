@@ -1,7 +1,7 @@
 -- =====================================================================
 -- MIGRATION 0083_cha_chamados.sql · GRADIP Plataforma · banco, pacote P4
 -- Gerada por docs/banco/ferramentas/migracoes.mjs a partir do DDL anotado
--- docs/banco/ddl/proposta/83_cha.sql (sha256 441eee41c629eb82a34da8ec8aeef20734fbbd5ed983e870eac1a918c03b2b09).
+-- docs/banco/ddl/proposta/83_cha.sql (sha256 37f70b2e9789010f0dae99436b3c60bab048ff483614cde236bf83e91f12a975).
 -- Não edite à mão: mude o DDL anotado e gere de novo, no mesmo commit.
 -- Migration aplicada em banco compartilhado nunca é editada nem
 -- renumerada; correção é migration nova (MIGRACOES.md, seção 2).
@@ -878,50 +878,52 @@ BEGIN SELECT RAISE(ABORT, 'cha_verificacoes aceita só inclusão'); END;
 -- 1B, com mais uma origem. O D1 aceita cinco partes numa união: a quinta passa
 -- a reunir diplomas e chamados numa subconsulta. Na situação do chamado,
 -- aguardar quem pediu ou outra área é ESPERA; vencido o prazo ou chegado o
--- lembrete, a rotina devolve o pedido a "Para fazer".
+-- lembrete, a rotina devolve o pedido a "Para fazer". Os CASTs deixam cada
+-- coluna com o mesmo tipo em todas as partes: sem isso, a busca por um pedido
+-- leria todos (conferido em ate_painel).
 DROP VIEW ate_vw_fila;
 CREATE VIEW ate_vw_fila AS
-SELECT 'SOL' AS origem, s.id AS origem_id,
-  CASE s.tipo_codigo WHEN 'MIX' THEN (SELECT x.servico_codigo FROM mix_pedidos AS x WHERE x.solicitacao_id = s.id) ELSE s.tipo_codigo END AS servico_codigo,
-  CASE WHEN e.classe = 'ENCERRADA' THEN 'CONCLUIDO'
+SELECT CAST('SOL' AS TEXT) AS origem, s.id AS origem_id,
+  CAST(CASE s.tipo_codigo WHEN 'MIX' THEN (SELECT x.servico_codigo FROM mix_pedidos AS x WHERE x.solicitacao_id = s.id) ELSE s.tipo_codigo END AS TEXT) AS servico_codigo,
+  CAST(CASE WHEN e.classe = 'ENCERRADA' THEN 'CONCLUIDO'
     WHEN s.tipo_codigo = 'BUSP' AND s.estado_codigo = 'EMITIDO' THEN CASE WHEN EXISTS (SELECT 1 FROM busp_pedidos AS b WHERE b.solicitacao_id = s.id AND b.aviso_retirada_em IS NOT NULL) THEN 'CONCLUIDO' ELSE 'ESPERA' END
     WHEN s.estado_codigo IN ('AGUARDANDO_FINANCEIRO', 'AGUARDANDO_IDENTIFICACAO') THEN 'ESPERA'
-    WHEN e.requer_acao_equipe = 1 THEN 'FAZER' ELSE 'ESPERA' END AS situacao,
+    WHEN e.requer_acao_equipe = 1 THEN 'FAZER' ELSE 'ESPERA' END AS TEXT) AS situacao,
   s.estado_codigo AS estado_codigo, e.rotulo AS estado_nome, s.recebido_em AS recebido_em, s.encerrado_em AS encerrado_em,
-  CASE s.origem WHEN 'MIGRACAO' THEN 1 ELSE 0 END AS importado, s.solicitante_pessoa_id AS solicitante_pessoa_id, s.versao AS versao_pedido, e.classe AS classe
+  CAST(CASE s.origem WHEN 'MIGRACAO' THEN 1 ELSE 0 END AS INTEGER) AS importado, s.solicitante_pessoa_id AS solicitante_pessoa_id, s.versao AS versao_pedido, e.classe AS classe
 FROM sol_solicitacoes AS s JOIN sol_estados AS e ON e.tipo_codigo = s.tipo_codigo AND e.codigo = s.estado_codigo
 WHERE +e.tipo_codigo IN ('TRT', 'TRP', 'EXC', 'HAB', 'MIX', 'COL', 'BUSP')
 UNION ALL
-SELECT 'SOL', s.id, 'BUSP.FINANCEIRO',
-  CASE WHEN s.estado_codigo = 'AGUARDANDO_FINANCEIRO' THEN 'FAZER' WHEN b.confirmado_em IS NULL AND s.estado_codigo = 'CANCELADO' AND b.cancelado_por_pessoa_id = s.solicitante_pessoa_id THEN 'ESPERA' ELSE 'CONCLUIDO' END,
-  s.estado_codigo, e.rotulo, s.recebido_em, CAST(coalesce(b.confirmado_em, s.encerrado_em) AS TEXT), CASE s.origem WHEN 'MIGRACAO' THEN 1 ELSE 0 END, s.solicitante_pessoa_id, s.versao,
+SELECT CAST('SOL' AS TEXT), s.id, CAST('BUSP.FINANCEIRO' AS TEXT),
+  CAST(CASE WHEN s.estado_codigo = 'AGUARDANDO_FINANCEIRO' THEN 'FAZER' WHEN b.confirmado_em IS NULL AND s.estado_codigo = 'CANCELADO' AND b.cancelado_por_pessoa_id = s.solicitante_pessoa_id THEN 'ESPERA' ELSE 'CONCLUIDO' END AS TEXT),
+  s.estado_codigo, e.rotulo, s.recebido_em, CAST(coalesce(b.confirmado_em, s.encerrado_em) AS TEXT), CAST(CASE s.origem WHEN 'MIGRACAO' THEN 1 ELSE 0 END AS INTEGER), s.solicitante_pessoa_id, s.versao,
   CAST(CASE WHEN b.confirmado_em IS NULL OR s.estado_codigo = 'AGUARDANDO_FINANCEIRO' THEN 'ABERTA' ELSE 'ENCERRADA' END AS TEXT)
 FROM busp_pedidos AS b JOIN sol_solicitacoes AS s ON s.id = b.solicitacao_id JOIN sol_estados AS e ON e.tipo_codigo = s.tipo_codigo AND e.codigo = s.estado_codigo
 WHERE b.caso = 'PERDA_EXTRAVIO'
 UNION ALL
-SELECT 'SOL', s.id, 'SOL.IDENTIFICACAO', 'FAZER', s.estado_codigo, e.rotulo, s.recebido_em, CAST(NULL AS TEXT), CASE s.origem WHEN 'MIGRACAO' THEN 1 ELSE 0 END, s.solicitante_pessoa_id, s.versao, CAST('ABERTA' AS TEXT)
+SELECT CAST('SOL' AS TEXT), s.id, CAST('SOL.IDENTIFICACAO' AS TEXT), CAST('FAZER' AS TEXT), s.estado_codigo, e.rotulo, s.recebido_em, CAST(NULL AS TEXT), CAST(CASE s.origem WHEN 'MIGRACAO' THEN 1 ELSE 0 END AS INTEGER), s.solicitante_pessoa_id, s.versao, CAST('ABERTA' AS TEXT)
 FROM sol_solicitacoes AS s JOIN sol_estados AS e ON e.tipo_codigo = s.tipo_codigo AND e.codigo = s.estado_codigo
 WHERE s.identificacao_estado = 'PENDENTE'
 UNION ALL
-SELECT 'SOL', s.id, 'SOL.IDENTIFICACAO', 'CONCLUIDO', s.estado_codigo, e.rotulo, s.recebido_em,
-  CAST((SELECT max(h.ocorrido_em) FROM sol_eventos AS h WHERE h.solicitacao_id = s.id AND +h.tipo_evento_codigo = 'IDENTIFICACAO_DECIDIDA') AS TEXT), CASE s.origem WHEN 'MIGRACAO' THEN 1 ELSE 0 END, s.solicitante_pessoa_id, s.versao, CAST('ENCERRADA' AS TEXT)
+SELECT CAST('SOL' AS TEXT), s.id, CAST('SOL.IDENTIFICACAO' AS TEXT), CAST('CONCLUIDO' AS TEXT), s.estado_codigo, e.rotulo, s.recebido_em,
+  CAST((SELECT max(h.ocorrido_em) FROM sol_eventos AS h WHERE h.solicitacao_id = s.id AND +h.tipo_evento_codigo = 'IDENTIFICACAO_DECIDIDA') AS TEXT), CAST(CASE s.origem WHEN 'MIGRACAO' THEN 1 ELSE 0 END AS INTEGER), s.solicitante_pessoa_id, s.versao, CAST('ENCERRADA' AS TEXT)
 FROM sol_solicitacoes AS s JOIN sol_estados AS e ON e.tipo_codigo = s.tipo_codigo AND e.codigo = s.estado_codigo
 WHERE s.identificacao_estado <> 'PENDENTE' AND s.id IN (SELECT h.solicitacao_id FROM sol_eventos AS h WHERE h.tipo_evento_codigo = 'IDENTIFICACAO_DECIDIDA')
 UNION ALL
-SELECT * FROM (
-  SELECT 'DIP' AS origem, p.id AS origem_id, 'DIP' AS servico_codigo, CASE WHEN p.cancelado_em IS NOT NULL OR p.diploma_expedido = 1 THEN 'CONCLUIDO' ELSE 'FAZER' END AS situacao,
+SELECT z.origem, z.origem_id, z.servico_codigo, z.situacao, z.estado_codigo, z.estado_nome, z.recebido_em, z.encerrado_em, CAST(z.importado AS INTEGER), z.solicitante_pessoa_id, z.versao_pedido, z.classe FROM (
+  SELECT CAST('DIP' AS TEXT) AS origem, p.id AS origem_id, CAST('DIP' AS TEXT) AS servico_codigo, CAST(CASE WHEN p.cancelado_em IS NOT NULL OR p.diploma_expedido = 1 THEN 'CONCLUIDO' ELSE 'FAZER' END AS TEXT) AS situacao,
     CAST(CASE WHEN p.cancelado_em IS NOT NULL THEN 'CANCELADO' WHEN p.diploma_expedido = 1 THEN 'EXPEDIDO' ELSE 'EM_ANDAMENTO' END AS TEXT) AS estado_codigo,
     CAST(CASE WHEN p.cancelado_em IS NOT NULL THEN 'Cancelado' WHEN p.diploma_expedido = 1 THEN 'Diploma expedido' ELSE 'Em andamento' END AS TEXT) AS estado_nome,
-    p.criado_em AS recebido_em, CAST(coalesce(p.cancelado_em, CASE WHEN p.diploma_expedido = 1 THEN p.atualizado_em END) AS TEXT) AS encerrado_em, CASE p.origem WHEN 'MIGRACAO' THEN 1 ELSE 0 END AS importado, p.pessoa_id AS solicitante_pessoa_id, p.versao AS versao_pedido,
+    p.criado_em AS recebido_em, CAST(coalesce(p.cancelado_em, CASE WHEN p.diploma_expedido = 1 THEN p.atualizado_em END) AS TEXT) AS encerrado_em, CAST(CASE p.origem WHEN 'MIGRACAO' THEN 1 ELSE 0 END AS INTEGER) AS importado, p.pessoa_id AS solicitante_pessoa_id, p.versao AS versao_pedido,
     CAST(CASE WHEN p.cancelado_em IS NOT NULL OR p.diploma_expedido = 1 THEN 'ENCERRADA' ELSE 'ABERTA' END AS TEXT) AS classe
   FROM dip_processos AS p
   UNION ALL
-  SELECT 'CHA', c.id, c.assunto_codigo, CASE c.situacao WHEN 'ABERTO' THEN 'FAZER' WHEN 'ENCERRADO' THEN 'CONCLUIDO' ELSE 'ESPERA' END,
-    c.situacao, CASE c.situacao WHEN 'ABERTO' THEN 'Aberto' WHEN 'AGUARDANDO_SOLICITANTE' THEN 'Aguardando solicitante' WHEN 'AGUARDANDO_AREA' THEN 'Outra área' ELSE 'Concluído' END,
-    c.recebido_em, c.encerrado_em, 0, c.solicitante_pessoa_id, c.versao,
+  SELECT CAST('CHA' AS TEXT), c.id, c.assunto_codigo, CAST(CASE c.situacao WHEN 'ABERTO' THEN 'FAZER' WHEN 'ENCERRADO' THEN 'CONCLUIDO' ELSE 'ESPERA' END AS TEXT),
+    c.situacao, CAST(CASE c.situacao WHEN 'ABERTO' THEN 'Aberto' WHEN 'AGUARDANDO_SOLICITANTE' THEN 'Aguardando solicitante' WHEN 'AGUARDANDO_AREA' THEN 'Outra área' ELSE 'Concluído' END AS TEXT),
+    c.recebido_em, c.encerrado_em, CAST(0 AS INTEGER), c.solicitante_pessoa_id, c.versao,
     CAST(CASE c.situacao WHEN 'ENCERRADO' THEN 'ENCERRADA' ELSE 'ABERTA' END AS TEXT)
   FROM cha_chamados AS c
-);
+) AS z;
 
 -- Cada conclusão de cada serviço, com o setor e o responsável daquele momento,
 -- agora também a de cada ciclo dos chamados. A coluna ciclo diz qual conclusão
@@ -1084,8 +1086,9 @@ INSERT INTO ace_operacoes (codigo, modulo_codigo, natureza, exige, criticidade, 
   ('ATE.AVALIACAO.LISTAR', 'ate', 'LEITURA', 'PERFIL', 'MEDIA', 1, 'Avaliações do setor com filtros, sem protocolo e sem nome de quem avaliou; chefia em exercício ou mestre.', '0.3.0', 1),
   ('ATE.AVALIACAO.EXPORTAR', 'ate', 'LEITURA', 'PERFIL', 'ALTA', 1, 'A mesma lista em planilha; chefia em exercício ou mestre.', '0.3.0', 1),
   ('ATE.AVALIACAO.RESUMIR', 'ate', 'LEITURA', 'PERFIL', 'MEDIA', 0, 'O próprio resumo: quantas respostas e quantas de cada nota, a partir de cinco, sem comentário nem pedido.', '0.3.0', 1),
+  ('ATE.ROTINA.AVISAR', 'ate', 'ALTERACAO', 'SISTEMA', 'MEDIA', 0, 'Rotina: prepara, dez minutos depois do fato, os avisos por e-mail de transferência, de pedido que já está com a equipe e do início de substituição ou cobertura.', '0.3.0', 1),
   ('ATE.ROTINA.RESUMIR', 'ate', 'ALTERACAO', 'SISTEMA', 'MEDIA', 0, 'Rotina: prepara o resumo diário de pedidos sem responsável dos setores que o ligaram, um por dia útil.', '0.3.0', 1),
   ('INS.DIAS.CONSULTAR', 'ins', 'LEITURA', 'PERFIL', 'BAIXA', 0, 'Dias sem expediente em vigor; quem tem cargo de chefia ou o mestre.', '0.3.0', 1),
   ('INS.DIAS.GRAVAR', 'ins', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Inclui ou retira um dia sem expediente e recalcula os prazos abertos de todos os setores; somente mestre.', '0.3.0', 1);
 -- ==== registro da migration (I-3): checksum_sha256 = SHA-256 deste arquivo, com fins de linha LF e este valor trocado por 64 zeros ====
-INSERT INTO sis_migracoes_registro (nome, modulo_codigo, natureza, reversivel, descricao, adr, regras, aplicada_em, checksum_sha256) VALUES ('0083_cha_chamados.sql', 'cha', 'EXPANSAO', 0, 'Cria o módulo cha (chamados), com assuntos, conversa, arquivos, notas internas, eventos e a chave de entrada em três posições, que nasce desligada. No módulo ate, cria os ciclos com prazo, as pausas, as previsões, as cobranças e a avaliação do atendimento, que valem para qualquer origem. No módulo ins, os dias sem expediente. Refaz as visões das filas e das conclusões para incluir os chamados. Só acrescenta; os assuntos entram inativos.', 'ADR-B007', 'CHA-R01, CHA-R02, CHA-R03, CHA-R04, CHA-R06, CHA-R07, CHA-R08, CHA-R09, CHA-R10, CHA-R12, CHA-R14, CHA-R15, CHA-R19, PRZ-R01, PRZ-R03, PRZ-R04, PRZ-R07, PRZ-R13, PRZ-R14, PRZ-R15, PRZ-R18, CMP-R01, CMP-R09, AVI-R13, SAT-R01, SAT-R03, SAT-R04. Decisões D-59 a D-69.', strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), '3da4f7bdf94e2edc1ed0b3d3adb94d36543d58ec478e79f628e826bf9767b48f');
+INSERT INTO sis_migracoes_registro (nome, modulo_codigo, natureza, reversivel, descricao, adr, regras, aplicada_em, checksum_sha256) VALUES ('0083_cha_chamados.sql', 'cha', 'EXPANSAO', 0, 'Cria o módulo cha (chamados), com assuntos, conversa, arquivos, notas internas, eventos e a chave de entrada em três posições, que nasce desligada. No módulo ate, cria os ciclos com prazo, as pausas, as previsões, as cobranças e a avaliação do atendimento, que valem para qualquer origem. No módulo ins, os dias sem expediente. Refaz as visões das filas e das conclusões para incluir os chamados. Só acrescenta; os assuntos entram inativos.', 'ADR-B007', 'CHA-R01, CHA-R02, CHA-R03, CHA-R04, CHA-R06, CHA-R07, CHA-R08, CHA-R09, CHA-R10, CHA-R12, CHA-R14, CHA-R15, CHA-R19, PRZ-R01, PRZ-R03, PRZ-R04, PRZ-R07, PRZ-R13, PRZ-R14, PRZ-R15, PRZ-R18, CMP-R01, CMP-R09, AVI-R13, SAT-R01, SAT-R03, SAT-R04. Decisões D-59 a D-69.', strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), '0197ed0fa77570eac2e61cf4058b86abb172e6bb713205ef79d918f0ca748915');

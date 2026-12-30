@@ -19,7 +19,7 @@ export const operacoes=[];
 const registrar=(codigo,def)=>operacoes.push({codigo,exige:'PERFIL',natureza:'ALTERACAO',ligada:chamados1bLigada,...def});
 
 // ---- Entrada ----
-export const ORIGENS=['SOL','DIP'];
+export const ORIGENS=['SOL','DIP','CHA'];
 const SERVICO=/^[A-Z][A-Z._]{1,39}$/;
 export const pedidoValido=d=>primeiro(exige(ORIGENS.includes(d?.origem),'origem'),exige(ehUuid(d?.id),'id'),exige(typeof d?.servico==='string'&&SERVICO.test(d.servico),'servico'),exige(Number.isInteger(d?.versao)&&d.versao>=0&&d.versao<=1_000_000,'versao'));
 const soAsChaves=(d,chaves)=>{const sobra=Object.keys(d??{}).find(k=>!chaves.includes(k));return sobra?invalido(sobra):null;};
