@@ -121,3 +121,5 @@ html[data-ver-como] :is([data-so-atende],.ficha-modal-destacar){display:none!imp
  .enc-historico li{grid-template-columns:minmax(0,1fr);gap:.15rem}
  .filas-desfazer{bottom:.5rem;width:calc(100vw - 1rem);max-width:none}
 }
+/* E-mails parados ou que não chegaram, acima da fila. */
+.fila-envios{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin-bottom:var(--fila-vao,12px)}

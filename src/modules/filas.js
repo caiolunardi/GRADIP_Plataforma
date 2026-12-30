@@ -26,7 +26,7 @@ export function conferirSelecao(itens,linhas){
 }
 
 export function criarControleFilas({config=trtConfig,api=config.api?criarClienteTrt(config.api):null,abrirNaCentral=null,movimentos=null,anteriores=null,aoLer=()=>{},aoDesligar=()=>{},agora=()=>Date.now()}={}){
- let host=null,conteudo=null,abort=null,consulta=0,espera=null,s=inicial(),arrastando=null;
+ let host=null,conteudo=null,abort=null,consulta=0,espera=null,s=inicial(),arrastando=null,envios=null;
  // Os números lidos aqui servem ao aviso do perfil, menos os de outra pessoa.
  const ler=lido=>{if(!verComo())aoLer(lido);};
  const op=async(codigo,dados)=>(await api.operacao(codigo,dados)).resultado;
@@ -35,7 +35,7 @@ export function criarControleFilas({config=trtConfig,api=config.api?criarCliente
  const ocupada=()=>Boolean(s.sel.size||arrastando||embutida.aberta()||movimentos?.aberta()||conteudo?.contains(globalThis.document?.activeElement)&&globalThis.document.activeElement.matches('input[type=search]'));
  function pintar(){
   if(!conteudo?.isConnected)return;const foco=captureFocus(conteudo),v=filas();
-  conteudo.innerHTML=renderFilas({...s,vendo:verComo(),mestre:v.mestre,semPessoa:v.semPessoa},agora());restoreFocus(conteudo,foco);
+  conteudo.innerHTML=renderFilas({...s,envios:verComo()?s.ver==='minha'?s.minha?.envios:null:envios,vendo:verComo(),mestre:v.mestre,semPessoa:v.semPessoa},agora());restoreFocus(conteudo,foco);
  }
 
  // ---- Leitura ----
@@ -157,6 +157,9 @@ export function criarControleFilas({config=trtConfig,api=config.api?criarCliente
   // Mudou alguma coisa no que a pessoa alcança. No meio de uma escolha ou de
   // um pedido aberto, só avisa; senão, relê.
   novidade(){if(!host||!conteudo?.isConnected)return;if(ocupada()){s.novidade=true;pintar();}else void carregar();},
+  // E-mails parados ou que não saíram, lidos pelo aviso do perfil. No meio de
+  // uma escolha, espera a próxima pintura.
+  definirEnvios(novos){if(JSON.stringify(novos??null)===JSON.stringify(envios))return;envios=novos??null;if(host&&!ocupada())pintar();},
   montar(el){
    if(el===host)return;abort?.abort();embutida.fechar({atualizar:false});clearTimeout(espera);consulta++;anteriores?.montar(null);host=el;conteudo=null;embutida.usar(null);if(!host)return;
    abort=new AbortController();const o={signal:abort.signal},pessoas=s.pessoasVerComo,pedida=pedidoDaUrl();

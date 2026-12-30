@@ -9,7 +9,7 @@ import {operacaoDeMovimento,textoDoMovimento,mensagemDeMovimento} from '../../sr
 import {faixaAtendimento,renderEncaminhar,renderHistorico} from '../../src/ui/encaminhar.js';
 import {filas,verComo,definirFilas,definirVerComo,definirChaveDasFilas,extrasDaOperacao,podeAtenderPedido} from '../../src/modules/filas-estado.js';
 import {criarChamados1a} from '../../src/modules/chamados-1a.js';
-import {tarefasDaFila} from '../../src/ui/notificacoes.js';
+import {tarefasDaFila,tarefasDosEnvios,totalTarefas,itemTarefa} from '../../src/ui/notificacoes.js';
 import {linhasDaPrevia,renderAnteriores} from '../../src/ui/anteriores.js';
 import {filtroDaTela,MENSAGENS as DOS_ANTERIORES} from '../../src/modules/anteriores.js';
 import {MENSAGENS,avisoDaEtapa} from '../../src/ui/ate.js';
@@ -128,6 +128,21 @@ test('avisos do perfil: um por serviço da própria fila e, para a chefia, os se
  const t=tarefasDaFila({minha:{por_servico:[{servico:'TRT',fazer:2,mais_antigo:'2027-02-27T12:00:00.000Z'},{servico:'DIP',fazer:1}]},painel:{sem_responsavel:n(3)}},{agora:AGORA});
  assert.deepEqual(t.map(x=>[x.id,x.nivel,x.quantidade]),[['fila-livre','atencao',3],['fila-TRT','acao',2],['fila-DIP','acao',1]]);assert.match(t[1].titulo,/2 pedidos para você/);for(const x of t)assert.equal(resolveRoute(x.rota,'servidor').canonical,x.rota);
  assert.deepEqual(tarefasDaFila({minha:{por_servico:[]},painel:{sem_responsavel:n(0)}}),[]);assert.deepEqual(tarefasDaFila(),[]);
+});
+
+test('e-mails parados ou que não chegaram: aparecem no aviso e na Central, sem contar como pedido na fila',()=>{
+ const envios={parado_desde:'2027-03-01T10:00:00.000Z',servicos:[{servico:'TRT',falhas:2,falhas_estado:'CONCLUIDO',sem_aviso:1},{servico:'MIX_EXC',falhas:1,falhas_estado:'PENDENTE',sem_aviso:0},{servico:'BUSP',falhas:0,falhas_estado:null,sem_aviso:1},{servico:'DIP',falhas:1,falhas_estado:'EM_ANDAMENTO',sem_aviso:0}],portal:3};
+ const t=tarefasDosEnvios(envios,{agora:AGORA});
+ assert.deepEqual(t.map(x=>x.id),['envio-parado','aviso-falhou-TRT','sem-aviso-TRT','aviso-falhou-MIX_EXC','sem-aviso-BUSP','aviso-falhou-DIP','envios-do-portal']);assert.equal(totalTarefas(t),0);
+ assert.match(t[0].detalhe,/há 2 horas/);assert.match(t[1].titulo,/^2 pedidos com e-mail que não chegou: trancamento total$/);assert.match(t[2].titulo,/^1 pedido concluído sem aviso a quem pediu/);assert.match(t[4].titulo,/^1 cartão emitido sem aviso de retirada/);assert.match(t.at(-1).titulo,/^3 e-mails do portal não saíram nos últimos 7 dias$/);
+ for(const x of t.filter(x=>x.rota))assert.equal(resolveRoute(x.rota,'servidor').canonical,x.rota,x.id);assert.match(t[1].rota,/estado=CONCLUIDO/);
+ // Sem lugar para abrir, não vira link; com lugar, vira.
+ assert.doesNotMatch(itemTarefa(t[0]),/<a |href/);assert.match(itemTarefa(t[1]),/<a href=/);
+ // No aviso do perfil, o envio parado vem primeiro e o resto depois dos pedidos.
+ assert.deepEqual(tarefasDaFila({minha:{por_servico:[{servico:'TRT',fazer:1}],envios}},{agora:AGORA}).map(x=>x.id).slice(0,3),['envio-parado','fila-TRT','aviso-falhou-TRT']);
+ assert.deepEqual(tarefasDosEnvios(null),[]);assert.deepEqual(tarefasDosEnvios({parado_desde:null,servicos:[],portal:null}),[]);assert.deepEqual(tarefasDosEnvios({parado_desde:null,servicos:[],portal:0}),[]);
+ const f=mais=>renderFilas({ver:'minha',chefia:false,minha:{pedidos:[],total:0,fazer:0,espera:0,consulta:0},filtro:{situacao:'FAZER',servico:'',termo:'',pagina:0},sel:new Map(),mudaram:new Set(),...mais},AGORA);
+ assert.match(f({envios}),/aria-label="E-mails para conferir"[\s\S]*estão parados/);assert.doesNotMatch(f({}),/E-mails para conferir/);assert.doesNotMatch(f({envios,ver:'anteriores'}),/E-mails para conferir/);
 });
 
 test('Pedidos anteriores: a prévia diz quantos mudam, quem fica de fora e o que não muda',()=>{

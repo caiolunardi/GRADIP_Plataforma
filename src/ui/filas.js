@@ -2,7 +2,7 @@
 // e a fila aberta. Só apresentação. O servidor manda apenas o que a pessoa
 // alcança; nada aqui esconde dado.
 import {esc} from './escape.js';
-import {haQuanto} from './notificacoes.js';
+import {haQuanto,itemTarefa,tarefasDosEnvios} from './notificacoes.js';
 import {dataBr,br,ultimoDia} from './ate.js';
 import {rotaDoPedido} from './central-notificacoes.js';
 import {plural} from './encaminhar.js';
@@ -90,7 +90,9 @@ export function renderFilas(s,agora=Date.now()){
  const atalhos=chefia&&!s.vendo?'<a class="btn btn-secondary btn-compact" href="#/servidor/servicos-destinos">Distribuição e afastamentos</a>':'';
  const topo=troca||comoOutra?`<div class="fila-cabeca">${troca}<span class="fila-topo">${atalhos}${comoOutra}</span></div>`:'';
  const avisos=`${s.erro?`<p class="notice notice-warning" role="alert" tabindex="-1" data-fila-erro>${esc(s.erro)}</p>`:''}${s.semConexao?`<p class="notice notice-warning" role="status">Sem conexão. O que aparece é de ${esc(s.semConexao)}. ${btn('atualizar','Tentar de novo')}</p>`:''}${s.novidade?`<p class="notice notice-info fila-novidade" role="status">Há novidades na fila. ${btn('atualizar','Atualizar')}</p>`:''}`;
- return `${topo}${avisos}${s.semPessoa?'<section class="panel"><h2>Conta do setor</h2><p>Os pedidos aparecem na conta de cada pessoa da equipe. Entre com a sua conta pessoal para ver a sua fila.</p></section>':s.ver==='anteriores'?'':s.ver==='painel'?renderPainel(s,agora):renderMinha(s,agora)}`;
+ const emails=s.semPessoa||s.ver==='anteriores'?[]:tarefasDosEnvios(s.envios,{agora});
+ const envios=emails.length?`<ul class="notif-lista fila-envios" aria-label="E-mails para conferir">${emails.map(x=>itemTarefa(x)).join('')}</ul>`:'';
+ return `${topo}${avisos}${envios}${s.semPessoa?'<section class="panel"><h2>Conta do setor</h2><p>Os pedidos aparecem na conta de cada pessoa da equipe. Entre com a sua conta pessoal para ver a sua fila.</p></section>':s.ver==='anteriores'?'':s.ver==='painel'?renderPainel(s,agora):renderMinha(s,agora)}`;
 }
 // Faixa fixa enquanto o mestre vê como outra pessoa.
 export const renderFaixaVerComo=v=>`<span><strong>Vendo como ${esc(v.nome)}</strong>${v.setor?` (${esc(v.setor)})`:''}. Só leitura: nada do que você clicar altera um pedido.</span><button type="button" class="btn btn-secondary btn-compact" data-ver-como="sair">Voltar a ver como eu</button>`;

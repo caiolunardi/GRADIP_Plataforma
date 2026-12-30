@@ -6,8 +6,10 @@
 // Nada daqui muda situação, prazo, datas ou versão do pedido (ATE-R05).
 import {INSTANTE,MARCA,ATOR,SEQ_DO_EVENTO} from '../../unidade.mjs';
 import {alteracao} from '../aud.mjs';
+import {cancelarTarefas} from '../int.mjs';
 import {responsavelPrevistoSql} from '../../ate-regras.mjs';
 import {VIRADA_EM_VIGOR,daDecisao,podeAtender,cargoNoServico} from './alcance.mjs';
+import {AVISOS_DE_QUEM_PERDEU} from './avisos.mjs';
 
 // Os pedidos de uma gravação chegam num parâmetro só, em JSON, mesmo quando é
 // um: [{origem,id,servico,versao}] (DIS-R06, limite de parâmetros do D1). Nos
@@ -48,7 +50,11 @@ export const APLICAR_MOVIMENTOS=[
   ON CONFLICT(origem,origem_id,servico_codigo) DO UPDATE SET desde_em=CASE WHEN ate_itens.responsavel_pessoa_id IS excluded.responsavel_pessoa_id AND ate_itens.unidade_id=excluded.unidade_id THEN ate_itens.desde_em ELSE excluded.desde_em END,unidade_id=excluded.unidade_id,responsavel_pessoa_id=excluded.responsavel_pessoa_id,versao=excluded.versao`,
  alteracao({tabela:'ate_itens',registro:"m.origem||'|'||m.origem_id||'|'||m.servico_codigo",campo:'responsavel_pessoa_id',anterior:'m.de_pessoa_id',novo:'m.para_pessoa_id',de:'ate_movimentos AS m',condicao:'m.execucao_id=$exec AND m.de_pessoa_id IS NOT m.para_pessoa_id'}),
 ];
-export const mover=opcoes=>[registrarMovimento(opcoes),...APLICAR_MOVIMENTOS];
+// Pedido novo ou cadastro unido a outro: não há aviso anterior a cancelar.
+export const moverSemAviso=opcoes=>[registrarMovimento(opcoes),...APLICAR_MOVIMENTOS];
+// O aviso à equipe que ainda não saiu para quem perdeu o pedido é cancelado na
+// mesma gravação (AVI-R11).
+export const mover=opcoes=>[...moverSemAviso(opcoes),...cancelarTarefas(AVISOS_DE_QUEM_PERDEU,'PEDIDO_MUDOU_DE_MAOS')];
 
 // ---- Pedido novo (DIS-R01, R02, R09; D-62) ----
 // Cada serviço em que o pedido aparece ganha a linha de entrada, com o setor
@@ -64,12 +70,12 @@ const PREVISTO=responsavelPrevistoSql({servico:'x.servico_codigo',menu:'sv.menu_
 const SO_NOVO=`i.versao IS NULL AND v.unidade_id IS NOT NULL AND ${VIRADA_EM_VIGOR}`;
 export function entradaNasFilas(origem){
  const de=NOVOS[origem];if(!de)throw new Error('origem fora da lista: '+origem);
- return mover({de,tipo:"'ENTRADA'",para:PREVISTO,autor:'NULL',cargo:'NULL',autoridade:"'SISTEMA'",condicao:SO_NOVO});
+ return moverSemAviso({de,tipo:"'ENTRADA'",para:PREVISTO,autor:'NULL',cargo:'NULL',autoridade:"'SISTEMA'",condicao:SO_NOVO});
 }
 // Processo de diploma criado à mão fica com quem o cadastrou (DPL-R02, N-04).
 // Quem não pode atender no setor, como o mestre de outro setor, só cadastra: o
 // processo segue o destino.
-export const criacaoNaFila=()=>mover({de:NOVOS.DIP,tipo:`CASE WHEN ${recebeSql(ATOR)} THEN 'CRIACAO' ELSE 'ENTRADA' END`,para:`CASE WHEN ${recebeSql(ATOR)} THEN ${ATOR} ELSE ${PREVISTO} END`,
+export const criacaoNaFila=()=>moverSemAviso({de:NOVOS.DIP,tipo:`CASE WHEN ${recebeSql(ATOR)} THEN 'CRIACAO' ELSE 'ENTRADA' END`,para:`CASE WHEN ${recebeSql(ATOR)} THEN ${ATOR} ELSE ${PREVISTO} END`,
  autor:`CASE WHEN ${recebeSql(ATOR)} THEN ${ATOR} END`,cargo:`CASE WHEN ${recebeSql(ATOR)} THEN ${cargoNoServico(ATOR,'v.unidade_id','sv.menu_id',INSTANTE)} END`,
  autoridade:`CASE WHEN NOT ${recebeSql(ATOR)} THEN 'SISTEMA' WHEN ${cargoNoServico(ATOR,'v.unidade_id','sv.menu_id',INSTANTE)} IS NOT NULL THEN 'CHEFIA' ELSE 'RESPONSAVEL' END`,condicao:SO_NOVO});
 

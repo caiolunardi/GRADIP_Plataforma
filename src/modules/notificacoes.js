@@ -36,6 +36,8 @@ export function criarControleNotificacoes({config=trtConfig,api=config.api?criar
    const {marca}=await op('ATE.NOVIDADE.CONSULTAR',referencia==='painel'?{setor}:{});
    if(marca!==(f.vista??f[referencia].marca)){faltam=partes;if(pagina)aoMudarFila();if(pagina===referencia)f.vista=marca;}
   }else if(forcar)faltam=partes;
+  // Os e-mails de cada um vêm na leitura da própria fila, que o painel não relê.
+  if(forcar&&pagina==='painel')faltam=[...new Set([...faltam,'minha'])];
   await Promise.all(faltam.filter(p=>p!==pagina).map(async p=>{f[p]=p==='minha'?await op('ATE.FILA.MINHA',{situacao:'FAZER'}):await op('ATE.PAINEL.CONSULTAR',setor?{setor}:{});if(p===referencia)delete f.vista;}));
   return f;
  }

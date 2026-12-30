@@ -11,6 +11,7 @@ import {emVigor,impedimentoDoCargo} from '../../ate-regras.mjs';
 import {limitesPeriodoTrt,validarPeriodoTrt} from '../../../../shared/trt-filtros.mjs';
 import {chamados1bLigada,abertoAEquipe} from './alcance.mjs';
 import {FILAS_LIGADAS,recebeSql} from './movimentos.mjs';
+import {LER_ENVIOS,MARCA_DO_ENVIO} from './avisos.mjs';
 import {MODULO,invalido,exige,primeiro,lista,nomeDe,siglaDe,parse,juntar} from './pecas.mjs';
 
 export {MODULO};
@@ -76,7 +77,7 @@ const daEquipe=(situacao,filtro='1')=>`SELECT ${COLUNAS},coalesce(i.versao,0) AS
 // Pedido anterior recebido só para consultar, até a data (HIS-R05, HIS-R10).
 const paraConsulta=(filtro='1')=>`SELECT ${COLUNAS},coalesce(i.versao,0) AS versao,k.inicio_em AS desde_em,max(k.fim_em) AS consulta_ate FROM ${ALCANCADOS} JOIN ate_consultas AS k ON k.pessoa_id=al.pessoa_id AND k.servico_codigo=al.servico_codigo AND ${emVigor('k',INSTANTE)} JOIN ate_vw_fila AS f ON f.origem=k.origem AND f.origem_id=k.origem_id AND f.servico_codigo=k.servico_codigo ${ITEM_DA_FILA} WHERE ${NA_EXECUCAO} AND i.responsavel_pessoa_id IS NOT al.pessoa_id AND ${filtro} GROUP BY f.origem,f.origem_id,f.servico_codigo`;
 const minha=(situacao,filtro)=>`${comigo(situacao,filtro)} UNION ALL ${daEquipe(situacao,filtro)}`;
-const marcaDaPessoa=()=>lerMarca([somas(minha("'FAZER'")),somas(minha("'ESPERA'")),somas(paraConsulta())]);
+const marcaDaPessoa=()=>lerMarca([somas(minha("'FAZER'")),somas(minha("'ESPERA'")),somas(paraConsulta()),MARCA_DO_ENVIO]);
 export const GUIAS=['FAZER','ESPERA','CONCLUIDO','CONSULTA'];
 const deTodos=modo=>({grupos:[{servicos:SERVICOS,modo}],leitura:true});
 registrar('ATE.FILA.MINHA',{alcance:()=>deTodos('CONJUNTO'),
@@ -91,6 +92,8 @@ registrar('ATE.FILA.MINHA',{alcance:()=>deTodos('CONJUNTO'),
    // Os serviços que a pessoa atende, para o filtro da tela, e o cargo dela.
    `SELECT json_object('servicos',${lista("json_object('codigo',s.codigo,'nome',s.nome)",`FROM ${ALCANCADOS} JOIN ate_servicos AS s ON s.codigo=al.servico_codigo WHERE ${NA_EXECUCAO} ORDER BY s.ordem`)},'chefia',EXISTS(SELECT 1 FROM ${ALCANCADOS} WHERE ${NA_EXECUCAO} AND ${VE_O_SETOR})) AS dados WHERE ${MARCA}`,
    marcaDaPessoa(),
+   // E-mails parados ou que não saíram, para o aviso do perfil e a Central.
+   LER_ENVIOS,
   ]};},resultado:juntar});
 
 // ---- Painel do setor ----
@@ -102,7 +105,7 @@ const atendemEm=u=>`atendem AS MATERIALIZED (SELECT pv.pessoa AS pessoa,sv.codig
 const DONO='(SELECT ap.pessoa FROM atendem AS ap WHERE ap.pessoa=i.responsavel_pessoa_id AND ap.servico=f.servico_codigo)';
 const doPainel=(u,condicao)=>`SELECT ${COLUNAS},coalesce(i.versao,0) AS versao,i.desde_em AS desde_em,${DONO} AS dono FROM ${ALCANCADOS} JOIN ate_vw_fila AS f ON f.servico_codigo=al.servico_codigo ${ITEM_DA_FILA} WHERE ${doSetor(u)} AND ${condicao}`;
 const ABERTOS="f.classe='ABERTA' AND f.situacao<>'CONCLUIDO'";
-const marcaDoSetor=u=>lerMarca([somas(`SELECT f.versao_pedido AS versao_pedido,coalesce(i.versao,0) AS versao FROM ${ALCANCADOS} JOIN ate_vw_fila AS f ON f.servico_codigo=al.servico_codigo ${ITEM_DA_FILA} WHERE ${doSetor(u)} AND ${ABERTOS}`)]);
+const marcaDoSetor=u=>lerMarca([somas(`SELECT f.versao_pedido AS versao_pedido,coalesce(i.versao,0) AS versao FROM ${ALCANCADOS} JOIN ate_vw_fila AS f ON f.servico_codigo=al.servico_codigo ${ITEM_DA_FILA} WHERE ${doSetor(u)} AND ${ABERTOS}`),MARCA_DO_ENVIO]);
 const afastada=p=>`FROM ate_afastamentos AS af WHERE af.pessoa_id=${p} AND ${emVigor('af',INSTANTE)} ORDER BY af.inicio_em DESC LIMIT 1`;
 const somar=(onde,extra='')=>`json_object('fazer',(SELECT count(*) FROM abertos AS b WHERE ${onde} AND b.situacao='FAZER'),'espera',(SELECT count(*) FROM abertos AS b WHERE ${onde} AND b.situacao='ESPERA'),'mais_antigo',(SELECT min(b.recebido_em) FROM abertos AS b WHERE ${onde} AND b.situacao='FAZER')${extra})`;
 export const NO_SETOR=['setor','EXIGE_CHEFIA',`EXISTS(SELECT 1 FROM ${ALCANCADOS} WHERE ${doSetor('$setor')})`];
@@ -111,7 +114,7 @@ const ALVO=`alvo AS MATERIALIZED (SELECT coalesce($setor,(SELECT al.unidade_id F
 // Só números, só do setor, sem o nome de quem pediu.
 registrar('ATE.PAINEL.CONSULTAR',{alcance:()=>deTodos('CHEFIA'),uuids:['setor'],validar:d=>soAsChaves(d,['setor']),
  montar:({dados:d})=>({params:{setor:d.setor??null},escritas:[],precondicao:[FILAS_LIGADAS,...(d.setor?[NO_SETOR]:[])],leituras:[
-  `SELECT * FROM (WITH ${ALVO},${atendemEm(NO_ALVO)},abertos AS MATERIALIZED (${doPainel(NO_ALVO,ABERTOS)}) SELECT json_object('agora',${INSTANTE},'marca',${somas('SELECT versao,versao_pedido FROM abertos')},'setor',${NO_ALVO},'sigla',${siglaDe(NO_ALVO)},'sem_responsavel',json(${somar('b.dono IS NULL')}),
+  `SELECT * FROM (WITH ${ALVO},${atendemEm(NO_ALVO)},abertos AS MATERIALIZED (${doPainel(NO_ALVO,ABERTOS)}) SELECT json_object('agora',${INSTANTE},'marca',${somas('SELECT versao,versao_pedido FROM abertos')}||'/'||${MARCA_DO_ENVIO},'setor',${NO_ALVO},'sigla',${siglaDe(NO_ALVO)},'sem_responsavel',json(${somar('b.dono IS NULL')}),
    'pessoas',${lista(`json_object('id',p.id,'nome',p.nome,'eu',CASE WHEN p.id=(SELECT al.pessoa_id FROM ${ALCANCADOS} WHERE al.execucao_id=$exec LIMIT 1) THEN 1 ELSE 0 END,'ausente_ate',(SELECT af.fim_em ${afastada('p.id')}),'cobre',${nomeDe(`(SELECT af.cobertura_pessoa_id ${afastada('p.id')})`)},'servicos',json((SELECT json_group_array(ax.servico) FROM atendem AS ax WHERE ax.pessoa=p.id)),'pendencias',json(${somar('b.dono=p.id')}))`,'FROM pes_pessoas AS p WHERE p.id IN (SELECT pessoa FROM atendem) ORDER BY p.nome COLLATE NOCASE,p.id')},
    'por_servico',${lista("json_object('servico',g.servico_codigo,'fazer',g.fazer,'espera',g.espera,'sem_responsavel',g.sem)","FROM (SELECT b.servico_codigo AS servico_codigo,sum(b.situacao='FAZER') AS fazer,sum(b.situacao='ESPERA') AS espera,sum(b.dono IS NULL) AS sem FROM abertos AS b GROUP BY b.servico_codigo) AS g")}) AS dados) AS painel WHERE ${MARCA}`,
   `SELECT json_object('setores',${lista(`json_object('id',x.setor,'sigla',${siglaDe('x.setor')},'cargo',x.cargo,'cargo_ate',(SELECT ch.fim_em FROM ate_chefias AS ch WHERE ch.unidade_id=x.setor AND ch.pessoa_id=x.pessoa AND ch.papel=x.cargo AND ${emVigor('ch',INSTANTE)} LIMIT 1),'servicos',json((SELECT json_group_array(json_object('codigo',s.codigo,'nome',s.nome)) FROM (SELECT z.codigo AS codigo,z.nome AS nome FROM ${ALCANCADOS} JOIN ate_servicos AS z ON z.codigo=al.servico_codigo WHERE ${NA_EXECUCAO} AND al.unidade_id=x.setor ORDER BY z.ordem) AS s)))`,

@@ -17,7 +17,7 @@ import {ehUuid} from '../uuid.mjs';
 import {preparar,primeira} from '../d1.mjs';
 import {mestreDaConta} from '../portal-politica.mjs';
 import {chamados1aLigada,PESSOA_DA_CONTA,pessoaVigente,setorAtivo,vinculoNoSetor,temEdicao,caminhoDaColuna,emVigor,aindaVale,sobrepoe,setorNoLado,SERVICOS_DO_SETOR,bloqueadaNoSetor,incompativel,impedimentoDoCargo,papelNoSetor,papelQueIndica,fatosDoDestinoSql,destinoPrevisto,MODOS_DE_DESTINO} from '../ate-regras.mjs';
-import {mover,mudarDeSetor,filaDe,recebeSql,FILAS_LIGADAS} from './ate/movimentos.mjs';
+import {mover,moverSemAviso,mudarDeSetor,filaDe,recebeSql,FILAS_LIGADAS} from './ate/movimentos.mjs';
 import {chamados1bLigada} from './ate/alcance.mjs';
 import {MODULO,invalido,exige,primeiro,lista,nomeDe,siglaDe,parse,juntar,semDados} from './ate/pecas.mjs';
 export {MODULO};
@@ -621,6 +621,6 @@ export const reacoes=[
    // movimentação registrada. Quem une cadastros é o mestre.
    alteracao({tabela:'ate_consultas',registro:'x.id',campo:'pessoa_id',anterior:'$entidade',novo:'$fica',de:'ate_consultas AS x',condicao:`x.pessoa_id=$entidade AND x.fim_em>${INSTANTE}`}),
    `UPDATE ate_consultas SET pessoa_id=$fica,versao=versao+1 WHERE pessoa_id=$entidade AND fim_em>${INSTANTE} AND ${MARCA}`,
-   ...mover({de:'(SELECT origem,origem_id,servico_codigo FROM ate_itens WHERE responsavel_pessoa_id=$entidade)',tipo:"'INCORPORACAO'",para:'$fica',setor:'i.unidade_id',cargo:'NULL',autoridade:"'MESTRE'"}),
+   ...moverSemAviso({de:'(SELECT origem,origem_id,servico_codigo FROM ate_itens WHERE responsavel_pessoa_id=$entidade)',tipo:"'INCORPORACAO'",para:'$fica',setor:'i.unidade_id',cargo:'NULL',autoridade:"'MESTRE'"}),
   ]},
 ];

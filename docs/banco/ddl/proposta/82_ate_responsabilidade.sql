@@ -2,8 +2,8 @@
 -- DDL ANOTADO — FONTE DE MIGRATION · Chamados, etapa 1B, parte 1
 -- Módulo ate · responsável de cada pedido, movimentações, lotes, consultas e virada das filas.
 -- Estado: PROPOSTO. Migration: migrations/0082_ate_responsabilidade.sql
--- Natureza: EXPANSAO · Pacote: P4 · ADR: ADR-B007 · Regras: ATE-R01, ATE-R02, ATE-R03, ATE-R04, ATE-R05, ATE-R06, ATE-R12, ATE-R13, DIS-R06, HIS-R01, HIS-R05, HIS-R06, HIS-R08, ESC-R01, ESC-R10, CAR-R06. Mandato da etapa 1B (docs/chamados/PROPOSTA_MANDATO_1B.md), autorizado pelo responsável em 29/12/2026, e D-62.
--- Registro: Acrescenta ao módulo ate o responsável de cada pedido e processo, o histórico de movimentações com setor de origem e de destino, os lotes, a liberação de consulta com prazo, a decisão de alcance da execução em curso e o registro da virada das filas. Cria as visões das filas e das conclusões. Só acrescenta: nenhuma tabela existente muda, nenhum pedido ganha responsável e nenhum acesso muda. As operações só respondem com a chave CHAMADOS_1B ligada no Worker.
+-- Natureza: EXPANSAO · Pacote: P4 · ADR: ADR-B007 · Regras: ATE-R01, ATE-R02, ATE-R03, ATE-R04, ATE-R05, ATE-R06, ATE-R12, ATE-R13, DIS-R06, HIS-R01, HIS-R05, HIS-R06, HIS-R08, ESC-R01, ESC-R10, CAR-R06, AVI-R11. Mandato da etapa 1B (docs/chamados/PROPOSTA_MANDATO_1B.md), autorizado pelo responsável em 29/12/2026, e D-62.
+-- Registro: Acrescenta ao módulo ate o responsável de cada pedido e processo, o histórico de movimentações com setor de origem e de destino, os lotes, a liberação de consulta com prazo, a decisão de alcance da execução em curso, a ligação do aviso à equipe com o pedido e o registro da virada das filas. Cria as visões das filas e das conclusões. Só acrescenta: nas tabelas que já existem, entra um índice em sol_solicitacoes, e nada mais muda; nenhum pedido ganha responsável e nenhum acesso muda. As operações só respondem com a chave CHAMADOS_1B ligada no Worker.
 -- =====================================================================
 
 -- @tabela ate_itens
@@ -152,6 +152,36 @@ CREATE TRIGGER ate_movimentos_sem_alteracao BEFORE UPDATE ON ate_movimentos
 BEGIN SELECT RAISE(ABORT, 'ate_movimentos aceita só inclusão'); END;
 CREATE TRIGGER ate_movimentos_sem_exclusao BEFORE DELETE ON ate_movimentos
 BEGIN SELECT RAISE(ABORT, 'ate_movimentos aceita só inclusão'); END;
+
+-- @tabela ate_avisos
+-- @dominio Atendimento
+-- @modulo ate
+-- @finalidade Liga um aviso por e-mail à equipe ao pedido e à pessoa que o motivaram. É por aqui que o aviso que ainda não saiu é cancelado quando o pedido muda de mãos (AVI-R11). Os avisos a quem pediu continuam em sol_notificacoes e dip_comunicacoes.
+-- @classe N1
+-- @retencao A mesma da mensagem.
+-- @origem Novo (arquitetura dos chamados, regra AVI-R11).
+-- @consumidores Movimentações e reserva de tarefas do adaptador.
+-- @alteracao Só inclusão, na gravação que cria a mensagem. Na etapa 1B nenhuma operação cria esses avisos.
+-- @exclusao Nunca.
+CREATE TABLE ate_avisos (
+  mensagem_id TEXT NOT NULL PRIMARY KEY REFERENCES int_mensagens (id), -- N1 | Mensagem (pertence a um único pedido e a uma única pessoa).
+  origem TEXT NOT NULL CHECK (origem IN ('SOL', 'DIP', 'CHA')), -- N0 | Onde o pedido mora, como em ate_itens.
+  origem_id TEXT NOT NULL CHECK (length(origem_id) = 36 AND origem_id NOT GLOB '*[^0-9a-f-]*' AND substr(origem_id, 9, 1) || substr(origem_id, 14, 1) || substr(origem_id, 19, 1) || substr(origem_id, 24, 1) = '----' AND length(replace(origem_id, '-', '')) = 32), -- N1 | Pedido ou processo.
+  servico_codigo TEXT NOT NULL REFERENCES ate_servicos (codigo), -- N0 | Serviço em que a pessoa responde pelo pedido.
+  pessoa_id TEXT NOT NULL REFERENCES pes_pessoas (id), -- N1 | A quem o aviso é dirigido.
+  criado_em TEXT NOT NULL CHECK (criado_em GLOB '????-??-??T??:??:??.???Z') -- N1 | Instante (UTC).
+);
+CREATE INDEX ate_avisos_item ON ate_avisos (origem, origem_id, servico_codigo, pessoa_id); -- Avisos de um pedido, conferidos a cada movimentação.
+CREATE INDEX ate_avisos_pessoa ON ate_avisos (pessoa_id); -- Chave estrangeira.
+CREATE INDEX ate_avisos_servico ON ate_avisos (servico_codigo); -- Chave estrangeira.
+CREATE TRIGGER ate_avisos_sem_alteracao BEFORE UPDATE ON ate_avisos
+BEGIN SELECT RAISE(ABORT, 'ate_avisos aceita só inclusão'); END;
+CREATE TRIGGER ate_avisos_sem_exclusao BEFORE DELETE ON ate_avisos
+BEGIN SELECT RAISE(ABORT, 'ate_avisos aceita só inclusão'); END;
+
+-- Concluídos dos últimos dias, para achar os que ficaram sem aviso a quem pediu
+-- sem ler todos os antigos a cada vez que alguém abre a própria fila.
+CREATE INDEX sol_solicitacoes_concluidas ON sol_solicitacoes (tipo_codigo, estado_alterado_em) WHERE estado_codigo = 'CONCLUIDO'; -- Concluídos por serviço e data.
 
 -- @tabela ate_viradas
 -- @dominio Atendimento

@@ -69,7 +69,9 @@ test('0081 e 0082: expansão sobre base preenchida só acrescenta; contagens, v�
   const operacoes=(readFileSync(join(RAIZ,'migrations',NOVA_1B),'utf8').match(/^  \('ATE\./gm)??[]).length;
   assert.deepEqual(novasLinhas,{ace_operacoes:operacoes,sis_migracoes_registro:1});
   for(const [k,v] of Object.entries(antes1b.esquema))assert.equal(depois.esquema[k],v,k+' mudou');
-  assert.ok(Object.keys(depois.esquema).filter(k=>!(k in antes1b.esquema)).every(k=>/^(table|index|trigger|view):ate_/.test(k)),'objeto novo fora do prefixo ate_');
+  // Fora do módulo, só um índice novo: os concluídos por serviço, para o painel
+  // não ler a tabela inteira de pedidos a cada abertura.
+  assert.deepEqual(Object.keys(depois.esquema).filter(k=>!(k in antes1b.esquema)&&!/^(table|index|trigger|view):ate_/.test(k)),['index:sol_solicitacoes_concluidas']);
   // As filas nascem vazias e fora de vigor: nenhum pedido ganha responsável.
   for(const tabela of ['ate_itens','ate_movimentos','ate_lotes','ate_consultas','ate_viradas','ate_alcances_em_curso'])assert.deepEqual(depois.linhas[tabela],[],tabela);
   assert.equal((await um(db,"SELECT count(*) AS n FROM ate_vw_fila WHERE servico_codigo='TRT' AND situacao<>'CONCLUIDO'")).n,300,'os 300 pedidos estão na fila do serviço');

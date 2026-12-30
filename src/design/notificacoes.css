@@ -10,7 +10,7 @@
 .notif-atualizar:hover{background:var(--v3-paper-muted)}
 .notif-atualizar[aria-disabled="true"]{opacity:.6;cursor:progress}
 .notif-lista{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.notif-item a{display:flex;gap:10px;padding:10px;border-radius:10px;border:1px solid var(--v3-outline);background:var(--v3-paper-muted);color:var(--v3-ink);text-decoration:none}
+.notif-item a,.notif-item>div{display:flex;gap:10px;padding:10px;border-radius:10px;border:1px solid var(--v3-outline);background:var(--v3-paper-muted);color:var(--v3-ink);text-decoration:none}
 .notif-item a:hover{border-color:var(--v3-accent-outline);background:var(--v3-accent-soft)}
 .notif-item a:focus-visible{outline:2px solid var(--v3-focus);outline-offset:2px}
 .notif-marca{flex:0 0 4px;border-radius:4px;background:var(--v3-accent)}

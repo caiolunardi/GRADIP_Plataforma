@@ -30,6 +30,21 @@ export function tarefasDaFila({minha,painel}={},{agora=Date.now()}={}){
  const desde=iso=>iso?`O mais antigo chegou ${haQuanto(iso,agora)} (${dataCurta(iso)}).`:'',livre=painel?.sem_responsavel,t=[];
  if(livre?.fazer>0)t.push({id:'fila-livre',modulo:'central-notificacoes',nivel:'atencao',quantidade:livre.fazer,pedidos:livre.fazer,novo:false,titulo:livre.fazer===1?'1 pedido sem responsável':`${livre.fazer} pedidos sem responsável`,detalhe:`${desde(livre.mais_antigo)} Diga quem vai atender.`.trim(),acao:'Abrir o painel do setor',rota:'#/servidor/central-notificacoes?ver=painel'});
  for(const x of minha?.por_servico??[]){const [nome,modulo]=NOMES_DA_FILA[x.servico]??[x.servico,'central-notificacoes'];t.push({id:'fila-'+x.servico,modulo,nivel:'acao',quantidade:x.fazer,pedidos:x.fazer,novo:false,titulo:`${x.fazer} ${x.fazer===1?'pedido':'pedidos'} para você: ${nome}`,detalhe:desde(x.mais_antigo),acao:'Abrir a minha fila',rota:'#/servidor/central-notificacoes?ver=minha&servico='+x.servico});}
+ const envios=tarefasDosEnvios(minha?.envios,{agora}),parado=x=>x.id==='envio-parado';
+ return [...envios.filter(parado),...t,...envios.filter(x=>!parado(x))];
+}
+// E-mails (etapa 1B): a fila parada, que atrasa todos os avisos, e o que não
+// chegou nos pedidos que a pessoa atende ou chefia. Não são pedidos na fila, por
+// isso não entram nos números do menu.
+export function tarefasDosEnvios(e,{agora=Date.now()}={}){
+ const t=[],juntar=(id,quantidade,titulo,detalhe,acao='',rota='',nivel='atencao')=>t.push({id,modulo:'central-notificacoes',nivel,quantidade,pedidos:0,novo:false,titulo,detalhe,acao,rota});
+ if(e?.parado_desde)juntar('envio-parado',1,'Os e-mails do portal estão parados',`O mais antigo espera ${haQuanto(e.parado_desde,agora)} (${dataCurta(e.parado_desde)}). O atendimento continua normal, e os avisos saem quando o envio voltar.`);
+ for(const x of e?.servicos??[]){
+  const [nome,modulo]=NOMES_DA_FILA[x.servico]??[x.servico,'central-notificacoes'],sv=SERVICOS[x.servico.split('_')[0]],falhas=inteiro(x.falhas),sem=inteiro(x.sem_aviso),busp=x.servico==='BUSP';
+  if(falhas)juntar('aviso-falhou-'+x.servico,falhas,`${falhas===1?'1 pedido com e-mail que não chegou':`${falhas} pedidos com e-mail que não chegou`}: ${nome}`,x.servico==='DIP'?'Aviso ou documento que falhou. Confira na ficha do processo antes de pedir outro.':'No pedido, o aviso aparece como "Não enviado" ou "Envio não confirmado". Confira o contato e envie de novo.','Abrir os pedidos',sv?sv.rota(x.falhas_estado):'#/servidor/'+modulo);
+  if(sem)juntar('sem-aviso-'+x.servico,sem,busp?`${sem===1?'1 cartão emitido':`${sem} cartões emitidos`} sem aviso de retirada: ${nome}`:`${sem===1?'1 pedido concluído':`${sem} pedidos concluídos`} sem aviso a quem pediu: ${nome}`,busp?'Abra o pedido em Aguardando aviso e avise o aluno da retirada.':'Abra o pedido em Concluídos e avise quem pediu. Conta os últimos 30 dias.','Avisar',sv?sv.rota('CONCLUIDO'):'#/servidor/'+modulo,'acao');
+ }
+ if(e?.portal>0)juntar('envios-do-portal',e.portal,`${e.portal===1?'1 e-mail do portal não saiu':`${e.portal} e-mails do portal não saíram`} nos últimos 7 dias`,'Conta recibos e avisos de todos os setores. Só a administração vê este número.');
  return t;
 }
 const plural=(n,um,varios)=>`${n} ${n===1?um:varios}`;
@@ -100,7 +115,11 @@ const contagem=x=>x.pedidos??x.quantidade;
 export const totalTarefas=tarefas=>tarefas.reduce((n,x)=>n+contagem(x),0);
 export function totalPorModulo(tarefas){const m={};for(const x of tarefas){const n=contagem(x);if(n)m[x.modulo]=(m[x.modulo]??0)+n;}return m;}
 
-export const itemTarefa=(x,extra='')=>`<li class="notif-item notif-${x.nivel}"><a href="${esc(x.rota)}" ${extra}><span class="notif-marca" aria-hidden="true"></span><span class="notif-texto"><strong>${esc(x.titulo)}${x.novo?' <span class="notif-novo">Novo</span>':''}</strong><small>${esc(x.detalhe)}</small><span class="notif-acao">${esc(x.acao)} →</span></span></a></li>`;
+// Sem lugar para abrir (e-mails parados), o item é só um aviso.
+export function itemTarefa(x,extra=''){
+ const [abre,fecha]=x.rota?[`<a href="${esc(x.rota)}" ${extra}>`,'</a>']:['<div>','</div>'];
+ return `<li class="notif-item notif-${x.nivel}">${abre}<span class="notif-marca" aria-hidden="true"></span><span class="notif-texto"><strong>${esc(x.titulo)}${x.novo?' <span class="notif-novo">Novo</span>':''}</strong><small>${esc(x.detalhe)}</small>${x.acao?`<span class="notif-acao">${esc(x.acao)} →</span>`:''}</span>${fecha}</li>`;
+}
 
 // Seção do popup do perfil. No aluno, "Novidades"; na equipe, "Para fazer".
 // O popup mostra só as três primeiras; o restante fica na Central de
