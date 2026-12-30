@@ -2,12 +2,13 @@
 // pelos gerenciadores e pelo arrastar e soltar. Grava pelo servidor, que
 // confere tudo de novo, e oferece "Desfazer" por oito segundos (TRA-R06).
 import {criarClienteTrt,trtConfig} from './trancamento-total.js';
-import {criarGravador} from '../ui/ate.js';
+import {criarGravador,dataHora} from '../ui/ate.js';
 import {renderEncaminhar,renderHistorico,renderDesfazer,plural} from '../ui/encaminhar.js';
 import {verComo} from './filas-estado.js';
 
 export const SEGUNDOS_PARA_DESFAZER=8;
 export const LIMITE_DO_LOTE=100;
+const DISPUTA=new Set(['VERSAO_SUPERADA','PEDIDO_COM_RESPONSAVEL','PEDIDO_SEM_RESPONSAVEL','MESMO_RESPONSAVEL']);
 const MENSAGENS={
  TRANSPORTE:'Não foi possível confirmar a gravação. Tente de novo: se a primeira tentativa entrou, nada se repete.',
  VERSAO_SUPERADA:'Alguém mexeu neste pedido enquanto a janela estava aberta. Nada foi gravado. Feche, confira a lista e tente de novo.',
@@ -19,6 +20,12 @@ const MENSAGENS={
  LOTE_GRANDE_DEMAIS:`Mova até ${LIMITE_DO_LOTE} pedidos de cada vez.`,TEMPO_ESGOTADO:'O prazo para desfazer terminou. Se for preciso, transfira de volta.',FILAS_DESLIGADAS:'As filas por pessoa foram desligadas. Recarregue a página.',
  VER_COMO_SO_LEITURA:'Você está só olhando como outra pessoa. Saia dessa visão para fazer alterações.',SESSAO_AUSENTE:'Sua sessão terminou. Entre de novo para continuar.',SESSAO_INVALIDA:'Sua sessão terminou. Entre de novo para continuar.',
 };
+// Duas pessoas no mesmo pedido: quem chegou depois lê quem mexeu, o que fez e a
+// que horas (C-01), quando ainda alcança o pedido.
+export function quemMexeu(h){
+ const m=h?.movimentos?.[0];if(!m)return '';const quem=m.autor??(m.autoridade==='SISTEMA'?'O portal':'Alguém de outro setor'),onde=h.atual?.responsavel?`está com ${h.atual.responsavel}`:'está sem responsável';
+ return `${quem} mexeu neste pedido em ${dataHora(m.quando)}, e agora ele ${onde}. Nada foi gravado.`;
+}
 export const mensagemDeMovimento=e=>MENSAGENS[e?.codigo]??e?.message??'Não foi possível concluir.';
 // A operação certa para o que se pede. Um pedido sem responsável é atribuído;
 // com responsável, transferido ou devolvido; vários, num lote só da chefia.
@@ -65,7 +72,11 @@ export function criarMovimentos({config=trtConfig,api=config.api?criarClienteTrt
   if(verComo())return {ok:false,codigo:'VER_COMO_SO_LEITURA',erro:MENSAGENS.VER_COMO_SO_LEITURA};
   const [operacao,dados]=operacaoDeMovimento(itens,destino,{com,recado});
   try{const r=await gravar(operacao,dados);mostrar(textoDoMovimento(itens,destino,{nome,eu,chefia}),r.execucao);avisar({itens,destino});return {ok:true};}
-  catch(e){return {ok:false,codigo:e.codigo,erro:mensagemDeMovimento(e)};}
+  catch(e){
+   let erro=mensagemDeMovimento(e);
+   if(itens.length===1&&DISPUTA.has(e.codigo)){const {origem,id,servico}=itens[0];try{erro=quemMexeu((await api.operacao('ATE.ITEM.HISTORICO',{origem,id,servico})).resultado)||erro;}catch{/* não alcança mais: fica a frase geral */}}
+   return {ok:false,codigo:e.codigo,erro};
+  }
  }
 
  // ---- Janela ----

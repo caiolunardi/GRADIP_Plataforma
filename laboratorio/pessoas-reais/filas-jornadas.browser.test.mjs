@@ -73,6 +73,19 @@ test('Jornadas de quem atende: cada serviço abre pela fila, transferir em dois 
  await cartao(bruno,mais[4]).locator('.fila-cartao').click();const outra=bruno.locator('.ficha-modal-caixa').filter({hasText:mais[4].nome});await outra.waitFor();await outra.getByText('Indeferir',{exact:true}).click();const texto='Texto que não pode se perder.';await outra.locator('textarea[name="indeferir_motivo"]').fill(texto);
  await passar(x,ana,mais[4],'carla');await outra.getByRole('button',{name:'Salvar',exact:true}).click();await outra.locator('[role="alert"]').filter({hasText:/passado para outra pessoa/}).first().waitFor();
  assert.equal(await outra.locator('textarea[name="indeferir_motivo"]').inputValue(),texto);assert.equal((await x.db.prepare('SELECT estado_codigo AS e FROM sol_solicitacoes WHERE id=?1').bind(mais[4].id).first()).e,'PENDENTE');
+ // P-04: o endereço antigo do pedido, com ou sem a janela separada, abre o mesmo
+ // pedido para quem o alcança; para quem não alcança, a frase geral.
+ for(const q of ['','&janela=1']){
+  await bruno.goto(x.equipe+'/#/servidor/gerenciador-habilitacoes?estado=PENDENTE&pedido='+ps.HAB.id+q);await bruno.reload();await bruno.locator('.ficha-modal-caixa').filter({hasText:ps.HAB.nome}).first().waitFor();
+  await bruno.goto(x.equipe+'/#/servidor/gerenciador-trancamento?estado=PENDENTE&pedido='+mais[4].id+q);await bruno.reload();await bruno.getByText(/não foi encontrado|passado para outra pessoa/).first().waitFor();assert.equal(await bruno.getByText(mais[4].nome).count(),0);
+ }
+ // F-05 e F-06: o banco não responde (cota do dia ou queda). A lista de antes
+ // fica, com a hora dela; sem lista nenhuma, a tela diz e oferece tentar de novo.
+ await bruno.goto(x.equipe+'/#/servidor/central-notificacoes?situacao=FAZER');await bruno.reload();await quieta(bruno);const antesDaQueda=await bruno.locator('.fila-cartao').count();assert.ok(antesDaQueda>0);
+ const fila=/\/api\/operacoes\/ATE\.FILA\.MINHA$/,cair=r=>r.fulfill({status:503,contentType:'application/json',body:'{}'});await bruno.route(fila,cair);
+ await bruno.locator('[data-fila="atualizar"]').first().click();await bruno.getByText(/Não foi possível atualizar agora\. O que aparece é de \d\dh\d\d/).waitFor();assert.equal(await bruno.locator('.fila-cartao').count(),antesDaQueda);
+ await bruno.reload();await bruno.locator('[data-fila-erro]').filter({hasText:'Não foi possível carregar a fila agora.'}).waitFor();assert.equal(await bruno.getByText('Carregando a sua fila…').count(),0);
+ await bruno.unroute(fila);await bruno.getByRole('button',{name:'Tentar de novo'}).click();await quantos(bruno,antesDaQueda);assert.equal(await bruno.locator('[data-fila-erro]').count(),0);
  assert.deepEqual(x.erros,[]);
 });
 

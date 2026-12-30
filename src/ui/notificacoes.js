@@ -29,6 +29,8 @@ const NOMES_DA_FILA={TRT:['trancamento total','gerenciador-trancamento'],TRP:['t
 export function tarefasDaFila({minha,painel}={},{agora=Date.now()}={}){
  const desde=iso=>iso?`O mais antigo chegou ${haQuanto(iso,agora)} (${dataCurta(iso)}).`:'',livre=painel?.sem_responsavel,t=[];
  if(livre?.fazer>0)t.push({id:'fila-livre',modulo:'central-notificacoes',nivel:'atencao',quantidade:livre.fazer,pedidos:livre.fazer,novo:false,titulo:livre.fazer===1?'1 pedido sem responsável':`${livre.fazer} pedidos sem responsável`,detalhe:`${desde(livre.mais_antigo)} Diga quem vai atender.`.trim(),acao:'Abrir o painel do setor',rota:'#/servidor/central-notificacoes?ver=painel'});
+ // Só a administração recebe: o setor parou de ter quem distribua (G-21).
+ for(const sigla of minha?.sem_chefia??[])t.push({id:'sem-chefia-'+sigla,modulo:'cargos',nivel:'atencao',quantidade:1,pedidos:0,novo:false,titulo:`${sigla} está sem chefia em exercício`,detalhe:'Os pedidos novos esperam em "Sem responsável". Indique a chefia ou distribua você, no painel do setor.',acao:'Abrir Cargos',rota:'#/servidor/cargos'});
  for(const x of minha?.por_servico??[]){const [nome,modulo]=NOMES_DA_FILA[x.servico]??[x.servico,'central-notificacoes'];t.push({id:'fila-'+x.servico,modulo,nivel:'acao',quantidade:x.fazer,pedidos:x.fazer,novo:false,titulo:`${x.fazer} ${x.fazer===1?'pedido':'pedidos'} para você: ${nome}`,detalhe:desde(x.mais_antigo),acao:'Abrir a minha fila',rota:'#/servidor/central-notificacoes?ver=minha&servico='+x.servico});}
  const envios=tarefasDosEnvios(minha?.envios,{agora}),parado=x=>x.id==='envio-parado';
  return [...envios.filter(parado),...t,...envios.filter(x=>!parado(x))];

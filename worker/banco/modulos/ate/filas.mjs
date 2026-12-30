@@ -39,6 +39,9 @@ const abertoAgora='EXISTS(SELECT 1 FROM ate_destinos AS dd WHERE dd.unidade_id=v
 // Serviço pronto: tem setor e alguém para distribuir ou uma equipe com a fila aberta.
 const PRONTO=`(v.unidade_id IS NOT NULL AND (${abertoAgora} OR ${comChefia('v.unidade_id')}))`;
 const SERVICOS='ate_servicos AS s JOIN ate_vw_servico_setor AS v ON v.servico_codigo=s.codigo';
+// Setores que recebem pedido e ficaram sem ninguém para distribuir: o mestre é
+// avisado e distribui enquanto não houver chefia (G-21).
+export const SETORES_SEM_CHEFIA=`(SELECT json_group_array(g.sigla) FROM (SELECT DISTINCT ${siglaDe('v.unidade_id')} AS sigla FROM ${SERVICOS} WHERE v.unidade_id IS NOT NULL AND NOT ${PRONTO} ORDER BY 1) AS g)`;
 registrar('ATE.VIRADA.CONSULTAR',{natureza:'LEITURA',entidade:'ate_viradas',entidadeId:()=>null,autoridade:'MESTRE',validar:semDados,
  montar:()=>({params:{},escritas:[],leituras:[
   `SELECT json_object('agora',${INSTANTE},'ligada',(${VIRADA_EM_VIGOR}),'versao',${VERSAO_DA_VIRADA},'historico',${lista(`json_object('versao',h.versao,'ligada',h.ligada,'quando',h.registrada_em,'autor',${nomeDe('h.autor_pessoa_id')},'contagem',json(h.contagem_json))`,'FROM ate_viradas AS h ORDER BY h.versao DESC LIMIT 20')}) AS dados WHERE ${MARCA}`,

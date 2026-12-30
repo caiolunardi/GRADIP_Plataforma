@@ -129,7 +129,16 @@ export function criarControleDiplomas(options={}){
 }
 // As execuções são conservadas item a item; resposta incerta interrompe o
 // lote e a retomada confirma a mesma execução antes de seguir aos demais.
-async function executarLote(c){c.s.busy=true;c.pintar();try{for(const item of c.s.lote){if(item.concluido)continue;try{
- if(!item.dados){const f=await c.consultar('DIP.PROCESSO.ABRIR',{id:item.id});item.op=['COLACAO','DIPLOMA'].includes(item.operacao)?'DIP.ALUNO.AVISAR':'DIP.DOCUMENTO.GERAR';item.dados={id:item.id,versao:f.processo.versao,...(item.op==='DIP.ALUNO.AVISAR'?{finalidade:item.operacao,reenviar:false}:{documento_id:crypto.randomUUID(),tipo:item.operacao,regenerar:false})};}
- await c.api.operacao(item.op,item.dados,item.exec);item.resultado='Solicitação registrada na fila';item.concluido=true;item.incerto=false;
- }catch(e){item.resultado=mensagemB7(e);item.incerto=e.codigo==='TRANSPORTE';if(item.incerto)break;item.concluido=true;}c.pintar();}}finally{c.s.busy=false;c.pintar();}}
+// Primeiro abre todos: se algum passou para outra pessoa, nada é gravado e a
+// lista diz qual (DPL-R08, H-16).
+export async function executarLote(c){
+ c.s.busy=true;c.pintar();const falhar=(item,e)=>{item.resultado=mensagemB7(e);item.incerto=e.codigo==='TRANSPORTE';if(!item.incerto)item.concluido=true;};
+ try{
+  for(const item of c.s.lote){if(item.concluido||item.dados)continue;try{
+   const f=await c.consultar('DIP.PROCESSO.ABRIR',{id:item.id});item.op=['COLACAO','DIPLOMA'].includes(item.operacao)?'DIP.ALUNO.AVISAR':'DIP.DOCUMENTO.GERAR';item.incerto=false;
+   item.dados={id:item.id,versao:f.processo.versao,...(item.op==='DIP.ALUNO.AVISAR'?{finalidade:item.operacao,reenviar:false}:{documento_id:crypto.randomUUID(),tipo:item.operacao,regenerar:false})};
+  }catch(e){falhar(item,e);if(item.incerto)return;item.fora=e.codigo==='PEDIDO_NAO_ENCONTRADO';}}
+  if(c.s.lote.some(x=>x.fora)){for(const item of c.s.lote)Object.assign(item,{concluido:true,resultado:item.fora?'Não está mais com você. Tire da seleção e tente de novo.':'Nada foi gravado.'});return;}
+  for(const item of c.s.lote){if(item.concluido)continue;try{await c.api.operacao(item.op,item.dados,item.exec);item.resultado='Solicitação registrada na fila';item.concluido=true;item.incerto=false;}catch(e){falhar(item,e);if(item.incerto)break;}c.pintar();}
+ }finally{c.s.busy=false;c.pintar();}
+}

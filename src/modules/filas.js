@@ -68,7 +68,7 @@ export function criarControleFilas({config=trtConfig,api=config.api?criarCliente
   }catch(e){if(parar())return;
    if(DESLIGADAS.includes(e.codigo)){definirFilas(null);aoDesligar();return;}
    if(e.codigo==='EXIGE_CHEFIA'&&s.ver!=='minha'){Object.assign(s,{ver:'minha',chefia:false,setor:null,painel:null,fila:null,filtro:filtroInicial()});return void carregar();}
-   if(e.codigo==='TRANSPORTE'&&s.lidoEm)s.semConexao=s.lidoEm;else s.erro=mensagemDeMovimento(e);
+   if(e.codigo!=='TRANSPORTE')s.erro=mensagemDeMovimento(e);else if(s.lidoEm)s.semConexao=s.lidoEm;else s.erro='Não foi possível carregar a fila agora.';
   }finally{if(vez===consulta){s.carregando=false;mostrarAnteriores();pintar();}}
  }
  function mostrarAnteriores(){

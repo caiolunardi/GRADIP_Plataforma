@@ -5,7 +5,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {SERVICOS_DA_FILA,nomeDoServico,chaveDaLinha,destinoDaLinha,cartaoDoPedido,renderMinha,renderPainel,renderFilas,renderFaixaVerComo} from '../../src/ui/filas.js';
 import {pedidoDaUrl,conferirSelecao} from '../../src/modules/filas.js';
-import {operacaoDeMovimento,textoDoMovimento,mensagemDeMovimento} from '../../src/modules/encaminhar.js';
+import {operacaoDeMovimento,textoDoMovimento,mensagemDeMovimento,quemMexeu,criarMovimentos} from '../../src/modules/encaminhar.js';
 import {faixaAtendimento,renderEncaminhar,renderHistorico} from '../../src/ui/encaminhar.js';
 import {filas,verComo,definirFilas,definirVerComo,definirChaveDasFilas,extrasDaOperacao,podeAtenderPedido} from '../../src/modules/filas-estado.js';
 import {criarChamados1a} from '../../src/modules/chamados-1a.js';
@@ -14,6 +14,7 @@ import {linhasDaPrevia,renderAnteriores} from '../../src/ui/anteriores.js';
 import {filtroDaTela,MENSAGENS as DOS_ANTERIORES} from '../../src/modules/anteriores.js';
 import {MENSAGENS,avisoDaEtapa} from '../../src/ui/ate.js';
 import {renderCargos,telaCargos} from '../../src/modules/cargos.js';
+import {executarLote} from '../../src/modules/diplomas.js';
 import {renderMeusPedidos} from '../../src/modules/meus-pedidos.js';
 import {resolveRoute} from '../../src/modules/routes.js';
 import {ALCANCE} from '../../worker/banco/alcance-declaracoes.mjs';
@@ -89,6 +90,22 @@ test('a operação certa para cada movimento, com o mínimo de dados',()=>{
  assert.equal(textoDoMovimento([l],U(8),{nome:'Bruno'}),'O pedido de Estudante 1 passou para Bruno.');assert.equal(textoDoMovimento([l,l],U(8),{eu:true}),'2 pedidos ficaram com você.');assert.equal(textoDoMovimento([l],null,{chefia:false}),'O pedido de Estudante 1 voltou para a chefia.');
 });
 
+test('duas pessoas no mesmo pedido: quem chegou depois lê quem mexeu e a que horas; sem alcance, a frase geral (C-01)',async()=>{
+ const h={atual:{responsavel:'Bruno'},movimentos:[{autor:'Ana',autoridade:'CHEFIA',quando:'2027-03-01T17:32:00.000Z'}]};
+ assert.equal(quemMexeu(h),'Ana mexeu neste pedido em 01/03/2027 às 14h32, e agora ele está com Bruno. Nada foi gravado.');assert.match(quemMexeu({atual:{},movimentos:[{autor:null,autoridade:'SISTEMA',quando:'2027-03-01T17:32:00.000Z'}]}),/^O portal mexeu .* sem responsável/);assert.equal(quemMexeu({movimentos:[]}),'');
+ for(const [alcanca,frase] of [[true,/^Ana mexeu neste pedido/],[false,/^Alguém mexeu neste pedido/]]){const pedidas=[];
+  const m=criarMovimentos({doc:null,api:{operacao:async o=>{pedidas.push(o);if(o==='ATE.ITEM.HISTORICO'&&alcanca)return {resultado:h};throw Object.assign(new Error('x'),{codigo:o==='ATE.ITEM.HISTORICO'?'PEDIDO_NAO_ENCONTRADO':'VERSAO_SUPERADA'});}}});
+  const r=await m.mover([linha(1)],U(8),{com:true,nome:'Bruno'});assert.deepEqual([r.ok,r.codigo,pedidas],[false,'VERSAO_SUPERADA',['ATE.ITEM.TRANSFERIR','ATE.ITEM.HISTORICO']]);assert.match(r.erro,frase);}
+});
+test('lote dos diplomas: com um processo que passou para outra pessoa, nada é gravado e a lista diz qual (H-16, DPL-R08)',async()=>{
+ const rodar=async(fora,falha)=>{const gravadas=[],item=id=>({id,nome:'E'+id,operacao:'COLACAO',resultado:'Aguardando',exec:'x'+id}),s={lote:[item(1),item(2),item(3)]};let cair=falha;
+  const c={s,pintar:()=>{},consultar:async(o,{id})=>{if(id===cair){cair=null;throw Object.assign(new Error('rede'),{codigo:'TRANSPORTE'});}if(id===fora)throw Object.assign(new Error('x'),{codigo:'PEDIDO_NAO_ENCONTRADO'});return {processo:{versao:id}};},api:{operacao:async(o,d,exec)=>gravadas.push([o,d.id,d.versao,exec])}};
+  await executarLote(c);if(falha){assert.deepEqual(gravadas,[]);assert.ok(s.lote.some(x=>x.incerto));await executarLote(c);}return {gravadas,resultados:s.lote.map(x=>x.resultado),busy:s.busy};};
+ assert.deepEqual(await rodar(2),{gravadas:[],resultados:['Nada foi gravado.','Não está mais com você. Tire da seleção e tente de novo.','Nada foi gravado.'],busy:false});
+ assert.deepEqual((await rodar(1,2)).gravadas,[],'a rede caiu no meio da conferência: continua sem gravar');
+ const bom=await rodar(null,2);assert.deepEqual(bom.gravadas,[1,2,3].map(i=>['DIP.ALUNO.AVISAR',i,i,'x'+i]));assert.ok(bom.resultados.every(x=>/registrada na fila/.test(x)));
+});
+
 test('toda recusa das operações das filas tem uma frase própria',()=>{
  const cat=montarCatalogo(),item={origem:'SOL',id:U(1),servico:'TRT',versao:0,versao_pedido:1},dip={...item,origem:'DIP',servico:'DIP'},I={origem:'SOL',id:U(1),servico:'TRT',versao:0};
  const casos={'ATE.ITEM.ATRIBUIR':[{...I,pessoa_id:U(2)}],'ATE.ITEM.TRANSFERIR':[{...I,pessoa_id:U(2)}],'ATE.ITEM.DEVOLVER':[I],'ATE.ITEM.DESFAZER':[{execucao:U(3)}],'ATE.ITEM.HISTORICO':[{origem:'SOL',id:U(1),servico:'TRT'}],'ATE.DESTINO.LISTAR':[{servicos:['TRT']}],'ATE.LOTE.MOVER':[{itens:[I,{...I,id:U(4)}],pessoa_id:U(2)},{itens:[I,{...I,id:U(4)}],pessoa_id:null}],'ATE.ANTERIORES.ATRIBUIR':[{itens:[item],pessoa_id:U(2),finalidade:'CUIDAR'},{itens:[item],pessoa_id:U(2),finalidade:'CONSULTAR',consulta_ate:'2027-04-01'}],'ATE.DIPLOMAS.ATRIBUIR':[{itens:[dip],pessoa_id:U(2),finalidade:'CUIDAR'}],'ATE.ANTERIORES.RETIRAR':[{o_que:'RESPONSAVEL',itens:[{...I,versao:1}]},{o_que:'CONSULTA',itens:[{...I,versao:1,consulta:U(5)}]}],'ATE.VIRADA.GRAVAR':[{ligada:true,versao:0},{ligada:false,versao:1}],'ATE.FILA.MINHA':[{situacao:'FAZER'}],'ATE.PAINEL.CONSULTAR':[{}],'ATE.FILA.CONSULTAR':[{setor:U(6),pessoa_id:null,situacao:'FAZER'}],'ATE.NOVIDADE.CONSULTAR':[{}]};
@@ -133,6 +150,8 @@ test('ao entrar: sem a segunda chave nada é perguntado; com ela, a virada decid
 test('avisos do perfil: um por serviço da própria fila e, para a chefia, os sem responsável primeiro',()=>{
  const t=tarefasDaFila({minha:{por_servico:[{servico:'TRT',fazer:2,mais_antigo:'2027-02-27T12:00:00.000Z'},{servico:'DIP',fazer:1}]},painel:{sem_responsavel:n(3)}},{agora:AGORA});
  assert.deepEqual(t.map(x=>[x.id,x.nivel,x.quantidade]),[['fila-livre','atencao',3],['fila-TRT','acao',2],['fila-DIP','acao',1]]);assert.match(t[1].titulo,/2 pedidos para você/);for(const x of t)assert.equal(resolveRoute(x.rota,'servidor').canonical,x.rota);
+ // G-21: só a administração recebe sem_chefia preenchido.
+ const semChefia=tarefasDaFila({minha:{por_servico:[],sem_chefia:['GRADIP']}});assert.deepEqual(semChefia.map(x=>[x.titulo,x.rota,x.pedidos]),[['GRADIP está sem chefia em exercício','#/servidor/cargos',0]]);
  assert.deepEqual(tarefasDaFila({minha:{por_servico:[]},painel:{sem_responsavel:n(0)}}),[]);assert.deepEqual(tarefasDaFila(),[]);
 });
 

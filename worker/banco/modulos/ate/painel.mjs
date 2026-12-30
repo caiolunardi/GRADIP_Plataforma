@@ -11,7 +11,8 @@ import {emVigor,impedimentoDoCargo} from '../../ate-regras.mjs';
 import {limitesPeriodoTrt,validarPeriodoTrt} from '../../../../shared/trt-filtros.mjs';
 import {chamados1bLigada,abertoAEquipe} from './alcance.mjs';
 import {FILAS_LIGADAS,recebeSql} from './movimentos.mjs';
-import {LER_ENVIOS,MARCA_DO_ENVIO} from './avisos.mjs';
+import {LER_ENVIOS,MARCA_DO_ENVIO,MESTRE_OLHANDO} from './avisos.mjs';
+import {SETORES_SEM_CHEFIA} from './filas.mjs';
 import {MODULO,invalido,exige,primeiro,lista,nomeDe,siglaDe,parse,juntar} from './pecas.mjs';
 
 export {MODULO};
@@ -94,6 +95,7 @@ registrar('ATE.FILA.MINHA',{alcance:()=>deTodos('CONJUNTO'),
    marcaDaPessoa(),
    // E-mails parados ou que não saíram, para o aviso do perfil e a Central.
    LER_ENVIOS,
+   `SELECT json_object('sem_chefia',json(CASE WHEN ${MESTRE_OLHANDO} THEN ${SETORES_SEM_CHEFIA} ELSE '[]' END)) AS dados WHERE ${MARCA}`,
   ]};},resultado:juntar});
 
 // ---- Painel do setor ----
