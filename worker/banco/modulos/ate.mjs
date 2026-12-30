@@ -17,12 +17,13 @@ import {ehUuid} from '../uuid.mjs';
 import {preparar,primeira} from '../d1.mjs';
 import {mestreDaConta} from '../portal-politica.mjs';
 import {chamados1aLigada,PESSOA_DA_CONTA,pessoaVigente,setorAtivo,vinculoNoSetor,temEdicao,caminhoDaColuna,emVigor,aindaVale,sobrepoe,setorNoLado,SERVICOS_DO_SETOR,bloqueadaNoSetor,incompativel,impedimentoDoCargo,papelNoSetor,papelQueIndica,fatosDoDestinoSql,destinoPrevisto,MODOS_DE_DESTINO} from '../ate-regras.mjs';
+import {mover} from './ate/movimentos.mjs';
 
 export const MODULO='ate';
 export const operacoes=[];
 
 // ---- Validação da entrada ----
-const invalido=campo=>({motivo:'CAMPO_INVALIDO',...(campo?{campo}:{})});
+export const invalido=campo=>({motivo:'CAMPO_INVALIDO',...(campo?{campo}:{})});
 const FORMA_INSTANTE=/^20\d{2}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 const ehInstante=v=>{if(typeof v!=='string'||!FORMA_INSTANTE.test(v))return false;const d=new Date(v);return !Number.isNaN(d.getTime())&&d.toISOString()===v;};
 const instanteOuNada=v=>v===undefined||v===null||ehInstante(v);
@@ -38,13 +39,13 @@ function forma(d,porAcao,nova){
  if(!ehVersao(d.versao)||(d.acao===nova)!==(d.versao===0))return invalido('versao');
  return null;
 }
-const primeiro=(...erros)=>erros.find(Boolean)??null;
-const exige=(ok,campo)=>ok?null:invalido(campo);
+export const primeiro=(...erros)=>erros.find(Boolean)??null;
+export const exige=(ok,campo)=>ok?null:invalido(campo);
 
 // ---- Peças de SQL ----
 const DO_BANCO='(SELECT json_extract(detalhe_json,\'$.papel\') FROM aud_eventos WHERE execucao_id=$exec)';
-const nomeDe=p=>`(SELECT nome FROM pes_pessoas WHERE id=${p})`;
-const siglaDe=u=>`(SELECT sigla FROM ins_unidades WHERE id=${u})`;
+export const nomeDe=p=>`(SELECT nome FROM pes_pessoas WHERE id=${p})`;
+export const siglaDe=u=>`(SELECT sigla FROM ins_unidades WHERE id=${u})`;
 const maior=(...xs)=>`max(${xs.join(',')})`;
 // O papel vem do evento de sucesso desta execução, o mesmo que a guarda usou.
 const historico=({registro,id='$entidade',acao,setor='NULL',servico='NULL',pessoa='NULL',anterior='NULL',novo,desde=INSTANTE,de='',condicao=''})=>`INSERT INTO ate_historico(execucao_id,registrado_em,autor_pessoa_id,papel,registro,registro_id,acao,unidade_id,servico_codigo,pessoa_id,anterior_json,novo_json,vale_desde) SELECT $exec,${INSTANTE},${ATOR},${DO_BANCO},'${registro}',${id},'${acao}',${setor},${servico},${pessoa},${anterior},${novo},${desde}${de?` FROM ${de}`:''} WHERE ${MARCA}${condicao?` AND ${condicao}`:''}`;
@@ -55,7 +56,7 @@ const mudar=(tabela,valores,onde='id=$entidade')=>[
  `UPDATE ${tabela} SET ${Object.entries(valores).map(([c,v])=>`${c}=${v}`).join(',')},versao=versao+1 WHERE ${onde} AND ${MARCA}`,
 ];
 const gravado=tabela=>`SELECT json_object('id',id,'versao',versao) AS dados FROM ${tabela} WHERE id=$entidade AND ${MARCA}`;
-const parse=(_db,_id,l)=>l?.[0]?JSON.parse(l[0].dados):null;
+export const parse=(_db,_id,l)=>l?.[0]?JSON.parse(l[0].dados):null;
 // Repetição (mesmo execucao_id e mesmo conteúdo, conferidos na impressão do
 // evento da primeira vez): devolve o resultado que a primeira teve, e não o que
 // está gravado agora (§13.5). Num registro só, ele é a versão recebida mais um,
@@ -486,7 +487,7 @@ registrar('ATE.AFASTAMENTO.GRAVAR',{entidade:'ate_afastamentos',uuids:['id','uni
 // ---------------------------------------------------------------------
 // Leituras
 // ---------------------------------------------------------------------
-const lista=(obj,de)=>`(SELECT json_group_array(json(x.o)) FROM (SELECT ${obj} AS o ${de}) AS x)`;
+export const lista=(obj,de)=>`(SELECT json_group_array(json(x.o)) FROM (SELECT ${obj} AS o ${de}) AS x)`;
 const situacao=(a,t)=>`CASE WHEN ${emVigor(a,t)} THEN 'EM_EXERCICIO' WHEN ${a}.inicio_em>${t} AND ${aindaVale(a,t)} THEN 'PROGRAMADA' ELSE 'ENCERRADA' END`;
 // impedimento: por que o cargo não vale agora (ou no começo dele, se ainda não
 // começou), sem dizer qual serviço nem qual regra. incompativel e no_setor
@@ -494,8 +495,8 @@ const situacao=(a,t)=>`CASE WHEN ${emVigor(a,t)} THEN 'EM_EXERCICIO' WHEN ${a}.i
 const impedimentoNaTela=a=>`CASE WHEN ${aindaVale(a,INSTANTE)} THEN ${impedimentoDoCargo(a,maior(`${a}.inicio_em`,INSTANTE))} END`;
 const chefiaLinha=a=>`json_object('id',${a}.id,'versao',${a}.versao,'unidade_id',${a}.unidade_id,'papel',${a}.papel,'pessoa_id',${a}.pessoa_id,'pessoa',${nomeDe(`${a}.pessoa_id`)},'titular_chefia_id',${a}.titular_chefia_id,'nome',${a}.nome_exibido,'inicio',${a}.inicio_em,'fim',${a}.fim_em,'situacao',${situacao(a,INSTANTE)},'concedida_em',${a}.concedida_em,'concedida_por',${nomeDe(`${a}.concedida_por_pessoa_id`)},'no_setor',${vinculoNoSetor(`${a}.pessoa_id`,`${a}.unidade_id`)},'incompativel',${incompativel(`${a}.pessoa_id`,`${a}.unidade_id`,x=>`${x}.id<>${a}.id AND ${aindaVale(x,INSTANTE)} AND ${sobrepoe(x,`${a}.inicio_em`,`${a}.fim_em`)}`)},'impedimento',${impedimentoNaTela(a)})`;
 const historicoLinha="json_object('id',h.id,'quando',h.registrado_em,'autor',"+nomeDe('h.autor_pessoa_id')+",'papel',h.papel,'registro',h.registro,'acao',h.acao,'setor',"+siglaDe('h.unidade_id')+",'servico',h.servico_codigo,'pessoa',"+nomeDe('h.pessoa_id')+",'anterior',json(h.anterior_json),'novo',json(h.novo_json),'pessoa_anterior',"+nomeDe("json_extract(h.anterior_json,'$.pessoa')")+",'pessoa_nova',"+nomeDe("json_extract(h.novo_json,'$.pessoa')")+",'cobertura',"+nomeDe("json_extract(h.novo_json,'$.cobertura')")+",'setor_anterior',"+siglaDe("json_extract(h.anterior_json,'$.setor')")+",'vale_desde',h.vale_desde)";
-const juntar=(_db,_id,l)=>l?.length?Object.assign({},...l.filter(Boolean).map(x=>JSON.parse(x.dados))):null;
-const semDados=d=>Object.keys(d).length?invalido():null;
+export const juntar=(_db,_id,l)=>l?.length?Object.assign({},...l.filter(Boolean).map(x=>JSON.parse(x.dados))):null;
+export const semDados=d=>Object.keys(d).length?invalido():null;
 
 registrar('ATE.CARGOS.CONSULTAR',{natureza:'LEITURA',entidade:'ate_chefias',entidadeId:()=>null,autoridade:'MESTRE',validar:semDados,
  montar:()=>({params:{},escritas:[],leituras:[
@@ -603,5 +604,10 @@ export const reacoes=[
     alteracao({tabela:t,registro:'x.id',campo:c,anterior:'$entidade',novo:'$fica',de:`${t} AS x`,condicao:`x.${c}=$entidade AND ${VALE('x')}`}),
     `UPDATE ${t} AS x SET ${c}=$fica WHERE x.${c}=$entidade AND ${VALE('x')} AND ${MARCA}`,
    ]),
+   // Etapa 1B: os pedidos e as consultas liberadas seguem para quem fica, com a
+   // movimentação registrada. Quem une cadastros é o mestre.
+   alteracao({tabela:'ate_consultas',registro:'x.id',campo:'pessoa_id',anterior:'$entidade',novo:'$fica',de:'ate_consultas AS x',condicao:`x.pessoa_id=$entidade AND x.fim_em>${INSTANTE}`}),
+   `UPDATE ate_consultas SET pessoa_id=$fica,versao=versao+1 WHERE pessoa_id=$entidade AND fim_em>${INSTANTE} AND ${MARCA}`,
+   ...mover({de:'(SELECT origem,origem_id,servico_codigo FROM ate_itens WHERE responsavel_pessoa_id=$entidade)',tipo:"'INCORPORACAO'",para:'$fica',setor:'i.unidade_id',cargo:'NULL',autoridade:"'MESTRE'"}),
   ]},
 ];

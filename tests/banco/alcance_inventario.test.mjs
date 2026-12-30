@@ -10,7 +10,7 @@ import {ALCANCE,OBSERVADOS,SO_NO_BANCO} from '../../worker/banco/alcance-declara
 import {novoBanco,RAIZ} from './apoio/d1_local.mjs';
 import {conferirInventario,relatorioDoInventario} from '../../scripts/inventario-alcance.mjs';
 
-const TIPOS=['PEDIDO','CONJUNTO','CONFIGURACAO','MESTRE','CARGO','TITULAR','SISTEMA','DISPENSA'];
+const TIPOS=['PEDIDO','CONJUNTO','CONFIGURACAO','MESTRE','CARGO','FILAS','TITULAR','SISTEMA','DISPENSA'];
 // As tabelas dos pedidos e processos: uma operação da equipe com entidade
 // aqui toca pedido, e dispensar exige revisão.
 const TABELAS_DE_PEDIDO=/^(sol_solicitacoes|(trt|trp|exc|hab|col|busp|mix)_pedidos|col_versoes|dip_processos)$/;
@@ -21,7 +21,7 @@ test('G-01: nenhuma operação do catálogo fica sem declaração, e nenhuma dec
  const c=montarCatalogo();
  assert.deepEqual([...c.keys()].filter(k=>!ALCANCE.has(k)),[],'operação nova sem alcance declarado em worker/banco/alcance-declaracoes.mjs');
  assert.deepEqual([...ALCANCE.keys()].filter(k=>!c.has(k)),[],'declaração de operação que não existe mais');
- for(const [k,d] of ALCANCE){assert.ok(TIPOS.includes(d.tipo),k);if(['TITULAR','SISTEMA','DISPENSA','CARGO','MESTRE'].includes(d.tipo))assert.ok(d.porque?.length>=20,k+': dispensa ou exceção sem justificativa');}
+ for(const [k,d] of ALCANCE){assert.ok(TIPOS.includes(d.tipo),k);if(['TITULAR','SISTEMA','DISPENSA','CARGO','FILAS','MESTRE'].includes(d.tipo))assert.ok(d.porque?.length>=20,k+': dispensa ou exceção sem justificativa');}
 });
 
 test('G-01: o tipo declarado combina com quem chama, com a tabela e com o campo que traz o pedido',()=>{
@@ -29,12 +29,14 @@ test('G-01: o tipo declarado combina com quem chama, com a tabela e com o campo 
  for(const [k,d] of ALCANCE){const op=c.get(k);
   if(d.tipo==='SISTEMA')assert.equal(op.exige,'SISTEMA',k);else assert.notEqual(op.exige,'SISTEMA',k);
   if(d.tipo==='TITULAR')assert.equal(op.exige,'CONTA_INSTITUCIONAL',k);
-  if(OBSERVADOS.has(d.tipo)||d.tipo==='CARGO')assert.equal(op.exige,'PERFIL',k);
+  if(OBSERVADOS.has(d.tipo)||['CARGO','FILAS'].includes(d.tipo))assert.equal(op.exige,'PERFIL',k);
   if(op.exige==='PERFIL'&&TABELAS_DE_PEDIDO.test(op.entidade??''))assert.ok(['PEDIDO','CONJUNTO'].includes(d.tipo),k+': a tabela é de pedido e a declaração diz '+d.tipo);
   if(['PEDIDO','CONJUNTO','CONFIGURACAO'].includes(d.tipo)){assert.ok(d.servicos.length,k);for(const s of d.servicos)assert.ok(servicos.has(s),k+' '+s);}
   if(d.tipo==='PEDIDO')assert.equal(op.entidadeId({[d.localizar.campo]:'x'}),'x',k+': o pedido não vem em '+d.localizar.campo);
   if(d.tipo==='CONJUNTO')assert.equal(op.natureza,'LEITURA',k);
-  if(k.startsWith('ATE.'))assert.ok(op.autoridade&&op.ligada,k+': operação da 1A sem autoridade ou sem a chave');
+  if(k.startsWith('ATE.'))assert.ok(op.autoridade&&op.ligada,k+': operação de chamados sem autoridade ou sem a chave');
+  // Na 1B, quem não é exclusiva do mestre diz quais pedidos alcança.
+  if(d.tipo==='FILAS')assert.ok(op.autoridade==='MESTRE'||op.alcance,k+': operação das filas sem alcance');
  }
  // Os casos que a arquitetura cita pelo nome (13.3 e AUD-10).
  assert.deepEqual(ALCANCE.get('DIP.PEDIDO.VINCULAR').servicos,['DIP','COL']);assert.equal(ALCANCE.get('DIP.PROCESSO.ADICIONAR').cria,'DIP');

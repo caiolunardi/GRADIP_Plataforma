@@ -6,13 +6,14 @@
 
 | Origem | Total | Por exigência |
 | --- | ---: | --- |
-| Catálogo do código (`montarCatalogo()`) | 202 | 27 CONTA_INSTITUCIONAL, 161 PERFIL, 1 PUBLICO, 13 SISTEMA |
-| Sem as operações da 1A | 189 | 27 CONTA_INSTITUCIONAL, 148 PERFIL, 1 PUBLICO, 13 SISTEMA |
+| Catálogo do código (`montarCatalogo()`) | 206 | 27 CONTA_INSTITUCIONAL, 165 PERFIL, 1 PUBLICO, 13 SISTEMA |
+| Sem as operações dos chamados | 189 | 27 CONTA_INSTITUCIONAL, 148 PERFIL, 1 PUBLICO, 13 SISTEMA |
 | Operações da 1A (`ATE.*`) | 13 | 13 PERFIL |
-| Registros em `ace_operacoes` | 226 | 31 CONTA_INSTITUCIONAL, 177 PERFIL, 1 PUBLICO, 17 SISTEMA |
+| Operações da 1B (`ATE.*`) | 4 | 4 PERFIL |
+| Registros em `ace_operacoes` | 230 | 31 CONTA_INSTITUCIONAL, 181 PERFIL, 1 PUBLICO, 17 SISTEMA |
 | Só no banco, sem código | 24 | 4 CONTA_INSTITUCIONAL, 16 PERFIL, 4 SISTEMA |
 
-A referência histórica de 189 operações (148 `PERFIL`, 27 `CONTA_INSTITUCIONAL`, 1 `PUBLICO` e 13 `SISTEMA`) é a linha "Sem as operações da 1A". As "4 só no SQL" da arquitetura são só as de `CONTA_INSTITUCIONAL`; contando todas as exigências, os registros sem código são os da última linha.
+A referência histórica de 189 operações (148 `PERFIL`, 27 `CONTA_INSTITUCIONAL`, 1 `PUBLICO` e 13 `SISTEMA`) é a linha "Sem as operações dos chamados". As "4 só no SQL" da arquitetura são só as de `CONTA_INSTITUCIONAL`; contando todas as exigências, os registros sem código são os da última linha.
 
 | Tipo de alcance | Operações | Observada na 1A |
 | --- | ---: | --- |
@@ -21,6 +22,7 @@ A referência histórica de 189 operações (148 `PERFIL`, 27 `CONTA_INSTITUCION
 | CONFIGURACAO | 7 | sim |
 | MESTRE | 1 | sim |
 | CARGO | 13 | não |
+| FILAS | 4 | não |
 | TITULAR | 23 | não |
 | SISTEMA | 13 | não |
 | DISPENSA | 75 | não |
@@ -124,6 +126,10 @@ A referência histórica de 189 operações (148 `PERFIL`, 27 `CONTA_INSTITUCION
 ## CARGO
 
 - Configura cargos e distribuição, sem ler nem mudar pedido. A autoridade já é conferida de verdade no servidor. `ATE.AFASTAMENTO.GRAVAR`, `ATE.AUTORIZACAO.GRAVAR`, `ATE.CARGOS.CONSULTAR`, `ATE.CARGOS.MEUS`, `ATE.CHEFIA.GRAVAR`, `ATE.CHEFIA.SUBSTITUIR`, `ATE.CONFIG.CONSULTAR`, `ATE.DESTINO.GRAVAR`, `ATE.OBSERVACAO.CONSULTAR`, `ATE.PARAMETRO.GRAVAR`, `ATE.PARECERISTA.GRAVAR`, `ATE.PRAZO.GRAVAR`, `ATE.SERVICO.SETOR`
+
+## FILAS
+
+- Filas e responsáveis (etapa 1B): a própria operação declara os serviços e o pedido, e a guarda recusa quem não alcança. `ATE.ITEM.ATRIBUIR`, `ATE.ITEM.HISTORICO`, `ATE.VIRADA.CONSULTAR`, `ATE.VIRADA.GRAVAR`
 
 ## TITULAR
 

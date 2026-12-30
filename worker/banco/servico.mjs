@@ -24,6 +24,7 @@ import {DONO_DA_ATRIBUICAO,guardaPortal,mestreDaConta} from './portal-politica.m
 import {MESTRE_ATOR} from './pessoas-regras.mjs';
 import {chamados1aLigada} from './ate-regras.mjs';
 import {observarAlcance} from './alcance.mjs';
+import {chamados1bLigada,condicaoDoAlcance,abrirAlcance,FECHAR_ALCANCE,detalheComAlcance,detalheComCargos} from './modulos/ate/alcance.mjs';
 
 const TESTE_LOCAL = 'teste-local';
 const ESCRITAS_DE_CADASTRO = new Set(['PES.PESSOA.SALVAR','PES.EMAIL.SALVAR','PES.VINCULO.SALVAR','PES.VINCULO.ENCERRAR','PES.PESSOA.INCORPORAR','PES.FICHA.SALVAR']);
@@ -124,6 +125,11 @@ export function criarServico({ env, db, extras = [], agora = () => new Date().to
     }
     const montado = await def.montar({ dados, p, extras, db, identidade, env, agora: horaDoWorker });
     Object.assign(p, montado.params ?? {});
+    // Chamados, etapa 1B: com a chave ligada, a operação que toca pedido só
+    // passa para quem o alcança, conferido na guarda, no instante do banco.
+    const filas = chamados1bLigada(env);
+    const alcance = filas && def.alcance ? def.alcance(dados) : null;
+    if (alcance) autorizacao = [...autorizacao, ...condicaoDoAlcance(codigo, alcance)];
     // Checagem prévia: as mesmas condições, com a hora do Worker. Serve para
     // responder logo e escolher a atribuição; nunca autoriza no lugar da guarda.
     const previaSql = `SELECT ${autorizacao.map(([nome, , f]) => `${f('$agora')} AS ${nome}`).join(', ')}`;
@@ -141,6 +147,10 @@ export function criarServico({ env, db, extras = [], agora = () => new Date().to
       return recusar('NEGADO', primeiraFalsa.falsa[1], { checagem_previa: true, condicao: primeiraFalsa.falsa[0], ...(candidatas.length > 1 ? { candidatas: candidatas.length } : {}) });
     }
     const { params: _params, devolver, fatosPublicados = [], ...opcoesDaUnidade } = montado;
+    if (alcance) Object.assign(opcoesDaUnidade, { alcance: { abrir: abrirAlcance(alcance), fechar: FECHAR_ALCANCE }, detalheSucesso: detalheComAlcance(opcoesDaUnidade.detalheSucesso) });
+    // Ato de cargo (configuração, chefias, virada): o evento guarda também os
+    // cargos em exercício de quem fez, sem deduzir depois (ressalva 03).
+    else if (filas && def.autoridade && def.natureza === 'ALTERACAO') opcoesDaUnidade.detalheSucesso = detalheComCargos(opcoesDaUnidade.detalheSucesso);
     const uw = unidadeDeTrabalho({ operacao: codigo, autorizacao, entidade: def.entidade, envio: !!def.envio, registroEnvio:def.registroEnvio??'SOL', p, canal, ...opcoesDaUnidade });
     return { plano: { def, uw, horaDoWorker, devolver, fatosPublicados } };
   }

@@ -43,7 +43,8 @@ export function nivelPorRegra(p,c,{proposta=false}={}){
 const perfilDoBusp=(p,c)=>`(CASE ${c} ${LADOS.map(l=>`WHEN ${caminhoDoMenu(MENU_DO_LADO[l])} THEN EXISTS(SELECT 1 FROM ace_atribuicoes AS ab WHERE ab.pessoa_id=${p} AND ab.modulo_codigo='busp' AND ab.perfil_codigo='${l}' AND ab.revogada_em IS NULL AND ab.fim_em IS NULL)`).join(' ')} ELSE 1 END)`;
 // Edição que vale de fato: menu no nível 2 (ou mestre) e, se a pessoa já tem
 // conta, ao menos uma sem bloqueio.
-export const temEdicao=(p,c)=>`((EXISTS(SELECT 1 FROM ace_mestres WHERE pessoa_id=${p}) OR (${nivelPorRegra(p,c)}>=2 AND ${perfilDoBusp(p,c)})) AND (NOT EXISTS(SELECT 1 FROM ace_identidades WHERE pessoa_id=${p}) OR EXISTS(SELECT 1 FROM ace_identidades WHERE pessoa_id=${p} AND bloqueada_em IS NULL)))`;
+export const contaLiberada=p=>`(NOT EXISTS(SELECT 1 FROM ace_identidades WHERE pessoa_id=${p}) OR EXISTS(SELECT 1 FROM ace_identidades WHERE pessoa_id=${p} AND bloqueada_em IS NULL))`;
+export const temEdicao=(p,c)=>`((EXISTS(SELECT 1 FROM ace_mestres WHERE pessoa_id=${p}) OR (${nivelPorRegra(p,c)}>=2 AND ${perfilDoBusp(p,c)})) AND ${contaLiberada(p)})`;
 
 // ---- Vigência ----
 // Início inclusivo, fim exclusivo. Período vazio (encerrado antes de

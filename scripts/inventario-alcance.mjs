@@ -30,16 +30,16 @@ const localizar=d=>d.localizar?`${{SOLICITACAO:'pedido',PROCESSO:'processo de di
 export function relatorioDoInventario({catalogo,registros}){
  const {soNoBanco}=conferirInventario({catalogo,registros});const ops=[...catalogo.values()].sort((a,b)=>a.codigo<b.codigo?-1:1);
  const antes=ops.filter(o=>o.modulo!=='ate');const por=(lista,campo)=>contar(lista,o=>o[campo]).map(([k,n])=>`${n} ${k}`).join(', ');
- const grupos=['PEDIDO','CONJUNTO','CONFIGURACAO','MESTRE','CARGO','TITULAR','SISTEMA','DISPENSA'];
+ const grupos=['PEDIDO','CONJUNTO','CONFIGURACAO','MESTRE','CARGO','FILAS','TITULAR','SISTEMA','DISPENSA'];
  const saida=['# Inventário do alcance das operações','',
   '> Gerado por `node scripts/inventario-alcance.mjs --gravar`. Não edite à mão: o teste `tests/banco/alcance_inventario.test.mjs` compara.','',
   '## Contagens','',linha(['Origem','Total','Por exigência']),linha(['---','---:','---']),
   linha(['Catálogo do código (`montarCatalogo()`)',ops.length,por(ops,'exige')]),
-  linha(['Sem as operações da 1A',antes.length,por(antes,'exige')]),
-  linha(['Operações da 1A (`ATE.*`)',ops.length-antes.length,por(ops.filter(o=>o.modulo==='ate'),'exige')]),
+  linha(['Sem as operações dos chamados',antes.length,por(antes,'exige')]),
+  ...[['Operações da 1A (`ATE.*`)','CARGO'],['Operações da 1B (`ATE.*`)','FILAS']].map(([nome,tipo])=>{const xs=ops.filter(o=>o.modulo==='ate'&&ALCANCE.get(o.codigo)?.tipo===tipo);return linha([nome,xs.length,por(xs,'exige')]);}),
   linha(['Registros em `ace_operacoes`',registros.length,por(registros,'exige')]),
   linha(['Só no banco, sem código',soNoBanco.length,por(soNoBanco,'exige')]),'',
-  'A referência histórica de 189 operações (148 `PERFIL`, 27 `CONTA_INSTITUCIONAL`, 1 `PUBLICO` e 13 `SISTEMA`) é a linha "Sem as operações da 1A". As "4 só no SQL" da arquitetura são só as de `CONTA_INSTITUCIONAL`; contando todas as exigências, os registros sem código são os da última linha.','',
+  'A referência histórica de 189 operações (148 `PERFIL`, 27 `CONTA_INSTITUCIONAL`, 1 `PUBLICO` e 13 `SISTEMA`) é a linha "Sem as operações dos chamados". As "4 só no SQL" da arquitetura são só as de `CONTA_INSTITUCIONAL`; contando todas as exigências, os registros sem código são os da última linha.','',
   linha(['Tipo de alcance','Operações','Observada na 1A']),linha(['---','---:','---']),
   ...grupos.map(g=>linha([g,ops.filter(o=>ALCANCE.get(o.codigo)?.tipo===g).length,['PEDIDO','CONJUNTO','CONFIGURACAO','MESTRE'].includes(g)?'sim':'não']))];
  for(const g of grupos){

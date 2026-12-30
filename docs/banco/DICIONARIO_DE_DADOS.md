@@ -62,8 +62,9 @@ Convenções de nomes, tipos, datas e chaves: [MODELO_LOGICO.md](MODELO_LOGICO.m
 | [79_gh_grade_publicada.sql](ddl/proposta/79_gh_grade_publicada.sql) | 0079_gh_grade_publicada.sql | 1 | 0 | 0 |
 | [80_gh_edicao_no_semestre.sql](ddl/proposta/80_gh_edicao_no_semestre.sql) | 0080_gh_edicao_no_semestre.sql | 0 | 0 | 0 |
 | [81_ate.sql](ddl/proposta/81_ate.sql) | 0081_ate_cargos_e_configuracao.sql | 14 | 1 | 5 |
+| [82_ate_responsabilidade.sql](ddl/proposta/82_ate_responsabilidade.sql) | 0082_ate_responsabilidade.sql | 7 | 2 | 8 |
 
-Total: 149 tabelas, 291 índices criados explicitamente, 3 visões e 77 gatilhos.
+Total: 156 tabelas, 302 índices criados explicitamente, 5 visões e 85 gatilhos.
 
 ## Dependências entre módulos
 
@@ -75,8 +76,9 @@ Chaves estrangeiras de uma tabela de um módulo para uma tabela de outro módulo
 | ace (NUCLEO) | pes (NUCLEO) | ace_admissoes (revogada_por_pessoa_id) → pes_pessoas; ace_admissoes (admitida_por_pessoa_id) → pes_pessoas; ace_admissoes (pessoa_id) → pes_pessoas; ace_atribuicoes (revogada_por_pessoa_id) → pes_pessoas; ace_atribuicoes (concedida_por_pessoa_id) → pes_pessoas; ace_atribuicoes (pessoa_id) → pes_pessoas; ace_identidades (pessoa_id) → pes_pessoas; ace_mestres (pessoa_id) → pes_pessoas; ace_portal_acessos (atualizada_por_pessoa_id) → pes_pessoas; ace_portal_acessos (pessoa_id) → pes_pessoas |
 | ace (NUCLEO) | sis (TRANSVERSAL) | ace_operacoes (modulo_codigo) → sis_modulos; ace_perfis (modulo_codigo) → sis_modulos |
 | ate (DOMINIO) | ace (NUCLEO) | ate_observacoes (operacao_codigo) → ace_operacoes |
-| ate (DOMINIO) | ins (NUCLEO) | ate_afastamentos (unidade_id) → ins_unidades; ate_chefias (unidade_id) → ins_unidades; ate_destinos (unidade_id) → ins_unidades; ate_historico (unidade_id) → ins_unidades; ate_parametros (unidade_id) → ins_unidades; ate_prazos (unidade_id) → ins_unidades; ate_servico_setores (unidade_id) → ins_unidades |
-| ate (DOMINIO) | pes (NUCLEO) | ate_afastamentos (registrado_por_pessoa_id) → pes_pessoas; ate_afastamentos (encerrado_por_pessoa_id) → pes_pessoas; ate_afastamentos (cobertura_pessoa_id) → pes_pessoas; ate_afastamentos (pessoa_id) → pes_pessoas; ate_autorizacoes (concedida_por_pessoa_id) → pes_pessoas; ate_autorizacoes (encerrada_por_pessoa_id) → pes_pessoas; ate_autorizacoes (pessoa_id) → pes_pessoas; ate_chefias (concedida_por_pessoa_id) → pes_pessoas; ate_chefias (encerrada_por_pessoa_id) → pes_pessoas; ate_chefias (pessoa_id) → pes_pessoas; ate_destinos (definido_por_pessoa_id) → pes_pessoas; ate_destinos (pessoa_id) → pes_pessoas; ate_historico (pessoa_id) → pes_pessoas; ate_historico (autor_pessoa_id) → pes_pessoas; ate_parametros (definido_por_pessoa_id) → pes_pessoas; ate_pareceristas (cadastrada_por_pessoa_id) → pes_pessoas; ate_pareceristas (encerrada_por_pessoa_id) → pes_pessoas; ate_pareceristas (pessoa_id) → pes_pessoas; ate_prazos (definido_por_pessoa_id) → pes_pessoas; ate_servico_setores (definido_por_pessoa_id) → pes_pessoas |
+| ate (DOMINIO) | aud (TRANSVERSAL) | ate_movimentos (evento_seq) → aud_eventos |
+| ate (DOMINIO) | ins (NUCLEO) | ate_afastamentos (unidade_id) → ins_unidades; ate_alcances_em_curso (unidade_id) → ins_unidades; ate_chefias (unidade_id) → ins_unidades; ate_destinos (unidade_id) → ins_unidades; ate_historico (unidade_id) → ins_unidades; ate_itens (unidade_id) → ins_unidades; ate_lotes (unidade_id) → ins_unidades; ate_movimentos (unidade_destino_id) → ins_unidades; ate_movimentos (unidade_origem_id) → ins_unidades; ate_parametros (unidade_id) → ins_unidades; ate_prazos (unidade_id) → ins_unidades; ate_servico_setores (unidade_id) → ins_unidades |
+| ate (DOMINIO) | pes (NUCLEO) | ate_afastamentos (registrado_por_pessoa_id) → pes_pessoas; ate_afastamentos (encerrado_por_pessoa_id) → pes_pessoas; ate_afastamentos (cobertura_pessoa_id) → pes_pessoas; ate_afastamentos (pessoa_id) → pes_pessoas; ate_alcances_em_curso (pessoa_id) → pes_pessoas; ate_autorizacoes (concedida_por_pessoa_id) → pes_pessoas; ate_autorizacoes (encerrada_por_pessoa_id) → pes_pessoas; ate_autorizacoes (pessoa_id) → pes_pessoas; ate_chefias (concedida_por_pessoa_id) → pes_pessoas; ate_chefias (encerrada_por_pessoa_id) → pes_pessoas; ate_chefias (pessoa_id) → pes_pessoas; ate_consultas (encerrada_por_pessoa_id) → pes_pessoas; ate_consultas (liberada_por_pessoa_id) → pes_pessoas; ate_consultas (pessoa_id) → pes_pessoas; ate_destinos (definido_por_pessoa_id) → pes_pessoas; ate_destinos (pessoa_id) → pes_pessoas; ate_historico (pessoa_id) → pes_pessoas; ate_historico (autor_pessoa_id) → pes_pessoas; ate_itens (responsavel_pessoa_id) → pes_pessoas; ate_lotes (autor_pessoa_id) → pes_pessoas; ate_movimentos (autor_pessoa_id) → pes_pessoas; ate_movimentos (para_pessoa_id) → pes_pessoas; ate_movimentos (de_pessoa_id) → pes_pessoas; ate_parametros (definido_por_pessoa_id) → pes_pessoas; ate_pareceristas (cadastrada_por_pessoa_id) → pes_pessoas; ate_pareceristas (encerrada_por_pessoa_id) → pes_pessoas; ate_pareceristas (pessoa_id) → pes_pessoas; ate_prazos (definido_por_pessoa_id) → pes_pessoas; ate_servico_setores (definido_por_pessoa_id) → pes_pessoas; ate_viradas (autor_pessoa_id) → pes_pessoas |
 | aud (TRANSVERSAL) | ace (NUCLEO) | aud_eventos (sessao_id) → ace_sessoes; aud_eventos (ator_identidade_id) → ace_identidades; aud_eventos (operacao_codigo) → ace_operacoes; aud_navegacao (sessao_id) → ace_sessoes |
 | aud (TRANSVERSAL) | int (TRANSVERSAL) | aud_ancoras (tarefa_id) → int_tarefas |
 | aud (TRANSVERSAL) | pes (NUCLEO) | aud_eventos (ator_pessoa_id) → pes_pessoas |
@@ -307,7 +309,7 @@ Futura migration: `0002_ins_estrutura_institucional.sql`. Linhas de referência 
 | Atualização | Operação INS.UNIDADE.SALVAR, auditada. Mudança de sigla é alteração da mesma linha (o id não muda). |
 | Exclusão | Nunca; encerramento por encerrada_em. |
 | Migration | 0002_ins_estrutura_institucional.sql (proposta) |
-| Referenciada por | ace_admissoes (unidade_id), ace_atribuicoes (escopo_unidade_id), ace_atribuicoes (unidade_id), ace_identidades (unidade_id), ace_portal_acessos (unidade_id), ate_afastamentos (unidade_id), ate_chefias (unidade_id), ate_destinos (unidade_id), ate_historico (unidade_id), ate_parametros (unidade_id), ate_prazos (unidade_id), ate_servico_setores (unidade_id), ec_ajustes_disciplina (departamento_id), ec_disciplinas (departamento_id), ec_disciplinas (unidade_id), ec_disciplinas (unidade_atendida_id), gh_avais (departamento_id), gh_entregas (departamento_id), gh_grupos (departamento_id), gh_ministrantes (departamento_id), gh_turmas (departamento_id), ins_contatos_setor (unidade_id), ins_cursos (unidade_id), ins_unidades (unidade_superior_id), pes_vinculos (unidade_id) |
+| Referenciada por | ace_admissoes (unidade_id), ace_atribuicoes (escopo_unidade_id), ace_atribuicoes (unidade_id), ace_identidades (unidade_id), ace_portal_acessos (unidade_id), ate_afastamentos (unidade_id), ate_alcances_em_curso (unidade_id), ate_chefias (unidade_id), ate_destinos (unidade_id), ate_historico (unidade_id), ate_itens (unidade_id), ate_lotes (unidade_id), ate_movimentos (unidade_destino_id), ate_movimentos (unidade_origem_id), ate_parametros (unidade_id), ate_prazos (unidade_id), ate_servico_setores (unidade_id), ec_ajustes_disciplina (departamento_id), ec_disciplinas (departamento_id), ec_disciplinas (unidade_id), ec_disciplinas (unidade_atendida_id), gh_avais (departamento_id), gh_entregas (departamento_id), gh_grupos (departamento_id), gh_ministrantes (departamento_id), gh_turmas (departamento_id), ins_contatos_setor (unidade_id), ins_cursos (unidade_id), ins_unidades (unidade_superior_id), pes_vinculos (unidade_id) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -657,7 +659,7 @@ Regras citadas: —. Decisões pendentes e lacunas citadas: DP-04.
 | Atualização | Só o módulo pes grava (regra PES-R08, um escritor por recurso), pelas operações PES.PESSOA.SALVAR e PES.PESSOA.INCORPORAR, e a decisão de identificação de solicitações (SOL.IDENTIFICACAO.DECIDIR) pode criar pessoa chamando o serviço de pes. |
 | Exclusão | Não. Duplicidade resolvida por incorporação (incorporada_por_id), regra PES-R04. |
 | Migration | 0003_pes_cadastro_unico.sql (proposta) |
-| Referenciada por | ace_admissoes (revogada_por_pessoa_id), ace_admissoes (admitida_por_pessoa_id), ace_admissoes (pessoa_id), ace_atribuicoes (revogada_por_pessoa_id), ace_atribuicoes (concedida_por_pessoa_id), ace_atribuicoes (pessoa_id), ace_identidades (pessoa_id), ace_mestres (pessoa_id), ace_portal_acessos (atualizada_por_pessoa_id), ace_portal_acessos (pessoa_id), ate_afastamentos (registrado_por_pessoa_id), ate_afastamentos (encerrado_por_pessoa_id), ate_afastamentos (cobertura_pessoa_id), ate_afastamentos (pessoa_id), ate_autorizacoes (concedida_por_pessoa_id), ate_autorizacoes (encerrada_por_pessoa_id), ate_autorizacoes (pessoa_id), ate_chefias (concedida_por_pessoa_id), ate_chefias (encerrada_por_pessoa_id), ate_chefias (pessoa_id), ate_destinos (definido_por_pessoa_id), ate_destinos (pessoa_id), ate_historico (pessoa_id), ate_historico (autor_pessoa_id), ate_parametros (definido_por_pessoa_id), ate_pareceristas (cadastrada_por_pessoa_id), ate_pareceristas (encerrada_por_pessoa_id), ate_pareceristas (pessoa_id), ate_prazos (definido_por_pessoa_id), ate_servico_setores (definido_por_pessoa_id), aud_eventos (ator_pessoa_id), busp_configuracao (atualizada_por_pessoa_id), busp_pedidos (confirmado_por_pessoa_id), busp_pedidos (cancelado_por_pessoa_id), busp_pedidos (aviso_retirada_por_pessoa_id), busp_pedidos (emitido_por_pessoa_id), dip_analises_historico (confirmado_por_pessoa_id), dip_analises_historico (pessoa_id), dip_notas (autor_pessoa_id), dip_processo_documentos (vinculado_por_pessoa_id), dip_processo_etapas (atualizada_por_pessoa_id), dip_processos (criado_por_pessoa_id), dip_processos (pessoa_id), dip_signatarios (registrado_por_pessoa_id), doc_documentos (conferido_por_pessoa_id), doc_documentos (pessoa_id), doc_pastas (pessoa_id), doc_pastas_importadas (pessoa_id), ec_ajustes_disciplina (alterado_por_pessoa_id), ec_ajustes_oferta (alterado_por_pessoa_id), ec_disciplinas (atualizada_por_pessoa_id), ec_disciplinas (criada_por_pessoa_id), ec_historico (pessoa_id), ec_importacoes (realizada_por_pessoa_id), exc_itens (decidida_por_pessoa_id), gh_avais (registrado_por_pessoa_id), gh_ciclos (criado_por_pessoa_id), gh_ciclos (liberado_por_pessoa_id), gh_entregas (enviada_por_pessoa_id), gh_envios (aplicado_por_pessoa_id), gh_escopos_edicao (definido_por_pessoa_id), gh_linha_docentes (pessoa_id), gh_linhas (atualizada_por_pessoa_id), gh_ministrantes (retirado_por_pessoa_id), gh_ministrantes (declarado_por_pessoa_id), gh_ministrantes (pessoa_id), gh_publicacoes (retirada_por_pessoa_id), gh_publicacoes (publicada_por_pessoa_id), gh_turmas (fechada_por_pessoa_id), gh_turmas (alterada_por_pessoa_id), gh_turmas (turma_aberta_por_pessoa_id), gh_turmas (vagas_registradas_por_pessoa_id), int_divergencias (resolvida_por_pessoa_id), int_mensagem_destinatarios (pessoa_id), mig_divergencias (resolvida_por_pessoa_id), mig_equivalencias (definida_por_pessoa_id), mig_lotes (executado_por_pessoa_id), mix_itens (decidida_por_pessoa_id), pes_contatos (pessoa_id), pes_emails (pessoa_id), pes_importacoes (responsavel_pessoa_id), pes_pessoas (incorporada_por_id), pes_vinculos (pessoa_id), rc_conjuntos (ultima_revisao_por_pessoa_id), rc_conjuntos (criado_por_pessoa_id), rc_revisoes (registrada_por_pessoa_id), sol_decisoes_identificacao (decidida_por_pessoa_id), sol_decisoes_identificacao (pessoa_id), sol_eventos (ator_pessoa_id), sol_notas (autor_pessoa_id), sol_solicitacoes (pessoa_provavel_id), sol_solicitacoes (solicitante_pessoa_id), trp_itens (decidida_por_pessoa_id) |
+| Referenciada por | ace_admissoes (revogada_por_pessoa_id), ace_admissoes (admitida_por_pessoa_id), ace_admissoes (pessoa_id), ace_atribuicoes (revogada_por_pessoa_id), ace_atribuicoes (concedida_por_pessoa_id), ace_atribuicoes (pessoa_id), ace_identidades (pessoa_id), ace_mestres (pessoa_id), ace_portal_acessos (atualizada_por_pessoa_id), ace_portal_acessos (pessoa_id), ate_afastamentos (registrado_por_pessoa_id), ate_afastamentos (encerrado_por_pessoa_id), ate_afastamentos (cobertura_pessoa_id), ate_afastamentos (pessoa_id), ate_alcances_em_curso (pessoa_id), ate_autorizacoes (concedida_por_pessoa_id), ate_autorizacoes (encerrada_por_pessoa_id), ate_autorizacoes (pessoa_id), ate_chefias (concedida_por_pessoa_id), ate_chefias (encerrada_por_pessoa_id), ate_chefias (pessoa_id), ate_consultas (encerrada_por_pessoa_id), ate_consultas (liberada_por_pessoa_id), ate_consultas (pessoa_id), ate_destinos (definido_por_pessoa_id), ate_destinos (pessoa_id), ate_historico (pessoa_id), ate_historico (autor_pessoa_id), ate_itens (responsavel_pessoa_id), ate_lotes (autor_pessoa_id), ate_movimentos (autor_pessoa_id), ate_movimentos (para_pessoa_id), ate_movimentos (de_pessoa_id), ate_parametros (definido_por_pessoa_id), ate_pareceristas (cadastrada_por_pessoa_id), ate_pareceristas (encerrada_por_pessoa_id), ate_pareceristas (pessoa_id), ate_prazos (definido_por_pessoa_id), ate_servico_setores (definido_por_pessoa_id), ate_viradas (autor_pessoa_id), aud_eventos (ator_pessoa_id), busp_configuracao (atualizada_por_pessoa_id), busp_pedidos (confirmado_por_pessoa_id), busp_pedidos (cancelado_por_pessoa_id), busp_pedidos (aviso_retirada_por_pessoa_id), busp_pedidos (emitido_por_pessoa_id), dip_analises_historico (confirmado_por_pessoa_id), dip_analises_historico (pessoa_id), dip_notas (autor_pessoa_id), dip_processo_documentos (vinculado_por_pessoa_id), dip_processo_etapas (atualizada_por_pessoa_id), dip_processos (criado_por_pessoa_id), dip_processos (pessoa_id), dip_signatarios (registrado_por_pessoa_id), doc_documentos (conferido_por_pessoa_id), doc_documentos (pessoa_id), doc_pastas (pessoa_id), doc_pastas_importadas (pessoa_id), ec_ajustes_disciplina (alterado_por_pessoa_id), ec_ajustes_oferta (alterado_por_pessoa_id), ec_disciplinas (atualizada_por_pessoa_id), ec_disciplinas (criada_por_pessoa_id), ec_historico (pessoa_id), ec_importacoes (realizada_por_pessoa_id), exc_itens (decidida_por_pessoa_id), gh_avais (registrado_por_pessoa_id), gh_ciclos (criado_por_pessoa_id), gh_ciclos (liberado_por_pessoa_id), gh_entregas (enviada_por_pessoa_id), gh_envios (aplicado_por_pessoa_id), gh_escopos_edicao (definido_por_pessoa_id), gh_linha_docentes (pessoa_id), gh_linhas (atualizada_por_pessoa_id), gh_ministrantes (retirado_por_pessoa_id), gh_ministrantes (declarado_por_pessoa_id), gh_ministrantes (pessoa_id), gh_publicacoes (retirada_por_pessoa_id), gh_publicacoes (publicada_por_pessoa_id), gh_turmas (fechada_por_pessoa_id), gh_turmas (alterada_por_pessoa_id), gh_turmas (turma_aberta_por_pessoa_id), gh_turmas (vagas_registradas_por_pessoa_id), int_divergencias (resolvida_por_pessoa_id), int_mensagem_destinatarios (pessoa_id), mig_divergencias (resolvida_por_pessoa_id), mig_equivalencias (definida_por_pessoa_id), mig_lotes (executado_por_pessoa_id), mix_itens (decidida_por_pessoa_id), pes_contatos (pessoa_id), pes_emails (pessoa_id), pes_importacoes (responsavel_pessoa_id), pes_pessoas (incorporada_por_id), pes_vinculos (pessoa_id), rc_conjuntos (ultima_revisao_por_pessoa_id), rc_conjuntos (criado_por_pessoa_id), rc_revisoes (registrada_por_pessoa_id), sol_decisoes_identificacao (decidida_por_pessoa_id), sol_decisoes_identificacao (pessoa_id), sol_eventos (ator_pessoa_id), sol_notas (autor_pessoa_id), sol_solicitacoes (pessoa_provavel_id), sol_solicitacoes (solicitante_pessoa_id), trp_itens (decidida_por_pessoa_id) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -1567,7 +1569,7 @@ Futura migration: `0006_aud_auditoria.sql`. Linhas de referência semeadas: ace_
 | Atualização | Só inserção, sempre pelo Worker, no mesmo batch da operação (AUD-R01, AUD-R02). Nenhuma atualização. |
 | Exclusão | Nunca (gatilho aud_eventos_sem_exclusao). |
 | Migration | 0006_aud_auditoria.sql (proposta) |
-| Referenciada por | aud_alteracoes (evento_seq), aud_eventos (causa_execucao_id), aud_selos (evento_seq), dip_encaminhamentos (execucao_id), gh_envios (execucao_id), rc_revisoes (execucao_id), sol_eventos (execucao_id) |
+| Referenciada por | ate_movimentos (evento_seq), aud_alteracoes (evento_seq), aud_eventos (causa_execucao_id), aud_selos (evento_seq), dip_encaminhamentos (execucao_id), gh_envios (execucao_id), rc_revisoes (execucao_id), sol_eventos (execucao_id) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -7200,7 +7202,7 @@ Futura migration: `0081_ate_cargos_e_configuracao.sql`. Linhas de referência se
 | Atualização | Só por migration. |
 | Exclusão | Não. |
 | Migration | 0081_ate_cargos_e_configuracao.sql (proposta) |
-| Referenciada por | ate_destinos (servico_codigo), ate_historico (servico_codigo), ate_prazos (servico_codigo), ate_servico_setores (servico_codigo) |
+| Referenciada por | ate_alcances_em_curso (servico_codigo), ate_consultas (servico_codigo), ate_destinos (servico_codigo), ate_historico (servico_codigo), ate_itens (servico_codigo), ate_movimentos (servico_codigo), ate_prazos (servico_codigo), ate_servico_setores (servico_codigo) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -7909,3 +7911,389 @@ BEFORE UPDATE em `ate_historico`.
 ### Gatilho ate_historico_sem_exclusao
 
 BEFORE DELETE em `ate_historico`.
+
+## 82_ate_responsabilidade.sql
+
+Futura migration: `0082_ate_responsabilidade.sql`. Linhas de referência semeadas: ace_operacoes (4), ate_movimentos_tipos (16).
+
+### ate_itens
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | ate |
+| Finalidade | Com quem está cada pedido ou processo em cada serviço. Sem linha, o pedido está sem responsável, na versão 0 (ATE-R02). A chave inclui o serviço porque um pedido de 2ª via do BUSP passa por dois serviços, de lados separados, e a identificação de cadastro é outra fila do mesmo pedido. Nunca guarda a situação do pedido (ATE-R12). |
+| Classe | N1 |
+| Retenção | A mesma do pedido. |
+| Origem | Novo (arquitetura dos chamados, seção 13.2). |
+| Consumidores | Minha fila, painel da chefia, alcance dos pedidos (ESC-R01). |
+| Atualização | Operações ATE de movimentação, sempre com a linha de ate_movimentos no mesmo batch; versão conferida (ATE-R04). |
+| Exclusão | Nunca; sem responsável é responsavel_pessoa_id NULL. |
+| Migration | 0082_ate_responsabilidade.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `origem` | TEXT | não |  | PK | N0 | Onde o pedido mora: SOL = formulários, DIP = processos de diploma, CHA = chamados (reservado para a etapa 2). |
+| `origem_id` | TEXT | não |  | PK | N1 | Pedido ou processo; o serviço confere a existência na mesma gravação. |
+| `servico_codigo` | TEXT | não |  | PK; FK → ate_servicos.codigo | N0 | Serviço em que este responsável responde pelo pedido. |
+| `unidade_id` | TEXT | não |  | FK → ins_unidades.id | N0 | Setor em que o pedido está neste serviço. |
+| `responsavel_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Responsável; NULL = "Sem responsável". |
+| `desde_em` | TEXT | não |  |  | N1 | Desde quando está assim (UTC, relógio do banco). |
+| `versao` | INTEGER | não | 1 |  | N1 | Concorrência otimista; soma 1 a cada movimentação. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `origem`: `origem IN ('SOL', 'DIP', 'CHA')`
+- `origem_id`: `length(origem_id) = 36 AND origem_id NOT GLOB '*[^0-9a-f-]*' AND substr(origem_id, 9, 1) \|\| substr(origem_id, 14, 1) \|\| substr(origem_id, 19, 1) \|\| substr(origem_id, 24, 1) = '----' AND length(replace(origem_id, '-', '')) = 32`
+- `desde_em`: `desde_em GLOB '????-??-??T??:??:??.???Z'`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- tabela: `PRIMARY KEY (origem, origem_id, servico_codigo)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (responsavel_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (unidade_id) | ins_unidades (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (servico_codigo) | ate_servicos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ate_itens_responsavel` | não | responsavel_pessoa_id, servico_codigo | responsavel_pessoa_id IS NOT NULL | Chave estrangeira; fila de uma pessoa. |
+| `ate_itens_servico` | não | servico_codigo, responsavel_pessoa_id | — | Chave estrangeira; pedidos de um serviço por responsável. |
+| `ate_itens_unidade` | não | unidade_id, servico_codigo | — | Chave estrangeira; pedidos de um setor. |
+
+Regras citadas: ATE-R02, ATE-R04, ATE-R12, ESC-R01. Decisões pendentes e lacunas citadas: —.
+
+### ate_movimentos_tipos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | ate |
+| Finalidade | Tipos de movimentação, com o texto que aparece no histórico do pedido. Fica em tabela para crescer sem refazer o banco. |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Arquitetura dos chamados, seção 13.2. |
+| Consumidores | Histórico do pedido. |
+| Atualização | Só por migration. |
+| Exclusão | Não. |
+| Migration | 0082_ate_responsabilidade.sql (proposta) |
+| Referenciada por | ate_movimentos (tipo_codigo) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `codigo` | TEXT | não |  | PK; única | N0 | Código do tipo. |
+| `nome` | TEXT | não |  |  | N0 | Texto exibido. |
+| `muda_responsavel` | INTEGER | não |  |  | N0 | 0 = só libera ou encerra consulta; o responsável continua o mesmo. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `codigo`: `length(codigo) BETWEEN 3 AND 40 AND codigo NOT GLOB '*[^A-Z_]*'`
+- `nome`: `length(trim(nome)) BETWEEN 2 AND 80`
+- `muda_responsavel`: `muda_responsavel IN (0, 1)`
+
+### ate_lotes
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | ate |
+| Finalidade | Uma gravação que moveu vários pedidos de uma vez, com o filtro usado e a finalidade. Cada pedido tem a própria linha em ate_movimentos (DIS-R06, HIS-R08). |
+| Classe | N1 |
+| Retenção | Permanente. |
+| Origem | Novo (arquitetura dos chamados, seção 13.2). |
+| Consumidores | Histórico do pedido e do setor. |
+| Atualização | Só inserção, no batch da operação em lote. |
+| Exclusão | Nunca. |
+| Migration | 0082_ate_responsabilidade.sql (proposta) |
+| Referenciada por | ate_consultas (lote_id), ate_movimentos (lote_id) |
+| Chave estrangeira sem índice (exceção declarada) | (autor_pessoa_id): a tela lê o lote pelo setor; pessoas não se apagam. |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N0 | Identificador, gerado pela tela. |
+| `unidade_id` | TEXT | não |  | FK → ins_unidades.id | N0 | Setor dos pedidos; um lote não sai do setor. |
+| `finalidade` | TEXT | não |  |  | N0 | Para que serviu. |
+| `quantidade` | INTEGER | não |  |  | N0 | Pedidos movidos. |
+| `filtro_json` | TEXT | sim |  |  | N1 | Filtro da seleção: serviço, período, situação, etapa. Busca por nome ou número USP entra só como a marca de que foi usada, sem o texto. |
+| `autor_pessoa_id` | TEXT | não |  | FK → pes_pessoas.id | N1 | Quem fez. |
+| `registrado_em` | TEXT | não |  |  | N1 | Instante (UTC, relógio do banco). |
+| `execucao_id` | TEXT | não |  |  | N0 | Execução que gravou; liga com aud_eventos. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
+- `finalidade`: `finalidade IN ('MOVER', 'ANTERIORES_CUIDAR', 'ANTERIORES_CONSULTAR', 'ANTERIORES_RETIRAR', 'DIPLOMAS')`
+- `quantidade`: `typeof(quantidade) = 'integer' AND quantidade BETWEEN 1 AND 100`
+- `filtro_json`: `filtro_json IS NULL OR (json_valid(filtro_json) AND length(filtro_json) <= 2000)`
+- `registrado_em`: `registrado_em GLOB '????-??-??T??:??:??.???Z'`
+- `execucao_id`: `length(execucao_id) = 36 AND execucao_id NOT GLOB '*[^0-9a-f-]*' AND substr(execucao_id, 9, 1) \|\| substr(execucao_id, 14, 1) \|\| substr(execucao_id, 19, 1) \|\| substr(execucao_id, 24, 1) = '----' AND length(replace(execucao_id, '-', '')) = 32`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (autor_pessoa_id) | pes_pessoas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (unidade_id) | ins_unidades (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ate_lotes_unidade` | não | unidade_id, registrado_em | — | Chave estrangeira; lotes de um setor, do mais recente para o mais antigo. |
+
+Regras citadas: DIS-R06, HIS-R08. Decisões pendentes e lacunas citadas: —.
+
+### ate_consultas
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | ate |
+| Finalidade | Liberação só de leitura de um pedido ou processo para uma pessoa, com fim obrigatório. Não torna ninguém responsável (HIS-R05, HIS-R11). |
+| Classe | N1 |
+| Retenção | Permanente. |
+| Origem | Novo (arquitetura dos chamados, seção 13.2). |
+| Consumidores | Alcance dos pedidos (ESC-R01), só em leitura; Pedidos anteriores. |
+| Atualização | Inserção na liberação; o encerramento antecipa o fim e registra quem encerrou. |
+| Exclusão | Nunca. |
+| Migration | 0082_ate_responsabilidade.sql (proposta) |
+| Referenciada por | ate_movimentos (consulta_id) |
+| Chave estrangeira sem índice (exceção declarada) | (liberada_por_pessoa_id), (encerrada_por_pessoa_id): quem liberou ou encerrou é lido a partir da linha; pessoas não se apagam. |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N0 | Identificador. |
+| `origem` | TEXT | não |  |  | N0 | Onde o pedido mora, como em ate_itens. |
+| `origem_id` | TEXT | não |  |  | N1 | Pedido ou processo. |
+| `servico_codigo` | TEXT | não |  | FK → ate_servicos.codigo | N0 | Serviço liberado. |
+| `pessoa_id` | TEXT | não |  | FK → pes_pessoas.id | N1 | Quem pode consultar. |
+| `inicio_em` | TEXT | não |  |  | N1 | Início, inclusivo (UTC). |
+| `fim_em` | TEXT | não |  |  | N1 | Fim, exclusivo (UTC). Encerrada antes de valer, fim = início. |
+| `liberada_por_pessoa_id` | TEXT | não |  | FK → pes_pessoas.id | N1 | Quem liberou. |
+| `lote_id` | TEXT | sim |  | FK → ate_lotes.id | N0 | Lote da liberação, quando houve. |
+| `encerrada_em` | TEXT | sim |  |  | N1 | Quando a chefia encerrou antes da data; NULL = terminou ou vai terminar sozinha. |
+| `encerrada_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem encerrou. |
+| `versao` | INTEGER | não | 1 |  | N1 | Concorrência otimista. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
+- `origem`: `origem IN ('SOL', 'DIP', 'CHA')`
+- `origem_id`: `length(origem_id) = 36 AND origem_id NOT GLOB '*[^0-9a-f-]*' AND substr(origem_id, 9, 1) \|\| substr(origem_id, 14, 1) \|\| substr(origem_id, 19, 1) \|\| substr(origem_id, 24, 1) = '----' AND length(replace(origem_id, '-', '')) = 32`
+- `inicio_em`: `inicio_em GLOB '????-??-??T??:??:??.???Z'`
+- `fim_em`: `fim_em GLOB '????-??-??T??:??:??.???Z' AND fim_em >= inicio_em`
+- `encerrada_em`: `encerrada_em IS NULL OR encerrada_em GLOB '????-??-??T??:??:??.???Z'`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- tabela: `CHECK ((encerrada_em IS NULL) = (encerrada_por_pessoa_id IS NULL))`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (encerrada_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (lote_id) | ate_lotes (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (liberada_por_pessoa_id) | pes_pessoas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (pessoa_id) | pes_pessoas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (servico_codigo) | ate_servicos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ate_consultas_pessoa` | não | pessoa_id, servico_codigo, fim_em | — | Chave estrangeira; o que uma pessoa pode consultar agora. |
+| `ate_consultas_item` | não | origem, origem_id, servico_codigo | — | Liberações de um pedido. |
+| `ate_consultas_servico` | não | servico_codigo | — | Chave estrangeira. |
+| `ate_consultas_lote` | não | lote_id | lote_id IS NOT NULL | Chave estrangeira. |
+
+Regras citadas: ESC-R01, HIS-R05, HIS-R11. Decisões pendentes e lacunas citadas: —.
+
+### ate_movimentos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | ate |
+| Finalidade | Histórico de mãos e de setores de cada pedido: quem era, quem ficou, de que setor saiu e em que setor ficou, quem fez, em que cargo e com qual autoridade. A última linha até uma conclusão diz com quem e em que setor o pedido estava, sem olhar a lotação atual de ninguém (ATE-R06, D-62). |
+| Classe | N1 |
+| Retenção | Permanente. |
+| Origem | Novo (arquitetura dos chamados, seção 13.2; CHAMADOS-ARQ-02, seção 3.1). |
+| Consumidores | Histórico do pedido, visão ate_vw_conclusoes e, na etapa 2, avaliação e relatórios. |
+| Atualização | Só inserção, no batch da movimentação. |
+| Exclusão | Nunca. |
+| Migration | 0082_ate_responsabilidade.sql (proposta) |
+| Referenciada por | ate_movimentos (desfaz_id) |
+| Chave estrangeira sem índice (exceção declarada) | (tipo_codigo), (servico_codigo), (de_pessoa_id), (para_pessoa_id), (unidade_origem_id), (unidade_destino_id), (autor_pessoa_id), (consulta_id), (desfaz_id), (evento_seq): o histórico é lido pelo pedido ou pela sequência; nenhuma dessas linhas se apaga. |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | INTEGER | não |  | PK | N0 | Sequencial. |
+| `origem` | TEXT | não |  |  | N0 | Onde o pedido mora, como em ate_itens. |
+| `origem_id` | TEXT | não |  |  | N1 | Pedido ou processo. |
+| `servico_codigo` | TEXT | não |  | FK → ate_servicos.codigo | N0 | Serviço. |
+| `versao` | INTEGER | não |  |  | N1 | Versão do item depois desta linha. |
+| `tipo_codigo` | TEXT | não |  | FK → ate_movimentos_tipos.codigo | N0 | O que aconteceu. |
+| `de_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Responsável antes; NULL = sem responsável ou primeira entrada. |
+| `para_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Responsável depois; NULL = sem responsável. |
+| `unidade_origem_id` | TEXT | sim |  | FK → ins_unidades.id | N0 | Setor de onde saiu; NULL só na primeira entrada do pedido no serviço. |
+| `unidade_destino_id` | TEXT | não |  | FK → ins_unidades.id | N0 | Setor em que ficou, no momento da movimentação. É referência, e não a lotação de quem atende. |
+| `autor_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem fez; NULL quando foi o próprio sistema. |
+| `cargo` | TEXT | sim |  |  | N1 | Cargo em exercício do autor no setor do serviço, naquele momento; SUBSTITUTA = em substituição à chefia (CAR-R06). |
+| `autoridade` | TEXT | não |  |  | N1 | O que permitiu o ato; o mesmo valor do evento da execução. |
+| `recado` | TEXT | sim |  |  | N2 | Recado a quem recebe, opcional. Interno: não aparece para quem pediu. |
+| `lote_id` | TEXT | sim |  | FK → ate_lotes.id | N0 | Lote, quando houve. |
+| `consulta_id` | TEXT | sim |  | FK → ate_consultas.id | N0 | Liberação de consulta, nos tipos de consulta. |
+| `desfaz_id` | INTEGER | sim |  | FK → ate_movimentos.id | N0 | Movimentação desfeita, no tipo DESFAZIMENTO. |
+| `ocorrido_em` | TEXT | não |  |  | N1 | Instante (UTC, relógio do banco). |
+| `execucao_id` | TEXT | não |  |  | N0 | Execução que gravou; liga com aud_eventos. |
+| `evento_seq` | INTEGER | não |  | FK → aud_eventos.seq | N0 | Número do evento em aud_eventos (seq). É a mesma numeração dos eventos do pedido e decide a ordem entre mover e concluir, mesmo com horários iguais. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `origem`: `origem IN ('SOL', 'DIP', 'CHA')`
+- `origem_id`: `length(origem_id) = 36 AND origem_id NOT GLOB '*[^0-9a-f-]*' AND substr(origem_id, 9, 1) \|\| substr(origem_id, 14, 1) \|\| substr(origem_id, 19, 1) \|\| substr(origem_id, 24, 1) = '----' AND length(replace(origem_id, '-', '')) = 32`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- `cargo`: `cargo IS NULL OR cargo IN ('TITULAR', 'SUBSTITUTA')`
+- `autoridade`: `autoridade IN ('RESPONSAVEL', 'CHEFIA', 'EQUIPE', 'MESTRE', 'SISTEMA')`
+- `recado`: `recado IS NULL OR length(trim(recado)) BETWEEN 1 AND 1000`
+- `ocorrido_em`: `ocorrido_em GLOB '????-??-??T??:??:??.???Z'`
+- `execucao_id`: `length(execucao_id) = 36 AND execucao_id NOT GLOB '*[^0-9a-f-]*' AND substr(execucao_id, 9, 1) \|\| substr(execucao_id, 14, 1) \|\| substr(execucao_id, 19, 1) \|\| substr(execucao_id, 24, 1) = '----' AND length(replace(execucao_id, '-', '')) = 32`
+- tabela: `UNIQUE (origem, origem_id, servico_codigo, versao)`
+- tabela: `CHECK (autoridade = 'SISTEMA' OR autor_pessoa_id IS NOT NULL)`
+- tabela: `CHECK (autoridade <> 'CHEFIA' OR cargo IS NOT NULL)`
+- tabela: `CHECK (unidade_origem_id IS NOT NULL OR (versao = 1 AND de_pessoa_id IS NULL))`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (evento_seq) | aud_eventos (seq) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (desfaz_id) | ate_movimentos (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (consulta_id) | ate_consultas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (lote_id) | ate_lotes (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (autor_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (unidade_destino_id) | ins_unidades (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (unidade_origem_id) | ins_unidades (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (para_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (de_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (tipo_codigo) | ate_movimentos_tipos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (servico_codigo) | ate_servicos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ate_movimentos_item` | não | origem, origem_id, servico_codigo, evento_seq | — | Histórico de um pedido na ordem da auditoria. |
+| `ate_movimentos_lote` | não | lote_id | lote_id IS NOT NULL | Chave estrangeira; pedidos de um lote. |
+| `ate_movimentos_execucao` | não | execucao_id | — | Movimentações de uma execução. |
+
+Regras citadas: ATE-R06, CAR-R06. Decisões pendentes e lacunas citadas: —.
+
+### ate_viradas
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | ate |
+| Finalidade | Quando as filas entraram em vigor e quando voltaram atrás. Vale a última linha. A contagem de abertos por serviço no instante da virada permite provar que nenhum pedido se perdeu. |
+| Classe | N1 |
+| Retenção | Permanente. |
+| Origem | Novo (arquitetura dos chamados, seção 18.4). |
+| Consumidores | Operações ATE da etapa 1B; "Abertos antes da virada" (HIS-R01). |
+| Atualização | Só inserção, pela operação ATE.VIRADA.GRAVAR, só pelo mestre. |
+| Exclusão | Nunca. |
+| Migration | 0082_ate_responsabilidade.sql (proposta) |
+| Referenciada por | — |
+| Chave estrangeira sem índice (exceção declarada) | (autor_pessoa_id): a tabela tem poucas linhas; pessoas não se apagam. |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `versao` | INTEGER | não |  | PK | N0 | Sequencial; também é a versão que a tela confere. |
+| `ligada` | INTEGER | não |  |  | N0 | 1 = filas em vigor; 0 = comportamento anterior, com as atribuições guardadas. |
+| `registrada_em` | TEXT | não |  |  | N1 | Instante (UTC, relógio do banco). |
+| `contagem_json` | TEXT | não |  |  | N0 | Abertos por serviço no instante, só números. |
+| `autor_pessoa_id` | TEXT | não |  | FK → pes_pessoas.id | N1 | Quem fez. |
+| `execucao_id` | TEXT | não |  |  | N0 | Execução que gravou; liga com aud_eventos. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `versao`: `versao >= 1`
+- `ligada`: `ligada IN (0, 1)`
+- `registrada_em`: `registrada_em GLOB '????-??-??T??:??:??.???Z'`
+- `contagem_json`: `json_valid(contagem_json) AND length(contagem_json) <= 4000`
+- `execucao_id`: `length(execucao_id) = 36 AND execucao_id NOT GLOB '*[^0-9a-f-]*' AND substr(execucao_id, 9, 1) \|\| substr(execucao_id, 14, 1) \|\| substr(execucao_id, 19, 1) \|\| substr(execucao_id, 24, 1) = '----' AND length(replace(execucao_id, '-', '')) = 32`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (autor_pessoa_id) | pes_pessoas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+Regras citadas: HIS-R01. Decisões pendentes e lacunas citadas: —.
+
+### ate_alcances_em_curso
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | ate |
+| Finalidade | A decisão de alcance da execução em curso, tomada uma vez por serviço no instante do banco. A guarda, a classificação, o evento, as escritas e as leituras do mesmo batch leem daqui, para que a autoridade que permitiu o ato seja uma só (ESC-R01, ressalva 03). |
+| Classe | N1 |
+| Retenção | Nenhuma: a linha só existe dentro do batch. |
+| Origem | Novo (mandato da etapa 1B). |
+| Consumidores | Unidade de trabalho do Worker (worker/banco/unidade.mjs). |
+| Atualização | Só inserção, logo depois da marca. |
+| Exclusão | Pela penúltima instrução do mesmo batch; se uma instrução falha, o rollback a desfaz. |
+| Migration | 0082_ate_responsabilidade.sql (proposta) |
+| Referenciada por | — |
+| Chave estrangeira sem índice (exceção declarada) | (servico_codigo), (unidade_id), (pessoa_id): a linha não sobrevive ao batch. |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `execucao_id` | TEXT | não |  | PK | N0 | Execução em curso. |
+| `servico_codigo` | TEXT | não |  | PK; FK → ate_servicos.codigo | N0 | Serviço decidido. |
+| `unidade_id` | TEXT | sim |  | FK → ins_unidades.id | N0 | Setor vigente do serviço. |
+| `pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Pessoa da conta; NULL em conta de setor. |
+| `cargo` | TEXT | sim |  |  | N1 | Cargo em exercício nesse setor. |
+| `autoridade` | TEXT | sim |  |  | N1 | O que permite; NULL = não alcança. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `execucao_id`: `length(execucao_id) = 36 AND execucao_id NOT GLOB '*[^0-9a-f-]*' AND substr(execucao_id, 9, 1) \|\| substr(execucao_id, 14, 1) \|\| substr(execucao_id, 19, 1) \|\| substr(execucao_id, 24, 1) = '----' AND length(replace(execucao_id, '-', '')) = 32`
+- `cargo`: `cargo IS NULL OR cargo IN ('TITULAR', 'SUBSTITUTA')`
+- `autoridade`: `autoridade IS NULL OR autoridade IN ('RESPONSAVEL', 'CHEFIA', 'EQUIPE', 'CONSULTA', 'MESTRE')`
+- tabela: `PRIMARY KEY (execucao_id, servico_codigo)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (unidade_id) | ins_unidades (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (servico_codigo) | ate_servicos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+Regras citadas: ESC-R01. Decisões pendentes e lacunas citadas: —.
+
+### Visão ate_vw_fila
+
+Pedidos de cada serviço, com a situação lida do próprio pedido (ATE-R01, ATE-R12): FAZER = pede ação da equipe, ESPERA = aberto sem pedir ação, CONCLUIDO. A 2ª via do BUSP aparece em dois serviços, cada um com a própria situação, e a identificação (pendente ou já decidida pela equipe) é outra fila do mesmo pedido.
+
+### Visão ate_vw_conclusoes
+
+Cada conclusão de cada serviço, com o setor e o responsável daquele momento (SA-01, ressalva 06). A ordem é a de aud_eventos.seq: vale a última movimentação até a conclusão. Sem movimentação, o setor é o que o serviço tinha naquela data, e não há responsável individual. Quem reabre e conclui de novo gera outra linha; a primeira não muda.
+
+### Gatilho ate_itens_sem_exclusao
+
+BEFORE DELETE em `ate_itens`.
+
+### Gatilho ate_lotes_sem_alteracao
+
+BEFORE UPDATE em `ate_lotes`.
+
+### Gatilho ate_lotes_sem_exclusao
+
+BEFORE DELETE em `ate_lotes`.
+
+### Gatilho ate_consultas_sem_exclusao
+
+BEFORE DELETE em `ate_consultas`.
+
+### Gatilho ate_movimentos_sem_alteracao
+
+BEFORE UPDATE em `ate_movimentos`.
+
+### Gatilho ate_movimentos_sem_exclusao
+
+BEFORE DELETE em `ate_movimentos`.
+
+### Gatilho ate_viradas_sem_alteracao
+
+BEFORE UPDATE em `ate_viradas`.
+
+### Gatilho ate_viradas_sem_exclusao
+
+BEFORE DELETE em `ate_viradas`.

@@ -11,6 +11,7 @@
 //                da chefia, as listas passam a mostrar só a própria fila;
 //  CONFIGURACAO  configura o serviço, sem abrir pedido: da chefia do setor;
 //  MESTRE        exclusiva do mestre, mas alcança pedido;
+//  FILAS         operação das filas da 1B, com o alcance em modulos/ate/filas.mjs;
 //  CARGO         operação da própria 1A, com a autoridade em modulos/ate.mjs;
 //  TITULAR       do próprio solicitante, com a conferência dele no portal;
 //  SISTEMA       adaptador ou rotina, sem pessoa;
@@ -85,6 +86,9 @@ sistema(['INT.TAREFA.RESERVAR','INT.TAREFA.CONCLUIR','INT.RECONCILIACAO.EXECUTAR
 sistema(['ACE.SESSOES.EXPIRAR','AUD.SELO.GERAR','AUD.ANCORA.CRIAR','AUD.NAVEGACAO.EXPURGAR'],'Rotina agendada, sem pedido.');
 // ---- Etapa 1A ----
 declarar(['ATE.CARGOS.CONSULTAR','ATE.CARGOS.MEUS','ATE.CHEFIA.GRAVAR','ATE.CHEFIA.SUBSTITUIR','ATE.SERVICO.SETOR','ATE.AUTORIZACAO.GRAVAR','ATE.PARECERISTA.GRAVAR','ATE.CONFIG.CONSULTAR','ATE.DESTINO.GRAVAR','ATE.PRAZO.GRAVAR','ATE.PARAMETRO.GRAVAR','ATE.AFASTAMENTO.GRAVAR','ATE.OBSERVACAO.CONSULTAR'],{tipo:'CARGO',porque:'Configura cargos e distribuição, sem ler nem mudar pedido. A autoridade já é conferida de verdade no servidor.'});
+// ---- Etapa 1B ----
+// O alcance destas é conferido de verdade no servidor, declarado em cada uma.
+declarar(['ATE.VIRADA.CONSULTAR','ATE.VIRADA.GRAVAR','ATE.ITEM.ATRIBUIR','ATE.ITEM.HISTORICO'],{tipo:'FILAS',porque:'Filas e responsáveis (etapa 1B): a própria operação declara os serviços e o pedido, e a guarda recusa quem não alcança.'});
 // ---- Não tocam pedido ----
 dispensa('Conta, sessão, perfil ou permissão do portal: não lê pedido.',['ACE.SESSAO.INICIAR','ACE.SESSAO.ENCERRAR','ACE.IDENTIDADE.VINCULAR','ACE.ATRIBUICAO.CONCEDER','ACE.ATRIBUICAO.REVOGAR','ACE.IDENTIDADE.BLOQUEAR','ACE.ADMISSAO.CONCEDER','ACE.ADMISSAO.REVOGAR','ACE.PERFIS.CONSULTAR','ACE.PERFIL.SALVAR','ACE.PORTAL.CONSULTAR','ACE.PORTAL.CONFIGURAR','ACE.AREAS.CONSULTAR','ACE.AREA.SALVAR','ACE.AREA.EXCLUIR','ACE.AREAS.ORDENAR']);
 dispensa('Cadastro de pessoas: a ficha não lista pedidos (13.3, linha Comunidade IPUSP).',['PES.PESSOA.SALVAR','PES.EMAIL.SALVAR','PES.VINCULO.SALVAR','PES.VINCULO.ENCERRAR','PES.PESSOA.INCORPORAR','PES.PESSOA.BUSCAR','PES.PESSOA.ABRIR','PES.PORTAL.CONSULTAR','PES.GERENCIADOR.CONSULTAR','PES.PESSOAS.LISTAR','PES.PESSOAS.EXPORTAR','PES.FICHA.ABRIR','PES.FICHA.SALVAR']);
