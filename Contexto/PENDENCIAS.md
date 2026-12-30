@@ -1,6 +1,6 @@
 # Pendências — GRADIP Plataforma
 
-## Chamados — etapa 1A, rodadas 231 a 239 (29/12/2026)
+## Chamados — etapa 1A, rodadas 231 a 241 (29/12/2026)
 
 - [x] Implementar cargos, configuração, inventário e alcance em observação no PR da branch `feat/chamados-1a-cargos-observacao`, com a [matriz de aceite](../docs/chamados/etapa-1a/MATRIZ_DE_ACEITE.md).
 - [x] Corrigir os quatro achados da revisão independente, AUD-1A01-01 a 04, no mesmo PR, na [rodada 232](rodadas/2026-12-28-232-chamados-1a-correcoes.md).
@@ -12,12 +12,15 @@
 - [x] Preservar os comandos do mestre em substituição na tela Serviços e destinos na [rodada 237](rodadas/2026-12-29-237-chamados-1a-mestre-em-substituicao.md).
 - [x] Revisão da rodada 237. CHAMADOS-AUD-1A05 APTO em `2917d11`, CAR-R04 encerrada tecnicamente.
 - [x] Implementar as correções de AUD-1A05-01 e 02 na [rodada 239](rodadas/2026-12-29-239-chamados-1a-nomeacao.md).
-- [ ] Revisão independente das correções da rodada 239 e aceite do responsável. Conferir CI e validação em contêiner do SHA final na descrição do PR.
-- [ ] Publicação com autorização própria: migration 0081, depois o Worker, com a chave desligada. O Apps Script não muda nesta etapa.
+- [x] Revisão da rodada 239 de nomeação concluída. CHAMADOS-AUD-1A06 APTO, AUD-1A05-01 e 02 encerrados, CI e VL aprovadas no candidato. Aceite e integração pelo responsável.
+- [x] PR #154 publicado às 22h49 em 29/12. Migration 0081 aplicada e `CHAMADOS_1A` desligada. Ver [rodada 241](rodadas/2026-12-29-241-fechamento-1a.md).
+- [x] Frente D (#156) publicada. D-59 a D-69 e PES-R10 registradas em [Decisões](DECISOES.md).
+- [ ] Avaliar a [proposta da 1B](../docs/chamados/PROPOSTA_MANDATO_1B.md), inclusive SA-01 e ressalvas 03 e 06. Sem autorização de implementação.
 - [ ] Uma semana real em observação, em janela autorizada, pelo [roteiro](../docs/chamados/etapa-1a/OBSERVACAO.md). Não foi iniciada.
 - [ ] Definir o setor da etapa financeira da 2ª via do BUSP e marcar nela "Qualquer pessoa do setor". Definir a chefia em exercício nos outros setores que recebem pedido. Condição da 1B.
 - [ ] Decidir a permissão da 2ª via do BUSP e do Painel Financeiro dada ao setor: as pessoas veem o menu e recebem `PERFIL_SEM_OPERACAO`. É anterior à 1A e não foi mudada. Enquanto não for corrigida, cada pessoa do apoio financeiro precisa da permissão pessoal. Correção em PR próprio, porque muda acesso em produção.
 - [ ] Rodada de ajustes de tela, depois de fechadas as revisões: cartão do pedido menos esticado, na lista e ao arrastar, e o brilho com relevo da rodada 198 em todo cartão clicável. Pedido do responsável em 28/12. A Central com cartões é da 1B.
+- [ ] **Ajustes de tela · AUD-1A06-01 (baixa)**. Em `src/modules/servicos-destinos.js`, se a conta perde o papel de mestre com Indicar aberto, explicar a perda de permissão sem afirmar que mudou a chefia. Provar as duas mensagens separadamente. A recusa já impede a gravação.
 - [ ] Na 1B, repetir G-19 com a transferência real e provar o vínculo duplo e a criação de processo de diploma. No destino "Qualquer pessoa do setor", provar que duas pessoas não concluem o mesmo pedido.
 - [ ] Quando os externos entrarem, desenhar o prazo por quem pede: pessoa externa poderá ter prazo maior.
 
@@ -26,8 +29,8 @@
 - [x] Receber revisão documental e maquete corrigida; verificar integridade, matriz e logs de testes.
 - [x] PR #152 integrado e arquitetura ratificada pelo responsável com as [ressalvas do Dot](../docs/chamados/rev-02/PARECER_DOT.md).
 - [x] Implementar o [mandato da Frente A](../docs/chamados/rev-02/MANDATO_GPT_FRENTE_A.md) na [rodada 229](rodadas/2026-12-27-229-frente-a-adaptador.md) e corrigir AUD-A01-01 e 04 na [rodada 230](rodadas/2026-12-27-230-frente-a-correcoes.md).
-- [x] Aceite do responsável e integração do PR #153 (`6f1fe83`). Integrada, não publicada.
-- [ ] Autorização específica para homologar e ensaiar a volta no Workspace. Ordem protegida de publicação Worker → Apps Script.
+- [x] Aceite do responsável e integração do PR #153 (`6f1fe83`). Em 29/12, publicação parcial, apenas o Worker.
+- [ ] Apps Script da Frente A ainda não atualizado. Autorização específica para homologar e ensaiar a volta no Workspace. Ordem protegida de publicação Worker → Apps Script.
 - [ ] AUD-A01-02 acompanha o alerta da etapa 1B. Até lá, consultar o registro de execuções. AUD-A01-03 requer medir espera por pasta e consumo de tentativas na homologação. Sem ajuste preventivo.
 - [ ] Frente B: confirmar consulta da Contabilidade ao Painel Financeiro, retirar CPF e corrigir Reply-To em PR próprio. Frente C depois da A em produção; noreply não é dependência da etapa 2.
 - [ ] 1B somente com a semana de observação da 1A concluída, chefias em exercício, testes de alcance/lotes e uma semana sem pedido perdido. Etapa 2 após 1B + A em produção. Não ativar chaves sem gate.

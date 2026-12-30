@@ -17,7 +17,7 @@ Depois, sair e entrar no portal. **Cargos** e **Serviços e destinos** aparecem 
 ## Configurar no primeiro dia
 
 1. **Setor de cada serviço:** confirmar os que vieram preenchidos e definir o da etapa da Contabilidade.
-2. **Chefias:** uma pessoa em exercício em cada setor que recebe pedido.
+2. **Chefias:** uma pessoa em exercício em cada setor que recebe pedido, exceto quando todos os serviços do setor usam “Qualquer pessoa do setor”.
 3. **Distribuição:** só mudar onde já existe uma pessoa certa. O resto fica em "A chefia distribui".
 
 ## Quem faz o quê
@@ -100,7 +100,7 @@ Apagar a variável `CHAMADOS_1A` no mesmo lugar e publicar com **Deploy**. As te
 - [ ] Sete dias corridos com a chave ligada, incluindo cinco dias úteis de atendimento.
 - [ ] Todos os papéis da tabela agiram, ou estão escritos como não medidos.
 - [ ] Nenhuma recusa inesperada aberta e nenhuma linha de defeito sem explicação.
-- [ ] Todo setor que recebe pedido tem chefia em exercício.
+- [ ] Todo setor que recebe pedido tem chefia em exercício ou usa “Qualquer pessoa do setor” em todos os serviços. Registrar a exceção e conferir as permissões pessoais do apoio financeiro no BUSP.
 - [ ] Volume real anotado ao lado da hipótese D-27 (8 pessoas e até 300 pedidos).
 
 Só com isso marcado a 1B pode ser pedida. O relatório leva contagens e decisões, sem dado de pedido.

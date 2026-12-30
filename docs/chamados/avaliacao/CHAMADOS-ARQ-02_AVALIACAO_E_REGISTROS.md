@@ -1,6 +1,6 @@
 # CHAMADOS-ARQ-02. Avaliação do atendimento e registros que não podem se perder
 
-> **Estado: PROPOSTO, em 29/12/2026.** Vale quando o responsável aceitar, com o merge deste documento. Nada aqui autoriza implementar. Cada etapa continua com autorização e PR próprios.
+> **Vigente desde a integração do PR #155 em 29/12/2026.** Nada aqui autoriza implementar. Cada etapa continua com autorização e PR próprios.
 > **Relação com a REV-02:** complementa a [arquitetura revisada](../rev-02/CHAMADOS-ARQ-01_ARQUITETURA_DEFINITIVA_REVISADA.md), que fica como foi ratificada. Onde os dois textos divergirem, vale este. A seção 9 lista os trechos afetados. A ordem das etapas está no [cronograma vigente](../CRONOGRAMA.md).
 
 ## 1. Para que serve
