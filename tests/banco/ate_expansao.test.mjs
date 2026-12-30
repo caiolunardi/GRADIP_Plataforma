@@ -1,4 +1,4 @@
-// Migrations 0081 (chamados, etapa 1A) e 0082 (etapa 1B): instalação limpa e expansão sobre uma
+// Migrations 0081 (chamados, etapa 1A), 0082 (1B) e 0083 (2): instalação limpa e expansão sobre uma
 // base preenchida (hipótese D-27: 8 pessoas da equipe e 300 pedidos, todos
 // sintéticos), uma por vez. Cada migration só cria: nenhuma linha antiga muda, ninguém ganha
 // cargo e nenhum pedido ganha responsável.
@@ -9,7 +9,8 @@ import {join} from 'node:path';
 import {abrirProxy,configComMigrations,modeloMigrado,novoBanco,pastaTemporaria,wranglerLocal,RAIZ} from './apoio/d1_local.mjs';
 import {carregar,sql,um,uuid,AGORA,I,P} from './apoio/cenario.mjs';
 import {semear,SETOR,PESSOA} from './apoio/ate.mjs';
-const NOVA='0081_ate_cargos_e_configuracao.sql',NOVA_1B='0082_ate_responsabilidade.sql';
+const NOVA='0081_ate_cargos_e_configuracao.sql',NOVA_1B='0082_ate_responsabilidade.sql',NOVA_2='0083_cha_chamados.sql';
+const DO_CALENDARIO=['index:ins_dias_sem_expediente_dia','table:ins_dias_sem_expediente','trigger:ins_dias_sem_expediente_sem_exclusao'];
 const esquema=async db=>Object.fromEntries((await sql(db,"SELECT type||':'||name AS k,sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' AND name<>'d1_migrations' AND name NOT LIKE 'teste%' AND name<>'tst_pedidos' ORDER BY 1")).map(x=>[x.k,x.sql]));
 async function fotografia(db){
  const linhas={},vinculos={};
@@ -20,7 +21,7 @@ async function fotografia(db){
 }
 async function comBanco(dir,f){const proxy=await abrirProxy(dir);try{return await f(proxy.env.BANCO);}finally{await proxy.dispose();}}
 
-test('0081 e 0082: expansão sobre base preenchida só acrescenta; contagens, vínculos, índices e gatilhos antigos iguais; o resultado é o da instalação limpa',async t=>{
+test('0081, 0082 e 0083: expansão sobre base preenchida só acrescenta; contagens, vínculos, índices e gatilhos antigos iguais; o resultado é o da instalação limpa',async t=>{
  const dir=pastaTemporaria('ate-expansao'),antigas=join(dir,'antigas'),config=join(dir,'wrangler.json');t.after(()=>rmSync(dir,{recursive:true,force:true}));
  mkdirSync(antigas);for(const f of readdirSync(join(RAIZ,'migrations')))if(/^\d{4}_.*\.sql$/.test(f)&&f<NOVA)cpSync(join(RAIZ,'migrations',f),join(antigas,f));
  assert.ok(readdirSync(join(RAIZ,'migrations')).includes(NOVA));writeFileSync(config,configComMigrations(antigas));
@@ -58,7 +59,9 @@ test('0081 e 0082: expansão sobre base preenchida só acrescenta; contagens, v�
    db.prepare("INSERT INTO ate_destinos(id,unidade_id,servico_codigo,modo_codigo,pessoa_id,versao,inicio_em,definido_por_pessoa_id) VALUES(?1,?2,'TRT','PESSOA',?3,1,?4,?3)").bind(uuid(9002),SETOR.GRAD,PESSOA.SERVIDORA,AGORA)]);
   antes1b=await fotografia(db);
  });
- const c=wranglerLocal(['d1','migrations','apply','BANCO'],{persistir:dir});assert.equal(c.status,0,c.saida);
+ cpSync(join(RAIZ,'migrations',NOVA_1B),join(antigas,NOVA_1B));
+ const c=wranglerLocal(['d1','migrations','apply','BANCO'],{persistir:dir,config,cwd:dir});assert.equal(c.status,0,c.saida);
+ let antes2;
  await comBanco(dir,async db=>{
   const depois=await fotografia(db),novasLinhas={};
   for(const tabela of Object.keys(antes1b.linhas)){
@@ -76,6 +79,28 @@ test('0081 e 0082: expansão sobre base preenchida só acrescenta; contagens, v�
   for(const tabela of ['ate_itens','ate_movimentos','ate_lotes','ate_consultas','ate_viradas','ate_alcances_em_curso'])assert.deepEqual(depois.linhas[tabela],[],tabela);
   assert.equal((await um(db,"SELECT count(*) AS n FROM ate_vw_fila WHERE servico_codigo='TRT' AND situacao<>'CONCLUIDO'")).n,300,'os 300 pedidos estão na fila do serviço');
   assert.equal((await um(db,"SELECT count(*) AS n FROM ace_perfil_operacoes WHERE operacao_codigo LIKE 'ATE.%'")).n,0,'nenhum perfil ganha as operações da 1B');
+  assert.deepEqual(await sql(db,'PRAGMA foreign_key_check'),[]);assert.equal((await um(db,'PRAGMA quick_check')).quick_check,'ok');
+  antes2=depois;
+ });
+ const e=wranglerLocal(['d1','migrations','apply','BANCO'],{persistir:dir});assert.equal(e.status,0,e.saida);
+ await comBanco(dir,async db=>{
+  const depois=await fotografia(db),novasLinhas={};
+  for(const tabela of Object.keys(antes2.linhas)){
+   const eram=new Set(antes2.linhas[tabela]);assert.deepEqual(antes2.linhas[tabela].filter(l=>!depois.linhas[tabela].includes(l)),[],tabela+': linha antiga mudou');
+   const a=depois.linhas[tabela].filter(l=>!eram.has(l));if(a.length)novasLinhas[tabela]=a.length;
+   assert.deepEqual(depois.vinculos[tabela],antes2.vinculos[tabela],tabela+': chaves estrangeiras');
+  }
+  const operacoes=(readFileSync(join(RAIZ,'migrations',NOVA_2),'utf8').match(/^  \('(ATE|CHA|INS)\.[A-Z_.]+', '(ate|cha|ins)', '(LEITURA|ALTERACAO)'/gm)??[]).length;
+  // Entram catálogos, e nenhum pedido, cargo ou permissão: os sete assuntos
+  // nascem desligados, e a chave também.
+  assert.deepEqual(novasLinhas,{ace_areas_permissao_menus:1,ace_operacoes:operacoes,ate_movimentos_tipos:2,ate_parametros_tipos:3,ate_servicos:7,doc_finalidades_pasta:1,sis_migracoes_registro:1,sis_modulos:1});
+  assert.equal((await um(db,"SELECT count(*) AS n FROM ate_servicos WHERE codigo GLOB 'CHA.*' AND ativo=1")).n,0);
+  // Só as duas visões do módulo são refeitas, com as mesmas linhas de antes.
+  assert.deepEqual(Object.entries(antes2.esquema).filter(([k,v])=>depois.esquema[k]!==v).map(([k])=>k).sort(),['view:ate_vw_conclusoes','view:ate_vw_fila']);
+  assert.deepEqual(Object.keys(depois.esquema).filter(k=>!(k in antes2.esquema)&&!/^(table|index|trigger|view):(ate|cha)_/.test(k)).sort(),DO_CALENDARIO);
+  for(const tabela of ['cha_chamados','cha_entradas','ate_ciclos','ate_avaliacoes','ins_dias_sem_expediente'])assert.deepEqual(depois.linhas[tabela],[],tabela);
+  assert.equal((await um(db,"SELECT count(*) AS n FROM ate_vw_fila WHERE servico_codigo='TRT' AND situacao<>'CONCLUIDO'")).n,300,'os 300 pedidos continuam na fila');
+  assert.equal((await um(db,"SELECT count(*) AS n FROM ace_perfil_operacoes WHERE operacao_codigo GLOB 'CHA.*' OR operacao_codigo GLOB 'ATE.*'")).n,0,'nenhum perfil ganha as operações da etapa 2');
   assert.deepEqual(await sql(db,'PRAGMA foreign_key_check'),[]);assert.equal((await um(db,'PRAGMA quick_check')).quick_check,'ok');
   // Aplicar de novo não faz nada; o esquema é o mesmo da instalação limpa.
   const limpo=await novoBanco();try{assert.deepEqual(depois.esquema,await esquema(limpo.db));assert.deepEqual(await sql(limpo.db,'PRAGMA foreign_key_check'),[]);}finally{await limpo.fechar();}

@@ -58,7 +58,7 @@ registrar('CHA.ASSUNTO.GRAVAR',{entidade:'cha_assuntos',uuids:['unidade_id'],ent
  validar:d=>soAsChaves(d,['unidade_id','codigo','versao','nome','orientacao','publico','restrito','ativo','formularios','pessoas'])??primeiro(uuidDe(d.unidade_id,'unidade_id'),d.codigo===null?null:assuntoValido(d.codigo,'codigo'),inteiro(d.versao,'versao'),exige((d.codigo===null)===(d.versao===0),'versao'),linhaValida(d.nome,'nome',2,80),d.codigo===null?assuntoValido(codigoDoAssunto(d.nome),'nome'):null,d.orientacao===null?null:textoValido(d.orientacao,'orientacao',2,600),exige(PUBLICOS.includes(d.publico),'publico'),simOuNao(d.restrito,'restrito'),simOuNao(d.ativo,'ativo'),semRepetir(d.formularios,'formularios',FORMULARIOS.length,f=>FORMULARIOS.includes(f)),semRepetir(d.pessoas,'pessoas',50,x=>uuidDe(x,'pessoas')===null),exige(d.restrito||!d.pessoas.length,'pessoas')),
  montar({dados:d}){
   const novo=d.codigo===null,codigo=d.codigo??codigoDoAssunto(d.nome);
-  const campos={orientacao:'$orientacao',publico:'$publico',restrito:'$restrito',ativo:'$ativo'};
+  const campos={orientacao:'$orientacao',publico:'$publico',restrito:'CAST($restrito AS INTEGER)',ativo:'CAST($ativo AS INTEGER)'};
   return {params:{setor:d.unidade_id,codigo,versao:d.versao,nome:d.nome.trim(),orientacao:d.orientacao?.trim()??null,publico:d.publico,restrito:d.restrito?1:0,ativo:d.ativo?1:0,formularios:JSON.stringify(d.formularios),pessoas:JSON.stringify(d.pessoas)},
    detalheSucesso:`json_object('papel',${papelNoSetor(INSTANTE)},'assunto',$codigo,'setor',$setor)`,
    precondicao:[doSetor,ENTRADA_LIGADA,
@@ -87,7 +87,7 @@ registrar('CHA.ASSUNTO.GRAVAR',{entidade:'cha_assuntos',uuids:['unidade_id'],ent
 registrar('CHA.PRONTA.GRAVAR',{entidade:'cha_prontas',uuids:['id','unidade_id'],entidadeId:d=>d.id,autoridade:'CHEFIA',
  validar:d=>soAsChaves(d,['id','versao','unidade_id','titulo','texto','assunto','ativa'])??primeiro(inteiro(d.versao,'versao'),uuidDe(d.unidade_id,'unidade_id'),linhaValida(d.titulo,'titulo',2,80),textoValido(d.texto,'texto',1,LIMITE_DA_MENSAGEM),d.assunto===null?null:assuntoValido(d.assunto),simOuNao(d.ativa,'ativa'),exige(d.versao>0||d.ativa,'ativa')),
  montar({dados:d}){
-  const campos={titulo:'$titulo',texto:'$texto',assunto_codigo:'$assunto',ativa:'$ativa'};
+  const campos={titulo:'$titulo',texto:'$texto',assunto_codigo:'$assunto',ativa:'CAST($ativa AS INTEGER)'};
   return {params:{setor:d.unidade_id,versao:d.versao,titulo:d.titulo.trim(),texto:d.texto.trim(),assunto:d.assunto,ativa:d.ativa?1:0},detalheSucesso:`json_object('papel',${papelNoSetor(INSTANTE)},'setor',$setor)`,
    precondicao:[doSetor,ENTRADA_LIGADA,d.versao===0?['nova','VERSAO_SUPERADA','NOT EXISTS(SELECT 1 FROM cha_prontas WHERE id=$entidade)']:['versao','VERSAO_SUPERADA','EXISTS(SELECT 1 FROM cha_prontas WHERE id=$entidade AND unidade_id=$setor AND versao=$versao)'],
     ['assunto','ASSUNTO_INEXISTENTE',`($assunto IS NULL OR EXISTS(SELECT 1 FROM ${DO_SETOR} AND a.codigo=$assunto))`],

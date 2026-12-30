@@ -40,7 +40,8 @@ test('DOC-R04 AUD-R07: nenhuma pasta, documento ou pedido é apagado; cancelamen
   // B10: apenas vínculos substituídos e recibos de revisão; catálogo, currículos, importações e histórico nunca são apagados.
   // B3: o código anterior registrado por engano sai pela ficha (a retirada fica em ec_historico).
   // Chamados, 1B: a decisão de alcance da execução em curso sai no fim do batch, como a marca.
-  assert.deepEqual([...new Set(apagam)].sort(), ['alcance.mjs: ate_alcances_em_curso', 'aud.mjs: aud_navegacao', 'ec.mjs: ec_codigos_anteriores', 'estrutura.mjs: ec_ajustes_disciplina', 'estrutura.mjs: ec_ajustes_oferta', 'estrutura.mjs: ec_codigos_anteriores', 'importacao-estrutura.mjs: ec_ofertas', 'importacao-estrutura.mjs: ec_requisitos', 'importacao-estrutura.mjs: ec_revisao_paginas', 'ins.mjs: ins_contatos_setor', 'ins.mjs: ins_janelas', 'ins.mjs: ins_unidades', 'unidade.mjs: sis_execucoes_em_curso']);
+  // Chamados, etapa 2: o formulário que um assunto deixa de oferecer sai, com a retirada na trilha.
+  assert.deepEqual([...new Set(apagam)].sort(), ['alcance.mjs: ate_alcances_em_curso', 'aud.mjs: aud_navegacao', 'configuracao.mjs: cha_assunto_formularios', 'ec.mjs: ec_codigos_anteriores', 'estrutura.mjs: ec_ajustes_disciplina', 'estrutura.mjs: ec_ajustes_oferta', 'estrutura.mjs: ec_codigos_anteriores', 'importacao-estrutura.mjs: ec_ofertas', 'importacao-estrutura.mjs: ec_requisitos', 'importacao-estrutura.mjs: ec_revisao_paginas', 'ins.mjs: ins_contatos_setor', 'ins.mjs: ins_janelas', 'ins.mjs: ins_unidades', 'unidade.mjs: sis_execucoes_em_curso']);
   // Exceção aprovada no plano 150: apenas programação futura, sem pedido, com exclusão auditada.
   const ins=readFileSync(join(WORKER,'modulos','ins.mjs'),'utf8');
   assert.ok(ins.includes("'JANELA_COM_HISTORICO'"));assert.ok(ins.includes('abre_em>${INSTANTE}'));assert.ok(ins.includes('NOT EXISTS(SELECT 1 FROM sol_solicitacoes WHERE janela_id=${id})'));assert.ok(ins.includes("operacao:'EXCLUSAO'"));
@@ -51,7 +52,7 @@ test('DOC-R04 AUD-R07: nenhuma pasta, documento ou pedido é apagado; cancelamen
 
 test('DP-26: as reações à incorporação são declaradas pelos módulos (ace, doc, sol), cada uma com as próprias escritas presas à marca', () => {
   const r = reacoesDe('pes.PESSOA_INCORPORADA');
-  assert.deepEqual(r.map((x) => x.modulo), ['ace', 'doc', 'sol', 'dip', 'ate']);
+  assert.deepEqual(r.map((x) => x.modulo), ['ace', 'doc', 'sol', 'dip', 'ate', 'cha']);
   for (const x of r) for (const sql of x.instrucoes()) { assert.ok(sql.includes(MARCA)); for (const e of escritas(sql)) assert.ok(e.tabela.startsWith(`${x.modulo}_`) || e.tabela === 'aud_alteracoes', `${x.modulo}: ${e.tabela}`); }
   assert.deepEqual(r.flatMap((x) => x.conflitos.map((c) => c[1])), ['ATRIBUICAO_VIGENTE_DUPLICADA', 'PASTA_DA_PESSOA_DUPLICADA', 'PROCESSO_COLACAO_DUPLICADO', 'CARGO_DUPLICADO', 'FUNCOES_INCOMPATIVEIS']);
   assert.ok(readFileSync(join(WORKER, 'modulos', 'pes.mjs'), 'utf8').includes("reacoesDe(FATO_INCORPORACAO"), 'pes publica o fato sem nomear quem reage');

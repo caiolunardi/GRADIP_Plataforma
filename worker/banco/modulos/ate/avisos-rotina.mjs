@@ -55,12 +55,17 @@ const VEZ_DO_COM_A_EQUIPE=`c.situacao<>'ENCERRADO' AND ${AINDA_NAO('COM_A_EQUIPE
 const TRANSFERIDOS=t=>`${RECENTES(t)} AND m.origem='CHA' AND ${OUTRA_PESSOA} AND ${MODO_DA_TRANSFERENCIA('m.unidade_destino_id','m.ocorrido_em')}='VE_E_EMAIL'`;
 const doMovimento=(quais,condicao)=>`cha_chamados AS c JOIN (SELECT m.id AS movimento,m.origem_id AS chamado FROM ${quais}) AS mv ON mv.chamado=c.id WHERE ${condicao}`;
 const COM_EQUIPE_DE=t=>doMovimento(COM_A_EQUIPE(t),VEZ_DO_COM_A_EQUIPE);
-const TRANSFERIDO_DE=t=>doMovimento(TRANSFERIDOS(t),"c.situacao<>'ENCERRADO' AND NOT EXISTS(SELECT 1 FROM int_tarefas AS jt WHERE jt.chave_deduplicacao='CHA.TRANSFERIDO:'||mv.movimento)");
+const TRANSFERIDO_DE=t=>doMovimento(TRANSFERIDOS(t),"c.situacao<>'ENCERRADO'");
+// Já preparado? Só quem pergunta se há trabalho usa: na gravação, a própria
+// chave da tarefa impede a segunda, e filtrar aqui esconderia a tarefa que
+// acabou de entrar da mensagem que ainda vai entrar.
+const SEM_TAREFA=chave=>` AND NOT EXISTS(SELECT 1 FROM int_tarefas AS jt WHERE jt.chave_deduplicacao=${chave})`;
 
 // ---- Substituição e cobertura que começaram ----
 const COMECOU=(a,t)=>`${emVigor(a,t)} AND ${a}.inicio_em>${mais(t,'-1 day')}`;
-const SUBSTITUICOES=t=>`ate_chefias AS cs WHERE cs.papel='SUBSTITUTA' AND cs.fim_em IS NOT NULL AND ${COMECOU('cs',t)} AND ${impedimentoDoCargo('cs',t)} IS NULL AND NOT EXISTS(SELECT 1 FROM int_tarefas AS jt WHERE jt.chave_deduplicacao='ATE.SUBSTITUICAO:'||cs.id||':'||cs.inicio_em)`;
-const COBERTURAS=t=>`ate_afastamentos AS af WHERE af.cobertura_pessoa_id IS NOT NULL AND ${COMECOU('af',t)} AND NOT EXISTS(SELECT 1 FROM int_tarefas AS jt WHERE jt.chave_deduplicacao='ATE.COBERTURA:'||af.id||':'||af.cobertura_pessoa_id||':'||af.inicio_em)`;
+const SUBSTITUICOES=t=>`ate_chefias AS cs WHERE cs.papel='SUBSTITUTA' AND cs.fim_em IS NOT NULL AND ${COMECOU('cs',t)} AND ${impedimentoDoCargo('cs',t)} IS NULL`;
+const COBERTURAS=t=>`ate_afastamentos AS af WHERE af.cobertura_pessoa_id IS NOT NULL AND ${COMECOU('af',t)}`;
+const CHAVE_DA_SUBSTITUICAO="'ATE.SUBSTITUICAO:'||cs.id||':'||cs.inicio_em",CHAVE_DA_COBERTURA="'ATE.COBERTURA:'||af.id||':'||af.cobertura_pessoa_id||':'||af.inicio_em";
 const DIA_BR=x=>dataPorExtenso(diaDe(x));
 
 // Os e-mails da equipe não têm chamado: só os de pedido ganham a ligação em
@@ -79,13 +84,13 @@ operacoes.push({codigo:'ATE.ROTINA.AVISAR',exige:'SISTEMA',natureza:'ALTERACAO',
    avisar('TRANSFERIDO',{env,chave:'mv.movimento',de:TRANSFERIDO_DE(t)}),
    // O de vários vai antes: depois do primeiro, quem foi avisado sai da conta.
    colega('COLEGA_VARIOS','>1'),colega('COLEGA','=1'),
-   daEquipe('SUBSTITUICAO',{env,de:SUBSTITUICOES(t),chave:"'ATE.SUBSTITUICAO:'||cs.id||':'||cs.inicio_em",pessoa:'cs.pessoa_id',trocas:{inicio:DIA_BR('cs.inicio_em'),fim:DIA_BR('cs.fim_em')}}),
-   daEquipe('COBERTURA',{env,de:COBERTURAS(t),chave:"'ATE.COBERTURA:'||af.id||':'||af.cobertura_pessoa_id||':'||af.inicio_em",pessoa:'af.cobertura_pessoa_id',trocas:{inicio:DIA_BR('af.inicio_em'),fim:DIA_BR('af.fim_em'),colega:nomeDe('af.pessoa_id')}}),
+   daEquipe('SUBSTITUICAO',{env,de:SUBSTITUICOES(t),chave:CHAVE_DA_SUBSTITUICAO,pessoa:'cs.pessoa_id',trocas:{inicio:DIA_BR('cs.inicio_em'),fim:DIA_BR('cs.fim_em')}}),
+   daEquipe('COBERTURA',{env,de:COBERTURAS(t),chave:CHAVE_DA_COBERTURA,pessoa:'af.cobertura_pessoa_id',trocas:{inicio:DIA_BR('af.inicio_em'),fim:DIA_BR('af.fim_em'),colega:nomeDe('af.pessoa_id')}}),
   ]);
   return {params:x.params,precondicao:[['filas_e_chamados','CHAMADOS_DESLIGADOS',LIGADO]],escritas:x.escritas,leituras:[`SELECT json_object('mensagens',count(*)) AS dados FROM int_tarefas AS tk WHERE tk.criada_em=${INSTANTE} AND tk.modulo_codigo IN ('cha','ate') AND ${MARCA}`]};
  },resultado:parse});
 // Antes de chamar a operação: há algo a preparar? Quase sempre não há.
-export const haAvisosAPreparar=async(db,agora)=>{const t='$agora';return (await primeira(db,`SELECT ${LIGADO} AND (EXISTS(SELECT 1 FROM ${COLEGAS(t)}) OR EXISTS(SELECT 1 FROM ${COM_EQUIPE_DE(t)}) OR EXISTS(SELECT 1 FROM ${TRANSFERIDO_DE(t)}) OR EXISTS(SELECT 1 FROM ${SUBSTITUICOES(t)}) OR EXISTS(SELECT 1 FROM ${COBERTURAS(t)})) AS ha`,{agora})).linha?.ha===1;};
+export const haAvisosAPreparar=async(db,agora)=>{const t='$agora';return (await primeira(db,`SELECT ${LIGADO} AND (EXISTS(SELECT 1 FROM ${COLEGAS(t)}) OR EXISTS(SELECT 1 FROM ${COM_EQUIPE_DE(t)}) OR EXISTS(SELECT 1 FROM ${TRANSFERIDO_DE(t)}${SEM_TAREFA("'CHA.TRANSFERIDO:'||mv.movimento")}) OR EXISTS(SELECT 1 FROM ${SUBSTITUICOES(t)}${SEM_TAREFA(CHAVE_DA_SUBSTITUICAO)}) OR EXISTS(SELECT 1 FROM ${COBERTURAS(t)}${SEM_TAREFA(CHAVE_DA_COBERTURA)})) AS ha`,{agora})).linha?.ha===1;};
 
 // ---- Resumo diário da chefia (AVI-R13, N-07) ----
 // Desligado por padrão. Um por dia útil, só se houver pedido sem responsável

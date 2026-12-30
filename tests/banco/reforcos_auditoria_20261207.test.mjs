@@ -49,9 +49,10 @@ test('I-1: toda tabela anotada "só inserção" e "exclusão nunca" tem os gatil
   // A trilha já tinha gatilhos (0006); sol_notificacoes é alterada pelos
   // testes de prazo e fica de fora; os três do núcleo de pedidos só contra
   // alteração (a importação de pessoas apaga os pedidos de teste).
-  const cobertas = new Set([...SO_INCLUSAO, ...SO_SEM_ALTERACAO, 'aud_eventos', 'aud_selos', 'aud_alteracoes', 'sis_migracoes_registro', 'sol_notificacoes', 'ate_historico', 'ate_lotes', 'ate_movimentos', 'ate_viradas']);
-  // Tabela posterior à 0072: os dois gatilhos vêm na própria migration (0081 e 0082).
-  for (const [arquivo, tabelas] of [['0081_ate_cargos_e_configuracao.sql', ['ate_historico']], ['0082_ate_responsabilidade.sql', ['ate_lotes', 'ate_movimentos', 'ate_viradas', 'ate_avisos']]]) {
+  const DA_0083 = ['ate_previsoes', 'ate_cobrancas', 'ate_prazos_historico', 'ate_avaliacoes', 'ate_avisos_setor', 'ate_resumos', 'cha_entradas', 'cha_mensagens', 'cha_mensagem_documentos', 'cha_internos_documentos', 'cha_notas_internas', 'cha_eventos', 'cha_classificacoes', 'cha_notificacoes', 'cha_pastas', 'cha_mensagem_prontas', 'cha_verificacoes'];
+  const cobertas = new Set([...DA_0083, ...SO_INCLUSAO, ...SO_SEM_ALTERACAO, 'aud_eventos', 'aud_selos', 'aud_alteracoes', 'sis_migracoes_registro', 'sol_notificacoes', 'ate_historico', 'ate_lotes', 'ate_movimentos', 'ate_viradas']);
+  // Tabela posterior à 0072: os dois gatilhos vêm na própria migration (0081 a 0083).
+  for (const [arquivo, tabelas] of [['0081_ate_cargos_e_configuracao.sql', ['ate_historico']], ['0082_ate_responsabilidade.sql', ['ate_lotes', 'ate_movimentos', 'ate_viradas', 'ate_avisos']], ['0083_cha_chamados.sql', DA_0083]]) {
     const ate = readFileSync(join(RAIZ, 'migrations', arquivo), 'utf8');
     for (const tb of tabelas) for (const [nome, quando] of [['sem_alteracao', 'UPDATE'], ['sem_exclusao', 'DELETE']]) assert.match(ate, new RegExp(`CREATE TRIGGER ${tb}_${nome} BEFORE ${quando} ON ${tb}\\s+BEGIN SELECT RAISE\\(ABORT, '${tb} aceita só inclusão'\\); END;`));
   }

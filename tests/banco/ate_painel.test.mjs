@@ -21,7 +21,7 @@ test('minha fila: só o que está com a pessoa, com nome, resumo, recado e data;
  const r=await minha(c,A);assert.deepEqual(ids(r),de(meu));assert.deepEqual([r.total,r.fazer,r.espera,r.consulta,r.chefia],[1,1,1,0,0]);
  const {versao,recado,...l}=r.pedidos[0];
  assert.deepEqual([versao,recado],[1,'Falta o parecer da docente.']);
- assert.deepEqual(l,{origem:'SOL',id:meu.id,servico:'EXC',nome:meu.nome,numero_usp:meu.usp,resumo:'1 disciplina',situacao:'FAZER',estado:'Pendente',recebido_em:'2027-02-01T12:00:00.000Z',encerrado_em:null,importado:0,desde:AGORA,em_atendimento:0,tipo:null,consulta_ate:null,sem_responsavel:0});
+ assert.deepEqual(l,{origem:'SOL',id:meu.id,servico:'EXC',nome:meu.nome,numero_usp:meu.usp,resumo:'1 disciplina',situacao:'FAZER',estado:'Pendente',recebido_em:'2027-02-01T12:00:00.000Z',encerrado_em:null,importado:0,desde:AGORA,em_atendimento:0,tipo:null,consulta_ate:null,sem_responsavel:0,prazo:null,chamado:null});
  assert.deepEqual(r.por_servico,[{servico:'EXC',fazer:1,mais_antigo:'2027-02-01T12:00:00.000Z'}],'números do menu: só o que falta fazer');
  assert.deepEqual(ids(await minha(c,A,'ESPERA')),de(busp));assert.deepEqual(ids(await minha(c,A,'CONCLUIDO')),[]);assert.deepEqual(ids(await minha(c,A,'CONSULTA')),[]);
  // Nenhum rastro dos outros em tudo que a pessoa recebe.
