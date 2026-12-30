@@ -17,7 +17,7 @@ import {chamados1bLigada} from './alcance.mjs';
 import {FILAS_LIGADAS,VERSOES_LIDAS,PEDIDOS_EXISTEM,PEDIDOS,todosOsPedidos,todosNaFila,anteriorSql,mover,recebeEmTodos} from './movimentos.mjs';
 import {LIMITE_DO_LOTE,UM_SETOR,SETOR_DOS_PEDIDOS,LOTE_GRAVADO,doLote,registrarLote,servicosDe,pedidoValido,RECEBE} from './filas.mjs';
 import {SERVICOS,POR_PAGINA,ALCANCADOS,NA_EXECUCAO,ITEM_DA_FILA,VE_O_SETOR,COLUNAS,COMBINA,linhaDoPedido,etapaDe,soAsChaves,buscaValida,paginaValida,paramsDaBusca,paramsDoPeriodo,periodoValido} from './painel.mjs';
-import {MODULO,invalido,exige,primeiro,lista,nomeDe,siglaDe,parse,juntar} from '../ate.mjs';
+import {MODULO,invalido,exige,primeiro,lista,nomeDe,siglaDe,parse,juntar} from './pecas.mjs';
 
 export {MODULO};
 export const operacoes=[];

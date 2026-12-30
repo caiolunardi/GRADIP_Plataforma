@@ -11,7 +11,7 @@ import {emVigor,impedimentoDoCargo} from '../../ate-regras.mjs';
 import {limitesPeriodoTrt,validarPeriodoTrt} from '../../../../shared/trt-filtros.mjs';
 import {chamados1bLigada,abertoAEquipe} from './alcance.mjs';
 import {FILAS_LIGADAS,recebeSql} from './movimentos.mjs';
-import {MODULO,invalido,exige,primeiro,lista,nomeDe,siglaDe,parse,juntar} from '../ate.mjs';
+import {MODULO,invalido,exige,primeiro,lista,nomeDe,siglaDe,parse,juntar} from './pecas.mjs';
 
 export {MODULO};
 export const operacoes=[];
@@ -56,11 +56,15 @@ export const resumoDoPedido=y=>`CASE ${y}.servico_codigo WHEN 'EXC' THEN ${conta
  WHEN 'DIP' THEN (SELECT ${periodo('dp.colacao_periodo_id')}||coalesce(' · '||(SELECT nome FROM dip_etapas WHERE codigo=${etapaDe('dp.id')}),'') FROM dip_processos AS dp WHERE dp.id=${y}.origem_id)
  WHEN 'SOL.IDENTIFICACAO' THEN (SELECT tp.nome FROM sol_solicitacoes AS sr JOIN sol_tipos AS tp ON tp.codigo=sr.tipo_codigo WHERE sr.id=${y}.origem_id) END`;
 export const COLUNAS='f.origem AS origem,f.origem_id AS origem_id,f.servico_codigo AS servico_codigo,f.situacao AS situacao,f.estado_nome AS estado_nome,f.recebido_em AS recebido_em,f.encerrado_em AS encerrado_em,f.importado AS importado,f.solicitante_pessoa_id AS solicitante_pessoa_id,f.versao_pedido AS versao_pedido';
-export const linhaDoPedido=(y,extra='')=>`json_object('origem',${y}.origem,'id',${y}.origem_id,'servico',${y}.servico_codigo,'versao',${y}.versao,'nome',${nomeDoPedido(y)},'numero_usp',${numeroDoPedido(y)},'resumo',${resumoDoPedido(y)},'situacao',${y}.situacao,'estado',${y}.estado_nome,'recebido_em',${y}.recebido_em,'encerrado_em',${y}.encerrado_em,'importado',${y}.importado,'desde',${y}.desde_em${extra})`;
+export const linhaDoPedido=(y,extra='')=>`json_object('origem',${y}.origem,'id',${y}.origem_id,'servico',${y}.servico_codigo,'versao',${y}.versao,'nome',${nomeDoPedido(y)},'numero_usp',${numeroDoPedido(y)},'resumo',${resumoDoPedido(y)},'situacao',${y}.situacao,'estado',${y}.estado_nome,'recebido_em',${y}.recebido_em,'encerrado_em',${y}.encerrado_em,'importado',${y}.importado,'desde',${y}.desde_em,'tipo',CASE WHEN ${y}.servico_codigo='SOL.IDENTIFICACAO' THEN (SELECT tipo_codigo FROM sol_solicitacoes WHERE id=${y}.origem_id) END${extra})`;
 // Abertos do mais antigo para o mais novo; concluídos, do mais recente.
 const ORDEM="ORDER BY CASE WHEN $situacao='CONCLUIDO' THEN NULL ELSE recebido_em END ASC,encerrado_em DESC,recebido_em DESC,origem_id";
 const trinta=(de,extra)=>`json((SELECT json_group_array(json(t.linha)) FROM (SELECT ${linhaDoPedido('y',extra)} AS linha FROM (SELECT * FROM (${de}) ${ORDEM} LIMIT ${POR_PAGINA} OFFSET $offset) AS y) AS t))`;
 const quantos=de=>`(SELECT count(*) FROM (${de}))`;
+// A marca do que a pessoa alcança: só somas de versões. Muda quando algo muda,
+// sem dizer o quê nem de quem.
+const somas=de=>`(SELECT count(*)||'.'||coalesce(sum(x.versao),0)||'.'||coalesce(sum(x.versao_pedido),0) FROM (${de}) AS x)`;
+const lerMarca=pecas=>`SELECT json_object('marca',${pecas.join("||'/'||")}) AS dados WHERE ${MARCA}`;
 
 // ---- Minha fila ----
 // O que está com a pessoa; nos serviços abertos a "Qualquer pessoa do setor",
@@ -72,6 +76,7 @@ const daEquipe=(situacao,filtro='1')=>`SELECT ${COLUNAS},coalesce(i.versao,0) AS
 // Pedido anterior recebido só para consultar, até a data (HIS-R05, HIS-R10).
 const paraConsulta=(filtro='1')=>`SELECT ${COLUNAS},coalesce(i.versao,0) AS versao,k.inicio_em AS desde_em,max(k.fim_em) AS consulta_ate FROM ${ALCANCADOS} JOIN ate_consultas AS k ON k.pessoa_id=al.pessoa_id AND k.servico_codigo=al.servico_codigo AND ${emVigor('k',INSTANTE)} JOIN ate_vw_fila AS f ON f.origem=k.origem AND f.origem_id=k.origem_id AND f.servico_codigo=k.servico_codigo ${ITEM_DA_FILA} WHERE ${NA_EXECUCAO} AND i.responsavel_pessoa_id IS NOT al.pessoa_id AND ${filtro} GROUP BY f.origem,f.origem_id,f.servico_codigo`;
 const minha=(situacao,filtro)=>`${comigo(situacao,filtro)} UNION ALL ${daEquipe(situacao,filtro)}`;
+const marcaDaPessoa=()=>lerMarca([somas(minha("'FAZER'")),somas(minha("'ESPERA'")),somas(paraConsulta())]);
 export const GUIAS=['FAZER','ESPERA','CONCLUIDO','CONSULTA'];
 const deTodos=modo=>({grupos:[{servicos:SERVICOS,modo}],leitura:true});
 registrar('ATE.FILA.MINHA',{alcance:()=>deTodos('CONJUNTO'),
@@ -81,8 +86,11 @@ registrar('ATE.FILA.MINHA',{alcance:()=>deTodos('CONJUNTO'),
    `SELECT json_object('situacao',$situacao,'agora',${INSTANTE},'pedidos',${trinta(de,`,'consulta_ate',y.consulta_ate,'sem_responsavel',CASE WHEN y.consulta_ate IS NULL AND NOT EXISTS(SELECT 1 FROM ate_itens AS ir WHERE ir.origem=y.origem AND ir.origem_id=y.origem_id AND ir.servico_codigo=y.servico_codigo AND ir.responsavel_pessoa_id IS NOT NULL) THEN 1 ELSE 0 END,'recado',(SELECT mr.recado FROM ate_movimentos AS mr WHERE mr.origem=y.origem AND mr.origem_id=y.origem_id AND mr.servico_codigo=y.servico_codigo AND mr.versao=y.versao AND y.consulta_ate IS NULL)`)}) AS dados WHERE ${MARCA}`,
    `SELECT json_object('total',${quantos(de)}) AS dados WHERE ${MARCA}`,
    `SELECT json_object('fazer',${quantos(minha("'FAZER'"))},'espera',${quantos(minha("'ESPERA'"))},'consulta',${quantos(paraConsulta())}) AS dados WHERE ${MARCA}`,
+   // Para o aviso do perfil e os números do menu: o que falta fazer, por serviço.
+   `SELECT json_object('por_servico',${lista("json_object('servico',g.servico_codigo,'fazer',g.fazer,'mais_antigo',g.antigo)",`FROM (SELECT m.servico_codigo AS servico_codigo,count(*) AS fazer,min(m.recebido_em) AS antigo FROM (${minha("'FAZER'")}) AS m GROUP BY m.servico_codigo) AS g`)}) AS dados WHERE ${MARCA}`,
    // Os serviços que a pessoa atende, para o filtro da tela, e o cargo dela.
    `SELECT json_object('servicos',${lista("json_object('codigo',s.codigo,'nome',s.nome)",`FROM ${ALCANCADOS} JOIN ate_servicos AS s ON s.codigo=al.servico_codigo WHERE ${NA_EXECUCAO} ORDER BY s.ordem`)},'chefia',EXISTS(SELECT 1 FROM ${ALCANCADOS} WHERE ${NA_EXECUCAO} AND ${VE_O_SETOR})) AS dados WHERE ${MARCA}`,
+   marcaDaPessoa(),
   ]};},resultado:juntar});
 
 // ---- Painel do setor ----
@@ -94,6 +102,7 @@ const atendemEm=u=>`atendem AS MATERIALIZED (SELECT pv.pessoa AS pessoa,sv.codig
 const DONO='(SELECT ap.pessoa FROM atendem AS ap WHERE ap.pessoa=i.responsavel_pessoa_id AND ap.servico=f.servico_codigo)';
 const doPainel=(u,condicao)=>`SELECT ${COLUNAS},coalesce(i.versao,0) AS versao,i.desde_em AS desde_em,${DONO} AS dono FROM ${ALCANCADOS} JOIN ate_vw_fila AS f ON f.servico_codigo=al.servico_codigo ${ITEM_DA_FILA} WHERE ${doSetor(u)} AND ${condicao}`;
 const ABERTOS="f.classe='ABERTA' AND f.situacao<>'CONCLUIDO'";
+const marcaDoSetor=u=>lerMarca([somas(`SELECT f.versao_pedido AS versao_pedido,coalesce(i.versao,0) AS versao FROM ${ALCANCADOS} JOIN ate_vw_fila AS f ON f.servico_codigo=al.servico_codigo ${ITEM_DA_FILA} WHERE ${doSetor(u)} AND ${ABERTOS}`)]);
 const afastada=p=>`FROM ate_afastamentos AS af WHERE af.pessoa_id=${p} AND ${emVigor('af',INSTANTE)} ORDER BY af.inicio_em DESC LIMIT 1`;
 const somar=(onde,extra='')=>`json_object('fazer',(SELECT count(*) FROM abertos AS b WHERE ${onde} AND b.situacao='FAZER'),'espera',(SELECT count(*) FROM abertos AS b WHERE ${onde} AND b.situacao='ESPERA'),'mais_antigo',(SELECT min(b.recebido_em) FROM abertos AS b WHERE ${onde} AND b.situacao='FAZER')${extra})`;
 export const NO_SETOR=['setor','EXIGE_CHEFIA',`EXISTS(SELECT 1 FROM ${ALCANCADOS} WHERE ${doSetor('$setor')})`];
@@ -102,7 +111,7 @@ const ALVO=`alvo AS MATERIALIZED (SELECT coalesce($setor,(SELECT al.unidade_id F
 // Só números, só do setor, sem o nome de quem pediu.
 registrar('ATE.PAINEL.CONSULTAR',{alcance:()=>deTodos('CHEFIA'),uuids:['setor'],validar:d=>soAsChaves(d,['setor']),
  montar:({dados:d})=>({params:{setor:d.setor??null},escritas:[],precondicao:[FILAS_LIGADAS,...(d.setor?[NO_SETOR]:[])],leituras:[
-  `SELECT * FROM (WITH ${ALVO},${atendemEm(NO_ALVO)},abertos AS MATERIALIZED (${doPainel(NO_ALVO,ABERTOS)}) SELECT json_object('agora',${INSTANTE},'setor',${NO_ALVO},'sigla',${siglaDe(NO_ALVO)},'sem_responsavel',json(${somar('b.dono IS NULL')}),
+  `SELECT * FROM (WITH ${ALVO},${atendemEm(NO_ALVO)},abertos AS MATERIALIZED (${doPainel(NO_ALVO,ABERTOS)}) SELECT json_object('agora',${INSTANTE},'marca',${somas('SELECT versao,versao_pedido FROM abertos')},'setor',${NO_ALVO},'sigla',${siglaDe(NO_ALVO)},'sem_responsavel',json(${somar('b.dono IS NULL')}),
    'pessoas',${lista(`json_object('id',p.id,'nome',p.nome,'eu',CASE WHEN p.id=(SELECT al.pessoa_id FROM ${ALCANCADOS} WHERE al.execucao_id=$exec LIMIT 1) THEN 1 ELSE 0 END,'ausente_ate',(SELECT af.fim_em ${afastada('p.id')}),'cobre',${nomeDe(`(SELECT af.cobertura_pessoa_id ${afastada('p.id')})`)},'servicos',json((SELECT json_group_array(ax.servico) FROM atendem AS ax WHERE ax.pessoa=p.id)),'pendencias',json(${somar('b.dono=p.id')}))`,'FROM pes_pessoas AS p WHERE p.id IN (SELECT pessoa FROM atendem) ORDER BY p.nome COLLATE NOCASE,p.id')},
    'por_servico',${lista("json_object('servico',g.servico_codigo,'fazer',g.fazer,'espera',g.espera,'sem_responsavel',g.sem)","FROM (SELECT b.servico_codigo AS servico_codigo,sum(b.situacao='FAZER') AS fazer,sum(b.situacao='ESPERA') AS espera,sum(b.dono IS NULL) AS sem FROM abertos AS b GROUP BY b.servico_codigo) AS g")}) AS dados) AS painel WHERE ${MARCA}`,
   `SELECT json_object('setores',${lista(`json_object('id',x.setor,'sigla',${siglaDe('x.setor')},'cargo',x.cargo,'cargo_ate',(SELECT ch.fim_em FROM ate_chefias AS ch WHERE ch.unidade_id=x.setor AND ch.pessoa_id=x.pessoa AND ch.papel=x.cargo AND ${emVigor('ch',INSTANTE)} LIMIT 1),'servicos',json((SELECT json_group_array(json_object('codigo',s.codigo,'nome',s.nome)) FROM (SELECT z.codigo AS codigo,z.nome AS nome FROM ${ALCANCADOS} JOIN ate_servicos AS z ON z.codigo=al.servico_codigo WHERE ${NA_EXECUCAO} AND al.unidade_id=x.setor ORDER BY z.ordem) AS s)))`,
@@ -122,12 +131,9 @@ registrar('ATE.FILA.CONSULTAR',{alcance:()=>deTodos('CHEFIA'),uuids:['setor','pe
   ]};},resultado:juntar});
 
 // ---- Mudou alguma coisa? ----
-// A tela pergunta de tempo em tempo e só relê a fila se a marca mudou. A marca
-// são somas do que a pessoa já alcança; não diz o quê, nem de quem.
-const marca=de=>`(SELECT count(*)||'.'||coalesce(sum(x.versao),0)||'.'||coalesce(sum(x.versao_pedido),0) FROM (${de}) AS x)`;
+// A tela pergunta de tempo em tempo e só relê a fila se a marca mudou.
 registrar('ATE.NOVIDADE.CONSULTAR',{alcance:d=>({grupos:[{servicos:SERVICOS,modo:d.setor?'CHEFIA':'CONJUNTO'}],leitura:true}),uuids:['setor'],validar:d=>soAsChaves(d,['setor']),
- montar:({dados:d})=>{const pecas=d.setor?[marca(`SELECT f.versao_pedido AS versao_pedido,coalesce(i.versao,0) AS versao FROM ${ALCANCADOS} JOIN ate_vw_fila AS f ON f.servico_codigo=al.servico_codigo ${ITEM_DA_FILA} WHERE ${doSetor('$setor')} AND ${ABERTOS}`)]:[marca(minha("'FAZER'")),marca(minha("'ESPERA'")),marca(paraConsulta())];
-  return {params:{setor:d.setor??null},escritas:[],precondicao:[FILAS_LIGADAS,...(d.setor?[NO_SETOR]:[])],leituras:[`SELECT json_object('marca',${pecas.join("||'/'||")}) AS dados WHERE ${MARCA}`]};},resultado:parse});
+ montar:({dados:d})=>({params:{setor:d.setor??null},escritas:[],precondicao:[FILAS_LIGADAS,...(d.setor?[NO_SETOR]:[])],leituras:[d.setor?marcaDoSetor('$setor'):marcaDaPessoa()]}),resultado:parse});
 
 // ---- Ver como ----
 // De quem o mestre pode ver as filas: quem atende algum serviço do próprio

@@ -1,14 +1,16 @@
 import {esc} from '../ui/escape.js';
 import {trtConfig} from './trancamento-total.js';
+import {filas} from './filas-estado.js';
 import {criarTelaAte,avisosDaTela,semDados,janela,avisoDaEtapa,abas,tabela,vazio,botao,campo,campoData,opcao,opcoesDePessoas,efeito,selo,seloDoCargo,alertaDoCargo,porqueSemEfeito,emEfeito,historico,periodo,dataHora,dataBr,diaDe,ultimoDia,br,inicioEscolhido,inicioEditado,inicioDoDia,fimDoDia} from '../ui/ate.js';
 
 // Serviços e destinos (chamados, etapa 1A): tela da chefia de um setor, de quem
 // a substitui e da administração do portal. Guarda para quem irá cada pedido
 // novo, os prazos, os afastamentos e a substituição. Nenhum pedido muda de
-// mão aqui: a distribuição automática só começa na próxima etapa.
+// mão aqui: a distribuição automática começa com as filas por pessoa (1B).
 export const servicosDestinosHost=()=>'<section data-servicos-destinos-host aria-label="Serviços e destinos"><p role="status">Carregando os serviços do setor…</p></section>';
 const ABAS=[['distribuicao','Distribuição'],['prazos','Prazos'],['afastamentos','Afastamentos'],['substituicao','Substituição da chefia'],['historico','Histórico']];
 const hojeDe=d=>diaDe(d.agora),amanhaDe=d=>diaDe(fimDoDia(hojeDe(d)));
+const acessoDaSubstituta=()=>filas().ligada?'No período, ela também vê e distribui os pedidos do setor.':'O acesso aos pedidos não muda para ninguém.';
 const nomeDoServico=d=>c=>d.servicos.find(s=>s.codigo===c)?.nome??c;
 const pessoaDe=(d,id)=>d.pessoas.find(p=>p.id===id);
 const titularDe=d=>d.chefias.find(c=>c.papel==='TITULAR'&&c.situacao==='EM_EXERCICIO')??d.chefias.find(c=>c.papel==='TITULAR');
@@ -68,7 +70,7 @@ function distribuicao(s){
    `<span class="state state-${cor}">${esc(quem)}</span>${porque?`<small>${esc(porque)}</small>`:''}`,x.destino.inicio?esc(dataHora(x.destino.inicio)):'Valor inicial']};});
  return `<p class="ate-nota">Escolha para quem vai cada tipo de pedido novo. Em "Qualquer pessoa do setor", o pedido fica aberto para todos e não espera a chefia. Só pode atender quem tem a permissão de alterar no serviço, dada em Comunidade IPUSP.</p>${tabela(['Tipo de pedido','Pedido novo vai para','Hoje iria para','Vale desde'],linhas,'Destino dos pedidos novos')}
  ${mudancas.length?efeito([...mudancas.map(x=>{const v=s.destinos[x.codigo];return `${x.nome}: de "${rotuloDestino(d,x.destino.modo,x.destino.pessoa_id)}" para "${rotuloDestino(d,SEM_PESSOA[v]?v:'PESSOA',v)}".`;}),'Vale para os pedidos novos. Os que já chegaram não mudam de mão.']):''}
- <div class="ate-salvar"><p>Vale para os pedidos novos. A distribuição automática só começa na próxima etapa.</p>${mudancas.length?botao('desfazer','Desfazer'):''}<button type="button" class="btn btn-primary" data-ate="salvar-destinos" ${mudancas.length?'':'disabled'}>Salvar distribuição</button></div>`;
+ <div class="ate-salvar"><p>Vale para os pedidos novos.${filas().ligada?'':' A distribuição automática só começa na próxima etapa.'}</p>${mudancas.length?botao('desfazer','Desfazer'):''}<button type="button" class="btn btn-primary" data-ate="salvar-destinos" ${mudancas.length?'':'disabled'}>Salvar distribuição</button></div>`;
 }
 
 // ---- Prazos ----
@@ -216,7 +218,7 @@ function janelaSubstituicao(s){
   corpo:`${c?'':campoIndicacao(d,t,pessoa)}
   ${campoData('inicio','Começa em',inicio,{min:c?(programada?amanhaDe(d):''):hojeDe(d),obrigatorio:true,travado:Boolean(c)&&!programada,dica:c&&!programada?'Já começou, então não muda mais.':'Hoje vale a partir de agora.'})}
   ${campoData('fim','Último dia',fim,{min:hojeDe(d),obrigatorio:true})}
-  ${efeito([`${quem??'A pessoa escolhida'} passa a configurar os destinos, os prazos e os afastamentos do setor${fim?`, de ${br(inicio)} a ${br(fim)}`:''}. Termina sozinho no fim do último dia.`,!c&&t&&nomeacoesDe(d,t.pessoa_id).length>1?`Vale na chefia ${periodo(t.inicio,t.fim)}, e precisa caber nela. Cada período de chefia tem a sua substituição.`:'','A chefia continua podendo fazer tudo no período.','O acesso aos pedidos não muda para ninguém.'])}`});
+  ${efeito([`${quem??'A pessoa escolhida'} passa a configurar os destinos, os prazos e os afastamentos do setor${fim?`, de ${br(inicio)} a ${br(fim)}`:''}. Termina sozinho no fim do último dia.`,!c&&t&&nomeacoesDe(d,t.pessoa_id).length>1?`Vale na chefia ${periodo(t.inicio,t.fim)}, e precisa caber nela. Cada período de chefia tem a sua substituição.`:'','A chefia continua podendo fazer tudo no período.',acessoDaSubstituta()])}`});
 }
 
 // ---- Trocar quem substitui ----
@@ -236,7 +238,7 @@ function janelaTroca(s){
    `${nova} substitui a chefia ${programada?`de ${br(inicio)}`:'de agora'}${fim?` a ${br(fim)}`:''}.`,
    ...ligados.map(a=>`O afastamento de ${a.pessoa}, ${periodo(a.inicio,a.fim)}, continua valendo, com ${v.pessoa?nova:'a nova pessoa'} na chefia.`),
    programada&&inicio>comeco?`${intervalo(comeco,diaVizinho(inicio,-1))}, ninguém substitui a chefia.`:'',fim&&fim<termino?`${intervalo(diaVizinho(fim,1),termino)}, ninguém substitui a chefia.`:'',
-   c.impedimento==='BLOQUEIO_PESSOAL'?`O bloqueio de ${c.pessoa} continua como está.`:'','O acesso aos pedidos não muda para ninguém.'])}`});
+   c.impedimento==='BLOQUEIO_PESSOAL'?`O bloqueio de ${c.pessoa} continua como está.`:'',acessoDaSubstituta()])}`});
 }
 // Outra pessoa encerrou ou trocou a linha enquanto a janela estava aberta.
 const EXISTENTE=/^(editar|trocar)-/;
@@ -262,7 +264,7 @@ function cabecalho(s,d){
  const lista=setoresDaConta(s.meus),meu=s.meus.cargos.find(c=>c.exerce&&c.unidade_id===s.unidade);
  const papel=d?.papel==='TITULAR'?`Você está na chefia deste setor ${meu?periodo(meu.inicio,meu.fim):''}.`:d?.papel==='SUBSTITUTA'?`Você está substituindo a chefia deste setor ${meu?periodo(meu.inicio,meu.fim):''}.${d.mestre?' Você mantém os poderes de administração do portal.':''}`:d?.papel==='MESTRE'?'Você está vendo como administração do portal.':'';
  const setor=lista.find(u=>u.id===s.unidade);
- return `<div class="ate-topo ate-setor">${lista.length>1?`<label class="field" for="ate-unidade"><span>Setor</span><select id="ate-unidade" data-ate-campo="unidade">${lista.map(u=>opcao(u.id,`${u.sigla} · ${u.nome}`,s.unidade)).join('')}</select></label>`:`<h2>${esc(setor?`${setor.sigla} · ${setor.nome}`:'')}</h2>`}<p>${esc(papel)}</p></div>${d&&!d.chefias.some(emEfeito)&&d.servicos.some(x=>x.destino.modo!=='EQUIPE_DO_SETOR')?'<p class="notice notice-warning" role="note">Este setor está sem chefia em exercício. O que for configurado fica guardado, mas a próxima etapa exige uma chefia aqui, a não ser que todos os tipos de pedido fiquem com "Qualquer pessoa do setor".</p>':''}${d?coberturaAAjustar(d):''}`;
+ return `<div class="ate-topo ate-setor">${lista.length>1?`<label class="field" for="ate-unidade"><span>Setor</span><select id="ate-unidade" data-ate-campo="unidade">${lista.map(u=>opcao(u.id,`${u.sigla} · ${u.nome}`,s.unidade)).join('')}</select></label>`:`<h2>${esc(setor?`${setor.sigla} · ${setor.nome}`:'')}</h2>`}<p>${esc(papel)}</p></div>${d&&!d.chefias.some(emEfeito)&&d.servicos.some(x=>x.destino.modo!=='EQUIPE_DO_SETOR')?'<p class="notice notice-warning" role="note">Este setor está sem chefia em exercício. O que for configurado fica guardado, '+(filas().ligada?'mas falta quem distribua os pedidos sem responsável':'mas a próxima etapa exige uma chefia aqui')+', a não ser que todos os tipos de pedido fiquem com "Qualquer pessoa do setor".</p>':''}${d?coberturaAAjustar(d):''}`;
 }
 // A chefia vê em qualquer aba que a cobertura dela não vale; o motivo fica na
 // linha da substituição.

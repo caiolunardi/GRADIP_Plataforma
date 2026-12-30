@@ -1,5 +1,8 @@
 import {esc} from '../ui/escape.js';
 import {trtConfig} from './trancamento-total.js';
+import {filas,chaveDasFilas} from './filas-estado.js';
+import {haQuanto} from '../ui/notificacoes.js';
+import {nomeDoServico as nomeNaFila} from '../ui/filas.js';
 import {criarTelaAte,mensagem,avisosDaTela,semDados,janela,avisoDaEtapa,abas,tabela,vazio,botao,campo,campoData,opcao,opcoesDePessoas,efeito,selo,seloDoCargo,alertaDoCargo,historico,periodo,dataBr,dataHora,diaDe,ultimoDia,br,inicioEscolhido,inicioEditado,inicioDoDia,fimDoDia} from '../ui/ate.js';
 
 // Cargos (chamados, etapa 1A): tela da administração do portal. Define a
@@ -8,6 +11,9 @@ import {criarTelaAte,mensagem,avisosDaTela,semDados,janela,avisoDaEtapa,abas,tab
 // acesso a pedido.
 export const cargosHost=()=>'<section data-cargos-host aria-label="Cargos"><p role="status">Carregando os cargos…</p></section>';
 const ABAS=[['chefias','Chefias'],['servicos','Setor de cada serviço'],['pareceristas','Pareceristas'],['autorizacoes','Autorizações'],['observacao','Observação'],['historico','Histórico']];
+// A aba das filas só existe com a segunda chave do Worker (etapa 1B).
+const abasDaTela=()=>chaveDasFilas()?[...ABAS.slice(0,4),['filas','Filas por pessoa'],...ABAS.slice(4)]:ABAS;
+const ACESSO=()=>filas().ligada?'A chefia vê e distribui todos os pedidos do setor.':'O acesso aos pedidos não muda para ninguém.';
 const abertas=l=>l.filter(x=>x.situacao!=='ENCERRADA');
 const doSetor=(d,u)=>d.pessoas.filter(p=>p.setores.includes(u));
 const hojeDe=d=>diaDe(d.agora);
@@ -26,14 +32,14 @@ function chefias(d){
  const titulares=abertas(d.chefias).filter(c=>c.papel==='TITULAR');
  const linhas=u=>{const lista=titulares.filter(c=>c.unidade_id===u.id).sort((a,b)=>a.inicio.localeCompare(b.inicio));
   const definir=(texto)=>botao('nova-chefia',texto,{extra:`data-id="${esc(u.id)}"`,rotulo:`${texto} de ${u.sigla}`});
-  if(!lista.length)return [{atributos:`data-setor="${esc(u.sigla)}"`,celulas:[`${esc(u.sigla)}<small>${esc(u.nome)}</small>`,`Sem chefia${u.servicos&&!u.precisa_chefia?'<small>Qualquer pessoa do setor atende. Os pedidos não dependem de chefia.</small>':u.servicos?`<small class="ate-alerta">Recebe ${u.servicos===1?'1 tipo de pedido':u.servicos+' tipos de pedido'}. A próxima etapa exige chefia aqui.</small>`:''}`,'','',definir('Definir chefia')]}];
+  if(!lista.length)return [{atributos:`data-setor="${esc(u.sigla)}"`,celulas:[`${esc(u.sigla)}<small>${esc(u.nome)}</small>`,`Sem chefia${u.servicos&&!u.precisa_chefia?'<small>Qualquer pessoa do setor atende. Os pedidos não dependem de chefia.</small>':u.servicos?`<small class="ate-alerta">Recebe ${u.servicos===1?'1 tipo de pedido':u.servicos+' tipos de pedido'}. ${filas().ligada?'Sem chefia, ninguém distribui os pedidos.':'A próxima etapa exige chefia aqui.'}</small>`:''}`,'','',definir('Definir chefia')]}];
   const r=lista.map(c=>linhaDeChefia(u,c,d));
   if(!lista.some(c=>!c.fim)){r.at(-1).celulas[4]+=' '+definir('Programar a próxima chefia');}
   return r;};
  const cols=['Setor','Chefia','Período','Situação',''];
  const comPedido=d.setores.filter(u=>u.servicos||titulares.some(c=>c.unidade_id===u.id)),outros=d.setores.filter(u=>!comPedido.includes(u));
  const passadas=d.chefias.filter(c=>c.situacao==='ENCERRADA');
- return `<p class="ate-nota">A chefia configura os destinos, os prazos, os afastamentos e a própria substituição do setor dela. O cargo não muda o acesso aos pedidos.</p>
+ return `<p class="ate-nota">A chefia configura os destinos, os prazos, os afastamentos e a própria substituição do setor dela. ${filas().ligada?'Ela também vê e distribui todos os pedidos do setor.':'O cargo não muda o acesso aos pedidos.'}</p>
  ${comPedido.length?tabela(cols,comPedido.flatMap(linhas),'Chefia dos setores que recebem pedidos'):vazio('Nenhum setor recebe pedidos ainda. Defina o setor de cada serviço na aba ao lado.')}
  ${outros.length?`<details class="ate-mais"><summary>Outros setores (${outros.length})</summary>${tabela(cols,outros.flatMap(linhas),'Chefia dos outros setores')}</details>`:''}
  ${passadas.length?`<details class="ate-mais"><summary>Cargos encerrados (${passadas.length})</summary>${tabela(['Setor','Pessoa','Período','Cargo'],passadas.map(c=>({celulas:[esc(d.setores.find(u=>u.id===c.unidade_id)?.sigla??'Setor desativado'),esc(c.pessoa??''),`de ${esc(dataHora(c.inicio))} a ${esc(dataHora(c.fim))}`,c.papel==='TITULAR'?'Chefia':'Substituição']})),'Cargos encerrados')}</details>`:''}`;
@@ -51,7 +57,7 @@ function janelaChefia(s){
   ${campo('nome','Nome do cargo',`<input name="nome" aria-label="Nome do cargo" value="${esc(v.nome??c?.nome??`Chefia de ${u?.sigla??''}`)}" required minlength="2" maxlength="80">`)}
   ${campoData('inicio','Começa em',inicio,{min:c?(programada?amanhaDe(d):''):hojeDe(d),obrigatorio:true,travado:Boolean(c)&&!programada,dica:c&&!programada?'Já começou, então não muda mais.':c?'De amanhã em diante. Para começar hoje, encerre este cargo e defina outro.':'Hoje vale a partir de agora.'})}
   ${campoData('fim','Último dia (opcional)',fim,{min:hojeDe(d),dica:'Sem data, vale até você encerrar.'})}
-  ${efeito(antes.length?[`Deste jeito não dá para salvar: a substituição de ${antes.map(x=>`${x.pessoa} começa em ${dataBr(x.inicio)}`).join(' e a de ')}, antes do novo início da chefia.`,'Mude ou encerre a substituição em Serviços e destinos e depois mude o início aqui.']:[`${quem??'A pessoa escolhida'} ${c?'continua':'fica'} na chefia de ${u?.sigla??''}, ${fim?`de ${br(inicio)} a ${br(fim)}`:`a partir de ${br(inicio)}, sem data para terminar`}.`,cortadas.length?`A substituição de ${cortadas.map(x=>x.pessoa).join(' e ')} termina junto com a chefia.`:'','O acesso aos pedidos não muda para ninguém.'])}`});
+  ${efeito(antes.length?[`Deste jeito não dá para salvar: a substituição de ${antes.map(x=>`${x.pessoa} começa em ${dataBr(x.inicio)}`).join(' e a de ')}, antes do novo início da chefia.`,'Mude ou encerre a substituição em Serviços e destinos e depois mude o início aqui.']:[`${quem??'A pessoa escolhida'} ${c?'continua':'fica'} na chefia de ${u?.sigla??''}, ${fim?`de ${br(inicio)} a ${br(fim)}`:`a partir de ${br(inicio)}, sem data para terminar`}.`,cortadas.length?`A substituição de ${cortadas.map(x=>x.pessoa).join(' e ')} termina junto com a chefia.`:'',ACESSO()])}`});
 }
 
 // ---- Setor de cada serviço ----
@@ -106,7 +112,7 @@ function janelaAutorizacao(s){
 
 // ---- Encerrar (chefia, parecerista, autorização) ----
 const ENCERRAR={
- 'encerrar-chefia':{operacao:'ATE.CHEFIA.GRAVAR',lista:d=>d.chefias,titulo:'Encerrar a chefia',ok:'Chefia encerrada.',efeitos:(d,x)=>[`${x.pessoa} deixa a chefia de ${d.setores.find(u=>u.id===x.unidade_id)?.sigla??''} agora.`,abertas(d.chefias).some(c=>c.titular_chefia_id===x.id)?'A substituição ligada a esta chefia também termina.':'','O setor fica sem chefia até você definir outra. O acesso aos pedidos não muda.']},
+ 'encerrar-chefia':{operacao:'ATE.CHEFIA.GRAVAR',lista:d=>d.chefias,titulo:'Encerrar a chefia',ok:'Chefia encerrada.',efeitos:(d,x)=>[`${x.pessoa} deixa a chefia de ${d.setores.find(u=>u.id===x.unidade_id)?.sigla??''} agora.`,abertas(d.chefias).some(c=>c.titular_chefia_id===x.id)?'A substituição ligada a esta chefia também termina.':'',filas().ligada?'O setor fica sem chefia até você definir outra. Os pedidos sem responsável esperam por ela ou por você.':'O setor fica sem chefia até você definir outra. O acesso aos pedidos não muda.']},
  'encerrar-parecerista':{operacao:'ATE.PARECERISTA.GRAVAR',lista:d=>d.pareceristas,titulo:'Encerrar o cadastro',ok:'Cadastro encerrado.',efeitos:(d,x)=>[`${x.pessoa} sai do cadastro de pareceristas agora.`,'O histórico continua guardado.']},
  'encerrar-autorizacao':{operacao:'ATE.AUTORIZACAO.GRAVAR',lista:d=>d.autorizacoes,titulo:'Encerrar a autorização',ok:'Autorização encerrada.',efeitos:(d,x)=>[`${x.pessoa} fica sem a autorização agora.`,'O histórico continua guardado.']},
 };
@@ -165,12 +171,41 @@ function observacao(s){
  ${notar.length?tabela(COLUNAS_OBS,notar.map(linha),'Observação por operação'):velha.length?'':vazio('Nada a conferir neste período: a regra nova deixaria tudo igual.')}${o.grupos.PERMITIRIA?`<details class="ate-mais" data-ate-iguais ${s.iguaisAberto?'open':''}><summary>Continuaria igual (${numero(o.grupos.PERMITIRIA)})</summary>${iguais.length<o.grupos.PERMITIRIA?`<p class="ate-nota">${iguais.length?`Aqui estão ${numero(iguais.length)} de ${numero(o.grupos.PERMITIRIA)}.`:'Estas linhas vêm no fim da lista.'} Para ver as outras, ${o.proxima?'use o botão abaixo':'atualize a lista'}.</p>`:''}${iguais.length?tabela(COLUNAS_OBS,iguais.map(linha),'O que continuaria igual, por operação'):''}</details>`:''}${continuar}`;
 }
 
+// ---- Filas por pessoa (etapa 1B): ligar, conferir e voltar ----
+const soma=(l,k)=>l.reduce((n,x)=>n+(x[k]??0),0);
+function filasPorPessoa(s){
+ const v=s.virada;
+ if(s.erroVirada)return `<p class="notice notice-warning" role="alert">${esc(s.erroVirada)}</p>${botao('atualizar-virada','Tentar de novo')}`;
+ if(!v)return '<p role="status">Carregando a situação das filas…</p>';
+ const de=new Map(v.abertos.map(a=>[a.servico,a])),faltam=v.servicos.filter(x=>!x.pronto),atual=v.historico[0];
+ const linhas=v.servicos.map(x=>{const a=de.get(x.codigo)??{fazer:0,espera:0,com_responsavel:0,sem_responsavel:0,mais_antigo:null};
+  return {atributos:`data-fila-servico="${esc(x.codigo)}"`,celulas:[esc(nomeNaFila(x.codigo)),esc(x.setor??'Sem setor'),x.pronto?`<span class="state state-ok">Pronto</span><small>${x.aberto_a_equipe?'Qualquer pessoa do setor atende':'A chefia distribui'}</small>`:`<span class="state state-warning">Falta ${x.setor?'chefia':'setor'}</span>`,`${esc(a.fazer)} para fazer<small>${esc(a.espera)} em espera</small>`,`${esc(a.com_responsavel)} com responsável<small>${esc(a.sem_responsavel)} sem responsável</small>`,esc(a.mais_antigo?haQuanto(a.mais_antigo,Date.parse(v.agora)):'')]};});
+ const hist=v.historico.length?`<details class="ate-mais"><summary>Quando ligou e voltou (${v.historico.length})</summary>${tabela(['Quando','O que mudou','Quem mudou','Nas filas naquela hora'],v.historico.map(h=>({celulas:[esc(dataHora(h.quando)),h.ligada?'Ligou as filas por pessoa':'Voltou ao modo anterior',esc(h.autor??''),esc(soma(Object.values(h.contagem??{}),'fazer')+soma(Object.values(h.contagem??{}),'espera'))]})),'Histórico das filas por pessoa')}</details>`:'';
+ return `<div class="ate-topo"><p class="ate-nota" data-virada="${v.ligada?1:0}"><strong>${v.ligada?`Filas ligadas desde ${esc(dataHora(atual?.quando))}.`:'Filas desligadas.'}</strong> ${v.ligada?'Cada pessoa vê os pedidos que estão com ela, e a chefia vê os do setor inteiro.':'Hoje cada pessoa vê todos os pedidos do serviço em que tem permissão. Ao ligar, cada uma passa a ver só os que estão com ela.'}</p><span class="fila-topo">${botao('atualizar-virada','Atualizar')}${v.ligada?botao('voltar-filas','Voltar ao modo anterior'):`<button type="button" class="btn btn-primary btn-compact" data-ate="ligar-filas" ${faltam.length?'disabled':''}>Ligar as filas</button>`}</span></div>
+ ${faltam.length?`<p class="notice notice-warning" role="note">Antes de ligar, falta acertar: ${esc(faltam.map(x=>nomeNaFila(x.codigo)).join(', '))}. Todo tipo de pedido precisa de um setor e de uma chefia em exercício, ou ficar com "Qualquer pessoa do setor".</p>`:''}
+ ${tabela(['Tipo de pedido','Setor','Situação','Abertos','Com quem estão','Mais antigo'],linhas,'O que cada fila tem agora')}
+ <p class="ate-nota">Total: ${soma(v.abertos,'fazer')+soma(v.abertos,'espera')} nas filas, ${soma(v.abertos,'sem_responsavel')} sem responsável. A 2ª via do BUSP conta uma vez em cada etapa, na Graduação e na Contabilidade.</p>${hist}`;
+}
+function janelaVirada(s){
+ const v=s.virada,ligar=s.janela.tipo==='ligar-filas',sem=soma(v?.abertos??[],'sem_responsavel');
+ return janela(s,{id:'virada',kicker:'Filas por pessoa',titulo:ligar?'Ligar as filas por pessoa':'Voltar ao modo anterior',confirmar:ligar?'Ligar agora':'Voltar agora',perigo:!ligar,corpo:efeito(ligar?[
+  'Na mesma hora, cada pessoa passa a ver só os pedidos que estão com ela. A chefia vê os do setor inteiro.',
+  'O pedido novo vai para quem está escolhido em Serviços e destinos.',
+  `O que já está aberto sem dono (${sem} nas filas) fica em "Sem responsável", para a chefia dar destino. Ninguém recebe pedido antigo sozinho.`,
+  'Quem está com o portal aberto percebe a mudança ao abrir a próxima tela. Ninguém recebe e-mail.',
+  'Você pode voltar ao modo anterior a qualquer hora, nesta mesma aba.']:[
+  'Na mesma hora, cada pessoa volta a ver todos os pedidos do serviço em que tem permissão.',
+  'Nada se perde: quem está com cada pedido e o histórico ficam guardados e valem de novo se você religar.',
+  'Pedidos que chegarem enquanto as filas estiverem desligadas entram em "Sem responsável" quando você religar.'])});
+}
+const VIRADAS=['ligar-filas','voltar-filas'];
+
 export function renderCargos(s){
  if(!s.dados)return semDados(s,'os cargos');
  const d=s.dados;
- const html={chefias:()=>chefias(d),servicos:()=>servicos(s),pareceristas:()=>pareceristas(d),autorizacoes:()=>autorizacoes(d),observacao:()=>observacao(s),historico:()=>historico(d.historico,nomeDoServico(d),true)}[s.aba]();
- const j=s.janela?.tipo,modal=!j?'':ENCERRAR[j]?janelaEncerrar(s):j.endsWith('chefia')?janelaChefia(s):j.endsWith('parecerista')?janelaParecerista(s):janelaAutorizacao(s);
- return `${avisosDaTela(s)}${avisoDaEtapa()}<section class="panel ate-tela">${abas(ABAS,s.aba,'cargos',html,'Partes da tela de cargos')}</section>${modal}`;
+ const html={chefias:()=>chefias(d),servicos:()=>servicos(s),pareceristas:()=>pareceristas(d),autorizacoes:()=>autorizacoes(d),filas:()=>filasPorPessoa(s),observacao:()=>observacao(s),historico:()=>historico(d.historico,nomeDoServico(d),true)}[s.aba]();
+ const j=s.janela?.tipo,modal=!j?'':VIRADAS.includes(j)?janelaVirada(s):ENCERRAR[j]?janelaEncerrar(s):j.endsWith('chefia')?janelaChefia(s):j.endsWith('parecerista')?janelaParecerista(s):janelaAutorizacao(s);
+ return `${avisosDaTela(s)}${avisoDaEtapa()}<section class="panel ate-tela">${abas(abasDaTela(),s.aba,'cargos',html,'Partes da tela de cargos')}</section>${modal}`;
 }
 
 // ---- Envio ----
@@ -220,28 +255,36 @@ async function maisObservacao(ctx){
  // O botão some no fim da lista: o foco vai para o aviso ou para o fim dela.
  if(focado&&!s.observacao.proxima&&!ctx.focar('[data-ate-desatualizada]'))ctx.focar('[data-ate-fim]');
 }
+async function carregarVirada(ctx){
+ const s=ctx.s,vez=++s.leituraVirada,atual=()=>ctx.s===s&&s.leituraVirada===vez;s.erroVirada='';
+ try{const r=(await ctx.api.operacao('ATE.VIRADA.CONSULTAR',{})).resultado;if(!atual())return;s.virada=r;}catch(e){if(!atual())return;s.erroVirada=e.codigo==='TRANSPORTE'?'Não foi possível carregar a situação das filas. Confira sua conexão.':mensagem(e);}
+ ctx.paint();
+}
 const novo=tipo=>(b,ctx)=>ctx.abrir({tipo,id:ctx.novoId()},b);
 const existente=tipo=>(b,ctx)=>ctx.abrir({tipo,id:b.dataset.id},b);
 export const telaCargos={
- inicial:()=>({carregando:true,dados:null,aba:'chefias',janela:null,setores:{},idsSetor:{},dias:7,observacao:null,erroObservacao:'',leituraObs:0,buscandoMais:false,erroMais:'',maisDeUmaParte:false,mudouLendo:false,iguaisAberto:false}),
- abas:()=>ABAS,render:renderCargos,
+ inicial:()=>({carregando:true,dados:null,aba:'chefias',janela:null,setores:{},idsSetor:{},virada:null,erroVirada:'',leituraVirada:0,dias:7,observacao:null,erroObservacao:'',leituraObs:0,buscandoMais:false,erroMais:'',maisDeUmaParte:false,mudouLendo:false,iguaisAberto:false}),
+ abas:abasDaTela,render:renderCargos,
  carregar:async api=>(await api.operacao('ATE.CARGOS.CONSULTAR')).resultado,
  // O que já está gravado deixa de ser mudança pendente.
  aoCarregar(s){for(const x of s.dados.servicos)if(s.setores[x.codigo]===x.unidade_id)delete s.setores[x.codigo];},
  temRascunho:s=>Object.keys(s.setores).length>0,
  descartar(s){s.setores={};s.idsSetor={};},
- aoTrocarAba:ctx=>ctx.s.aba==='observacao'&&!ctx.s.observacao?carregarObservacao(ctx):undefined,
+ aoTrocarAba:ctx=>ctx.s.aba==='filas'?carregarVirada(ctx):ctx.s.aba==='observacao'&&!ctx.s.observacao?carregarObservacao(ctx):undefined,
  acoes:{
   'nova-chefia':(b,ctx)=>ctx.abrir({tipo:'nova-chefia',id:ctx.novoId(),unidade:b.dataset.id},b),'editar-chefia':existente('editar-chefia'),'encerrar-chefia':existente('encerrar-chefia'),
   'novo-parecerista':novo('novo-parecerista'),'editar-parecerista':existente('editar-parecerista'),'encerrar-parecerista':existente('encerrar-parecerista'),
   'nova-autorizacao':novo('nova-autorizacao'),'editar-autorizacao':existente('editar-autorizacao'),'encerrar-autorizacao':existente('encerrar-autorizacao'),
   'salvar-setor'(b,ctx){const s=ctx.s,x=s.dados.servicos.find(i=>i.codigo===b.dataset.servico),unidade=s.setores[x.codigo],id=s.idsSetor[x.codigo]??=ctx.novoId();void ctx.salvar('ATE.SERVICO.SETOR',{id,servico:x.codigo,unidade_id:unidade,versao:x.versao},{mensagens:{FUNCOES_INCOMPATIVEIS:'Um setor não pode cuidar das duas etapas da 2ª via do BUSP. Graduação e Contabilidade ficam em setores diferentes.'},ok:`${x.nome} agora é do setor ${s.dados.setores.find(u=>u.id===unidade)?.sigla}.`,aoConcluir(){delete s.setores[x.codigo];delete s.idsSetor[x.codigo];}});},
+  'ligar-filas':(b,ctx)=>ctx.abrir({tipo:'ligar-filas'},b),'voltar-filas':(b,ctx)=>ctx.abrir({tipo:'voltar-filas'},b),'atualizar-virada':(_b,ctx)=>{ctx.s.ok='';void carregarVirada(ctx);},
   dias(b,ctx){ctx.s.dias=Number(b.dataset.dias);void carregarObservacao(ctx);},
   'atualizar-observacao':(_b,ctx)=>void carregarObservacao(ctx),'mais-observacao':(_b,ctx)=>void maisObservacao(ctx),
  },
  aoMudar(el,ctx){const s=ctx.s,x=s.dados.servicos.find(i=>i.codigo===el.dataset.servico);if(el.value===x.unidade_id)delete s.setores[x.codigo];else s.setores[x.codigo]=el.value;ctx.avisarRascunho();ctx.paint();},
  enviar(_form,ctx){
   const s=ctx.s,j=s.janela,fim=ENCERRAR[j.tipo];
+  // A resposta relê a aba, com ou sem recusa: a versão nova vale na próxima tentativa.
+  if(VIRADAS.includes(j.tipo)){const ligada=j.tipo==='ligar-filas';return void ctx.salvar('ATE.VIRADA.GRAVAR',{ligada,versao:s.virada.versao},{ok:ligada?'Filas ligadas. Confira os pedidos sem responsável na Central de atendimento.':'As filas voltaram ao modo anterior.'}).then(()=>carregarVirada(ctx));}
   if(fim){const x=fim.lista(s.dados).find(i=>i.id===j.id);return void ctx.salvar(fim.operacao,{acao:'ENCERRAR',id:x.id,versao:x.versao},{ok:fim.ok});}
   const [operacao,dados,ok]=j.tipo.endsWith('chefia')?enviarChefia(s):j.tipo.endsWith('parecerista')?enviarParecerista(s):enviarAutorizacao(s);
   const nova=dados.versao===0;

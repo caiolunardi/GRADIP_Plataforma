@@ -397,7 +397,7 @@ export async function contaDaPropriaSessao(db,sessao,conta,portal,agora,real=fal
  if(!r.linha)return null;
  // Chamados, etapa 1B: o cargo em exercício abre os menus do setor.
  const dados=JSON.parse(r.linha.dados);
- return cargo&&real&&portal==='EQUIPE'?comMenusDoCargo(dados,(await todas(db,menusDoCargoSql('$agora'),{conta,agora})).linhas):dados;
+ return cargo&&real&&portal==='EQUIPE'?comMenusDoCargo(dados,(await todas(db,menusDoCargoSql('$agora'),{conta,agora})).linhas.map(x=>x.menu)):dados;
 }
 
 // Acesso ao portal: somente o mestre configura pessoa ou setor.

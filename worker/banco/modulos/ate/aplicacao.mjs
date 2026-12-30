@@ -71,7 +71,9 @@ export const escritasDoAlcance=alcance=>alcance.atende?atendimentoNaFila(alcance
 // O cargo abre os serviços do setor na navegação, com edição (CAR-R02), e a
 // regra pessoal 0 continua valendo (CAR-R05). Fora disso, o nível é o de hoje.
 export const menusDoCargoSql=(t=INSTANTE)=>`SELECT DISTINCT sm.menu_id AS menu FROM ate_servicos AS sm JOIN ate_vw_servico_setor AS vm ON vm.servico_codigo=sm.codigo WHERE sm.menu_id IS NOT NULL AND ${VIRADA_EM_VIGOR} AND ${cargoNoServico(PESSOA_DA_CONTA,'vm.unidade_id','sm.menu_id',t)} IS NOT NULL`;
-export const comMenusDoCargo=(conta,linhas)=>{if(conta?.menus)for(const {menu} of linhas??[])conta.menus[menu]=2;return conta;};
+// Numa linha só: a leitura de uma operação devolve a primeira linha.
+export const listaDeMenusDoCargo=()=>`SELECT json_group_array(mc.menu) AS menus FROM (${menusDoCargoSql()}) AS mc WHERE ${MARCA}`;
+export const comMenusDoCargo=(conta,menus)=>{if(conta?.menus)for(const menu of menus)conta.menus[menu]=2;return conta;};
 
 // ---- O arquivo, na hora do uso (ESC-R06) ----
 // O bilhete saiu para quem alcançava o pedido. Entre a emissão e a entrega, o

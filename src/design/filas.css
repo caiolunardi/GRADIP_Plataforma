@@ -1,0 +1,123 @@
+/* Chamados, etapa 1B: Central de atendimento por pessoa, painel do setor,
+   transferência, pedidos anteriores e "Ver como". Só apresentação: o que cada
+   um alcança vem do servidor. */
+/* Quem só atende não vê relatório nem configuração do serviço (o servidor
+   recusa os dois); em "Ver como", nada de gravar nem de abrir outra janela. */
+html[data-filas-atende] :is([data-so-chefia],.trt-relatorios-compacto){display:none!important}
+html[data-ver-como] :is([data-so-atende],.ficha-modal-destacar){display:none!important}
+
+[data-filas-conteudo]{display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem;min-width:0}
+[data-filas-conteudo]>.notice{margin:0}
+.fila-cabeca{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:.6rem 1rem}
+.fila-vistas{display:flex;flex-wrap:wrap;gap:.4rem}
+.fila-topo{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.5rem .75rem}
+.fila-topo .field{margin:0}
+.fila-topo .field>span{font-size:.78rem}
+.fila-topo select{min-height:2.25rem;max-width:18rem}
+.fila-topo :is(.fila-ver-como,.fila-setor){display:flex;flex-direction:row;align-items:center;gap:.5rem}
+.app-shell[data-design-system] .fila-painel.panel{display:grid;grid-template-columns:minmax(0,1fr);gap:.7rem;margin:0;padding:.9rem 1.125rem 1.125rem;min-width:0}
+.fila-painel .trt-linha-titulo{margin:0}
+.fila-painel h2{margin:0}
+.fila-painel h2:focus{outline:none}
+.fila-guias{display:flex;flex-wrap:wrap;gap:.35rem}
+.fila-filtros{display:grid;grid-template-columns:minmax(10rem,16rem) minmax(12rem,24rem);gap:.5rem .75rem;align-items:end}
+.fila-filtros .field{margin:0;min-width:0}
+.ant-filtros{grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr))}
+
+/* Pessoas do setor: o mesmo cartão clicável dos gerenciadores. */
+.fila-pessoas{display:grid;grid-template-columns:repeat(auto-fill,minmax(15.5rem,1fr));gap:.6rem;margin:0;padding:0;list-style:none}
+.fila-pessoas>li{display:flex;min-width:0}
+.app-shell[data-design-system] [data-central-host] .fila-pessoa.ger-cartao{width:100%;flex-wrap:nowrap;align-items:flex-start;gap:.75rem;text-align:left}
+.app-shell[data-design-system] [data-central-host] .fila-pessoa[aria-pressed="true"]{border-color:var(--v3-accent);box-shadow:inset 0 0 0 1px var(--v3-accent)}
+.fila-numero{display:grid;justify-items:end;flex:none;line-height:1.1}
+.fila-numero b{font-size:1.6rem;font-variant-numeric:tabular-nums}
+.fila-numero small{font-size:.72rem;color:var(--v3-ink-secondary)}
+.app-shell[data-design-system] .fila-pessoa .fila-fora{font-weight:650;color:var(--v3-ink)}
+.app-shell[data-design-system] [data-central-host] .fila-livre.ger-cartao{border-style:dashed;border-left-style:solid}
+.app-shell[data-design-system] [data-central-host] .fila-pessoa.fila-aceita{border-color:var(--v3-affirm);border-style:solid}
+.app-shell[data-design-system] [data-central-host] .fila-pessoa.fila-alvo{background:var(--v3-accent-soft);box-shadow:inset 0 0 0 2px var(--v3-affirm)}
+.fila-pessoa.fila-recusa{opacity:.45}
+
+/* Pedidos em cartões lado a lado, sem esticar pela página inteira. */
+.fila-cartoes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,21rem),1fr));gap:.6rem;margin:0;padding:0;list-style:none}
+/* A caixa de seleção e o botão ficam por cima do cartão: ao lado do texto, sem
+   abrir outra linha. */
+.fila-linha{position:relative;display:grid;min-width:0;border-radius:var(--v3-r-md)}
+.fila-linha[draggable="true"]{cursor:grab}
+.app-shell[data-design-system] [data-central-host] .fila-cartao.ger-cartao{width:100%;align-items:flex-start;gap:.6rem}
+.app-shell[data-design-system] [data-central-host] .fila-com-marca .fila-cartao.ger-cartao{padding-left:2.6rem}
+.fila-cartao .ger-cartao-linha,.fila-cartao .ger-cartao-nome,.fila-pessoa .ger-cartao-nome,.fila-pessoa .ger-cartao-linha{overflow-wrap:anywhere}
+.fila-cartao .central-servico{font-size:.6875rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--gradip-link)}
+.app-shell[data-design-system] .fila-cartao .ficha-selo{max-width:9rem;white-space:normal;text-align:center;justify-content:center}
+.app-shell[data-design-system] .fila-com-botao .fila-cartao .ficha-selo{min-width:6.5rem;margin-bottom:2.6rem}
+.fila-recado{display:block;margin-top:.25rem;padding:.3rem .5rem;border-left:3px solid var(--v3-accent-outline);background:var(--v3-accent-soft);font-size:.8125rem;color:var(--v3-ink);overflow-wrap:anywhere;white-space:pre-line}
+.fila-marca{display:inline-flex;align-items:center;gap:.4rem;justify-self:start;min-width:2.25rem;min-height:2.25rem;padding:0 .4rem;font-size:.8125rem;cursor:pointer}
+.fila-marca input{width:1.1rem;height:1.1rem;margin:0;accent-color:var(--v3-accent)}
+.fila-linha>.fila-marca{position:absolute;z-index:2;top:.15rem;left:.25rem;justify-content:center}
+.app-shell[data-design-system] .fila-linha>.fila-mover{position:absolute;z-index:2;right:.75rem;bottom:.6rem;margin:0}
+.app-shell[data-design-system] [data-central-host] .fila-marcada .fila-cartao{border-color:var(--v3-accent);box-shadow:inset 0 0 0 1px var(--v3-accent)}
+.app-shell[data-design-system] [data-central-host] .fila-mudou .fila-cartao{border-color:var(--v3-critical)}
+.fila-arrastada{opacity:.5}
+.fila-arrasto{position:fixed;top:-20rem;left:0;max-width:14rem;padding:.45rem .7rem;border:1px solid var(--v3-accent);border-radius:var(--v3-r-sm);background:var(--v3-paper-raised);color:var(--v3-ink);font-size:.875rem;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fila-lote{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .6rem}
+.fila-paginas{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.6rem;font-size:.875rem}
+.fila-novidade{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}
+
+/* Pedidos anteriores */
+.ant-todos{margin:0}
+[data-filas-anteriores]{margin-top:.75rem}
+[data-filas-anteriores] .ate-tabela .fila-marca{min-height:1.5rem;padding:0}
+[data-filas-anteriores] .ate-tabela td:last-child{text-align:right}
+[data-filas-anteriores] .ate-tabela a{color:var(--gradip-link)}
+.ant-previa,.ant-colacao{grid-column:1/-1}
+
+/* Quem atende: uma linha no alto da ficha. */
+.ficha-atendimento{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem .75rem;margin:0 0 .6rem;padding:.45rem .75rem;border:1px solid var(--v3-outline);border-radius:var(--v3-r-sm);background:var(--v3-paper-muted);font-size:.875rem}
+.ficha-atendimento p{margin:0;overflow-wrap:anywhere}
+.ficha-atendimento-acoes{display:flex;flex-wrap:wrap;gap:.4rem}
+
+/* Botões do pé da ficha sempre separados, em qualquer página. */
+.ficha-modal-rodape .trt-actions{display:flex;flex-wrap:wrap}
+
+/* Transferir e histórico: por cima de qualquer ficha aberta. */
+.enc-espaco .ficha-modal{z-index:16000}
+.enc-form{display:grid;gap:.8rem}
+.enc-form fieldset{margin:0;padding:0;border:0;min-width:0}
+.enc-form legend{padding:0 0 .35rem;font-weight:650}
+.enc-pessoas{display:grid;gap:.35rem;max-height:min(40vh,22rem);overflow:auto;padding:.15rem}
+.enc-pessoa{display:flex;align-items:flex-start;gap:.6rem;padding:.5rem .7rem;border:1px solid var(--v3-outline);border-radius:var(--v3-r-sm);cursor:pointer}
+.enc-pessoa:hover{border-color:var(--v3-accent)}
+.enc-pessoa:has(input:checked){border-color:var(--v3-accent);box-shadow:inset 0 0 0 1px var(--v3-accent);background:var(--v3-accent-soft)}
+.enc-pessoa input{flex:none;width:1.1rem;height:1.1rem;margin:.15rem 0 0;accent-color:var(--v3-accent)}
+.enc-pessoa small{display:block;color:var(--v3-ink-secondary);font-size:.8125rem}
+.enc-pessoa span{min-width:0;overflow-wrap:anywhere}
+.enc-historico{display:grid;gap:0;margin:.5rem 0 0;padding:0;list-style:none}
+.enc-historico li{display:grid;grid-template-columns:9.5rem minmax(0,1fr);gap:.75rem;padding:.55rem 0;border-top:1px solid var(--v3-outline);font-size:.875rem}
+.enc-historico time{color:var(--v3-ink-secondary);font-variant-numeric:tabular-nums}
+.enc-historico li>span{display:grid;gap:.1rem;min-width:0;overflow-wrap:anywhere}
+.enc-historico small{color:var(--v3-ink-secondary)}
+.enc-historico q{white-space:pre-line}
+
+/* Desfazer: fica no pé da tela, sem cobrir a janela aberta. */
+.filas-desfazer{position:fixed;z-index:17000;left:50%;bottom:1.25rem;transform:translateX(-50%);display:flex;align-items:center;gap:.75rem;max-width:min(36rem,calc(100vw - 2rem));padding:.6rem .6rem .6rem 1rem;border:1px solid var(--v3-accent-outline);border-radius:var(--v3-r-md);background:var(--v3-paper-raised);color:var(--v3-ink);box-shadow:0 10px 30px rgb(0 0 0 / .28);font-size:.9rem}
+.filas-desfazer[hidden]{display:none}
+.filas-desfazer p{margin:0;overflow-wrap:anywhere}
+.filas-desfazer-fechar{flex:none;width:2.25rem;height:2.25rem;border:0;border-radius:var(--v3-r-sm);background:none;color:inherit;font-size:1.25rem;line-height:1;cursor:pointer}
+.filas-desfazer-fechar:hover{background:var(--v3-paper-muted)}
+.filas-desfazer :is(button):focus-visible{outline:3px solid var(--v3-focus);outline-offset:2px}
+
+/* Ver como */
+.ver-como-faixa{position:sticky;top:0;z-index:40;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem 1rem;padding:.5rem 1.25rem;border-bottom:2px solid var(--v3-accent);background:var(--v3-accent-soft);color:var(--v3-ink);font-size:.9rem}
+
+.fila-topo :is(.fila-ver-como,.fila-setor)>span{white-space:nowrap}
+@media (max-width:640px){
+ .fila-filtros,.ant-filtros{grid-template-columns:minmax(0,1fr)}
+ .fila-pessoas{grid-template-columns:minmax(0,1fr)}
+ .fila-topo :is(.fila-ver-como,.fila-setor){flex:1 1 100%}
+ .fila-topo{width:100%}
+ .fila-topo select{flex:1 1 auto;max-width:none}
+ .app-shell[data-design-system] [data-central-host] .fila-cartao.ger-cartao{flex-wrap:wrap}
+ .app-shell[data-design-system] .fila-cartao .ficha-selo,.app-shell[data-design-system] .fila-com-botao .fila-cartao .ficha-selo{max-width:calc(100% - 7.5rem);min-width:0;margin:.35rem 0 .15rem}
+ .enc-historico li{grid-template-columns:minmax(0,1fr);gap:.15rem}
+ .filas-desfazer{bottom:.5rem;width:calc(100vw - 1rem);max-width:none}
+}

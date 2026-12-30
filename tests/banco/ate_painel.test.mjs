@@ -21,7 +21,8 @@ test('minha fila: só o que está com a pessoa, com nome, resumo, recado e data;
  const r=await minha(c,A);assert.deepEqual(ids(r),de(meu));assert.deepEqual([r.total,r.fazer,r.espera,r.consulta,r.chefia],[1,1,1,0,0]);
  const {versao,recado,...l}=r.pedidos[0];
  assert.deepEqual([versao,recado],[1,'Falta o parecer da docente.']);
- assert.deepEqual(l,{origem:'SOL',id:meu.id,servico:'EXC',nome:meu.nome,numero_usp:meu.usp,resumo:'1 disciplina',situacao:'FAZER',estado:'Pendente',recebido_em:'2027-02-01T12:00:00.000Z',encerrado_em:null,importado:0,desde:AGORA,consulta_ate:null,sem_responsavel:0});
+ assert.deepEqual(l,{origem:'SOL',id:meu.id,servico:'EXC',nome:meu.nome,numero_usp:meu.usp,resumo:'1 disciplina',situacao:'FAZER',estado:'Pendente',recebido_em:'2027-02-01T12:00:00.000Z',encerrado_em:null,importado:0,desde:AGORA,tipo:null,consulta_ate:null,sem_responsavel:0});
+ assert.deepEqual(r.por_servico,[{servico:'EXC',fazer:1,mais_antigo:'2027-02-01T12:00:00.000Z'}],'números do menu: só o que falta fazer');
  assert.deepEqual(ids(await minha(c,A,'ESPERA')),de(busp));assert.deepEqual(ids(await minha(c,A,'CONCLUIDO')),[]);assert.deepEqual(ids(await minha(c,A,'CONSULTA')),[]);
  // Nenhum rastro dos outros em tudo que a pessoa recebe.
  const tudo=JSON.stringify([r,await minha(c,A,'ESPERA'),await minha(c,A,'CONCLUIDO'),await minha(c,A,'CONSULTA')]);
@@ -92,6 +93,7 @@ test('ausência, perda de acesso e novidade: quem está fora continua no painel 
  const c=await cenario1B(t);const p=await c.semear('TRT'),q=await c.semear('HAB');ok(await c.atribuir(p.id,A));ok(await c.atribuir(q.id,B,T,{servico:'HAB'}));
  const marca=async(quem,d={})=>ok(await c.op('ATE.NOVIDADE.CONSULTAR',quem,d)).marca;
  const antes=[await marca(A),await marca(B),await marca(T,{setor:SETOR.GRAD})];assert.equal(await marca(A),antes[0],'sem mudança, a mesma marca');
+ assert.deepEqual([(await minha(c,A)).marca,(await minha(c,B)).marca,(await painel(c,T)).marca],antes,'a leitura da fila e do painel já traz a marca');
  ok(await c.op('ATE.AFASTAMENTO.GRAVAR',T,{acao:'REGISTRAR',id:c.novo(),versao:0,unidade_id:SETOR.GRAD,pessoa_id:PESSOA[B],inicio:null,fim:em(5),cobertura_pessoa_id:PESSOA[A]}));
  let r=await painel(c,T);const x=r.pessoas.find(y=>y.id===PESSOA[B]);assert.deepEqual([x.ausente_ate,x.cobre,x.pendencias.fazer],[em(5),'Carla Fictícia',1]);
  // O pedido de um colega muda: só a marca de quem o alcança muda.

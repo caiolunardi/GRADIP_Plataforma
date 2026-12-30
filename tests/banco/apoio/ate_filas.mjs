@@ -8,6 +8,33 @@ import {DECLARACAO} from '../../../worker/banco/modulos/trt.mjs';
 export const ENV_1B=Object.freeze({...ENV_1A,CHAMADOS_1B:'ligada',TRT_LIBERADO:'1',COL_LIBERADO:'1',BUSP_LIBERADO:'1',EXC_LIBERADO:'1',TRP_LIBERADO:'1',HAB_LIBERADO:'1',MIX_LIBERADO:'1',INTERCAMBIO_LIBERADO:'1'});
 export const ok=(r,m)=>{if(r.resposta!=='SUCESSO')throw new Error((m??'')+' '+JSON.stringify(r));return r.resultado;};
 export const recusa=(r)=>[r.resposta,r.motivo];
+// Um pedido de cada serviço, direto nas tabelas, com um aluno fictício próprio
+// (nome, e-mail e número diferentes) para dar para conferir quem aparece.
+export function criarSemeador({db,novo,titular,agora=AGORA}){
+ let ordem=0;
+ return async(servico,{estado,email,nome,recebido='2027-02-10T12:00:00.000Z',item=true,caso='PERDA_EXTRAVIO',mesma=null}={})=>{
+  const id=novo(),n=String(++ordem).padStart(3,'0'),pessoa=mesma??novo(),tipo=servico.startsWith('MIX')?'MIX':servico.split('.')[0]==='SOL'?'COL':servico.split('.')[0];
+  const usp='77'+n+'00',correio=email??`aluno${n}@exemplo.invalid`,quem=nome??`Estudante Fictício ${n}`;
+  const l=[];
+  if(!mesma)l.push(db.prepare("INSERT INTO pes_pessoas(id,nome,nome_normalizado,numero_usp,origem,criada_em,atualizada_em) VALUES(?1,?2,?3,?4,'EQUIPE',?5,?5)").bind(pessoa,quem,quem.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),usp,agora));
+  if(tipo==='DIP'){
+   l.push(db.prepare("INSERT INTO dip_processos(id,pessoa_id,colacao_periodo_id,origem,criado_em,atualizado_em) VALUES(?1,?2,'20271','EQUIPE',?3,?3)").bind(id,pessoa,recebido));
+   await db.batch(l);return {id,origem:'DIP',servico,pessoa,nome:quem,usp,email:correio};
+  }
+  const pendente=servico==='SOL.IDENTIFICACAO',e=estado??{TRT:'PENDENTE',TRP:'PENDENTE',EXC:'PENDENTE',HAB:'PENDENTE',MIX:'PENDENTE',COL:pendente?'AGUARDANDO_IDENTIFICACAO':'RECEBIDO',BUSP:servico==='BUSP'?'PENDENTE_EMISSAO':'AGUARDANDO_FINANCEIRO'}[tipo];
+  l.push(db.prepare("INSERT INTO sol_solicitacoes(id,tipo_codigo,solicitante_pessoa_id,identidade_id,nome_informado,numero_usp_informado,email_envio,estado_codigo,identificacao_estado,identificacao_motivo_codigo,origem,chave_envio,recebido_em,estado_alterado_em,encerrado_em) SELECT ?1,?2,CASE WHEN ?6=1 THEN NULL ELSE ?3 END,i.id,?4,?5,?7,?8,CASE WHEN ?6=1 THEN 'PENDENTE' ELSE 'CONFIRMADA' END,CASE WHEN ?6=1 THEN 'SEM_CADASTRO' END,'PORTAL',?9,?10,?10,CASE WHEN s.classe='ENCERRADA' THEN ?10 END FROM ace_identidades i JOIN sol_estados s ON s.tipo_codigo=?2 AND s.codigo=?8 WHERE i.pessoa_id=?11").bind(id,tipo,pessoa,quem,usp,pendente?1:0,correio,e,novo(),recebido,titular));
+  const mais={
+   TRT:["INSERT INTO trt_pedidos(solicitacao_id,ingresso_ano_informado,email_contato,confirmou_trancamento) VALUES(?1,2021,'um@exemplo.invalid',1)"],
+   HAB:["INSERT INTO hab_pedidos(solicitacao_id,ingresso_ano_informado,realizou_trancamento_total,declarou_ciencia) VALUES(?1,2021,0,1)","INSERT INTO hab_pedido_programas(solicitacao_id,programa_codigo) SELECT ?1,min(codigo) FROM hab_programas"],
+   EXC:["INSERT INTO exc_pedidos(solicitacao_id,ingresso_ano_informado,concluira_curso_no_semestre,declarou_ciencia) VALUES(?1,2021,0,1)","INSERT INTO exc_itens(solicitacao_id,ordem,codigo_no_envio,nome_no_envio) VALUES(?1,1,'PSA9001','Disciplina Fictícia')"],
+   TRP:["INSERT INTO trp_pedidos(solicitacao_id,creditos_matriculados,ficara_abaixo_minimo_creditos,concluira_curso_no_semestre,declarou_ciencia) VALUES(?1,20,0,0,1)","INSERT INTO trp_itens(solicitacao_id,ordem,codigo_no_envio,nome_no_envio) VALUES(?1,1,'PSA9001','Disciplina Fictícia')"],
+   MIX:[`INSERT INTO mix_pedidos(solicitacao_id,modalidade,servico_codigo) VALUES(?1,'${servico==='MIX_EXC'?'EXCLUSAO':'INCLUSAO'}','${servico==='MIX_EXC'?'MIX_EXC':'MIX_INC'}')`,`INSERT INTO mix_itens(solicitacao_id,ordem,codigo_informado,chave,turma,situacao${e==='CONCLUIDO'?',decidida_em':''}) VALUES(?1,1,'PSA9001','PSA9001|A','A','${e==='CONCLUIDO'?"DEFERIDO','"+recebido+"'":"PENDENTE'"})`],
+   BUSP:[`INSERT INTO busp_pedidos(solicitacao_id,caso) VALUES(?1,'${caso}')`],
+   COL:["INSERT INTO col_pedidos(solicitacao_id,colacao_periodo_id) VALUES(?1,'20271')",`INSERT INTO col_versoes(solicitacao_id,versao,envio_impressao,conteudo_impressao,chave_envio,enviada_em,email_sessao,rg_numero,telefone_celular,email_alternativo) VALUES(?1,1,'${'a'.repeat(64)}','${'b'.repeat(64)}','${'v-'+id}','${recebido}','${correio}','RG-FICTICIO','11999999999','contato@exemplo.invalid')`],
+  }[tipo];
+  l.push(...mais.map(x=>db.prepare(x).bind(id)));await db.batch(l);
+  return {id,origem:'SOL',servico,pessoa,nome:quem,usp,email:correio};};
+}
 export async function cenario1B(t,{env=ENV_1B,chefias=true,virada=true}={}){
  const c=await cenario1A(t,{env});
  const aluno=c.novo();
@@ -33,31 +60,7 @@ export async function cenario1B(t,{env=ENV_1B,chefias=true,virada=true}={}){
    c.db.prepare("INSERT INTO sol_solicitacoes(id,tipo_codigo,identidade_id,solicitante_pessoa_id,nome_informado,numero_usp_informado,email_envio,estado_codigo,identificacao_estado,origem,chave_envio,recebido_em,estado_alterado_em,encerrado_em) SELECT ?1,'TRT',i.id,i.pessoa_id,'Pessoa Ficticia Um','1000001','um@exemplo.invalid',?2,'CONFIRMADA',?5,?3,?4,?4,CASE WHEN e.classe='ENCERRADA' THEN ?4 END FROM ace_identidades i JOIN sol_estados e ON e.tipo_codigo='TRT' AND e.codigo=?2 WHERE i.pessoa_id=?6").bind(id,estado,c.novo(),recebido,origem,P.ALUNO),
    c.db.prepare("INSERT INTO trt_pedidos(solicitacao_id,ingresso_ano_informado,email_contato,confirmou_trancamento) VALUES(?1,2021,'um@exemplo.invalid',1)").bind(id)]));
   return ids;};
- // Um pedido de cada serviço, direto nas tabelas, com um aluno fictício próprio
- // (nome, e-mail e número diferentes) para dar para conferir quem aparece.
- let ordem=0;
- c.semear=async(servico,{estado,email,nome,recebido='2027-02-10T12:00:00.000Z',item=true,caso='PERDA_EXTRAVIO',mesma=null}={})=>{
-  const id=c.novo(),n=String(++ordem).padStart(3,'0'),pessoa=mesma??c.novo(),tipo=servico.startsWith('MIX')?'MIX':servico.split('.')[0]==='SOL'?'COL':servico.split('.')[0];
-  const usp='77'+n+'00',correio=email??`aluno${n}@exemplo.invalid`,quem=nome??`Estudante Fictício ${n}`,db=c.db;
-  const l=[];
-  if(!mesma)l.push(db.prepare("INSERT INTO pes_pessoas(id,nome,nome_normalizado,numero_usp,origem,criada_em,atualizada_em) VALUES(?1,?2,?3,?4,'EQUIPE',?5,?5)").bind(pessoa,quem,quem.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),usp,AGORA));
-  if(tipo==='DIP'){
-   l.push(db.prepare("INSERT INTO dip_processos(id,pessoa_id,colacao_periodo_id,origem,criado_em,atualizado_em) VALUES(?1,?2,'20271','EQUIPE',?3,?3)").bind(id,pessoa,recebido));
-   await db.batch(l);return {id,origem:'DIP',servico,pessoa,nome:quem,usp,email:correio};
-  }
-  const pendente=servico==='SOL.IDENTIFICACAO',e=estado??{TRT:'PENDENTE',TRP:'PENDENTE',EXC:'PENDENTE',HAB:'PENDENTE',MIX:'PENDENTE',COL:pendente?'AGUARDANDO_IDENTIFICACAO':'RECEBIDO',BUSP:servico==='BUSP'?'PENDENTE_EMISSAO':'AGUARDANDO_FINANCEIRO'}[tipo];
-  l.push(db.prepare("INSERT INTO sol_solicitacoes(id,tipo_codigo,solicitante_pessoa_id,identidade_id,nome_informado,numero_usp_informado,email_envio,estado_codigo,identificacao_estado,identificacao_motivo_codigo,origem,chave_envio,recebido_em,estado_alterado_em,encerrado_em) SELECT ?1,?2,CASE WHEN ?6=1 THEN NULL ELSE ?3 END,i.id,?4,?5,?7,?8,CASE WHEN ?6=1 THEN 'PENDENTE' ELSE 'CONFIRMADA' END,CASE WHEN ?6=1 THEN 'SEM_CADASTRO' END,'PORTAL',?9,?10,?10,CASE WHEN s.classe='ENCERRADA' THEN ?10 END FROM ace_identidades i JOIN sol_estados s ON s.tipo_codigo=?2 AND s.codigo=?8 WHERE i.pessoa_id=?11").bind(id,tipo,pessoa,quem,usp,pendente?1:0,correio,e,c.novo(),recebido,P.ALUNO));
-  const mais={
-   TRT:["INSERT INTO trt_pedidos(solicitacao_id,ingresso_ano_informado,email_contato,confirmou_trancamento) VALUES(?1,2021,'um@exemplo.invalid',1)"],
-   HAB:["INSERT INTO hab_pedidos(solicitacao_id,ingresso_ano_informado,realizou_trancamento_total,declarou_ciencia) VALUES(?1,2021,0,1)","INSERT INTO hab_pedido_programas(solicitacao_id,programa_codigo) SELECT ?1,min(codigo) FROM hab_programas"],
-   EXC:["INSERT INTO exc_pedidos(solicitacao_id,ingresso_ano_informado,concluira_curso_no_semestre,declarou_ciencia) VALUES(?1,2021,0,1)","INSERT INTO exc_itens(solicitacao_id,ordem,codigo_no_envio,nome_no_envio) VALUES(?1,1,'PSA9001','Disciplina Fictícia')"],
-   TRP:["INSERT INTO trp_pedidos(solicitacao_id,creditos_matriculados,ficara_abaixo_minimo_creditos,concluira_curso_no_semestre,declarou_ciencia) VALUES(?1,20,0,0,1)","INSERT INTO trp_itens(solicitacao_id,ordem,codigo_no_envio,nome_no_envio) VALUES(?1,1,'PSA9001','Disciplina Fictícia')"],
-   MIX:[`INSERT INTO mix_pedidos(solicitacao_id,modalidade,servico_codigo) VALUES(?1,'${servico==='MIX_EXC'?'EXCLUSAO':'INCLUSAO'}','${servico==='MIX_EXC'?'MIX_EXC':'MIX_INC'}')`,`INSERT INTO mix_itens(solicitacao_id,ordem,codigo_informado,chave,turma,situacao${e==='CONCLUIDO'?',decidida_em':''}) VALUES(?1,1,'PSA9001','PSA9001|A','A','${e==='CONCLUIDO'?"DEFERIDO','"+recebido+"'":"PENDENTE'"})`],
-   BUSP:[`INSERT INTO busp_pedidos(solicitacao_id,caso) VALUES(?1,'${caso}')`],
-   COL:["INSERT INTO col_pedidos(solicitacao_id,colacao_periodo_id) VALUES(?1,'20271')",`INSERT INTO col_versoes(solicitacao_id,versao,envio_impressao,conteudo_impressao,chave_envio,enviada_em,email_sessao,rg_numero,telefone_celular,email_alternativo) VALUES(?1,1,'${'a'.repeat(64)}','${'b'.repeat(64)}','${'v-'+id}','${recebido}','${correio}','RG-FICTICIO','11999999999','contato@exemplo.invalid')`],
-  }[tipo];
-  l.push(...mais.map(x=>db.prepare(x).bind(id)));await db.batch(l);
-  return {id,origem:'SOL',servico,pessoa,nome:quem,usp,email:correio};};
+ c.semear=criarSemeador({db:c.db,novo:c.novo,titular:P.ALUNO});
  // Um documento guardado no Drive, ligado a um pedido ou processo.
  c.arquivo=async(p,tipo=p.servico==='DIP'||p.servico==='COL'||p.servico==='SOL.IDENTIFICACAO'?'RG':'BUSP_RECIBO')=>{const id=c.novo(),db=c.db;
   const lig=p.origem==='DIP'?["INSERT INTO dip_processo_documentos(processo_id,documento_id,origem,vinculado_em) VALUES(?1,?2,'EQUIPE',?3)"]:p.servico.startsWith('BUSP')?['INSERT INTO doc_solicitacao_documentos(solicitacao_id,documento_id,ordem,ligado_em) VALUES(?1,?2,1,?3)']:['INSERT INTO doc_solicitacao_documentos(solicitacao_id,documento_id,ordem,ligado_em) VALUES(?1,?2,1,?3)',"INSERT INTO col_documentos(solicitacao_id,versao,tipo_codigo,documento_id,origem) SELECT ?1,1,tipo_codigo,?2,'ENVIADO' FROM doc_documentos WHERE id=?2 AND ?3<>''"];

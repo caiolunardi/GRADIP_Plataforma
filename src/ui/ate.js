@@ -5,6 +5,7 @@ import {captureFocus,restoreFocus} from './focus.js';
 import {nextTabId} from './tabs.js';
 import {renderFichaModal} from './ficha-modal.js';
 import {criarClienteTrt} from '../modules/trancamento-total.js';
+import {filas} from '../modules/filas-estado.js';
 
 // ---- Datas ----
 // A tela mostra e pede dias em Brasília; a API troca instantes em UTC. O
@@ -69,6 +70,7 @@ export const MENSAGENS={
  COBERTURA_FORA_DO_SETOR:'Quem cobre precisa ser outra pessoa, com vínculo ativo neste setor.',COBERTURA_AFASTADA:'Quem cobre também tem afastamento nesse período.',SUBSTITUICAO_SEM_CHEFIA:'A pessoa não ocupa a chefia deste setor nesse período.',AFASTAMENTO_INEXISTENTE:'Este afastamento não existe mais. A lista foi atualizada.',AFASTAMENTO_ENCERRADO:'Este afastamento já terminou. A lista foi atualizada.',
  COBERTURA_MUDOU:'Nada foi salvo. O período a cobrir na chefia mudou enquanto esta janela estava aberta. A lista foi atualizada. Confira as datas e confirme de novo.',
  TELA_DESATUALIZADA:'Nada foi salvo. Esta página foi aberta antes de uma atualização do portal. Recarregue a página no navegador, confira as datas e confirme de novo.',
+ SERVICO_SEM_CHEFIA:'Nada mudou. Há tipo de pedido sem setor ou sem chefia em exercício. Acerte nas abas Chefias e Setor de cada serviço e tente de novo.',VIRADA_SEM_MUDANCA:'As filas já estavam assim. A lista foi atualizada.',
  CAMPO_INVALIDO:'Preencha todos os campos obrigatórios.',
 };
 export const mensagem=e=>MENSAGENS[e.codigo]??e.message??'Não foi possível concluir.';
@@ -84,7 +86,7 @@ export function criarGravador(api,novoId=()=>crypto.randomUUID()){
  let incerta=null;
  return async(operacao,dados)=>{
   const chave=operacao+JSON.stringify(dados),execucao=incerta?.chave===chave?incerta.execucao:novoId();
-  try{const r=await api.operacao(operacao,dados,execucao);incerta=null;return r;}
+  try{const r=await api.operacao(operacao,dados,execucao);incerta=null;return {...r,execucao};}
   catch(e){incerta=e.codigo==='TRANSPORTE'?{chave,execucao}:null;throw e;}
  };
 }
@@ -114,8 +116,10 @@ export function abas(lista,atual,escopo,html,rotulo){
 export function tabela(colunas,linhas,rotulo){
  return `<table class="ate-tabela"><caption class="visually-hidden">${esc(rotulo)}</caption><thead><tr>${colunas.map(c=>`<th scope="col">${c?esc(c):'<span class="visually-hidden">Ações</span>'}</th>`).join('')}</tr></thead><tbody>${linhas.map(({celulas,atributos=''})=>`<tr ${atributos}>${celulas.map((c,i)=>`${i?'<td':'<th scope="row"'} data-rotulo="${esc(colunas[i])}">${c}${i?'</td>':'</th>'}`).join('')}</tr>`).join('')}</tbody></table>`;
 }
-// O que já vale, o que só é observado e o que fica para a próxima etapa.
-export const avisoDaEtapa=()=>`<div class="ate-etapa" role="note" aria-label="O que já vale nesta etapa"><p><strong>Já vale:</strong> os cargos, os destinos, os prazos e os afastamentos ficam guardados, com histórico de quem mudou.</p><p><strong>Em observação:</strong> o portal anota onde a regra nova mudaria o acesso. Ninguém ganha nem perde acesso aos pedidos.</p><p><strong>Só na próxima etapa:</strong> mandar o pedido novo para a pessoa escolhida, contar o prazo e mostrar a cada um só a sua fila.</p></div>`;
+// O que já vale, o que só é observado e o que fica para a próxima etapa. Com as
+// filas por pessoa ligadas (etapa 1B), o destino e o acesso passam a valer.
+const AVISO_COM_FILAS=`<div class="ate-etapa" role="note" aria-label="O que já vale nesta etapa"><p><strong>Já vale:</strong> o pedido novo vai para quem está escolhido aqui, cada pessoa vê os pedidos que estão com ela, e a chefia vê os do setor inteiro.</p><p><strong>Só na próxima etapa:</strong> contar o prazo e avisar o que está perto de vencer.</p></div>`;
+export const avisoDaEtapa=()=>filas().ligada?AVISO_COM_FILAS:`<div class="ate-etapa" role="note" aria-label="O que já vale nesta etapa"><p><strong>Já vale:</strong> os cargos, os destinos, os prazos e os afastamentos ficam guardados, com histórico de quem mudou.</p><p><strong>Em observação:</strong> o portal anota onde a regra nova mudaria o acesso. Ninguém ganha nem perde acesso aos pedidos.</p><p><strong>Só na próxima etapa:</strong> mandar o pedido novo para a pessoa escolhida, contar o prazo e mostrar a cada um só a sua fila.</p></div>`;
 
 // ---- Histórico em frases ----
 const NOME_PRAZO=j=>j?.modo==='PROPRIO'?`${j.dias} dias úteis`:j?.modo==='CALENDARIO'?'o calendário do serviço':'o prazo do setor';
@@ -228,6 +232,7 @@ export function criarTelaAte({config,tela,onDirty=()=>{},aoGravar=()=>{},cliente
    if(s.janela&&el.name&&el.closest('.ficha-modal')){
     s.janela.campos[el.name]=el.type==='checkbox'?el.checked:el.value;s.janela.mudou=true;avisarRascunho();
     if(el.tagName==='SELECT'||el.type==='checkbox')paint();else pintarParciais();
+    tela.aoMudarJanela?.(el,ctx);
     return;
    }
    if(el.dataset.ateCampo)tela.aoMudar(el,ctx);
@@ -239,7 +244,7 @@ export function criarTelaAte({config,tela,onDirty=()=>{},aoGravar=()=>{},cliente
  }
  globalThis.addEventListener?.('gradip-sessao-encerrada',()=>{geracao++;s=tela.inicial();s.carregando=false;onDirty(false);});
  return {
-  operacaoPendente:()=>Boolean(s.busy),
+  operacaoPendente:()=>Boolean(s.busy),pintar:paint,
   montar(el){
    if(host===el)return;abort?.abort();geracao++;host=el;
    if(!host){s=tela.inicial();return;}

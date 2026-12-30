@@ -3,6 +3,8 @@
 // Indeferir, "Avisar o aluno por e-mail" e um Salvar; revisão de UX de
 // 16/12/2026), notas internas e relatórios. Os botões usam data-trt para
 // reaproveitar o controle do trancamento total.
+import {podeAtenderPedido} from '../modules/filas-estado.js';
+import {faixaAtendimento} from './encaminhar.js';
 import {esc} from './escape.js';
 import {nuspCopiavel} from './copiar.js';
 import {renderAvisosTrt} from './trt-gerenciador.js';
@@ -80,7 +82,7 @@ export const renderAtendimentoHab=(s,f)=>renderAtendimento(s,f,{prefixo:'hab',di
 export function renderFichaHab(s) {
   if(s.abrindo)return renderFichaModal({id:'hab-ficha',kicker:'Pedido de abertura de habilitação',titulo:'Carregando o pedido…',corpo:'<p role="status">Carregando o pedido…</p>',carregando:true});
   const f=s.ficha;if(!f)return '';
-  const editar=s.context?.editar!==0,leitura=Boolean(f.somente_leitura);
+  const editar=s.context?.editar!==0&&podeAtenderPedido(f),leitura=Boolean(f.somente_leitura);
   const p=proximoPassoHab(f,{editar});
   const passo=renderPassoFicha(p,p?.botaoAviso?btn(s.reenvio==='ATENDIDO'?'Confirmar novo aviso de atendimento':'Avisar que a habilitação foi aberta','avisar',`data-modelo="ATENDIDO" ${s.busy?'disabled':''}`).replace('btn-secondary','btn-primary'):'');
   const programas=(f.programas??[]).map(x=>x.nome).join(', ')||'Não informado';
@@ -107,7 +109,7 @@ export function renderFichaHab(s) {
     f.ensaio||!atende?null:{id:'emails',rotulo:'E-mails',contagem:(f.avisos??[]).length,html:renderAvisoHab(s,f)},
   ],s.abaFicha,'hab-ficha');
   const reabrir=editar&&!leitura&&f.estado==='CONCLUIDO'?'<p class="trt-section-hint">Reabra só para corrigir um engano. Ao concluir de novo, a nova data passa a valer; o histórico guarda as duas.</p>':'';
-  const corpo=`${renderAvisosTrt(s)}${f.ensaio?'<p class="notice notice-info">Ensaio de apresentação. Este atendimento não efetiva um ato acadêmico.</p>':''}${passo}${dados}${atendimento}${abas}${reabrir}`;
+  const corpo=`${renderAvisosTrt(s)}${f.ensaio?'<p class="notice notice-info">Ensaio de apresentação. Este atendimento não efetiva um ato acadêmico.</p>':''}${faixaAtendimento(f)}${passo}${dados}${atendimento}${abas}${reabrir}`;
   const rodape=renderRodapeFicha(s,f,{atende});
   const sub=`${nuspCopiavel(f.numero_usp)} <span class="ficha-selo ficha-selo-${esc(String(f.estado).toLowerCase())}">${esc(SITUACAO[f.estado]??f.estado)}</span>${historico(f)}`;
   return renderFichaModal({id:'hab-ficha',kicker:'Pedido de abertura de habilitação',titulo:f.nome?`Pedido de ${f.nome}`:'Pedido sem nome informado',subtitulo:sub,corpo,rodape,busy:s.busy});

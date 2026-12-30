@@ -2,6 +2,8 @@
 // piloto da Abertura de Habilitações (revisão de UX de 16/12/2026): fila em
 // cartões, ficha em janela sobreposta, fechamento com Deferir ou Indeferir,
 // "Avisar o aluno por e-mail" e um Salvar, e E-mails numa aba.
+import {podeAtenderPedido} from '../modules/filas-estado.js';
+import {faixaAtendimento} from './encaminhar.js';
 import {esc} from './escape.js';
 import {nuspCopiavel} from './copiar.js';
 import {proximoPassoTrt} from './notificacoes.js';
@@ -53,7 +55,7 @@ export function renderRelatorioTrt(s) {
 export function renderFichaTrt(s) {
   if(s.abrindo)return renderFichaModal({id:'trt-ficha',kicker:'Pedido de trancamento total',titulo:'Carregando o pedido…',corpo:'<p role="status">Carregando o pedido…</p>',carregando:true});
   const f=s.ficha;if(!f)return '';
-  const editar=s.context?.editar!==0,pendente=f.estado==='PENDENTE';
+  const editar=s.context?.editar!==0&&podeAtenderPedido(f),pendente=f.estado==='PENDENTE';
   const p=proximoPassoTrt(f,{editar});
   const passo=renderPassoFicha(p,p?.botaoAviso?btn(s.reenvio==='ATENDIDO'?'Confirmar novo aviso de atendimento':'Avisar que o pedido foi atendido','avisar',`data-modelo="ATENDIDO" ${s.busy?'disabled':''}`).replace('btn-secondary','btn-primary'):'');
   const contato=f.email_contato&&String(f.email_contato).toLowerCase()!==String(f.email??'').toLowerCase()?['E-mail de contato',esc(f.email_contato)]:null;
@@ -71,7 +73,7 @@ export function renderFichaTrt(s) {
   const atendimento=editar&&pendente?renderAtendimento(s,f,{prefixo:'trt',dicaDeferir:'O trancamento foi efetivado conforme o procedimento da equipe.',emailDeferir:'O aluno recebe o e-mail de que o pedido foi atendido, com cópia ao contato informado quando for outro endereço.'}):'';
   const abas=f.ensaio||!editar?'':renderAbasFicha([{id:'emails',rotulo:'E-mails',contagem:(f.avisos??[]).length,html:renderAvisoTrt(s,f)}],s.abaFicha,'trt-ficha');
   const reabrir=editar&&!pendente?'<p class="trt-section-hint">Reabra só para corrigir um engano. Ao concluir de novo, a nova data passa a valer; o histórico guarda as duas.</p>':'';
-  const corpo=`${renderAvisosTrt(s)}${f.ensaio?'<p class="notice notice-info">Ensaio de apresentação. Este atendimento não efetiva um ato acadêmico.</p>':''}${passo}${dados}${atendimento}${abas}${reabrir}`;
+  const corpo=`${renderAvisosTrt(s)}${f.ensaio?'<p class="notice notice-info">Ensaio de apresentação. Este atendimento não efetiva um ato acadêmico.</p>':''}${faixaAtendimento(f)}${passo}${dados}${atendimento}${abas}${reabrir}`;
   const sub=`${nuspCopiavel(f.numero_usp)} <span class="ficha-selo ficha-selo-${esc(String(f.estado).toLowerCase())}">${esc(SITUACAO[f.estado]??f.estado)}</span>`;
   return renderFichaModal({id:'trt-ficha',kicker:'Pedido de trancamento total',titulo:f.nome?`Pedido de ${f.nome}`:'Pedido sem nome informado',subtitulo:sub,corpo,rodape:renderRodapeFicha(s,f,{atende:editar}),busy:s.busy});
 }

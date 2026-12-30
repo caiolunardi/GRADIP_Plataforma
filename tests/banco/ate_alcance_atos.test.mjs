@@ -36,6 +36,8 @@ test('chefia sem o menu: o cargo abre o serviço, com edição, até o fim da vi
  const menus=async(quem,ligada=true)=>(await contaDaPropriaSessao(c.db,SESSAO[quem],CONTA[quem],'EQUIPE',AGORA,true,ligada)).menus;
  assert.equal((await menus(T,false))['gerenciador-trancamento'],0,'com a chave desligada, o menu é o de sempre');
  const m=await menus(T);assert.deepEqual([m['gerenciador-trancamento'],m['gerenciador-busp'],m.diplomas,m.pessoas,m['painel-financeiro'],m.formularios,m.setores],[2,2,2,2,0,0,0]);assert.equal((await menus(B))['gerenciador-trancamento'],0);
+ // O portal lê a conta por esta operação: os mesmos menus, todos, para a chefia e para quem não tem cargo.
+ const conta=async quem=>ok(await c.op('PES.PORTAL.CONSULTAR',quem,{})).menus;assert.deepEqual(await conta(T),m);assert.deepEqual(await conta(B),await menus(B));
  const lista=ok(await c.op('TRT.PEDIDOS.LISTAR',T,{estado:'PENDENTE'}));assert.deepEqual([lista.total,lista.editar],[1,1]);
  const ficha=ok(await c.op('TRT.PEDIDO.ABRIR',T,{id:p.id}));assert.deepEqual([ficha.atendimento.autoridade,ficha.atendimento.cargo,ficha.atendimento.responsavel],['CHEFIA','TITULAR',{id:PESSOA[A],nome:'Carla Fictícia',eu:0}]);
  let exec=c.novo();ok(await c.op('TRT.PEDIDO.CONCLUIR',T,{id:p.id,versao:1,avisar:false},exec));assert.deepEqual((await alcance(c,exec))[0],{servico:'TRT',setor:SETOR.GRAD,cargo:'TITULAR',autoridade:'CHEFIA'});

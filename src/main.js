@@ -34,8 +34,13 @@ import './design/formularios.css';
 import './design/notificacoes.css';
 import {criarControleConta} from './ui/account.js';
 import {criarControleNotificacoes} from './modules/notificacoes.js';
-import {totalPorModulo} from './ui/notificacoes.js';
+import {totalPorModulo,totalTarefas} from './ui/notificacoes.js';
 import {criarControleCentral} from './modules/central-notificacoes.js';
+import {criarControleFilas} from './modules/filas.js';
+import {criarControleAnteriores} from './modules/anteriores.js';
+import {criarMovimentos} from './modules/encaminhar.js';
+import {filas,verComo,definirVerComo} from './modules/filas-estado.js';
+import {SERVICOS_DA_FILA,renderFaixaVerComo} from './ui/filas.js';
 import {pessoasAtivo,criarControlePessoas,podeAbrirEquipe} from './modules/pessoas.js';
 import { trtAtivo, criarControleTrt, trtHost } from './modules/trancamento-total.js';
 import {criarControleBusp,buspHost} from './modules/busp.js';
@@ -47,6 +52,7 @@ import { criarControleMix, mixHost } from './modules/intercambio.js';
 import { criarControleGh, PAPEL_DA_ROTA } from './modules/grade-horaria.js';
 import './design/grade-horaria.css'
 import './design/compacto.css';
+import './design/filas.css';
 import "./design/grade-tela.css";
 import {criarControleColacao} from './modules/colacao.js';
 import {criarControleDiplomas} from './modules/diplomas.js';
@@ -69,14 +75,14 @@ import { definirGradesPublicadas, gradeDefaults, lerSemestreSalvo, rolarCard, sa
 import { criarCargaDaGrade } from "./modules/grade-publicada.js";
 import { makeGradeFlowState, runGradeFlowAction, fluxoViews } from "./modules/grade-workflow-preview.js";
 import { makeAuditPreviewState, acaoAuditoriaDemo } from "./modules/auditoria-preview.js";
-import { renderPage, renderShell, renderModal, renderNavigation, telaCheia, telaDaGrade, telaConectada, rodapeCatalogo } from "./pages/render.js";
+import { renderPage, renderShell, renderModal, renderNavigation, telaCheia, telaDaGrade, telaConectada, rodapeCatalogo, subtituloDa } from "./pages/render.js";
 import { captureFocus, restoreFocus, focusPageMain } from "./ui/focus.js";
 import { applyRouteLifecycle } from "./ui/route-lifecycle.js";
 import { makePreviewUiState } from "./ui/view-state.js";
 import { renderSafely, renderFailureMarkup } from "./ui/render-guard.js";
 import { createDialogController } from "./ui/dialog.js";
 import { nextTabId } from "./ui/tabs.js";
-import { instalarFichaModal } from "./ui/ficha-modal.js";
+import { instalarFichaModal, avisarTodasAsJanelas } from "./ui/ficha-modal.js";
 import { validateDemoForm,clearDemoFieldError,resetDemoFormValidation,showWorkflowFormErrors,clearWorkflowFieldError } from "./ui/fields.js";
 import { createToastController } from "./ui/toast.js";
 import { createDirtyGuard } from "./ui/dirty-guard.js";
@@ -163,15 +169,18 @@ let chamados1a=null,cargosController=null,servicosDestinosController=null;
 state.chamados1a={estado:'NAO_VERIFICADO',telas:[]};
 try{if(trtAtivo()&&pessoasAtivo()&&fixedAudience!=='aluno'){
  const options={onDirty:dirty=>dirty?demoDirty.mark():demoDirty.clear()};
- chamados1a=criarChamados1a({aoMudar:({estado,telas})=>{
+ chamados1a=criarChamados1a({aoMudarFilas:filasMudaram,aoMudar:({estado,telas})=>{
   const antes=state.chamados1a;state.chamados1a={estado,telas};
+  if(antes.estado!==estado&&[antes.estado,estado].includes('NAO_VERIFICADO')&&state.audience==='servidor'){mountCentral();if(estado!=='NAO_VERIFICADO')void notificacoesController?.atualizar({forcar:true});}
   if(antes.telas.join()!==telas.join()&&state.audience==='servidor'){const nav=document.querySelector('.sidebar-nav');if(nav){nav.innerHTML=renderNavigation(state);filtrarAcessos();aplicarSelosNav();}}
   if(state.audience==='servidor'&&ehTelaChamados1a(state.view)&&(antes.estado!==estado||antes.telas.join()!==telas.join()))queueMicrotask(()=>{if(estado==='DESLIGADA')navigate();else paintPage();});
  }});
- cargosController=criarControleCargos({...options,aoGravar:operacao=>{if(operacao==='ATE.CHEFIA.GRAVAR')void chamados1a.verificar(state.equipeAcesso,{denovo:true});}});
+ cargosController=criarControleCargos({...options,aoGravar:operacao=>{if(['ATE.CHEFIA.GRAVAR','ATE.VIRADA.GRAVAR'].includes(operacao))void chamados1a.verificar(state.equipeAcesso,{denovo:true}).then(()=>cargosController.pintar());}});
  servicosDestinosController=criarControleServicosDestinos(options);
 }}catch{console.warn('GRADIP: cargos indisponíveis.');}
-function mountChamados1a(){cargosController?.montar(document.querySelector('[data-cargos-host]'));servicosDestinosController?.montar(document.querySelector('[data-servicos-destinos-host]'));}
+// A visão de outra pessoa termina antes de a configuração ser lida: em "Ver
+// como", o servidor recusa o que não é leitura de pedido.
+function mountChamados1a(){pintarVerComo();cargosController?.montar(document.querySelector('[data-cargos-host]'));servicosDestinosController?.montar(document.querySelector('[data-servicos-destinos-host]'));}
 let pessoasController=null;
 try{if(pessoasAtivo())pessoasController=criarControlePessoas({onDirty:dirty=>dirty?demoDirty.mark():demoDirty.clear(),onAcesso:acesso=>{
  const antes=Boolean(state.equipeAcesso?.confirmada);state.equipeAcesso=acesso;const destino=destinoDoPortal(acesso??{});// Entrada (10/12/2026): a Central é a página inicial. Quem tem um só
@@ -191,13 +200,13 @@ function filtrarAcessos(){if(!pessoasAtivo()||state.audience!=='servidor')return
 }
 window.addEventListener('gradip-sessao-encerrada',()=>{state.equipeAcesso=null;void chamados1a?.verificar(null);filtrarAcessos();queueMicrotask(()=>paintPage());});
 // Central de notificações: popup do perfil e selos do menu lateral.
-let notificacoesController=null,centralController=null;
+let notificacoesController=null,centralController=null,filasController=null;
 // Equipe: a fila aberta dá os pedidos por vistos. Aluno: Pedidos é a página
 // inicial, então as decisões só contam como lidas na lista de concluídos.
 function vendoOQueChegou(){return ['gerenciador-trancamento','gerenciador-habilitacoes','gerenciador-exclusao','gerenciador-trancamento-parcial'].includes(state.view)||(state.view==='pedidos'&&Boolean(meusPedidosController?.vendoConcluidos()));}
 window.addEventListener('gradip-concluidos-vistos',()=>notificacoesController?.marcarVisto());
 function aplicarSelosNav(n=notificacoesController?.estado()){
- const por=n?.ativo?totalPorModulo(n.tarefas??[]):{};
+ const por=n?.ativo?totalPorModulo(n.tarefas??[]):{};if(filas().ligada)por['central-notificacoes']=totalTarefas(n?.tarefas??[]);
  document.querySelectorAll('a.nav-item').forEach(a=>{const v=a.getAttribute('href')?.split('?')[0].split('/').at(-1),q=por[v]??0;let selo=a.querySelector('.nav-selo');
   if(!q){selo?.remove();a.querySelector('.nav-selo-texto')?.remove();return;}
   if(!selo){selo=document.createElement('span');selo.className='nav-selo';selo.setAttribute('aria-hidden','true');const texto=document.createElement('span');texto.className='nav-selo-texto visually-hidden';a.append(selo,texto);}
@@ -206,7 +215,7 @@ function aplicarSelosNav(n=notificacoesController?.estado()){
   g.toggleAttribute('data-pendencias',q>0);let aviso=g.querySelector('.nav-section-pendencias');
   if(!q){aviso?.remove();return;}if(!aviso){aviso=document.createElement('span');aviso.className='nav-section-pendencias visually-hidden';g.querySelector('.nav-section-label')?.after(aviso);}aviso.textContent=` (${q} ${q===1?'pendência':'pendências'})`;});
 }
-try{if(trtAtivo())notificacoesController=criarControleNotificacoes({aoMudar:n=>{contaController?.definirNotificacoes(n);aplicarSelosNav(n);centralController?.tarefasMudaram();meusPedidosController?.definirNovidades(state.audience==='aluno'?n.tarefas?.length??0:0);if(vendoOQueChegou())queueMicrotask(()=>notificacoesController?.marcarVisto());}});}catch{console.warn('GRADIP: central de notificações indisponível.');}
+try{if(trtAtivo())notificacoesController=criarControleNotificacoes({podeLer:()=>centralDecidida(),paginaLe:()=>filasController?.le()??null,aoMudarFila:()=>filasController?.novidade(),aoMudar:n=>{contaController?.definirNotificacoes(n);aplicarSelosNav(n);centralController?.tarefasMudaram();meusPedidosController?.definirNovidades(state.audience==='aluno'?n.tarefas?.length??0:0);if(vendoOQueChegou())queueMicrotask(()=>notificacoesController?.marcarVisto());}});}catch{console.warn('GRADIP: central de notificações indisponível.');}
 // Página da Central de notificações: as tarefas acima e a fila de pedidos.
 // Central como entrada única (revisão de UX, 15–16/12/2026): o pedido abre na
 // própria Central. O gerenciador do serviço é montado num espaço da página em
@@ -218,16 +227,49 @@ const NA_CENTRAL={
  EXC:()=>[excController,excHost(),(c,h)=>c.montar(h,'equipe','PENDENTE')],
  TRP:()=>[trpController,trpHost(),(c,h)=>c.montar(h,'equipe','PENDENTE')],
  BUSP:()=>[buspController,buspHost('graduacao'),(c,h)=>c.montar(h,'graduacao')],
+ BUSP_FIN:()=>[buspController,buspHost('financeiro'),(c,h)=>c.montar(h,'financeiro')],
  MIX:()=>[mixController,mixHost('equipe'),(c,h)=>c.montar(h,'equipe')],
 };
 function abrirNaCentral(servico,id,el){
  const f=NA_CENTRAL[servico]?.();if(!f||!f[0]||!el)return null;const [c,html,montar]=f;
  history.replaceState(null,'','#/servidor/central-notificacoes?pedido='+encodeURIComponent(id));
  el.innerHTML=html;montar(c,el.firstElementChild);
- return ()=>{c.montar(null,servico==='BUSP'?'graduacao':'equipe');el.innerHTML='';if(pedidoDaRota())history.replaceState(null,'',semPedidoNaRota());};
+ return ()=>{c.montar(null,{BUSP:'graduacao',BUSP_FIN:'financeiro'}[servico]??'equipe');el.innerHTML='';if(pedidoDaRota())history.replaceState(null,'',semPedidoNaRota());};
 }
 try{if(trtAtivo())centralController=criarControleCentral({notificacoes:()=>notificacoesController?.estado()??null,pedirTarefas:()=>void notificacoesController?.atualizar({forcar:true}),abrirNaCentral});}catch{console.warn('GRADIP: página da central de notificações indisponível.');}
-function mountCentral(){const host=document.querySelector('[data-central-host]');centralController?.montar(host,state.equipeAcesso);if(host)centralController?.definirConta(state.equipeAcesso);
+// Etapa 1B dos chamados: com as filas por pessoa ligadas, a Central é a "Minha
+// fila" e o painel do setor; sem elas, a de sempre. Enquanto não se sabe qual
+// das duas vale, nenhuma lê o banco.
+function centralDecidida(){return state.audience!=='servidor'||!chamados1a||state.chamados1a.estado!=='NAO_VERIFICADO';}
+const movimentos=(()=>{try{return trtAtivo()&&fixedAudience!=='aluno'?criarMovimentos():null;}catch{return null;}})();
+try{if(trtAtivo()&&fixedAudience!=='aluno')filasController=criarControleFilas({abrirNaCentral,movimentos,anteriores:criarControleAnteriores({movimentos}),aoLer:lido=>notificacoesController?.receberFilas(lido),aoDesligar:()=>filasMudaram()});}catch{console.warn('GRADIP: filas por pessoa indisponíveis.');}
+function filasMudaram(){
+ const ligada=filas().ligada;if(Boolean(state.filas)===ligada)return;state.filas=ligada;
+ if(state.audience!=='servidor')return;
+ const nav=document.querySelector('.sidebar-nav');if(nav){nav.innerHTML=renderNavigation(state);filtrarAcessos();}
+ notificacoesController?.filasMudaram();
+ queueMicrotask(()=>{if(state.view==='central-notificacoes')paintPage();else aplicarSelosNav();});
+}
+// O pedido passou para outra pessoa com a ficha aberta: a ficha fecha e a lista
+// de quem a abriu é relida, nesta janela e nas outras.
+window.addEventListener('gradip-pedido-movido',e=>{
+ const itens=e.detail?.itens;if(!itens)return;
+ [...document.querySelectorAll('.ficha-modal')].find(x=>!x.closest('.enc-espaco'))?.querySelector('[data-trt="voltar"]:not([disabled])')?.click();
+ for(const servico of new Set(itens.map(i=>SERVICOS_DA_FILA[i.servico]?.central).filter(Boolean)))avisarTodasAsJanelas({tipo:'atualizado',servico});
+});
+// "Ver como" (só o mestre, só leitura): a faixa acompanha a pessoa pelas telas
+// de pedido e a visão termina ao ir para qualquer outra tela.
+const TELAS_VER_COMO=new Set(['central-notificacoes','gerenciador-trancamento','gerenciador-trancamento-parcial','gerenciador-exclusao','gerenciador-habilitacoes','gerenciador-intercambio','gerenciador-busp','painel-financeiro','diplomas']);
+function pintarVerComo(){
+ const v=verComo();if(v&&!TELAS_VER_COMO.has(state.view)){definirVerComo(null);toast('Você voltou à sua própria visão.');return;}
+ let faixa=document.querySelector('.ver-como-faixa');if(!v){faixa?.remove();return;}
+ if(!faixa){faixa=document.createElement('div');faixa.className='ver-como-faixa';faixa.setAttribute('role','status');document.getElementById('main-content')?.before(faixa);faixa.addEventListener('click',x=>{if(x.target.closest('[data-ver-como="sair"]'))definirVerComo(null);});}
+ faixa.innerHTML=renderFaixaVerComo(v);
+}
+window.addEventListener('gradip-ver-como',()=>{pintarVerComo();if(state.audience==='servidor'&&state.view!=='central-notificacoes'&&TELAS_VER_COMO.has(state.view))queueMicrotask(()=>paintPage());});
+function mountCentral(){const host=document.querySelector('[data-central-host]'),novas=host&&filas().ligada?host:null;pintarVerComo();
+ filasController?.montar(novas);if(host&&!centralDecidida()){centralController?.montar(null);host.innerHTML='<p role="status">Carregando a sua fila…</p>';return;}
+ centralController?.montar(novas?null:host,state.equipeAcesso);if(host&&!novas)centralController?.definirConta(state.equipeAcesso);
  if(host){const chip=document.querySelector('.chip-test');if(chip)chip.textContent='Serviço conectado';const badge=document.querySelector('.beta-label');if(badge)badge.textContent='SERVIÇO CONECTADO';const foot=document.querySelector('.side-foot');if(foot)foot.innerHTML='<span class="status-dot"></span> Serviço conectado<br><small>Cadastros e serviços acadêmicos</small>';const footer=document.querySelector('.footer');if(footer)footer.textContent='GRADIP · Serviço de Graduação · Cadastros e serviços acadêmicos';}}
 const contaController=criarControleConta({aoAtualizarConta:c=>notificacoesController?.definirConta(c&&(c.portal==='ALUNO')===(state.audience==='aluno')?c:null),aoPedirNotificacoes:forcar=>void notificacoesController?.atualizar({forcar}),antesDeSair:()=>{if(colacaoController?.operacaoPendente?.()||diplomasController?.operacaoPendente?.()||identificacaoController?.operacaoPendente?.()||trtController?.operacaoPendente?.()||habController?.operacaoPendente?.()||excController?.operacaoPendente?.()||mixController?.operacaoPendente?.()||trpController?.operacaoPendente?.()||pessoasController?.operacaoPendente?.()||formulariosController?.operacaoPendente?.()||setoresController?.operacaoPendente?.()||estruturaController?.operacaoPendente?.()||regrasController?.operacaoPendente?.()||cargosController?.operacaoPendente()||servicosDestinosController?.operacaoPendente()){toast('Aguarde ou confirme a operação em andamento antes de sair.','alert');return false;}return demoDirty.confirmLeave();}});
 window.addEventListener('gradip-sessao-iniciada',()=>{state.equipeAcesso=null;queueMicrotask(()=>paintPage());});
@@ -239,6 +281,7 @@ function mountPessoas(){const el=document.querySelector('[data-pessoas-host]');p
 // tratado como qualquer endereço que não existe.
 function route(){const r=resolveRoute(location.hash,fixedAudience);if(ehTelaChamados1a(r.view)&&(!chamados1a||state.chamados1a.estado==='DESLIGADA'))return {...resolveRoute('#/servidor/',fixedAudience),invalid:true};return trtAtivo()&&r.view==='auditoria'?resolveRoute('#/servidor/',fixedAudience):r;}
 function pageTitle(){
+ if(state.filas&&state.view==='central-notificacoes')return 'Central de atendimento';
  return (byId[state.view]||byId.inicio).title;
 }
 function safePage(){
@@ -301,7 +344,7 @@ function paintPage(){
  const heading=document.querySelector(".page-heading");
  if(heading){
   heading.querySelector("h1").textContent=pageTitle();
-  heading.querySelector("p").textContent=m.subtitle;
+  heading.querySelector("p").textContent=subtituloDa(state,m);
   heading.querySelector(".eyebrow").textContent="SERVIÇO DE GRADUAÇÃO / "+(state.audience==="aluno"?"ÁREA DO ALUNO":state.audience==="servidor"?"ÁREA DOS SERVIDORES":"LABORATÓRIO VISUAL");
  }
  document.querySelectorAll(".nav-item").forEach(a=>{

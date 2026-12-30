@@ -23,6 +23,15 @@ const SERVICOS={
  HAB:{prefixo:'hab',modulo:'gerenciador-habilitacoes',rota:rotaHab,um:'pedido de abertura de habilitação',varios:'pedidos de abertura de habilitação',fazer:'Abra o pedido, abra o programa no Júpiter e registre a conclusão ou indefira com o motivo.'},
  MIX:{prefixo:'mix',modulo:'gerenciador-intercambio',rota:()=>ROTA_MIX,um:'disciplina pendente de matrícula de intercambista',varios:'disciplinas pendentes de matrícula de intercambista',fazer:'Abra o card, decida cada disciplina e salve. O aviso ao aluno sai na mesma gravação.'},
 };
+// Filas por pessoa (etapa 1B): o que está com a pessoa, por serviço, e, para a
+// chefia, o que ainda não tem responsável. Só números; nada de um colega.
+const NOMES_DA_FILA={TRT:['trancamento total','gerenciador-trancamento'],TRP:['trancamento parcial','gerenciador-trancamento-parcial'],EXC:['exclusão de disciplinas','gerenciador-exclusao'],HAB:['abertura de habilitação','gerenciador-habilitacoes'],MIX_INC:['intercambistas, inclusão','gerenciador-intercambio'],MIX_EXC:['intercambistas, exclusão','gerenciador-intercambio'],BUSP:['2ª via do BUSP','gerenciador-busp'],'BUSP.FINANCEIRO':['BUSP, etapa da Contabilidade','painel-financeiro'],COL:['colação de grau','diplomas'],DIP:['processos de diploma','diplomas'],'SOL.IDENTIFICACAO':['identificação a conferir','pessoas']};
+export function tarefasDaFila({minha,painel}={},{agora=Date.now()}={}){
+ const desde=iso=>iso?`O mais antigo chegou ${haQuanto(iso,agora)} (${dataCurta(iso)}).`:'',livre=painel?.sem_responsavel,t=[];
+ if(livre?.fazer>0)t.push({id:'fila-livre',modulo:'central-notificacoes',nivel:'atencao',quantidade:livre.fazer,pedidos:livre.fazer,novo:false,titulo:livre.fazer===1?'1 pedido sem responsável':`${livre.fazer} pedidos sem responsável`,detalhe:`${desde(livre.mais_antigo)} Diga quem vai atender.`.trim(),acao:'Abrir o painel do setor',rota:'#/servidor/central-notificacoes?ver=painel'});
+ for(const x of minha?.por_servico??[]){const [nome,modulo]=NOMES_DA_FILA[x.servico]??[x.servico,'central-notificacoes'];t.push({id:'fila-'+x.servico,modulo,nivel:'acao',quantidade:x.fazer,pedidos:x.fazer,novo:false,titulo:`${x.fazer} ${x.fazer===1?'pedido':'pedidos'} para você: ${nome}`,detalhe:desde(x.mais_antigo),acao:'Abrir a minha fila',rota:'#/servidor/central-notificacoes?ver=minha&servico='+x.servico});}
+ return t;
+}
 const plural=(n,um,varios)=>`${n} ${n===1?um:varios}`;
 const inteiro=v=>Number.isInteger(v)&&v>=0?v:0;
 
@@ -100,10 +109,10 @@ export const LIMITE_POPUP=3;
 export function renderCentralConta(n){
  if(!n?.ativo)return '';
  const aluno=n.publico==='ALUNO',tarefas=n.tarefas??[],total=totalTarefas(tarefas);
- const vazio=aluno?'<p class="notif-vazio"><strong>Nenhuma novidade</strong><small>Quando o Serviço de Graduação responder um pedido seu, o aviso aparece aqui.</small></p>':'<p class="notif-vazio notif-em-dia"><strong>Tudo em dia</strong><small>Nenhum pedido aguarda a equipe agora.</small></p>';
+ const vazio=aluno?'<p class="notif-vazio"><strong>Nenhuma novidade</strong><small>Quando o Serviço de Graduação responder um pedido seu, o aviso aparece aqui.</small></p>':`<p class="notif-vazio notif-em-dia"><strong>Tudo em dia</strong><small>${n.filas?'Nenhum pedido espera por você agora.':'Nenhum pedido aguarda a equipe agora.'}</small></p>`;
  const corpo=n.erro&&!n.resumo?`<p class="notif-vazio" role="alert">${esc(n.erro)}</p>`:n.carregando&&!n.resumo?`<p class="notif-vazio" role="status">${aluno?'Consultando seus pedidos…':'Consultando o que precisa de você…'}</p>`:tarefas.length?`<ul class="notif-lista">${tarefas.slice(0,LIMITE_POPUP).map(x=>itemTarefa(x,'data-notif-link')).join('')}</ul>`:vazio;
  const resto=tarefas.length-Math.min(tarefas.length,LIMITE_POPUP);
- const verTodas=aluno?(resto?`<a class="notif-ver-todas" href="${ROTA_PEDIDOS}" data-notif-link>Ver mais ${resto} em Meus pedidos →</a>`:''):`<a class="notif-ver-todas" href="#/servidor/central-notificacoes" data-notif-link>${resto?`Ver todas (${tarefas.length}) na Central de notificações`:'Abrir a Central de notificações'} →</a>`;
+ const verTodas=aluno?(resto?`<a class="notif-ver-todas" href="${ROTA_PEDIDOS}" data-notif-link>Ver mais ${resto} em Meus pedidos →</a>`:''):`<a class="notif-ver-todas" href="#/servidor/central-notificacoes" data-notif-link>${resto?`Ver todas (${tarefas.length}) na ${n.filas?'Central de atendimento':'Central de notificações'}`:`Abrir a ${n.filas?'Central de atendimento':'Central de notificações'}`} →</a>`;
  const quando=n.resumo?.atualizado_em?`Atualizado às ${esc(new Date(n.resumo.atualizado_em).toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit'}))}`:'';
  return `<section class="notif-central" aria-labelledby="notif-titulo"><header class="notif-cabeca"><h2 id="notif-titulo">${aluno?'Novidades':'Para fazer'}${total?` <span class="notif-total">${total}</span>`:''}</h2><button type="button" class="notif-atualizar" data-notif="atualizar" aria-disabled="${Boolean(n.carregando)}">${n.carregando?'Atualizando…':'Atualizar'}</button></header>${corpo}${verTodas}${quando?`<p class="notif-rodape">${quando}${n.resumo?.ensaio&&!aluno?' · ensaio de apresentação':''}</p>`:''}</section>`;
 }

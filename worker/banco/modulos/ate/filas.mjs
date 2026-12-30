@@ -12,7 +12,7 @@ import {emVigor,impedimentoDoCargo,vinculoNoSetor} from '../../ate-regras.mjs';
 import {primeira} from '../../d1.mjs';
 import {chamados1bLigada,VIRADA_EM_VIGOR,daDecisao,versaoDoItem} from './alcance.mjs';
 import {FILAS_LIGADAS,VERSOES_LIDAS,PEDIDOS_EXISTEM,PEDIDOS,todosOsPedidos,todosNaFila,recebeSql,recebeEmTodos,tipoPeloAto,mover,perdasDeAcesso} from './movimentos.mjs';
-import {MODULO,invalido,exige,primeiro,lista,nomeDe,siglaDe,juntar,semDados,parse} from '../ate.mjs';
+import {MODULO,invalido,exige,primeiro,lista,nomeDe,siglaDe,juntar,semDados,parse} from './pecas.mjs';
 
 export {MODULO};
 export const operacoes=[];
