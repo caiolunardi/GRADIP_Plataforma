@@ -13,6 +13,7 @@ export const cargosHost=()=>'<section data-cargos-host aria-label="Cargos"><p ro
 const ABAS=[['chefias','Chefias'],['servicos','Setor de cada serviço'],['pareceristas','Pareceristas'],['autorizacoes','Autorizações'],['observacao','Observação'],['historico','Histórico']];
 // A aba das filas só existe com a segunda chave do Worker (etapa 1B).
 const abasDaTela=()=>chaveDasFilas()?[...ABAS.slice(0,4),['filas','Filas por pessoa'],...ABAS.slice(4)]:ABAS;
+const MUDAR_SETOR=()=>filas().ligada?'Os pedidos abertos vão junto: ficam com quem está, se a pessoa também atende no setor novo, ou vão para "Sem responsável" dele.':'Os pedidos continuam onde estão.';
 const ACESSO=()=>filas().ligada?'A chefia vê e distribui todos os pedidos do setor.':'O acesso aos pedidos não muda para ninguém.';
 const abertas=l=>l.filter(x=>x.situacao!=='ENCERRADA');
 const doSetor=(d,u)=>d.pessoas.filter(p=>p.setores.includes(u));
@@ -63,7 +64,7 @@ function janelaChefia(s){
 // ---- Setor de cada serviço ----
 function servicos(s){
  const d=s.dados;
- return `<p class="ate-nota">O setor escolhido é o que configura o destino e o prazo daquele tipo de pedido. Mudar aqui vale a partir da hora em que você salvar. Os pedidos continuam onde estão, e o que o setor anterior configurou fica guardado.</p>
+ return `<p class="ate-nota">O setor escolhido é o que configura o destino e o prazo daquele tipo de pedido. Mudar aqui vale a partir da hora em que você salvar. ${MUDAR_SETOR()} O que o setor anterior configurou fica guardado.</p>
  ${tabela(['Tipo de pedido','Setor responsável','Vale desde',''],d.servicos.map(x=>{const novo=s.setores[x.codigo],mudou=novo&&novo!==x.unidade_id;
   return {atributos:`data-servico-linha="${esc(x.codigo)}"`,celulas:[esc(x.nome),`<select id="ate-setor-${esc(x.codigo)}" data-ate-campo="setor" data-servico="${esc(x.codigo)}" aria-label="Setor responsável por ${esc(x.nome)}">${d.setores.map(u=>opcao(u.id,`${u.sigla} · ${u.nome}`,novo??x.unidade_id??'')).join('')}${x.unidade_id?'':opcao('','Sem setor',novo??'')}</select>${mudou?`<small>Gravado agora: ${esc(d.setores.find(u=>u.id===x.unidade_id)?.sigla??'sem setor')}</small>`:''}`,
    x.inicial?'Valor inicial do portal':esc(dataHora(x.inicio)),`<button type="button" class="btn btn-primary btn-compact" data-ate="salvar-setor" data-servico="${esc(x.codigo)}" aria-label="Salvar o setor de ${esc(x.nome)}" ${mudou?'':'disabled'}>Salvar</button>`]};}),'Setor responsável por cada tipo de pedido')}`;

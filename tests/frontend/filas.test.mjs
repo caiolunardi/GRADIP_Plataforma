@@ -197,6 +197,7 @@ test('Cargos, aba "Filas por pessoa": só com a segunda chave; não liga com ser
 test('os textos das telas de cargo acompanham as filas ligadas',t=>{
  limpar(t);assert.match(avisoDaEtapa(),/Ninguém ganha nem perde acesso/);definirFilas({ligada:true,mestre:true});assert.match(avisoDaEtapa(),/o pedido novo vai para quem está escolhido aqui/);assert.doesNotMatch(avisoDaEtapa(),/Em observação/);
  assert.match(renderCargos(cargos({aba:'chefias'})),/Ela também vê e distribui todos os pedidos do setor/);
+ const setores=renderCargos(cargos({aba:'servicos'}));assert.match(setores,/Os pedidos abertos vão junto: ficam com quem está/);definirFilas({ligada:false});assert.match(renderCargos(cargos({aba:'servicos'})),/Os pedidos continuam onde estão/);
 });
 
 test('Pedidos do aluno: "Com a equipe desde" só quando há data, sem nome de quem atende',()=>{

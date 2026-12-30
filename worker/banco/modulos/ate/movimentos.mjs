@@ -85,9 +85,11 @@ export const atendimentoNaFila=objetos=>mover({de:objetos,tipo:"'ATENDIMENTO'",p
 
 // ---- O que muda a fila sem ninguém mexer nos pedidos ----
 const ABERTOS_DE=(onde,extra='')=>`(SELECT ia.origem AS origem,ia.origem_id AS origem_id,ia.servico_codigo AS servico_codigo FROM ate_itens AS ia JOIN ate_vw_fila AS f ON f.origem=ia.origem AND f.origem_id=ia.origem_id AND f.servico_codigo=ia.servico_codigo${extra} WHERE f.situacao<>'CONCLUIDO' AND ${onde})`;
-// O serviço mudou de setor (ATE.SERVICO.SETOR): os abertos vão para "Sem
-// responsável" do setor novo. O registro guarda o setor de onde saíram.
-export const mudarDeSetor=()=>mover({de:ABERTOS_DE('ia.servico_codigo=$servico AND ia.unidade_id<>$setor'),tipo:"'MUDANCA_DE_SETOR'",para:'NULL',cargo:'NULL',autoridade:"'MESTRE'"});
+// O serviço mudou de setor (ATE.SERVICO.SETOR): os abertos vão junto. Fica com
+// quem está se a pessoa também atende no setor novo (K-08); senão, vai para
+// "Sem responsável" dele, porque só recebe quem trabalha no setor (ATE-R03). O
+// registro guarda o setor de onde saíram.
+export const mudarDeSetor=()=>mover({de:ABERTOS_DE('ia.servico_codigo=$servico AND ia.unidade_id<>$setor'),tipo:"'MUDANCA_DE_SETOR'",para:`CASE WHEN i.responsavel_pessoa_id IS NOT NULL AND ${recebeSql('i.responsavel_pessoa_id')} THEN i.responsavel_pessoa_id END`,cargo:'NULL',autoridade:"'MESTRE'"});
 // A fila de quem vai se afastar (DIS-R05): só os abertos daquele setor, e só
 // quando a chefia pede.
 export const filaDe=(pessoa,setor)=>ABERTOS_DE(`ia.responsavel_pessoa_id=${pessoa} AND ia.unidade_id=${setor}`);

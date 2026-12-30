@@ -93,12 +93,15 @@ test('SA-01 e ressalva 06: cada conclusão guarda setor e responsável daquele m
  const [s]=await c.conclusoes(velho);assert.equal(s.unidade_id,SETOR.GRAD);
 });
 
-test('serviço que muda de setor: os abertos vão para "Sem responsável" do setor novo; os concluídos e o caminho ficam',async t=>{
- const c=await cenario1B(t);const [a,b]=[await c.trt(),await c.trt()];ok(await c.atribuir(a,A));ok(await c.atribuir(b,A));
+test('serviço que muda de setor (K-08): fica com quem também atende no setor novo; os outros abertos vão para "Sem responsável" dele; os concluídos e o caminho ficam',async t=>{
+ const c=await cenario1B(t);const [a,b,d]=[await c.trt(),await c.trt(),await c.trt()];ok(await c.atribuir(a,A));ok(await c.atribuir(b,A));ok(await c.atribuir(d,B));
+ // Na reorganização, uma das pessoas já trabalha também no setor novo.
+ await c.db.prepare("INSERT INTO pes_vinculos(id,pessoa_id,tipo_codigo,unidade_id,origem,registrado_em) VALUES(?1,?2,'DOCENTE',?3,'EQUIPE','2026-12-01T00:00:00.000Z')").bind(c.novo(),PESSOA[B],SETOR.SEC).run();
  await c.db.prepare("UPDATE sol_solicitacoes SET estado_codigo='CONCLUIDO',encerrado_em=?2 WHERE id=?1").bind(b,AGORA).run();
  ok((await c.chefia('DOCENTE',SETOR.SEC)).r);ok(await c.regras({setor:SETOR.SEC},{'gerenciador-trancamento':2}));
  ok(await c.op('ATE.SERVICO.SETOR','MESTRE',{servico:'TRT',unidade_id:SETOR.SEC,id:c.novo(),versao:0}));
  assert.deepEqual([await c.item(a),(await c.item(b)).setor],[{pessoa:null,setor:SETOR.SEC,versao:3},SETOR.GRAD]);
+ assert.deepEqual(await c.item(d),{pessoa:PESSOA[B],setor:SETOR.SEC,versao:3});ok(await c.op('TRT.PEDIDO.CONCLUIR',B,{id:d,versao:1,avisar:false}));
  const m=(await c.movimentos(a)).at(-1);assert.deepEqual([m.tipo_codigo,m.de_pessoa_id,m.unidade_origem_id,m.unidade_destino_id,m.autoridade],['MUDANCA_DE_SETOR',PESSOA[A],SETOR.GRAD,SETOR.SEC,'MESTRE']);
  // A chefia nova distribui; a antiga e quem estava com ele não alcançam mais.
  for(const quem of [T,A])assert.deepEqual(recusa(await c.op('ATE.ITEM.HISTORICO',quem,{origem:'SOL',id:a,servico:'TRT'})),['NEGADO','PEDIDO_NAO_ENCONTRADO'],quem);

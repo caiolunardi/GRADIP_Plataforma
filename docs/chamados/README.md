@@ -12,6 +12,7 @@
 | Documento | Uso |
 | --- | --- |
 | [Etapa 1A](etapa-1a/README.md) | Cargos, configuração e alcance em observação: telas, chave, limites, [matriz de aceite](etapa-1a/MATRIZ_DE_ACEITE.md), [roteiro da observação](etapa-1a/OBSERVACAO.md) e [inventário](etapa-1a/INVENTARIO_ALCANCE.md) |
+| [Etapa 1B](etapa-1b/README.md) | Filas, painel e recusa por alcance, em rascunho: [matriz de aceite](etapa-1b/MATRIZ_DE_ACEITE.md), [projeto](etapa-1b/PROJETO.md) e [roteiro de ativação](etapa-1b/ATIVACAO.md) |
 | [Parecer independente Dot](rev-02/PARECER_DOT.md) | Veredito, 20 achados, provas, ressalvas vinculantes de leitura e próximo passo |
 | [Arquitetura revisada](rev-02/CHAMADOS-ARQ-01_ARQUITETURA_DEFINITIVA_REVISADA.md) | Especificação completa; ler a seção da etapa em execução, não a história inteira |
 | [Cronograma](rev-02/CHAMADOS-AUD-01_CRONOGRAMA_DEFINITIVO.md) | Ordem, dependências, gates e rollback |

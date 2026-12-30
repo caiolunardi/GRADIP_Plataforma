@@ -536,3 +536,11 @@ O [PR #155](https://github.com/caiolunardi/GRADIP_Plataforma/pull/155) incorporo
 Mudar o setor ou o cargo de servidor ou docente na ficha encerra o vínculo naquele dia e abre outro, com início no mesmo dia (data de São Paulo). O anterior não é apagado. Completar campo vazio, ou corrigir no mesmo dia o que foi registrado no dia, não abre período; a correção do setor fica na trilha com antes e depois, e a do cargo só com a marca, porque é texto livre (DP-21). Acesso e alcance leem só o vínculo ativo, e os períodos encerrados só são devolvidos a quem alcança todos os setores. [Regra e rastreabilidade](../docs/banco/REGRAS_DE_NEGOCIO.md) · [rodada 240](rodadas/2026-12-29-240-historico-de-setor.md).
 
 A mudança não recupera períodos perdidos. A distinção entre correção e duas mudanças reais no mesmo dia continua em aberto. A proteção do histórico da ressalva 08 foi aplicada no #156.
+
+## Chamados · Etapa 1B em rascunho e "Ver como" (29/12/2026)
+
+1. **23h32 de Brasília.** O "Ver como" entra na 1B: só o mestre, só leitura, com o que a pessoa escolhida vê.
+2. **23h39.** Autorizado programar a 1B em PR próprio e em rascunho. Nada publicado nem ligado antes da semana de observação da 1A.
+3. **23h54.** Cinco partes em sequência, cada uma feita e testada antes da próxima, num PR só. No fim, relatório completo e auditoria independente da etapa inteira.
+
+Ver [rodada 243](rodadas/2026-12-30-243-chamados-1b.md).

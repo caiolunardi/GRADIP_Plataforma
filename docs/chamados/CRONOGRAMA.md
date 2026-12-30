@@ -46,7 +46,7 @@ flowchart LR
 | Frente C | Remetente noreply | Nada | Frente A em produção | Não autorizada |
 | **Frente D** | **Mudança de setor ou cargo na ficha deixa histórico** | É a própria frente. `SA-13` | Nada | Integrada e publicada (#156) |
 | 1A | Cargos, configuração e alcance em observação | **Nada. O PR #154 não muda** | Portal estável | Publicada (#154), chave desligada. Observação pendente |
-| 1B | Filas, painel, transferência e recusa no servidor | Setor de origem e de destino na movimentação. `SA-01` | 1A e uma semana de observação | Não autorizada |
+| 1B | Filas, painel, transferência e recusa no servidor | Setor de origem e de destino na movimentação. `SA-01` | 1A e uma semana de observação | Código autorizado em 29/12, só em rascunho. [Implementada](etapa-1b/README.md), à espera de auditoria. Publicar e ligar dependem da semana de observação e de autorização |
 | 2 | Outros assuntos, com prazo | Desfecho em cada ciclo, área aguardada no evento, avaliação, lista da chefia com planilha e página de leitura. Resposta pronta usada, entradas que podem crescer e endereço de cada assunto. `SA-02` a `SA-10`, `SA-14` a `SA-17` e `T-07` | 1B, uma semana de uso e Frente A em produção | Não autorizada |
 | 2B | Pareceres | Nada | 2 | Não autorizada |
 | 3 | Documentos pelo portal | Nada | 2 | Não autorizada |

@@ -26,12 +26,40 @@ Base: [mandato](../PROPOSTA_MANDATO_1B.md), autorizado pelo responsável em 29/1
 - **Arquivo:** o alcance é conferido ao emitir e ao usar o bilhete de leitura.
 - **Autoridade exercida** (ressalva 03): o evento de cada execução guarda `cargo` (em exercício no setor) e `autoridade` (a que permitiu o ato).
 
-## Operações novas
+## Operações
 
-`ATE.VIRADA.CONSULTAR/GRAVAR` (mestre); `ATE.FILA.MINHA`, `ATE.PAINEL.CONSULTAR`, `ATE.FILA.CONSULTAR`, `ATE.DESTINO.LISTAR`, `ATE.NOVIDADE.CONSULTAR`; `ATE.ITEM.TRANSFERIR/DEVOLVER/FICAR/DESFAZER`; `ATE.LOTE.MOVER`; `ATE.ANTERIORES.CONSULTAR/PREVER/ATRIBUIR/RETIRAR`; `ATE.DIPLOMAS.ATRIBUIR`; `ATE.NOTIFICACAO.REENVIAR`; "ver como" (mestre, só leitura: `ATE.VER_COMO.CONSULTAR`).
+A lista está em [FILAS.md](../../banco/dominios/atendimento/FILAS.md), seção 4. Em relação ao plano inicial:
+
+- `ATE.ITEM.FICAR` não existe. "Ficar comigo" é atribuir ou transferir para si, com a mesma conferência.
+- `ATE.NOTIFICACAO.REENVIAR` é da etapa 2, como diz a arquitetura (18.1). Aqui a Central só mostra o que não chegou.
+- Entraram `ATE.NOVIDADE.CONSULTAR`, para a tela saber se algo mudou sem ler a fila inteira, e `ATE.ROTINA.ACESSOS`.
 
 Lote: JSON único com `json_each`, até 100 (DIS-R06). Perda de acesso devolve a "Sem responsável" com movimento (ATE-R09).
 
+## Escolhas feitas no caminho
+
+| Escolha | Motivo |
+|---|---|
+| A decisão de alcance é tomada uma vez por execução e fica numa tabela transitória | A guarda, a escrita e o registro usam a mesma decisão. Sem isso, a autoridade registrada poderia não ser a que permitiu o ato, e a instrução passaria do tamanho do D1 |
+| A prévia dos pedidos anteriores devolve a lista com as versões, e a confirmação manda a mesma lista | Se algo mudou no meio, a versão não bate e nada é gravado. Não precisa guardar prévia no banco |
+| A tela pergunta se algo mudou a cada 2 minutos e ao voltar para a aba, com 15 segundos de intervalo mínimo | O plano gratuito tem cota diária de leituras. A pergunta lê cerca de 550 linhas, contra 2.900 do painel inteiro |
+| Transferir não pede confirmação: escolher o nome já passa o pedido, com "Desfazer" | São os dois cliques da maquete |
+| O servidor aceita desfazer por 30 segundos, e a tela oferece por 8 | A rede pode demorar |
+| "Ver como" troca a pessoa só na leitura, no servidor | Vale o alcance real da pessoa escolhida. Qualquer gravação é recusada, e a auditoria guarda de quem era a visão |
+| A conferência de identificação abre dentro da Central | Quem confere pode não atender o serviço do pedido, e não o acharia no gerenciador |
+| "Com a equipe desde", para o aluno, é a primeira atribuição | O Worker do aluno não conhece a chave. Ele olha só a virada |
+| "Só atribuído" e "Em atendimento" saem de nota, decisão, mudança de situação ou etapa | Ninguém preenche nada. O encaminhamento automático da colação não conta |
+| Serviço que muda de setor: fica com quem está só se a pessoa também atende lá | A arquitetura diz que os abertos "ficam com quem estão" (K-08). Ao pé da letra, uma pessoa continuaria com pedido de um setor em que não trabalha, contra ATE-R03 e ATE-R09. **É uma diferença para a auditoria avaliar** |
+| Aviso ao mestre de setor sem chefia aparece no perfil, sem e-mail | O e-mail à equipe é da etapa 2 |
+
 ## Ordem do trabalho
 
-1. Migration, regras e virada. 2. Alcance nas operações atuais. 3. Entrada do pedido novo. 4. Operações de fila. 5. Telas. 6. Testes do mandato, ensaio de virada e volta, documentos, VL e PR em rascunho.
+O responsável aprovou, em 29/12, fazer em cinco partes seguidas, cada uma testada antes da próxima, num PR só:
+
+1. **1B.1** Banco, contratos, atribuições, movimentações e histórico.
+2. **1B.2** Distribuição, transferências, lote, devoluções e afastamentos.
+3. **1B.4** Alcance efetivo, gerenciadores atuais e pedidos anteriores. Antes das telas, porque elas dependem dele.
+4. **1B.3** Minha fila, painel, cartões, arrastar e "Ver como".
+5. **1B.5** Avisos, ensaio de ponta a ponta, contingência e roteiro de ativação.
+
+Depois vem a auditoria independente da etapa inteira.

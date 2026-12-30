@@ -15,14 +15,24 @@
 - [x] Revisão da rodada 239 de nomeação concluída. CHAMADOS-AUD-1A06 APTO, AUD-1A05-01 e 02 encerrados, CI e VL aprovadas no candidato. Aceite e integração pelo responsável.
 - [x] PR #154 publicado às 22h49 em 29/12. Migration 0081 aplicada e `CHAMADOS_1A` desligada. Ver [rodada 241](rodadas/2026-12-29-241-fechamento-1a.md).
 - [x] Frente D (#156) publicada. D-59 a D-69 e PES-R10 registradas em [Decisões](DECISOES.md).
-- [ ] Avaliar a [proposta da 1B](../docs/chamados/PROPOSTA_MANDATO_1B.md), inclusive SA-01 e ressalvas 03 e 06. Sem autorização de implementação.
+- [x] [Mandato da 1B](../docs/chamados/PROPOSTA_MANDATO_1B.md) avaliado e autorizado em 29/12, só para programar em rascunho.
 - [ ] Uma semana real em observação, em janela autorizada, pelo [roteiro](../docs/chamados/etapa-1a/OBSERVACAO.md). Não foi iniciada.
 - [ ] Definir o setor da etapa financeira da 2ª via do BUSP e marcar nela "Qualquer pessoa do setor". Definir a chefia em exercício nos outros setores que recebem pedido. Condição da 1B.
 - [ ] Decidir a permissão da 2ª via do BUSP e do Painel Financeiro dada ao setor: as pessoas veem o menu e recebem `PERFIL_SEM_OPERACAO`. É anterior à 1A e não foi mudada. Enquanto não for corrigida, cada pessoa do apoio financeiro precisa da permissão pessoal. Correção em PR próprio, porque muda acesso em produção.
 - [ ] Rodada de ajustes de tela, depois de fechadas as revisões: cartão do pedido menos esticado, na lista e ao arrastar, e o brilho com relevo da rodada 198 em todo cartão clicável. Pedido do responsável em 28/12. A Central com cartões é da 1B.
 - [ ] **Ajustes de tela · AUD-1A06-01 (baixa)**. Em `src/modules/servicos-destinos.js`, se a conta perde o papel de mestre com Indicar aberto, explicar a perda de permissão sem afirmar que mudou a chefia. Provar as duas mensagens separadamente. A recusa já impede a gravação.
-- [ ] Na 1B, repetir G-19 com a transferência real e provar o vínculo duplo e a criação de processo de diploma. No destino "Qualquer pessoa do setor", provar que duas pessoas não concluem o mesmo pedido.
 - [ ] Quando os externos entrarem, desenhar o prazo por quem pede: pessoa externa poderá ter prazo maior.
+
+## Chamados — etapa 1B, rodada 243 (30/12/2026)
+
+- [x] Implementar as cinco partes em rascunho, com a [matriz de aceite](../docs/chamados/etapa-1b/MATRIZ_DE_ACEITE.md). Inclui G-19 com a transferência real, o vínculo duplo, a criação de processo de diploma e as duas pessoas na fila aberta ao setor.
+- [ ] Auditoria independente da etapa inteira.
+- [ ] Avaliar a diferença do K-08: serviço que troca de setor mantém o pedido só com quem também atende no setor novo.
+- [ ] Testar o lote de 100 num D1 real (AT-09). Precisa de autorização para um banco remoto.
+- [ ] Pedir a dois servidores que usem a fila sem explicação (AT-21, U-08), depois do recesso, e medir num computador do Serviço (U-07).
+- [ ] Conferir a fila com um leitor de tela de verdade (U-05).
+- [ ] Publicar com as filas desligadas, copiar o banco, conferir a contagem e ligar, pelo [roteiro](../docs/chamados/etapa-1b/ATIVACAO.md). Uma autorização para cada passo.
+- [ ] Na etapa 2, junto com a primeira tabela de chamados: a trava que impede desligar as filas com chamado aberto (AT-24) e a operação de reenviar aviso.
 
 ## Chamados — Frente A, integrada em 27/12/2026
 

@@ -8,6 +8,10 @@ A publicação inclui o Worker da Frente A (#153), sem atualizar o Apps Script, 
 
 **Próximo passo operacional** · Aguardar autorização para a semana de observação. Nenhum dia medido. A [proposta da 1B](../docs/chamados/PROPOSTA_MANDATO_1B.md) aguarda avaliação. A implementação não foi autorizada.
 
+## Chamados · Etapa 1B em rascunho, 30/12/2026 · [rodada 243](rodadas/2026-12-30-243-chamados-1b.md)
+
+**Filas por pessoa, painel da chefia e recusa por alcance estão prontos para auditoria, em PR próprio e em rascunho.** Migration 0082, só cria. Desligado em duas camadas: a chave `CHAMADOS_1B` e a virada na tela Cargos. Nada publicado nem ligado. Publicar depende do parecer, da semana de observação da 1A e de autorização. Entrada: [etapa 1B](../docs/chamados/etapa-1b/README.md).
+
 ## Chamados · [rodada 239](rodadas/2026-12-29-239-chamados-1a-nomeacao.md) (29/12/2026)
 
 Correções de AUD-1A05-01 e 02 no PR #154 em rascunho. A nomeação indicada determina a autoridade registrada e a data seleciona a chefia programada. Conferir CI, validação em contêiner e revisão do novo SHA antes do aceite. Nada publicado. A memória da rodada 238 permanece separada e está vinculada à rodada 239.

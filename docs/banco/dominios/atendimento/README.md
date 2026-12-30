@@ -1,6 +1,6 @@
 # Atendimento: cargos e configuração dos setores
 
-> **Estado: IMPLEMENTADO na etapa 1A dos chamados (28/12/2026), migration `0081_ate_cargos_e_configuracao`, atrás da chave `CHAMADOS_1A`, desligada por padrão.** Cobre o módulo `ate`: quem chefia cada setor, quem substitui, para quem irá o pedido novo de cada serviço, os prazos, os afastamentos e a contagem do que a regra de alcance faria. A distribuição de pedidos e a recusa por alcance são da etapa 1B e não existem aqui.
+> **Estado: IMPLEMENTADO na etapa 1A dos chamados (28/12/2026), migration `0081_ate_cargos_e_configuracao`, atrás da chave `CHAMADOS_1A`, desligada por padrão.** Cobre o módulo `ate`: quem chefia cada setor, quem substitui, para quem irá o pedido novo de cada serviço, os prazos, os afastamentos e a contagem do que a regra de alcance faria. A distribuição de pedidos e a recusa por alcance são da etapa 1B, em [FILAS.md](FILAS.md).
 
 As regras estão em [REGRAS_DE_NEGOCIO.md, seção 5.19](../../REGRAS_DE_NEGOCIO.md), com os códigos da [arquitetura](../../../chamados/rev-02/CHAMADOS-ARQ-01_ARQUITETURA_DEFINITIVA_REVISADA.md). O uso, a chave e o roteiro da semana de observação estão em [docs/chamados/etapa-1a](../../../chamados/etapa-1a/README.md).
 
@@ -117,4 +117,4 @@ Um setor com cargo ou configuração guardada conta como setor em uso e não pod
 
 ## 8. O que não está aqui
 
-Responsável gravado no pedido, fila, transferência, distribuição, recusa por alcance, contagem de prazo, pedido de parecer e conferência de identidade. Os dados desta etapa só preparam as próximas.
+Responsável, fila, transferência, distribuição e recusa por alcance estão em [FILAS.md](FILAS.md). Contagem de prazo, pedido de parecer e conferência de identidade são das próximas etapas.
