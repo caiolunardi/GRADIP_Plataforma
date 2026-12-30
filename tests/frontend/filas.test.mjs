@@ -93,10 +93,12 @@ test('toda recusa das operações das filas tem uma frase própria',()=>{
  const SEM=mensagemDeMovimento({});assert.deepEqual([...motivos].filter(m=>mensagemDeMovimento({codigo:m})===SEM&&!MENSAGENS[m]&&!DOS_ANTERIORES[m]),[]);
 });
 
-test('janela de transferência: diz o efeito, não oferece a própria pessoa a quem já está com o pedido e escapa os nomes',()=>{
- const j={itens:[linha(1)],com:true,chefia:false,pessoas:[{id:U(1),nome:'Ana',eu:1},{id:U(2),nome:'<i>Bia</i>',eu:0,para_fazer:4,ausente_ate:'2027-03-06T03:00:00.000Z',cobre:'Caio'}],para:U(2),recado:''},html=renderEncaminhar(j);
- assert.doesNotMatch(html,/<i>Bia|\(você\)/);assert.match(html,/Fora até 05\/03\/2027, com cobertura de Caio · 4 pedidos para fazer/);assert.match(html,/Quem pediu não recebe aviso/);assert.match(html,/está fora até 05\/03\/2027\. O pedido espera a volta/);assert.match(html,/Devolver à chefia/);
- assert.match(renderEncaminhar({...j,para:null}),/class="btn btn-primary" disabled>Transferir</);assert.match(renderEncaminhar({...j,pessoas:[],com:false}),/Ninguém mais do setor pode atender/);
+test('janela de transferência: um clique no nome passa o pedido; não oferece a própria pessoa a quem já está com ele e escapa os nomes',()=>{
+ const j={itens:[linha(1)],com:true,chefia:false,pessoas:[{id:U(1),nome:'Ana',eu:1},{id:U(2),nome:'<i>Bia</i>',eu:0,para_fazer:4,ausente_ate:'2027-03-06T03:00:00.000Z',cobre:'Caio'}],recado:''},html=renderEncaminhar(j);
+ assert.doesNotMatch(html,/<i>Bia|\(você\)|type="radio"|type="submit"/);assert.match(html,/Fora até 05\/03\/2027, com cobertura de Caio\. O pedido espera a volta/);assert.match(html,/4 para fazer/);assert.match(html,/quem pediu não recebe aviso/);assert.match(html,/data-para="NINGUEM"[^>]*>Devolver à chefia/);
+ assert.equal((html.match(/class="enc-pessoa" data-enc="para"/g)??[]).length,1);assert.doesNotMatch(html,/<details[^>]*open/);assert.match(renderEncaminhar({...j,recado:'oi'}),/<details[^>]*open/,'o recado escrito continua à vista');
+ const gravando=renderEncaminhar({...j,para:U(2),busy:true});assert.equal((gravando.match(/data-enc="para"[^>]*disabled/g)??[]).length,2,'dois cliques não gravam duas vezes');assert.match(gravando,/Gravando…/);
+ assert.match(renderEncaminhar({...j,pessoas:[],com:false}),/Ninguém mais do setor pode atender/);assert.doesNotMatch(renderEncaminhar({...j,com:false}),/NINGUEM/);
  const h=renderHistorico({nome:'X',historico:{atual:{responsavel:'Ana',setor:'GRADIP',desde:'2027-03-01T12:00:00.000Z'},movimentos:[{quando:'2027-03-01T12:00:00.000Z',texto:'Transferência',de:'Ana',para:'Bia',recado:'<u>',autor:null,autoridade:'SISTEMA'},{quando:'2027-03-01T12:00:00.000Z',texto:'Atribuição',de:null,para:'Ana',autor:null,autoridade:'CHEFIA',cargo:'SUBSTITUTA'}]}});
  assert.match(h,/de Ana para Bia/);assert.match(h,/<q>&lt;u&gt;<\/q>/);assert.match(h,/<small>Portal<\/small>/);assert.match(h,/Outro setor, em substituição à chefia/);
 });

@@ -28,6 +28,11 @@ test('Filas por pessoa: quem atende, a chefia, a Contabilidade, o "Ver como" e a
   await p.evaluate(axe);assert.deepEqual(await p.evaluate(async()=>(await axe.run(document,{exclude:[['[data-account-host]']],runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}})).violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target+' '+n.failureSummary)}))),[],`${nome} ${width} ${tema}`);
  }await p.setViewportSize({width:1366,height:768});await p.evaluate(()=>globalThis.GradipTheme.setPreference('light'));};
  const cartao=(p,texto)=>p.locator('.fila-linha').filter({hasText:texto}),pessoa=(p,nome)=>p.locator('.fila-pessoa').filter({hasText:nome}),numero=async(p,nome)=>Number(await pessoa(p,nome).locator('b').innerText());
+ const quieta=p=>p.locator('.fila-painel[aria-busy="false"]').last().waitFor();
+ // Arrasto como o da mão: vários movimentos, porque o navegador do teste perde o
+ // destino quando o cartão salta de uma vez (documentado no Playwright).
+ const pegar=async(p,c)=>{await quieta(p);await p.setViewportSize({width:1366,height:1300});await c.locator('.ger-cartao-nome').hover();await p.mouse.down();const r=await c.boundingBox();await p.mouse.move(r.x+r.width/2,r.y+r.height/2,{steps:5});await p.locator('.fila-arrastada').waitFor();};
+ const largarEm=async(p,c)=>{const r=await c.boundingBox();await p.mouse.move(r.x+r.width/2,r.y+r.height/2,{steps:8});await p.mouse.up();await p.setViewportSize({width:1366,height:768});};
  const desfazer=p=>p.locator('.filas-desfazer'),janela=p=>p.locator('.enc-espaco .ficha-modal-caixa'),nomes=p=>p.locator('.fila-cartao .ger-cartao-nome').allInnerTexts();
  const nomeDe=async s=>(await x.db.prepare('SELECT nome_informado AS n FROM sol_solicitacoes WHERE id=?1').bind(s.id).first()).n;
 
@@ -52,11 +57,16 @@ test('Filas por pessoa: quem atende, a chefia, a Contabilidade, o "Ver como" e a
  await ana.keyboard.press('ArrowUp');await ana.keyboard.press(' ');assert.equal(await ana.locator('[data-fila="marcar"]').first().isChecked(),true,'espaço marca');await ana.keyboard.press(' ');await ana.locator('.fila-cartao').first().focus();
  await ana.keyboard.press('e');await janela(ana).locator('.enc-pessoa').first().waitFor();assert.match(await janela(ana).innerText(),/ATRIBUIR/i);assert.ok(await ana.evaluate(()=>document.activeElement.closest('.enc-pessoa')),'o foco entra na lista de pessoas');
  await ana.keyboard.press('Escape');await janela(ana).waitFor({state:'detached'});
- await ana.locator('[data-fila="mover"]').first().click();await janela(ana).getByRole('radio',{name:/Bruno/}).check();await janela(ana).locator('textarea').fill('Falta o parecer.');await olhar(ana,'atribuir');await janela(ana).getByRole('button',{name:'Atribuir'}).click();
+ await ana.locator('[data-fila="mover"]').first().click();await janela(ana).getByText('Deixar um recado (opcional)').click();await janela(ana).locator('textarea').fill('Falta o parecer.');await olhar(ana,'atribuir');await janela(ana).getByRole('button',{name:/^Bruno/}).click();
  await desfazer(ana).filter({hasText:/passou para Bruno Fictício/}).waitFor();await ana.waitForFunction(()=>document.querySelectorAll('.fila-cartao').length===2);assert.equal(await numero(ana,'Bruno'),1);
  // Arrastar: só aceita quem atende aquele serviço; um cartão pequeno segue o mouse.
- const trt=cartao(ana,await nomeDe(antigos[1]));await trt.dragTo(pessoa(ana,'Carla'));await desfazer(ana).filter({hasText:/passou para Carla Fictícia/}).waitFor();await ana.waitForFunction(()=>document.querySelectorAll('.fila-cartao').length===1);assert.equal(await numero(ana,'Carla'),1);
+ await pegar(ana,cartao(ana,await nomeDe(antigos[1])));await largarEm(ana,pessoa(ana,'Carla'));await desfazer(ana).filter({hasText:/passou para Carla Fictícia/}).waitFor();await ana.waitForFunction(()=>document.querySelectorAll('.fila-cartao').length===1);assert.equal(await numero(ana,'Carla'),1);
  await desfazer(ana).getByRole('button',{name:'Desfazer'}).click();await desfazer(ana).filter({hasText:'Desfeito'}).waitFor();await ana.waitForFunction(()=>document.querySelectorAll('.fila-cartao').length===2);assert.equal(await numero(ana,'Carla'),0);
+ // A fila relida no meio do arrasto não tira o cartão da mão de quem arrasta.
+ await pegar(ana,cartao(ana,await nomeDe(antigos[1])));
+ const relida=ana.waitForResponse(r=>/ATE\.FILA\.CONSULTAR$/.test(r.url()));await ana.evaluate(()=>document.querySelector('[data-fila="atualizar"]').click());await (await relida).finished();await ana.waitForTimeout(200);assert.equal(await ana.locator('.fila-arrastada').count(),1);
+ await largarEm(ana,pessoa(ana,'Carla'));await desfazer(ana).filter({hasText:/passou para Carla Fictícia/}).waitFor();await ana.waitForFunction(()=>document.querySelectorAll('.fila-cartao').length===1);
+ await desfazer(ana).getByRole('button',{name:'Desfazer'}).click();await desfazer(ana).filter({hasText:'Desfeito'}).waitFor();await ana.waitForFunction(()=>document.querySelectorAll('.fila-cartao').length===2);
  // Lote para a própria pessoa.
  const novos=[];for(let k=0;k<4;k++)novos.push(await semear('EXC',{recebido:dia(-2,A)}));await ana.locator('[data-fila="atualizar"]').first().click();await ana.waitForFunction(()=>document.querySelectorAll('.fila-cartao').length===6);
  await ana.locator('#fila-servico').selectOption('EXC');await ana.waitForFunction(()=>document.querySelectorAll('.fila-cartao').length===4);await ana.locator('[data-fila="todos"]').click();assert.match(await ana.locator('.fila-lote').innerText(),/4 selecionados/);await olhar(ana,'selecao');
@@ -75,14 +85,14 @@ test('Filas por pessoa: quem atende, a chefia, a Contabilidade, o "Ver como" e a
  await cartao(bruno,await nomeDe(antigos[0])).locator('.fila-cartao').click();const faixa=bruno.locator('.ficha-atendimento');await faixa.waitFor();assert.match(await faixa.innerText(),/Com você desde/);await olhar(bruno,'ficha');
  await faixa.getByRole('button',{name:'Histórico'}).click();await bruno.locator('.enc-historico li').first().waitFor();assert.match(await janela(bruno).innerText(),/para Bruno Fictício[\s\S]*Falta o parecer/);await olhar(bruno,'historico');
  await bruno.keyboard.press('Escape');await janela(bruno).waitFor({state:'detached'});assert.equal(await faixa.count(),1,'Esc fecha só a janela de cima');
- await faixa.getByRole('button',{name:'Transferir'}).click();await janela(bruno).getByRole('radio',{name:/Carla/}).check();assert.equal(await janela(bruno).getByRole('radio',{name:/você/}).count(),0);await janela(bruno).getByRole('button',{name:'Transferir'}).click();
+ await faixa.getByRole('button',{name:'Transferir'}).click();await janela(bruno).getByRole('button',{name:/^Carla/}).waitFor();assert.equal(await janela(bruno).getByRole('button',{name:/você/}).count(),0);await janela(bruno).getByRole('button',{name:/^Carla/}).click();
  await desfazer(bruno).filter({hasText:/passou para Carla/}).waitFor();await faixa.waitFor({state:'detached'});await bruno.waitForFunction(()=>document.querySelectorAll('.fila-cartao').length===1);
  // O gerenciador de cada serviço mostra a mesma fila, sem relatório nem edição do que não é dele.
  await bruno.goto(x.equipe+'/#/servidor/gerenciador-trancamento');await bruno.locator('[data-trt-host] .panel').first().waitFor();await bruno.waitForFunction(()=>!document.querySelector('[data-trt-host] [aria-busy="true"]'));assert.equal(await bruno.locator('[data-trt-host] .ger-cartao').count(),0);assert.equal(await bruno.locator('.trt-relatorios-compacto:visible').count(),0);
  const negada=await x.api(bruno,'TRT.PEDIDO.VISUALIZAR',{id:antigos[0].id});assert.notEqual(negada.resposta,'SUCESSO','o pedido que ele passou adiante não abre nem pela API');
  const carla=await x.entrar('carla');await carla.locator('.fila-cartao').first().waitFor();assert.deepEqual(await nomes(carla),[await nomeDe(antigos[0])]);
  // Devolver à chefia.
- await carla.locator('[data-fila="mover"]').click();await janela(carla).getByRole('radio',{name:/Devolver à chefia/}).check();await janela(carla).getByRole('button',{name:'Confirmar'}).click();await desfazer(carla).filter({hasText:'voltou para a chefia'}).waitFor();await carla.getByText('Tudo em dia').first().waitFor();
+ await carla.locator('[data-fila="mover"]').click();await janela(carla).getByRole('button',{name:'Devolver à chefia'}).click();await desfazer(carla).filter({hasText:'voltou para a chefia'}).waitFor();await carla.getByText('Tudo em dia').first().waitFor();
 
  // ---- Pedidos anteriores ----
  await ana.locator('[data-ver="anteriores"]').click();await ana.locator('#ant-titulo').waitFor();await ana.locator('[data-ate="atribuir-abertos"]').first().waitFor();await olhar(ana,'anteriores');
@@ -92,7 +102,15 @@ test('Filas por pessoa: quem atende, a chefia, a Contabilidade, o "Ver como" e a
  await carla.locator('[data-fila="atualizar"]').first().click();await carla.locator('[data-situacao="CONSULTA"]').click();await carla.locator('.fila-cartao').filter({hasText:'Só para consulta, até '+br(dia(30,A))}).waitFor();await carla.locator('.fila-cartao').click();await carla.locator('.ficha-atendimento').filter({hasText:'Só consulta'}).waitFor();assert.equal(await carla.locator('.ficha-modal [type=submit]:visible, .ficha-modal .btn-primary:visible').count(),0,'na consulta não há o que gravar');
 
  // ---- Contabilidade: a outra ponta não aparece de nenhum lado ----
- const elisa=await x.entrar('elisa');assert.match(elisa.url(),/painel-financeiro$/,'quem tem um serviço só entra direto nele');await elisa.locator('.nav-item-central').click();await pessoa(elisa,'Sem responsável').waitFor();assert.equal(await numero(elisa,'Sem responsável'),1);assert.deepEqual(await nomes(elisa),[await nomeDe(antigos[3])]);
+ const elisa=await x.entrar('elisa');assert.match(elisa.url(),/painel-financeiro$/,'quem tem um serviço só entra direto nele');await elisa.locator('.nav-item-central').click();await pessoa(elisa,'Sem responsável').waitFor();await elisa.locator('.fila-cartao').first().waitFor();await quieta(elisa);assert.equal(await numero(elisa,'Sem responsável'),1);assert.deepEqual(await nomes(elisa),[await nomeDe(antigos[3])]);
+
+ // ---- E-mails: o envio parado para todos; o que faltou avisar, só para quem cuida ----
+ await semear('TRT',{estado:'CONCLUIDO',recebido:dia(-5,A)});const parada=x.novo(),carta=x.novo(),espera=dia(-3,A);
+ await x.db.batch([x.db.prepare("INSERT INTO int_tarefas(id,tipo_codigo,modulo_codigo,entidade_tabela,entidade_id,chave_deduplicacao,estado,disponivel_em,criada_em) VALUES(?1,'GMAIL.MENSAGEM.ENVIAR','ate','int_mensagens',?2,'mensagem-'||?2,'PENDENTE',?3,?3)").bind(parada,carta,espera),x.db.prepare("INSERT INTO int_mensagens(id,modulo_codigo,finalidade,estado,assunto,corpo_texto,tarefa_id,criada_em) VALUES(?1,'ate','ATE.PEDIDO_COM_VOCE','PRONTA','Aviso fictício','Texto fictício.',?2,?3)").bind(carta,parada,espera)]);
+ const emails=p=>p.locator('.fila-envios');await ana.locator('[data-ver="painel"]').click();await ana.locator('[data-fila="atualizar"]').first().click();await emails(ana).filter({hasText:/Os e-mails do portal estão parados[\s\S]*há [23] dias[\s\S]*1 pedido concluído sem aviso a quem pediu/}).waitFor();await olhar(ana,'painel-emails');
+ await bruno.goto(x.equipe+'/#/servidor/central-notificacoes');await bruno.reload();await emails(bruno).filter({hasText:'Os e-mails do portal estão parados'}).waitFor();assert.doesNotMatch(await emails(bruno).innerText(),/sem aviso/,'o concluído não é do Bruno');await olhar(bruno,'minha-emails');
+ await emails(ana).getByText(/sem aviso a quem pediu/).click();await ana.locator('[data-trt-host] .ger-cartao').first().waitFor();assert.match(ana.url(),/CONCLUIDO/,'abre os concluídos do serviço');
+ await x.db.prepare("UPDATE int_tarefas SET estado='CANCELADA',erro_codigo='ENSAIO',concluida_em=?2 WHERE id=?1").bind(parada,A).run();
 
  // ---- Ver como: só o mestre, só leitura ----
  await m.goto(x.equipe+'/#/servidor/central-notificacoes');await m.locator('#fila-ver-como option').nth(2).waitFor({state:'attached'});await m.locator('#fila-ver-como').selectOption(id('bruno'));const banda=m.locator('.ver-como-faixa');await banda.filter({hasText:'Vendo como Bruno Fictício'}).waitFor();await m.locator('.fila-cartao').first().waitFor();

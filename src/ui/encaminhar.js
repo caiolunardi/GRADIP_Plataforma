@@ -20,18 +20,17 @@ export function faixaAtendimento(f,origem='SOL'){
 
 const erroDe=j=>j.erro?`<p class="notice notice-warning" role="alert" tabindex="-1" data-enc-erro>${esc(j.erro)}</p>`:'';
 const fechar=(rotulo='Cancelar')=>`<button type="button" class="btn btn-secondary" data-enc="fechar">${rotulo}</button>`;
+// Um clique no nome já passa o pedido (J-02, J-09): quem erra usa "Desfazer".
 export function renderEncaminhar(j){
  const n=j.itens.length,um=n===1?j.itens[0]:null,titulo=j.com?'Transferir':'Atribuir';
  const quem=um?.nome||plural(n,'pedido','pedidos');
  if(j.carregando)return renderFichaModal({id:'enc',kicker:titulo,titulo:quem,corpo:'<p role="status">Carregando as pessoas do setor…</p>',carregando:true,janela:false,rotuloFechar:'Fechar'});
- const pessoas=(j.pessoas??[]).filter(p=>!(p.eu&&j.com&&!j.chefia));
- const linha=p=>{const fora=p.ausente_ate?`Fora até ${br(ultimoDia(p.ausente_ate))}${p.cobre?`, com cobertura de ${p.cobre}`:''}`:'',qtd=Number.isInteger(p.para_fazer)?plural(p.para_fazer,'pedido para fazer','pedidos para fazer'):'';
-  return `<label class="enc-pessoa"><input type="radio" name="para" value="${esc(p.id)}" ${j.para===p.id?'checked':''}><span><strong>${esc(p.nome)}${p.eu?' (você)':''}</strong>${fora||qtd?`<small>${esc([fora,qtd].filter(Boolean).join(' · '))}</small>`:''}</span></label>`;};
- const devolver=j.com?`<label class="enc-pessoa"><input type="radio" name="para" value="NINGUEM" ${j.para==='NINGUEM'?'checked':''}><span><strong>${j.chefia?'Deixar sem responsável':'Devolver à chefia'}</strong><small>${j.chefia?'Volta para "Sem responsável", no painel.':'O pedido volta para a chefia dar destino.'}</small></span></label>`:'';
- const escolhida=pessoas.find(p=>p.id===j.para);
- const efeito=!j.para?'':`<div class="ate-efeito" role="note" aria-label="O que acontece"><strong>Ao confirmar</strong><ul><li>${esc(j.para==='NINGUEM'?`${plural(n,'pedido fica','pedidos ficam')} sem responsável.`:`${plural(n,'pedido passa','pedidos passam')} para ${escolhida?.eu?'você':escolhida?.nome??'a pessoa escolhida'}.`)}</li><li>Situação, datas e conteúdo não mudam. Quem pediu não recebe aviso.</li>${escolhida?.ausente_ate?`<li>${esc(escolhida.nome)} está fora até ${esc(br(ultimoDia(escolhida.ausente_ate)))}. O pedido espera a volta.</li>`:''}</ul></div>`;
- const corpo=`${erroDe(j)}<form id="enc-form" class="enc-form"><fieldset ${j.busy?'disabled':''}><legend>Para quem</legend><div class="enc-pessoas">${pessoas.map(linha).join('')||'<p class="ate-vazio">Ninguém mais do setor pode atender este serviço. A permissão é dada em Comunidade IPUSP.</p>'}${devolver}</div></fieldset><label class="field"><span>Recado para quem recebe <small>(opcional, só a equipe vê)</small></span><textarea name="recado" maxlength="1000" rows="2" ${j.busy?'disabled':''}>${esc(j.recado??'')}</textarea></label><div data-enc-efeito>${efeito}</div></form>`;
- return renderFichaModal({id:'enc',kicker:titulo,titulo:quem,corpo,rodape:`<div class="trt-actions">${fechar()}<button type="submit" form="enc-form" class="btn btn-primary" ${j.busy||!j.para?'disabled':''}>${j.busy?'Gravando…':j.para==='NINGUEM'?'Confirmar':`${titulo}${n>1?' '+n:''}`}</button></div>`,busy:j.busy,janela:false,rotuloFechar:'Fechar sem salvar'});
+ const pessoas=(j.pessoas??[]).filter(p=>!(p.eu&&j.com&&!j.chefia)),travado=j.busy?'disabled':'';
+ const linha=p=>{const fora=p.ausente_ate?`Fora até ${br(ultimoDia(p.ausente_ate))}${p.cobre?`, com cobertura de ${p.cobre}`:''}. O pedido espera a volta.`:'',qtd=Number.isInteger(p.para_fazer)?`${p.para_fazer} para fazer`:'';
+  return `<li><button type="button" class="enc-pessoa" data-enc="para" data-para="${esc(p.id)}" ${travado}><span><strong>${esc(p.nome)}${p.eu?' (você)':''}</strong>${fora?`<small>${esc(fora)}</small>`:''}</span>${j.busy&&j.para===p.id?'<small>Gravando…</small>':qtd?`<small>${esc(qtd)}</small>`:''}</button></li>`;};
+ const devolver=j.com?`<button type="button" class="btn btn-secondary" data-enc="para" data-para="NINGUEM" ${travado}>${j.busy&&j.para==='NINGUEM'?'Gravando…':j.chefia?'Deixar sem responsável':'Devolver à chefia'}</button>`:'';
+ const corpo=`${erroDe(j)}<p class="ate-nota">Clique em quem vai receber. Vale na hora, e dá para desfazer. Situação e datas não mudam, e quem pediu não recebe aviso.</p>${pessoas.length?`<ul class="enc-pessoas" aria-label="Para quem">${pessoas.map(linha).join('')}</ul>`:'<p class="ate-vazio">Ninguém mais do setor pode atender este serviço. A permissão é dada em Comunidade IPUSP.</p>'}<details class="ate-mais enc-recado" ${j.recadoAberto||j.recado?'open':''}><summary>Deixar um recado (opcional)</summary><label class="field"><span>Escreva antes de escolher a pessoa <small>(só a equipe vê)</small></span><textarea name="recado" maxlength="1000" rows="2" ${travado}>${esc(j.recado??'')}</textarea></label></details>`;
+ return renderFichaModal({id:'enc',kicker:titulo,titulo:quem,corpo,rodape:devolver?`<div class="trt-actions">${devolver}</div>`:'',busy:j.busy,janela:false,rotuloFechar:'Fechar sem salvar'});
 }
 
 export function renderHistorico(j){

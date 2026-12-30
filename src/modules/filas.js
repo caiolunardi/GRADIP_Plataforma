@@ -26,15 +26,18 @@ export function conferirSelecao(itens,linhas){
 }
 
 export function criarControleFilas({config=trtConfig,api=config.api?criarClienteTrt(config.api):null,abrirNaCentral=null,movimentos=null,anteriores=null,aoLer=()=>{},aoDesligar=()=>{},agora=()=>Date.now()}={}){
- let host=null,conteudo=null,abort=null,consulta=0,espera=null,s=inicial(),arrastando=null,envios=null;
+ let host=null,conteudo=null,abort=null,consulta=0,espera=null,s=inicial(),arrastando=null,segurando=false,pinturaEsperando=false,envios=null;
  // Os números lidos aqui servem ao aviso do perfil, menos os de outra pessoa.
  const ler=lido=>{if(!verComo())aoLer(lido);};
  const op=async(codigo,dados)=>(await api.operacao(codigo,dados)).resultado;
  const embutida=criarJanelaEmbutida({abrirNaCentral,aoFechar:id=>{void carregar().then(()=>focar(`[data-fila="abrir"][data-chave*="${id}"]`)||focar('#fila-titulo'));},aoFalhar:()=>{s.erro='Não foi possível abrir este pedido. Ele pode ter passado para outra pessoa.';void carregar({manterErro:true});}});
  const focar=seletor=>{const el=conteudo?.querySelector(seletor);el?.focus();return Boolean(el);};
  const ocupada=()=>Boolean(s.sel.size||arrastando||embutida.aberta()||movimentos?.aberta()||conteudo?.contains(globalThis.document?.activeElement)&&globalThis.document.activeElement.matches('input[type=search]'));
+ // Redesenhar no meio do arrasto, ou entre apertar e soltar o botão do mouse,
+ // tiraria o cartão da mão da pessoa ou perderia o clique: a leitura que
+ // terminar nessa hora aparece assim que ela largar.
  function pintar(){
-  if(!conteudo?.isConnected)return;const foco=captureFocus(conteudo),v=filas();
+  if(!conteudo?.isConnected)return;if(arrastando||segurando){pinturaEsperando=true;return;}const foco=captureFocus(conteudo),v=filas();
   conteudo.innerHTML=renderFilas({...s,envios:verComo()?s.ver==='minha'?s.minha?.envios:null:envios,vendo:verComo(),mestre:v.mestre,semPessoa:v.semPessoa},agora());restoreFocus(conteudo,foco);
  }
 
@@ -98,12 +101,15 @@ export function criarControleFilas({config=trtConfig,api=config.api?criarCliente
   s.sel=new Map(todos.slice(0,LIMITE_DO_LOTE).map(l=>[chaveDaLinha(l),l]));pintar();focar('[data-fila="mover-lote"]');
  }
 
+ // O painel não traz os e-mails: quem pede "Atualizar" nele relê também os dela.
+ function relerEnvios(){if(api&&s.ver==='painel'&&!verComo())op('ATE.FILA.MINHA',{situacao:'FAZER'}).then(m=>{if(host)ler({minha:m});}).catch(()=>{});}
+
  // ---- Cliques, teclado e arrastar ----
  function abrirPedido(l){const {central,rota}=destinoDaLinha(l);if(central)embutida.abrir(central,l.id,rota);else if(rota)globalThis.location.hash=rota.slice(1);}
  function clique(e){
   const b=e.target.closest('[data-fila]');if(!b||b.disabled)return;const a=b.dataset.fila,l=b.dataset.chave?linhaDe(b.dataset.chave):null;
   if(a==='abrir'){if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();if(l)abrirPedido(l);}
-  else if(a==='atualizar'){if(!s.carregando)void carregar();}
+  else if(a==='atualizar'){if(!s.carregando){void carregar();relerEnvios();}}
   else if(a==='situacao')mudarFiltro({situacao:b.dataset.situacao});
   else if(a==='pagina'){s.filtro.pagina=Math.max(0,Number(b.dataset.pagina));void carregar().then(()=>focar('#fila-titulo'));}
   else if(a==='limpar'){mudarFiltro({termo:'',servico:''});}
@@ -143,7 +149,9 @@ export function criarControleFilas({config=trtConfig,api=config.api?criarCliente
   linha.classList.add('fila-arrastada');for(const c of cartoes())c.classList.add(aceita(c,arrastando)?'fila-aceita':'fila-recusa');
  }
  function sobre(e){const c=e.target.closest?.('.fila-pessoa');for(const x of cartoes())x.classList.toggle('fila-alvo',x===c&&x.classList.contains('fila-aceita'));if(arrastando&&c?.classList.contains('fila-aceita')){e.preventDefault();e.dataTransfer.dropEffect='move';}}
- function largar(){arrastando=null;for(const c of cartoes())c.classList.remove('fila-aceita','fila-recusa','fila-alvo');conteudo?.querySelector('.fila-arrastada')?.classList.remove('fila-arrastada');}
+ function largar(){arrastando=null;for(const c of cartoes())c.classList.remove('fila-aceita','fila-recusa','fila-alvo');conteudo?.querySelector('.fila-arrastada')?.classList.remove('fila-arrastada');segurando=false;pinturaAtrasada();}
+ function pinturaAtrasada(){if(pinturaEsperando&&!arrastando&&!segurando){pinturaEsperando=false;pintar();}}
+ const apertar=e=>{if(e.button===0&&e.target.closest?.('.fila-linha,button[data-fila]'))segurando=true;},aliviar=()=>{if(segurando||pinturaEsperando)setTimeout(()=>{segurando=false;pinturaAtrasada();},0);};
  function soltar(e){const c=e.target.closest?.('.fila-pessoa'),itens=arrastando;if(!itens||!c?.classList.contains('fila-aceita'))return;e.preventDefault();largar();void moverPara(itens,c.dataset.pessoa);}
 
  // ---- O que acontece fora daqui ----
@@ -161,13 +169,14 @@ export function criarControleFilas({config=trtConfig,api=config.api?criarCliente
   // uma escolha, espera a próxima pintura.
   definirEnvios(novos){if(JSON.stringify(novos??null)===JSON.stringify(envios))return;envios=novos??null;if(host&&!ocupada())pintar();},
   montar(el){
-   if(el===host)return;abort?.abort();embutida.fechar({atualizar:false});clearTimeout(espera);consulta++;anteriores?.montar(null);host=el;conteudo=null;embutida.usar(null);if(!host)return;
+   if(el===host)return;abort?.abort();embutida.fechar({atualizar:false});clearTimeout(espera);consulta++;arrastando=null;segurando=pinturaEsperando=false;anteriores?.montar(null);host=el;conteudo=null;embutida.usar(null);if(!host)return;
    abort=new AbortController();const o={signal:abort.signal},pessoas=s.pessoasVerComo,pedida=pedidoDaUrl();
    s={...inicial(),pessoasVerComo:pessoas,pedida};Object.assign(s.filtro,{servico:pedida.servico,situacao:pedida.situacao});
    host.innerHTML='<div data-filas-conteudo></div><div data-filas-anteriores hidden></div><div class="central-embutido" data-central-embutido hidden></div>';
    conteudo=host.querySelector('[data-filas-conteudo]');embutida.usar(host.querySelector('[data-central-embutido]'));
    conteudo.addEventListener('click',clique,o);conteudo.addEventListener('change',mudanca,o);conteudo.addEventListener('keydown',tecla,o);
    conteudo.addEventListener('input',e=>{if(e.target.dataset.filaFiltro==='termo')mudarFiltro({termo:e.target.value},{agora:false});},o);
+   conteudo.addEventListener('pointerdown',apertar,o);conteudo.addEventListener('click',()=>{segurando=false;},{...o,capture:true});for(const ev of ['pointerup','pointercancel'])globalThis.document?.addEventListener?.(ev,aliviar,o);
    for(const [ev,fn] of [['dragstart',pegar],['dragover',sobre],['drop',soltar],['dragend',largar]])conteudo.addEventListener(ev,fn,o);
    void carregar().then(()=>{if(filas().mestre&&!s.pessoasVerComo&&host)void op('ATE.VER_COMO.CONSULTAR',{}).then(r=>{s.pessoasVerComo=r.pessoas;pintar();}).catch(()=>{});});
   },

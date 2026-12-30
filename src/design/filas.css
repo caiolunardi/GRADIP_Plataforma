@@ -81,16 +81,17 @@ html[data-ver-como] :is([data-so-atende],.ficha-modal-destacar){display:none!imp
 
 /* Transferir e histórico: por cima de qualquer ficha aberta. */
 .enc-espaco .ficha-modal{z-index:16000}
-.enc-form{display:grid;gap:.8rem}
-.enc-form fieldset{margin:0;padding:0;border:0;min-width:0}
-.enc-form legend{padding:0 0 .35rem;font-weight:650}
-.enc-pessoas{display:grid;gap:.35rem;max-height:min(40vh,22rem);overflow:auto;padding:.15rem}
-.enc-pessoa{display:flex;align-items:flex-start;gap:.6rem;padding:.5rem .7rem;border:1px solid var(--v3-outline);border-radius:var(--v3-r-sm);cursor:pointer}
-.enc-pessoa:hover{border-color:var(--v3-accent)}
-.enc-pessoa:has(input:checked){border-color:var(--v3-accent);box-shadow:inset 0 0 0 1px var(--v3-accent);background:var(--v3-accent-soft)}
-.enc-pessoa input{flex:none;width:1.1rem;height:1.1rem;margin:.15rem 0 0;accent-color:var(--v3-accent)}
-.enc-pessoa small{display:block;color:var(--v3-ink-secondary);font-size:.8125rem}
+.enc-pessoas{display:grid;margin:.6rem 0;padding:0;list-style:none;max-height:min(46vh,26rem);overflow:auto;border-top:1px solid var(--v3-outline)}
+.enc-pessoas li{border-bottom:1px solid var(--v3-outline)}
+.enc-pessoa{display:flex;align-items:center;justify-content:space-between;gap:.75rem;width:100%;min-height:44px;padding:.55rem .7rem;border:0;background:transparent;color:var(--v3-ink);font:inherit;text-align:left;cursor:pointer}
+.enc-pessoa:hover:not(:disabled),.enc-pessoa:focus-visible{background:var(--v3-accent-soft)}
+.enc-pessoa:focus-visible{outline:2px solid var(--v3-accent);outline-offset:-2px}
+.enc-pessoa:disabled{cursor:default;opacity:.7}
 .enc-pessoa span{min-width:0;overflow-wrap:anywhere}
+.enc-pessoa small{color:var(--v3-ink-secondary);font-size:.8125rem}
+.enc-pessoa span small{display:block}
+.enc-pessoa>small{flex:none}
+.enc-recado textarea{width:100%}
 .enc-historico{display:grid;gap:0;margin:.5rem 0 0;padding:0;list-style:none}
 .enc-historico li{display:grid;grid-template-columns:9.5rem minmax(0,1fr);gap:.75rem;padding:.55rem 0;border-top:1px solid var(--v3-outline);font-size:.875rem}
 .enc-historico time{color:var(--v3-ink-secondary);font-variant-numeric:tabular-nums}

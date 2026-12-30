@@ -73,7 +73,7 @@ export function criarMovimentos({config=trtConfig,api=config.api?criarClienteTrt
   if(!api||!itens.length)return;volta=doc.activeElement;const minha=j={tipo:'encaminhar',itens,com,chefia,carregando:true,para:null,recado:''};pintar('.ficha-modal-caixa');
   try{const r=await api.operacao('ATE.DESTINO.LISTAR',{servicos:[...new Set(itens.map(i=>i.servico))].sort()});if(j!==minha)return;j.pessoas=r.resultado.pessoas;}
   catch(e){if(j!==minha)return;j.erro=mensagemDeMovimento(e);j.pessoas=[];}
-  j.carregando=false;pintar('.enc-pessoa input');
+  j.carregando=false;pintar('.enc-pessoa');
  }
  async function verHistorico(item){
   if(!api)return;volta=doc.activeElement;const minha=j={tipo:'historico',nome:item.nome,carregando:true};pintar('.ficha-modal-caixa');
@@ -81,9 +81,9 @@ export function criarMovimentos({config=trtConfig,api=config.api?criarClienteTrt
   catch(e){if(j!==minha)return;j.erro=mensagemDeMovimento(e);}
   j.carregando=false;pintar('.ficha-modal-caixa');
  }
- async function confirmar(){
-  if(!j||j.busy||!j.para)return;const minha=j,destino=j.para==='NINGUEM'?null:j.para,p=j.pessoas.find(x=>x.id===destino);
-  j.busy=true;j.erro='';pintar();
+ async function passarPara(para){
+  if(!j||j.busy||j.carregando||j.tipo!=='encaminhar')return;const minha=j,destino=para==='NINGUEM'?null:para,p=j.pessoas.find(x=>x.id===destino);if(destino&&!p)return;
+  j.para=para;j.busy=true;j.erro='';pintar();
   const r=await mover(j.itens,destino,{com:j.com,recado:j.recado,nome:p?.nome,eu:Boolean(p?.eu),chefia:j.chefia});if(j!==minha)return;
   j.busy=false;if(r.ok){j=null;volta=null;pintar();return;}
   j.erro=r.erro;pintar('[data-enc-erro]');if(r.codigo!=='TRANSPORTE')globalThis.dispatchEvent?.(new CustomEvent('gradip-movimento-recusado',{detail:{itens:j.itens,codigo:r.codigo}}));
@@ -95,15 +95,17 @@ export function criarMovimentos({config=trtConfig,api=config.api?criarClienteTrt
   if(b.disabled)return;const a=b.dataset.enc;
   if(a==='abrir')void abrir([doBotao(b)],{com:b.dataset.com==='1',chefia:b.dataset.chefia==='1'});
   else if(a==='historico')void verHistorico(doBotao(b));
+  else if(a==='para')void passarPara(b.dataset.para);
   else if(a==='fechar')fechar();else if(a==='desfazer')void voltarAtras();else if(a==='dispensar')esconder();
  }
  // Os cliques das janelas desta parte ficam nela: a ficha que está por baixo
  // não pode fechar nem gravar junto.
  function ligar(el){
   el.addEventListener('click',e=>{e.stopPropagation();clique(e);});
-  el.addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();void confirmar();});
-  el.addEventListener('input',e=>{if(!j)return;if(e.target.name==='recado')j.recado=e.target.value;if(e.target.name==='para'){j.para=e.target.value;pintar(`.enc-pessoa input[value="${CSS.escape(j.para)}"]`);}});
-  el.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();e.preventDefault();fechar();}});
+  el.addEventListener('input',e=>{if(j&&e.target.name==='recado')j.recado=e.target.value;});
+  el.addEventListener('toggle',e=>{if(j&&e.target.matches?.('.enc-recado'))j.recadoAberto=e.target.open;},true);
+  el.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();e.preventDefault();fechar();return;}
+   const nomes=[...el.querySelectorAll('.enc-pessoa')],i=nomes.indexOf(doc.activeElement),passo={ArrowDown:1,ArrowUp:-1}[e.key];if(i>=0&&passo){e.preventDefault();nomes[Math.max(0,Math.min(nomes.length-1,i+passo))].focus();}});
  }
  // Botões nas fichas dos gerenciadores (faixaAtendimento).
  doc?.addEventListener?.('click',clique);
