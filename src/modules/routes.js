@@ -45,7 +45,7 @@ export function resolveRoute(hash, fixedAudience=null){
  if(filtro&&['gerenciador-habilitacoes','gerenciador-trancamento','gerenciador-exclusao','gerenciador-trancamento-parcial'].includes(id)&&new URLSearchParams(String(hash).split('?')[1]??'').get('janela')==='1')filtro+='&janela=1';
  // Intercambistas e BUSP (as duas etapas): pedido aberto pela janela separada ou
  // pela fila de cada pessoa.
- if(audience==='servidor'&&['gerenciador-intercambio','gerenciador-busp','painel-financeiro'].includes(id)){
+ if(audience==='servidor'&&['gerenciador-intercambio','gerenciador-busp','painel-financeiro','gerenciador-chamados'].includes(id)){
   const q=new URLSearchParams(String(hash).split('?')[1]??''),saida=new URLSearchParams();
   if(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(q.get('pedido')??''))saida.set('pedido',q.get('pedido'));
   if(q.get('janela')==='1')saida.set('janela','1');
@@ -55,7 +55,7 @@ export function resolveRoute(hash, fixedAudience=null){
  if(audience==='servidor'&&id==='central-notificacoes'){
   const q=new URLSearchParams(String(hash).split('?')[1]??''),saida=new URLSearchParams();
   if(['painel','minha','anteriores'].includes(q.get('ver')))saida.set('ver',q.get('ver'));
-  if(/^[A-Z][A-Z._]{1,39}$/.test(q.get('servico')??''))saida.set('servico',q.get('servico'));
+  if(q.get('servico')==='CHA.*'||/^[A-Z][A-Z._]{1,39}$/.test(q.get('servico')??''))saida.set('servico',q.get('servico'));
   if(['FAZER','ESPERA','CONCLUIDO','CONSULTA'].includes(q.get('situacao')))saida.set('situacao',q.get('situacao'));
   if(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(q.get('identificacao')??''))saida.set('identificacao',q.get('identificacao'));
   filtro=saida.size?'?'+saida.toString():'';

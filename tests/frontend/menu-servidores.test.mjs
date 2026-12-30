@@ -9,10 +9,10 @@ import {SECOES_PORTAL,MENUS_PORTAL} from '../../shared/portal-acessos.mjs';
 const nav=view=>renderNavigation({view,audience:'servidor'});
 const rotulos=html=>[...html.matchAll(/<a class="nav-item[^"]*"[^>]*>.*?<span>([^<]*)<\/span><\/a>/g)].map(m=>m[1]);
 
-test('Menu: quatro seções, sete gerenciadores sem "Gerenc.", Financeiro só com o Painel BUSP',()=>{
+test('Menu: quatro seções, oito gerenciadores sem "Gerenc.", Financeiro só com o Painel BUSP',()=>{
  const html=nav('pessoas');
  assert.deepEqual([...html.matchAll(/class="nav-section-label">([^<]*)</g)].map(m=>m[1]),['Atendimento e solicitações','Financeiro','Planejamento acadêmico','Configurações']);
- assert.deepEqual(rotulos(html),['Trancamento total','Trancamento parcial','Exclusão de disciplinas','Matrícula de intercambistas','Habilitações','Colação e diplomas','2ª via do BUSP','Painel BUSP','Estrutura curricular','Regras curriculares','Grade horária','Comunidade IPUSP','Formulários e períodos','Setores','Auditoria']);
+ assert.deepEqual(rotulos(html),['Trancamento total','Trancamento parcial','Exclusão de disciplinas','Matrícula de intercambistas','Habilitações','Colação e diplomas','2ª via do BUSP','Outros assuntos','Painel BUSP','Estrutura curricular','Regras curriculares','Grade horária','Comunidade IPUSP','Formulários e períodos','Setores','Auditoria']);
  assert.doesNotMatch(html,/Gerenc\.|Catálogo|Conferência|Contabilidade|Notificações|Servidores|Grade colaborativa|Formação e conclusão|Painel e auditoria/);
 });
 

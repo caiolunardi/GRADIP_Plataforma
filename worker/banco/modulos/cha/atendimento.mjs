@@ -162,6 +162,14 @@ operacoes.push({codigo:'CHA.REGISTRO.CONSULTAR',natureza:'LEITURA',exige:'PERFIL
    ?`SELECT json_object('pessoas',${lista(`json_object('id',p.id,'nome',p.nome,'numero_usp',p.numero_usp,'avisa',CASE WHEN ${emailUsp('p.id')} IS NOT NULL THEN 1 ELSE 0 END)`,"FROM pes_pessoas AS p WHERE p.incorporada_por_id IS NULL AND p.arquivada_em IS NULL AND (p.nome_normalizado LIKE $busca ESCAPE '\\' OR ($numero IS NOT NULL AND p.numero_usp LIKE $numero)) ORDER BY p.nome_normalizado,p.id LIMIT 10")}) AS dados WHERE ${MARCA}`
    :`SELECT json_object('assuntos',${ASSUNTOS_ATIVOS},'canais',${lista("json_object('codigo',cn.codigo,'nome',cn.nome)",'FROM cha_canais AS cn ORDER BY cn.ordem')}) AS dados WHERE ${MARCA}`]};},resultado:parse});
 
+// Quem estava com o chamado e o perdeu no meio da resposta lê para quem ele foi
+// (SRV-10.2). Só quem já foi o responsável, só o nome, e só no mesmo setor: de
+// outro setor, a tela diz que mudou de setor. Os demais recebem vazio, como num
+// chamado que não existe.
+const A_PASSAGEM=`FROM ate_movimentos AS m JOIN cha_chamados AS c ON c.id=m.origem_id LEFT JOIN ate_itens AS it ON it.origem='CHA' AND it.origem_id=c.id AND it.servico_codigo=c.assunto_codigo WHERE m.origem='CHA' AND m.origem_id=$entidade AND m.de_pessoa_id=(SELECT al.pessoa_id FROM ate_alcances_em_curso AS al WHERE al.execucao_id=$exec LIMIT 1) ORDER BY m.id DESC LIMIT 1`;
+operacoes.push(daEquipe('CHA.CHAMADO.DESTINO',{natureza:'LEITURA',alcance:()=>({grupos:[{servicos:[ASSUNTOS],modo:'CONJUNTO'}],leitura:true}),validar:d=>soAsChaves(d,['id']),
+ montar:()=>({params:{},escritas:[],precondicao:LIGADO,leituras:[`SELECT json_object('passou',json((SELECT json_object('outro_setor',it.unidade_id IS NOT m.unidade_origem_id,'nome',CASE WHEN it.unidade_id=m.unidade_origem_id THEN ${nomeDe('it.responsavel_pessoa_id')} END) ${A_PASSAGEM}))) AS dados WHERE ${MARCA}`]}),resultado:parse}));
+
 // O arquivo de uma mensagem, por bilhete de uso único (8.3): quem abre alcança
 // o chamado agora, e a entrega confere de novo.
 operacoes.push(daEquipe('CHA.ANEXO.ABRIR',{natureza:'LEITURA',uuids:['id','documento_id'],validar:d=>soAsChaves(d,['id','documento_id']),

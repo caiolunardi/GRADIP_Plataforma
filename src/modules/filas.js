@@ -4,7 +4,8 @@
 import {criarClienteTrt,trtConfig} from './trancamento-total.js';
 import {criarJanelaEmbutida} from './central-notificacoes.js';
 import {captureFocus,restoreFocus} from '../ui/focus.js';
-import {renderFilas,chaveDaLinha,destinoDaLinha,pessoasDoPainel} from '../ui/filas.js';
+import {renderFilas,chaveDaLinha,destinoDaLinha,pessoasDoPainel,lembrarAssuntos,TODOS_OS_ASSUNTOS} from '../ui/filas.js';
+import {menuOferecido} from '../ui/menus-com-chave.js';
 import {plural} from '../ui/encaminhar.js';
 import {esc} from '../ui/escape.js';
 import {LIMITE_DO_LOTE,mensagemDeMovimento} from './encaminhar.js';
@@ -17,7 +18,7 @@ const inicial=()=>({ver:null,chefia:false,minha:null,painel:null,fila:null,pesso
 // O que o endereço pede (links do aviso do perfil): visão, serviço e situação.
 export function pedidoDaUrl(hash=globalThis.location?.hash??''){
  const q=new URLSearchParams(String(hash).split('?')[1]??''),ver=q.get('ver'),servico=q.get('servico')??'';
- return {ver:['painel','minha','anteriores'].includes(ver)?ver:null,servico:/^[A-Z][A-Z._]{1,39}$/.test(servico)?servico:'',situacao:SITUACOES.includes(q.get('situacao'))?q.get('situacao'):'FAZER',identificar:/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(q.get('identificacao')??'')?q.get('identificacao'):null};
+ return {ver:['painel','minha','anteriores'].includes(ver)?ver:null,servico:servico===TODOS_OS_ASSUNTOS||/^[A-Z][A-Z._]{1,39}$/.test(servico)?servico:'',situacao:SITUACOES.includes(q.get('situacao'))?q.get('situacao'):'FAZER',identificar:/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(q.get('identificacao')??'')?q.get('identificacao'):null};
 }
 // Depois de uma recusa: o que mudou entre o que foi escolhido e o que está lá.
 export function conferirSelecao(itens,linhas){
@@ -27,11 +28,11 @@ export function conferirSelecao(itens,linhas){
 }
 
 export function criarControleFilas({config=trtConfig,api=config.api?criarClienteTrt(config.api):null,abrirNaCentral=null,movimentos=null,anteriores=null,identificacao=null,aoLer=()=>{},aoDesligar=()=>{},agora=()=>Date.now()}={}){
- let host=null,conteudo=null,abort=null,consulta=0,espera=null,s=inicial(),arrastando=null,segurando=false,pinturaEsperando=false,envios=null;
+ let host=null,conteudo=null,abort=null,consulta=0,espera=null,s=inicial(),arrastando=null,segurando=false,pinturaEsperando=false,envios=null,proximo=null;
  // Os números lidos aqui servem ao aviso do perfil, menos os de outra pessoa.
  const ler=lido=>{if(!verComo())aoLer(lido);};
  const op=async(codigo,dados)=>(await api.operacao(codigo,dados)).resultado;
- const embutida=criarJanelaEmbutida({abrirNaCentral,aoFechar:id=>{void carregar().then(()=>focar(`[data-fila="abrir"][data-chave*="${id}"]`)||focar('#fila-titulo'));},aoFalhar:()=>{s.erro='Não foi possível abrir este pedido. Ele pode ter passado para outra pessoa.';void carregar({manterErro:true});}});
+ const embutida=criarJanelaEmbutida({abrirNaCentral,aoFechar:id=>{const p=proximo;proximo=null;void carregar().then(()=>p&&abrirProximo(p)||focar(`[data-fila="abrir"][data-chave*="${id}"]`)||focar('#fila-titulo'));},aoFalhar:()=>{s.erro='Não foi possível abrir este pedido. Ele pode ter passado para outra pessoa.';void carregar({manterErro:true});}});
  const focar=seletor=>{const el=conteudo?.querySelector(seletor);el?.focus();return Boolean(el);};
  const ocupada=()=>Boolean(s.sel.size||s.identificar||arrastando||embutida.aberta()||movimentos?.aberta()||conteudo?.contains(globalThis.document?.activeElement)&&globalThis.document.activeElement.matches('input[type=search]'));
  // Redesenhar no meio do arrasto, ou entre apertar e soltar o botão do mouse,
@@ -39,7 +40,7 @@ export function criarControleFilas({config=trtConfig,api=config.api?criarCliente
  // terminar nessa hora aparece assim que ela largar.
  function pintar(){
   if(!conteudo?.isConnected)return;if(arrastando||segurando){pinturaEsperando=true;return;}const foco=captureFocus(conteudo),v=filas();
-  conteudo.innerHTML=renderFilas({...s,envios:verComo()?s.ver==='minha'?s.minha?.envios:null:envios,vendo:verComo(),mestre:v.mestre,semPessoa:v.semPessoa},agora());restoreFocus(conteudo,foco);
+  conteudo.innerHTML=renderFilas({...s,envios:verComo()?s.ver==='minha'?s.minha?.envios:null:envios,vendo:verComo(),mestre:v.mestre,semPessoa:v.semPessoa,chamados:menuOferecido('gerenciador-chamados')},agora());restoreFocus(conteudo,foco);
  }
 
  // ---- Leitura ----
@@ -50,7 +51,7 @@ export function criarControleFilas({config=trtConfig,api=config.api?criarCliente
   try{
    if(s.ver===null){const vendo=verComo(),pedida=s.pedida?.ver;s.chefia=vendo?Boolean(vendo.cargo):filas().chefia;s.ver=pedida&&(s.chefia||pedida==='minha')?pedida:s.chefia?'painel':'minha';}
    const f=s.filtro,busca={...(f.servico?{servico:f.servico}:{}),...(f.termo.trim()?{termo:f.termo.trim()}:{}),pagina:f.pagina};
-   if(s.ver==='minha'){const m=await op('ATE.FILA.MINHA',{situacao:f.situacao,...busca});if(parar())return;s.minha=m;s.chefia=Boolean(m.chefia);ler({minha:m});}
+   if(s.ver==='minha'){const m=await op('ATE.FILA.MINHA',{situacao:f.situacao,...busca});if(parar())return;lembrarAssuntos(m.servicos);s.minha=m;s.chefia=Boolean(m.chefia);ler({minha:m});}
    else if(s.ver==='painel'){
     const fila=()=>op('ATE.FILA.CONSULTAR',{setor:s.setor,pessoa_id:s.pessoa===LIVRE?null:s.pessoa,situacao:f.situacao,...busca});
     let p,q=null;
@@ -60,7 +61,7 @@ export function criarControleFilas({config=trtConfig,api=config.api?criarCliente
     // A pessoa saiu do setor: os pedidos dela contam em "Sem responsável".
     if(s.pessoa!==LIVRE&&!p.pessoas.some(x=>x.id===s.pessoa)){s.pessoa=LIVRE;if(f.situacao==='CONCLUIDO')f.situacao='FAZER';q=null;}
     q??=await fila();if(parar())return;
-    s.painel=p;s.fila=q;ler({painel:p});
+    for(const x of p.setores)lembrarAssuntos(x.servicos);s.painel=p;s.fila=q;ler({painel:p});
    }
    s.semConexao='';s.lidoEm=new Date(agora()).toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit'}).replace(':','h');
    const total=(s.ver==='painel'?s.fila:s.minha)?.total??0;
@@ -113,6 +114,13 @@ export function criarControleFilas({config=trtConfig,api=config.api?criarCliente
 
  // O painel não traz os e-mails: quem pede "Atualizar" nele relê também os dela.
  function relerEnvios(){if(api&&s.ver==='painel'&&!verComo())op('ATE.FILA.MINHA',{situacao:'FAZER'}).then(m=>{if(host)ler({minha:m});}).catch(()=>{});}
+
+ // Chamado concluído: o próximo da fila abre sozinho (10.2). Formulário não abre
+ // sozinho, porque a ficha dele é outra tela.
+ function abrirProximo({i}){
+  if(s.filtro.situacao!=='FAZER')return false;const l=linhas(),alvo=l.slice(i).find(x=>x.origem==='CHA')??l.find(x=>x.origem==='CHA');
+  if(!alvo)return false;abrirPedido(alvo);return true;
+ }
 
  // ---- Cliques, teclado e arrastar ----
  function abrirPedido(l){const {central,rota}=destinoDaLinha(l);if(l.servico==='SOL.IDENTIFICACAO'&&identificacao){s.identificar=l.id;mostrarIdentificacao();}else if(central)embutida.abrir(central,l.id,rota);else if(rota)globalThis.location.hash=rota.slice(1);}
@@ -170,6 +178,9 @@ export function criarControleFilas({config=trtConfig,api=config.api?criarCliente
  globalThis.addEventListener?.('gradip-ver-como',()=>{const pessoas=s.pessoasVerComo;s={...inicial(),pessoasVerComo:pessoas};if(host){embutida.fechar({atualizar:false});mostrarAnteriores();mostrarIdentificacao();void carregar();}});
  globalThis.addEventListener?.('gradip-sessao-encerrada',()=>{consulta++;embutida.fechar({atualizar:false});s=inicial();});
  return {
+  concluiu(id){if(!host||!embutida.aberta())return false;proximo={i:Math.max(0,linhas().findIndex(l=>l.id===id))};return true;},
+  // Pedido do balcão registrado agora: fica com quem registrou.
+  registrado(){if(!host)return false;if(embutida.aberta())return true;s.ver='minha';s.filtro=filtroInicial();void carregar();return true;},
   // O que esta página mantém atualizado: 'minha', 'painel' ou nada.
   le:()=>!host||verComo()||filas().semPessoa?null:s.ver==='anteriores'?null:s.ver??(filas().chefia?'painel':'minha'),
   // Mudou alguma coisa no que a pessoa alcança. No meio de uma escolha ou de

@@ -25,13 +25,19 @@ const SERVICOS={
 };
 // Filas por pessoa (etapa 1B): o que está com a pessoa, por serviço, e, para a
 // chefia, o que ainda não tem responsável. Só números; nada de um colega.
-const NOMES_DA_FILA={TRT:['trancamento total','gerenciador-trancamento'],TRP:['trancamento parcial','gerenciador-trancamento-parcial'],EXC:['exclusão de disciplinas','gerenciador-exclusao'],HAB:['abertura de habilitação','gerenciador-habilitacoes'],MIX_INC:['intercambistas, inclusão','gerenciador-intercambio'],MIX_EXC:['intercambistas, exclusão','gerenciador-intercambio'],BUSP:['2ª via do BUSP','gerenciador-busp'],'BUSP.FINANCEIRO':['BUSP, etapa da Contabilidade','painel-financeiro'],COL:['colação de grau','diplomas'],DIP:['processos de diploma','diplomas'],'SOL.IDENTIFICACAO':['identificação a conferir','pessoas']};
+const NOMES_DA_FILA={TRT:['trancamento total','gerenciador-trancamento'],TRP:['trancamento parcial','gerenciador-trancamento-parcial'],EXC:['exclusão de disciplinas','gerenciador-exclusao'],HAB:['abertura de habilitação','gerenciador-habilitacoes'],MIX_INC:['intercambistas, inclusão','gerenciador-intercambio'],MIX_EXC:['intercambistas, exclusão','gerenciador-intercambio'],BUSP:['2ª via do BUSP','gerenciador-busp'],'BUSP.FINANCEIRO':['BUSP, etapa da Contabilidade','painel-financeiro'],COL:['colação de grau','diplomas'],DIP:['processos de diploma','diplomas'],'SOL.IDENTIFICACAO':['identificação a conferir','pessoas'],'CHA.*':['outros assuntos','gerenciador-chamados']};
+// Os assuntos dos chamados contam juntos: a chefia cria quantos quiser.
+export function juntarAssuntos(lista,campos){
+ const saida=[];let todos=null;
+ for(const x of lista??[]){if(!/^CHA\./.test(x.servico)){saida.push(x);continue;}if(!todos){todos={...x,servico:'CHA.*'};saida.push(todos);continue;}for(const c of campos)todos[c]=(todos[c]??0)+(x[c]??0);if(x.mais_antigo&&(!todos.mais_antigo||x.mais_antigo<todos.mais_antigo))todos.mais_antigo=x.mais_antigo;}
+ return saida;
+}
 export function tarefasDaFila({minha,painel}={},{agora=Date.now()}={}){
  const desde=iso=>iso?`O mais antigo chegou ${haQuanto(iso,agora)} (${dataCurta(iso)}).`:'',livre=painel?.sem_responsavel,t=[];
  if(livre?.fazer>0)t.push({id:'fila-livre',modulo:'central-notificacoes',nivel:'atencao',quantidade:livre.fazer,pedidos:livre.fazer,novo:false,titulo:livre.fazer===1?'1 pedido sem responsável':`${livre.fazer} pedidos sem responsável`,detalhe:`${desde(livre.mais_antigo)} Diga quem vai atender.`.trim(),acao:'Abrir o painel do setor',rota:'#/servidor/central-notificacoes?ver=painel'});
  // Só a administração recebe: o setor parou de ter quem distribua (G-21).
  for(const sigla of minha?.sem_chefia??[])t.push({id:'sem-chefia-'+sigla,modulo:'cargos',nivel:'atencao',quantidade:1,pedidos:0,novo:false,titulo:`${sigla} está sem chefia em exercício`,detalhe:'Os pedidos novos esperam em "Sem responsável". Indique a chefia ou distribua você, no painel do setor.',acao:'Abrir Cargos',rota:'#/servidor/cargos'});
- for(const x of minha?.por_servico??[]){const [nome,modulo]=NOMES_DA_FILA[x.servico]??[x.servico,'central-notificacoes'];t.push({id:'fila-'+x.servico,modulo,nivel:'acao',quantidade:x.fazer,pedidos:x.fazer,novo:false,titulo:`${x.fazer} ${x.fazer===1?'pedido':'pedidos'} para você: ${nome}`,detalhe:desde(x.mais_antigo),acao:'Abrir a minha fila',rota:'#/servidor/central-notificacoes?ver=minha&servico='+x.servico});}
+ for(const x of juntarAssuntos(minha?.por_servico,['fazer'])){const [nome,modulo]=NOMES_DA_FILA[x.servico]??[x.servico,'central-notificacoes'];t.push({id:'fila-'+x.servico,modulo,nivel:'acao',quantidade:x.fazer,pedidos:x.fazer,novo:false,titulo:`${x.fazer} ${x.fazer===1?'pedido':'pedidos'} para você: ${nome}`,detalhe:desde(x.mais_antigo),acao:'Abrir a minha fila',rota:'#/servidor/central-notificacoes?ver=minha&servico='+x.servico});}
  const envios=tarefasDosEnvios(minha?.envios,{agora}),parado=x=>x.id==='envio-parado';
  return [...envios.filter(parado),...t,...envios.filter(x=>!parado(x))];
 }
@@ -41,9 +47,9 @@ export function tarefasDaFila({minha,painel}={},{agora=Date.now()}={}){
 export function tarefasDosEnvios(e,{agora=Date.now()}={}){
  const t=[],juntar=(id,quantidade,titulo,detalhe,acao='',rota='',nivel='atencao')=>t.push({id,modulo:'central-notificacoes',nivel,quantidade,pedidos:0,novo:false,titulo,detalhe,acao,rota});
  if(e?.parado_desde)juntar('envio-parado',1,'Os e-mails do portal estão parados',`O mais antigo espera ${haQuanto(e.parado_desde,agora)} (${dataCurta(e.parado_desde)}). O atendimento continua normal, e os avisos saem quando o envio voltar.`);
- for(const x of e?.servicos??[]){
+ for(const x of juntarAssuntos(e?.servicos,['falhas','sem_aviso'])){
   const [nome,modulo]=NOMES_DA_FILA[x.servico]??[x.servico,'central-notificacoes'],sv=SERVICOS[x.servico.split('_')[0]],falhas=inteiro(x.falhas),sem=inteiro(x.sem_aviso),busp=x.servico==='BUSP';
-  if(falhas)juntar('aviso-falhou-'+x.servico,falhas,`${falhas===1?'1 pedido com e-mail que não chegou':`${falhas} pedidos com e-mail que não chegou`}: ${nome}`,x.servico==='DIP'?'Aviso ou documento que falhou. Confira na ficha do processo antes de pedir outro.':'No pedido, o aviso aparece como "Não enviado" ou "Envio não confirmado". Confira o contato e envie de novo.','Abrir os pedidos',sv?sv.rota(x.falhas_estado):'#/servidor/'+modulo);
+  if(falhas)juntar('aviso-falhou-'+x.servico,falhas,`${falhas===1?'1 pedido com e-mail que não chegou':`${falhas} pedidos com e-mail que não chegou`}: ${nome}`,x.servico==='DIP'?'Aviso ou documento que falhou. Confira na ficha do processo antes de pedir outro.':x.servico==='CHA.*'?'No pedido, aparece “O e-mail não saiu”. A mensagem continua no portal. Tente de novo por lá.':'No pedido, o aviso aparece como "Não enviado" ou "Envio não confirmado". Confira o contato e envie de novo.','Abrir os pedidos',sv?sv.rota(x.falhas_estado):'#/servidor/'+modulo);
   if(sem)juntar('sem-aviso-'+x.servico,sem,busp?`${sem===1?'1 cartão emitido':`${sem} cartões emitidos`} sem aviso de retirada: ${nome}`:`${sem===1?'1 pedido concluído':`${sem} pedidos concluídos`} sem aviso a quem pediu: ${nome}`,busp?'Abra o pedido em Aguardando aviso e avise o aluno da retirada.':'Abra o pedido em Concluídos e avise quem pediu. Conta os últimos 30 dias.','Avisar',sv?sv.rota('CONCLUIDO'):'#/servidor/'+modulo,'acao');
  }
  if(e?.portal>0)juntar('envios-do-portal',e.portal,`${e.portal===1?'1 e-mail do portal não saiu':`${e.portal} e-mails do portal não saíram`} nos últimos 7 dias`,'Conta recibos e avisos de todos os setores. Só a administração vê este número.');

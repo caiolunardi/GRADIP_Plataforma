@@ -26,6 +26,10 @@ test('S-03/G-05: só o responsável, a chefia e o mestre alcançam; o resto não
  // Transferido, o pedido sai da vista de quem o tinha.
  ok(await c.transferir(id,'SERVIDOR','SERVIDORA',{servico:'CHA.OUTRO',origem:'CHA'}),'transferir');
  assert.equal((await c.ver(id,'SERVIDORA')).resposta,'NEGADO');ok(await c.ver(id,'SERVIDOR'));
+ // SRV-10.2: só quem estava com ele lê o nome de quem o recebeu.
+ const {nome}=await um(c.db,'SELECT nome FROM pes_pessoas WHERE id=?1',PESSOA.SERVIDOR);
+ assert.deepEqual(ok(await c.op('CHA.CHAMADO.DESTINO','SERVIDORA',{id})),{passou:{outro_setor:0,nome}});
+ for(const [quem,alvo] of [['SERVIDOR',id],['TITULAR',id],['SERVIDORA',c.novo()]])assert.deepEqual(ok(await c.op('CHA.CHAMADO.DESTINO',quem,{id:alvo})),{passou:null},quem);
 });
 
 test('U-04: registrar em nome de alguém guarda quem digitou e nunca dá o pedido a quem digitou',async t=>{

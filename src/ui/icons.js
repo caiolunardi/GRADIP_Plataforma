@@ -35,6 +35,11 @@ const p={
  "shield-check":'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
  "building-2":'<rect x="4" y="2" width="16" height="20" rx="1"/><path d="M9 22v-5h6v5M8 6h2M14 6h2M8 10h2M14 10h2M8 14h2M14 14h2"/>',
  "book-user":'<path d="M4 19V5a2 2 0 0 1 2-2h15v18H6a2 2 0 0 1-2-2zm0-1a2 2 0 0 1 2-2h15"/><circle cx="12.5" cy="8" r="2"/><path d="M8.5 14a4 4 0 0 1 8 0"/>',
+ "lock":'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+ "sticky-note":'<path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8z"/><path d="M15 3v4a2 2 0 0 0 2 2h4"/>',
+ "eye":'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ "send":'<path d="m22 2-7 20-4-9-9-4zM22 2 11 13"/>',
+ "clock":'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
  "layers-3":'<path d="m12 2 9 5-9 5-9-5 9-5zm-9 10 9 5 9-5m-18 5 9 5 9-5"/>'
 };
 const alias={"users":"users-round","briefcase-business":"layout-grid","file-check-2":"circle-check","award":"graduation-cap"};

@@ -46,7 +46,7 @@ test('chave ligada: o menu segue o cargo, e a conta de setor não tem cargo',asy
  assert.deepEqual(telasDoCargo({mestre:0,cargos:[{}]}),['servicos-destinos']);assert.deepEqual(telasDoCargo({mestre:0,cargos:[]}),[]);
 });
 test('catálogo e matriz de menus continuam os mesmos; as telas novas têm rota própria',()=>{
- assert.equal(modulos.length,33);assert.deepEqual(telasChamados1a.map(x=>x.id),['cargos','servicos-destinos']);
+ assert.equal(modulos.length,34);assert.deepEqual(telasChamados1a.map(x=>x.id),['cargos','servicos-destinos']);
  for(const {id} of telasChamados1a){assert.equal(modulos.some(m=>m.id===id),false);assert.ok(byId[id]);assert.equal(perfisDemo.servidor.menus.some(g=>g.ids.includes(id)),false);assert.equal(MENUS_PORTAL.some(m=>m.id===id),false,'não vira permissão de menu');assert.equal(rotaModulo(id),'#/servidor/'+id);assert.equal(resolveRoute('#/servidor/'+id).view,id);assert.equal(resolveRoute('#/aluno/'+id).invalid,true);}
  const base={audience:'servidor',view:'central-notificacoes'},nav=renderNavigation(base);
  assert.equal(renderNavigation({...base,chamados1a:{estado:'DESLIGADA',telas:[]}}),nav);const com=renderNavigation({...base,chamados1a:{estado:'LIGADA',telas:['servicos-destinos']}});

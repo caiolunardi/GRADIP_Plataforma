@@ -41,7 +41,10 @@ import {criarControleFilas} from './modules/filas.js';
 import {criarControleAnteriores} from './modules/anteriores.js';
 import {criarMovimentos} from './modules/encaminhar.js';
 import {filas,verComo,definirVerComo} from './modules/filas-estado.js';
-import {SERVICOS_DA_FILA,renderFaixaVerComo} from './ui/filas.js';
+import {servicoDaFila,renderFaixaVerComo} from './ui/filas.js';
+import {criarControleConversa} from './modules/chamado-equipe.js';
+import {criarRegistro} from './modules/chamado-registrar.js';
+import {criarPaginaChamados} from './modules/chamados-pagina.js';
 import {pessoasAtivo,criarControlePessoas,podeAbrirEquipe} from './modules/pessoas.js';
 import { trtAtivo, criarControleTrt, trtHost } from './modules/trancamento-total.js';
 import {criarControleBusp,buspHost} from './modules/busp.js';
@@ -188,7 +191,7 @@ try{if(trtAtivo()&&pessoasAtivo()&&fixedAudience!=='aluno'){
 function mountChamados1a(){pintarVerComo();cargosController?.montar(document.querySelector('[data-cargos-host]'));servicosDestinosController?.montar(document.querySelector('[data-servicos-destinos-host]'));}
 let pessoasController=null;
 try{if(pessoasAtivo())pessoasController=criarControlePessoas({onDirty:dirty=>dirty?demoDirty.mark():demoDirty.clear(),onAcesso:acesso=>{
- const antes=Boolean(state.equipeAcesso?.confirmada);state.equipeAcesso=acesso;lerMenusDaConta(acesso);const destino=destinoDoPortal(acesso??{});// Entrada (10/12/2026): a Central é a página inicial. Quem tem um só
+ const antes=Boolean(state.equipeAcesso?.confirmada);state.equipeAcesso=acesso;lerMenusDaConta(acesso);conversaController?.definirConta(acesso?.pessoa_id??acesso?.email??null);const destino=destinoDoPortal(acesso??{});// Entrada (10/12/2026): a Central é a página inicial. Quem tem um só
  // subsistema (ou só a grade) vai direto para ele ao entrar; a página de
  // serviços (painel-servidores) segue acessível pelo endereço.
  // Revisão de UX (decisão de 15/12/2026): o Painel dos Servidores sai; com o
@@ -234,6 +237,8 @@ const NA_CENTRAL={
  BUSP:()=>[buspController,buspHost('graduacao'),(c,h)=>c.montar(h,'graduacao')],
  BUSP_FIN:()=>[buspController,buspHost('financeiro'),(c,h)=>c.montar(h,'financeiro')],
  MIX:()=>[mixController,mixHost('equipe'),(c,h)=>c.montar(h,'equipe')],
+ // Etapa 2 dos chamados: a conversa abre na mesma janela, sem lista por trás.
+ CHA:()=>[conversaController,'<div data-conversa-host></div>',(c,h)=>c.montar(h,{doEndereco:true})],
 };
 function abrirNaCentral(servico,id,el){
  const f=NA_CENTRAL[servico]?.();if(!f||!f[0]||!el)return null;const [c,html,montar]=f;
@@ -248,6 +253,15 @@ try{if(trtAtivo())centralController=criarControleCentral({notificacoes:()=>notif
 function centralDecidida(){return state.audience!=='servidor'||!chamados1a||state.chamados1a.estado!=='NAO_VERIFICADO';}
 const movimentos=(()=>{try{return trtAtivo()&&fixedAudience!=='aluno'?criarMovimentos():null;}catch{return null;}})();
 try{if(trtAtivo()&&fixedAudience!=='aluno')filasController=criarControleFilas({abrirNaCentral,movimentos,anteriores:criarControleAnteriores({movimentos}),identificacao:identificacaoDaFila,aoLer:lido=>notificacoesController?.receberFilas(lido),aoDesligar:()=>filasMudaram()});}catch{console.warn('GRADIP: filas por pessoa indisponíveis.');}
+// Chamados novos (etapa 2): a conversa é uma só, na Central, na página "Outros
+// assuntos" e na janela separada. O que foi escrito fica nela.
+let conversaController=null,paginaChamados=null,registroController=null;
+try{if(trtAtivo()&&fixedAudience!=='aluno'){
+ conversaController=criarControleConversa({aoFechar:id=>paginaChamados?.fechou(id),aoConcluir:(id,texto)=>{const segue=Boolean(filasController?.concluiu(id)||paginaChamados?.concluiu(id));if(segue){toast(texto);if(paginaChamados?.montada())queueMicrotask(()=>paginaChamados.fechou(id));}return segue;}});
+ paginaChamados=criarPaginaChamados({conversa:conversaController,movimentos});
+ registroController=criarRegistro({aoRegistrar:r=>{toast(`Pedido ${r.protocolo} registrado. Ele está com você.`);paginaChamados.registrado(r)||filasController?.registrado(r);}});
+}}catch{console.warn('GRADIP: outros assuntos da equipe indisponíveis.');}
+function mountChamados(){paginaChamados?.montar(document.querySelector('[data-chamados-host]'));}
 function filasMudaram(){
  const ligada=filas().ligada;if(Boolean(state.filas)===ligada)return;state.filas=ligada;
  if(state.audience!=='servidor')return;
@@ -260,11 +274,11 @@ function filasMudaram(){
 window.addEventListener('gradip-pedido-movido',e=>{
  const itens=e.detail?.itens;if(!itens)return;
  [...document.querySelectorAll('.ficha-modal')].find(x=>!x.closest('.enc-espaco'))?.querySelector('[data-trt="voltar"]:not([disabled])')?.click();
- for(const servico of new Set(itens.map(i=>SERVICOS_DA_FILA[i.servico]?.central).filter(Boolean)))avisarTodasAsJanelas({tipo:'atualizado',servico});
+ for(const servico of new Set(itens.map(i=>servicoDaFila(i.servico)?.central).filter(Boolean)))avisarTodasAsJanelas({tipo:'atualizado',servico});
 });
 // "Ver como" (só o mestre, só leitura): a faixa acompanha a pessoa pelas telas
 // de pedido e a visão termina ao ir para qualquer outra tela.
-const TELAS_VER_COMO=new Set(['central-notificacoes','gerenciador-trancamento','gerenciador-trancamento-parcial','gerenciador-exclusao','gerenciador-habilitacoes','gerenciador-intercambio','gerenciador-busp','painel-financeiro','diplomas']);
+const TELAS_VER_COMO=new Set(['central-notificacoes','gerenciador-trancamento','gerenciador-trancamento-parcial','gerenciador-exclusao','gerenciador-habilitacoes','gerenciador-intercambio','gerenciador-busp','painel-financeiro','diplomas','gerenciador-chamados']);
 function pintarVerComo(){
  const v=verComo();if(v&&!TELAS_VER_COMO.has(state.view)){definirVerComo(null);toast('Você voltou à sua própria visão.');return;}
  let faixa=document.querySelector('.ver-como-faixa');if(!v){faixa?.remove();return;}
@@ -308,6 +322,7 @@ function initShell(){
  mountHab();
  mountExc();
  mountMix();
+ mountChamados();
  mountGh();
  mountGradePublicada();
  mountTrp();
@@ -368,6 +383,7 @@ function paintPage(){
  mountHab();
  mountExc();
  mountMix();
+ mountChamados();
  mountGh();
  mountGradePublicada();
  mountTrp();
@@ -391,6 +407,7 @@ function navigate(){
  const routeChanged=changed||state.view!==next.view||chaveDaTela(state.sub)!==chaveDaTela(next.sub),aqui=state.canonical??rotaModulo(state.view);
  if(routeChanged&&chamadoAlunoController?.operacaoPendente()){history.replaceState(null,'',aqui);toast('Aguarde o envio terminar antes de sair.','alert');return;}
  if(routeChanged&&(colacaoController?.operacaoPendente?.()||diplomasController?.operacaoPendente?.()||identificacaoController?.operacaoPendente?.()||identificacaoDaFila?.operacaoPendente?.())){history.replaceState(null,'',rotaModulo(state.view));toast('Aguarde ou confirme a operação de colação antes de sair.','alert');return;}
+ if(routeChanged&&conversaController?.operacaoPendente()){history.replaceState(null,'',aqui);toast('Aguarde a mensagem ser gravada antes de sair.','alert');return;}
  if(routeChanged&&regrasController?.operacaoPendente?.()){history.replaceState(null,'',rotaModulo(state.view));toast('Aguarde ou confirme a gravação das regras antes de sair.','alert');return;}
  if(routeChanged&&estruturaController?.operacaoPendente?.()){history.replaceState(null,'',rotaModulo(state.view));toast('Aguarde ou confirme a operação da estrutura antes de sair.','alert');return;}
  if(routeChanged&&formulariosController?.operacaoPendente?.()){history.replaceState(null,'',rotaModulo(state.view));toast('Aguarde ou confirme a gravação do calendário antes de sair.','alert');return;}
@@ -639,7 +656,7 @@ window.addEventListener("resize",()=>{
  }
 });
 window.addEventListener("beforeunload",event=>{
- if(demoDirty.hasChanges()||chamadoAlunoController?.temRascunho()){event.preventDefault();event.returnValue="";}
+ if(demoDirty.hasChanges()||chamadoAlunoController?.temRascunho()||conversaController?.temRascunho()||registroController?.temRascunho()){event.preventDefault();event.returnValue="";}
 });
 instalarFichaModal(document);
 const initial=route();

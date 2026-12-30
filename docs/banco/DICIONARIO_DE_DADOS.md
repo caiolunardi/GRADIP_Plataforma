@@ -8362,7 +8362,7 @@ BEFORE DELETE em `ate_viradas`.
 
 ## 83_cha.sql
 
-Futura migration: `0083_cha_chamados.sql`. Linhas de referência semeadas: ace_areas_permissao_menus (1), ace_operacoes (35), ate_avaliacao_entradas (1), ate_avaliacao_perguntas (1), ate_avisos_modos (3), ate_desfechos (6), ate_movimentos_tipos (2), ate_parametros_tipos (3), ate_servicos (7), cha_assunto_formularios (2), cha_assuntos (7), cha_autores_tipos (4), cha_canais (5), cha_eventos_tipos (19), cha_naturezas (5), cha_origens (3), doc_finalidades_pasta (1), sis_modulos (1).
+Futura migration: `0083_cha_chamados.sql`. Linhas de referência semeadas: ace_areas_permissao_menus (1), ace_operacoes (36), ate_avaliacao_entradas (1), ate_avaliacao_perguntas (1), ate_avisos_modos (3), ate_desfechos (6), ate_movimentos_tipos (2), ate_parametros_tipos (3), ate_servicos (7), cha_assunto_formularios (2), cha_assuntos (7), cha_autores_tipos (4), cha_canais (5), cha_eventos_tipos (19), cha_naturezas (5), cha_origens (3), doc_finalidades_pasta (1), sis_modulos (1).
 
 ### ins_dias_sem_expediente
 

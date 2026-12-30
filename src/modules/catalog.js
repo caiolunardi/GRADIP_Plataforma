@@ -40,7 +40,7 @@ const disciplinas=[
 export const secoesMenu=[
  {title:"Início",ids:["inicio","pedidos"]},
  {title:"Formulários dos alunos",ids:["abertura-form","exclusao-form","trancamento-parcial","trancamento-total","colacao-form"]},
- {title:"Gestão e atendimento",ids:["pessoas","gerenciador-habilitacoes","gerenciador-trancamento","gerenciador-exclusao","gerenciador-trancamento-parcial","gerenciador-busp","gerenciador-intercambio","diplomas","painel-servidores"]},
+ {title:"Gestão e atendimento",ids:["pessoas","gerenciador-habilitacoes","gerenciador-trancamento","gerenciador-exclusao","gerenciador-trancamento-parcial","gerenciador-busp","gerenciador-intercambio","diplomas","gerenciador-chamados","painel-servidores"]},
  {title:"Planejamento acadêmico",ids:["regras-curriculares","estrutura","grade"]}
 ];
 export const modulos=[
@@ -93,6 +93,7 @@ export const modulos=[
  {id:"gerenciador-trancamento",title:"Gerenciador de Trancamento Total",short:"Trancamento total",icon:"file-check-2",type:"manager",subtitle:"Acompanhamento e tratamento das solicitações.",source:"sistemas/trancamento-total/gerenciador/src/TrancamentoApp.html"},
  {id:"gerenciador-trancamento-parcial",title:"Gerenciador de Trancamento Parcial",short:"Trancamento parcial",icon:"calendar-minus",type:"manager",subtitle:"Decisão por disciplina, aviso ao aluno e relatórios.",source:"Formulário de trancamento parcial do portal (B5)"},
  {id:'gerenciador-busp',title:'Gerenciador da 2ª via do BUSP',short:'2ª via do BUSP',icon:'ticket',type:'busp',subtitle:'Análise, emissão e aviso de retirada da segunda via do Bilhete Único.',source:'docs/sistemas/segunda-via-busp do legado, commit c06c569'},
+ {id:'gerenciador-chamados',title:'Outros assuntos',short:'Outros assuntos',icon:'message-circle-more',type:'manager',subtitle:'Pedidos que não têm formulário próprio: conversa com quem pediu, registro do balcão e avaliações do atendimento.',source:'Arquitetura dos chamados, etapa 2'},
  {id:'painel-financeiro',title:'Painel BUSP',short:'Painel BUSP',icon:'file-text',type:'busp',subtitle:'Recibo e recolhimento dos pedidos de perda ou extravio.',source:'docs/sistemas/segunda-via-busp/painel-financeiro do legado'},
  {id:"gerenciador-exclusao",title:"Gerenciador de Exclusão de Disciplinas",short:"Exclusão de disciplinas",icon:"list-x",type:"manager",subtitle:"Decisão por disciplina, aviso ao aluno e relatórios.",source:"Formulário de exclusão de disciplinas do portal (B4)"},
  {id:'gerenciador-intercambio',title:'Gerenciador de Matrícula dos Intercambistas',short:'Matrícula de intercambistas',icon:'globe',type:'manager',subtitle:'Inclusão e exclusão de disciplinas de intercambistas, com decisão por disciplina.',source:'Gerenciador de Matrícula dos Intercambistas do legado, documentado em 29/11/2026'},
@@ -131,7 +132,7 @@ export const perfisDemo={
   {title:'Informações acadêmicas',ids:['grade-aluno','contagem-creditos']},
   {title:'',ids:['atendimento-online']}]},
  servidor:{titulo:"Painel dos Servidores",inicial:"central-notificacoes",menus:[
-  {id:"atendimento",title:"Atendimento e solicitações",icon:"users",ids:["gerenciador-trancamento","gerenciador-trancamento-parcial","gerenciador-exclusao","gerenciador-intercambio","gerenciador-habilitacoes","diplomas","gerenciador-busp"]},
+  {id:"atendimento",title:"Atendimento e solicitações",icon:"users",ids:["gerenciador-trancamento","gerenciador-trancamento-parcial","gerenciador-exclusao","gerenciador-intercambio","gerenciador-habilitacoes","diplomas","gerenciador-busp","gerenciador-chamados"]},
   {id:"financeiro",title:"Financeiro",icon:"briefcase-business",ids:["painel-financeiro"]},
   {id:"planejamento",title:"Planejamento acadêmico",icon:"calendar-days",ids:["estrutura","regras-curriculares","grade-horaria"]},
   {id:"configuracoes",title:"Configurações",icon:"sliders-horizontal",ids:["pessoas","formularios","setores","auditoria"]}],

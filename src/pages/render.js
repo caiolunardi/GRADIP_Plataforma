@@ -33,6 +33,7 @@ import {identificacaoHost} from '../modules/identificacao.js';
 import {centralHost} from '../modules/central-notificacoes.js';
 import {VIEW_PEDIDOS,tiposDePedido,ehTipoDePedido,itemAtivoAluno,tituloDoSub,SUBTITULO_DO_SUB} from '../modules/aluno-pedidos.js';
 import {chamadoHost,ROTA_OUTROS} from '../ui/pedido-chamado.js';
+import {chamadosHost} from '../ui/chamado-equipe.js';
 import {renderAtendimento} from '../modules/atendimento.js';
 import {contaHost} from '../ui/account.js';
 import {cargosHost} from '../modules/cargos.js';
@@ -88,7 +89,7 @@ export const telaDaGrade=view=>['grade','grade-aluno'].includes(view);
 export const telaCheia=view=>telaDaGrade(view)||(view==='contagem-creditos'&&trtAtivo());
 // Telas ligadas ao banco: uma lista só para a moldura montada aqui e para a
 // troca de tela sem recarregar (main.js).
-const TELAS_CONECTADAS=new Set(['trancamento-total','gerenciador-trancamento','abertura-form','gerenciador-habilitacoes','exclusao-form','gerenciador-exclusao','trancamento-parcial','gerenciador-trancamento-parcial','busp-form','gerenciador-busp','painel-financeiro','colacao-form','diplomas','central-notificacoes','grade-horaria','intercambio-form','gerenciador-intercambio','pessoas','pedidos','painel-servidores','formularios','setores','estrutura','regras-curriculares','contagem-creditos','fluxo-grade','fluxo-grade-docente','fluxo-grade-consolidacao','cargos','servicos-destinos']);
+const TELAS_CONECTADAS=new Set(['trancamento-total','gerenciador-trancamento','abertura-form','gerenciador-habilitacoes','exclusao-form','gerenciador-exclusao','trancamento-parcial','gerenciador-trancamento-parcial','busp-form','gerenciador-busp','painel-financeiro','colacao-form','diplomas','central-notificacoes','grade-horaria','intercambio-form','gerenciador-intercambio','pessoas','pedidos','painel-servidores','formularios','setores','estrutura','regras-curriculares','contagem-creditos','fluxo-grade','fluxo-grade-docente','fluxo-grade-consolidacao','cargos','servicos-destinos','gerenciador-chamados']);
 export const telaConectada=view=>trtAtivo()&&TELAS_CONECTADAS.has(view);
 export const rodapeCatalogo=()=>trtAtivo()?'GRADIP · Serviço de Graduação · Portal do aluno':'GRADIP · Serviço de Graduação · Prévia · Nenhuma alteração acadêmica';
 export function renderShell(state,body){
@@ -186,6 +187,7 @@ function renderManager(m,state){
  if(m.id==='gerenciador-trancamento-parcial')return trtAtivo()?trpHost()+identificacaoHost('TRP'):'<section class="panel"><h2>Trancamento parcial</h2><p>O gerenciador fica disponível na versão conectada do portal dos servidores.</p></section>';
  if(m.id==='gerenciador-busp')return trtAtivo()?buspHost('graduacao'):'<section class="panel"><h2>2ª via do BUSP</h2><p>O gerenciador fica disponível na versão conectada do portal dos servidores.</p></section>';
  if(m.id==='gerenciador-intercambio')return trtAtivo()?mixHost('equipe')+identificacaoHost('MIX'):'<section class="panel"><h2>Matrícula dos intercambistas</h2><p>O gerenciador fica disponível na versão conectada do portal dos servidores.</p></section>';
+ if(m.id==='gerenciador-chamados')return trtAtivo()?chamadosHost():'<section class="panel"><h2>Outros assuntos</h2><p>A página fica disponível na versão conectada do portal dos servidores.</p></section>';
  const tabs=[{id:"pendentes",label:"Pendentes"},{id:"concluidos",label:"Concluídos"},{id:"relatorios",label:"Relatórios"}];
  const tab=tabs.some(t=>t.id===state.tab)?state.tab:"pendentes";
  const title=m.id==="gerenciador-habilitacoes"?"Abertura de Habilitação":"Trancamento Total";

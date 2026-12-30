@@ -6,11 +6,11 @@
 
 | Origem | Total | Por exigência |
 | --- | ---: | --- |
-| Catálogo do código (`montarCatalogo()`) | 222 | 27 CONTA_INSTITUCIONAL, 180 PERFIL, 1 PUBLICO, 14 SISTEMA |
-| Sem as operações dos chamados | 189 | 27 CONTA_INSTITUCIONAL, 148 PERFIL, 1 PUBLICO, 13 SISTEMA |
-| Operações da 1A (`ATE.*`) | 13 | 13 PERFIL |
-| Operações da 1B (`ATE.*`) | 19 | 19 PERFIL |
-| Registros em `ace_operacoes` | 246 | 31 CONTA_INSTITUCIONAL, 196 PERFIL, 1 PUBLICO, 18 SISTEMA |
+| Catálogo do código (`montarCatalogo()`) | 258 | 35 CONTA_INSTITUCIONAL, 205 PERFIL, 1 PUBLICO, 17 SISTEMA |
+| Sem as operações dos chamados | 217 | 34 CONTA_INSTITUCIONAL, 168 PERFIL, 1 PUBLICO, 14 SISTEMA |
+| Operações da 1A (`ATE.*`) | 14 | 14 PERFIL |
+| Operações da 1B (`ATE.*`) | 23 | 23 PERFIL |
+| Registros em `ace_operacoes` | 282 | 39 CONTA_INSTITUCIONAL, 221 PERFIL, 1 PUBLICO, 21 SISTEMA |
 | Só no banco, sem código | 24 | 4 CONTA_INSTITUCIONAL, 16 PERFIL, 4 SISTEMA |
 
 A referência histórica de 189 operações (148 `PERFIL`, 27 `CONTA_INSTITUCIONAL`, 1 `PUBLICO` e 13 `SISTEMA`) é a linha "Sem as operações dos chamados". As "4 só no SQL" da arquitetura são só as de `CONTA_INSTITUCIONAL`; contando todas as exigências, os registros sem código são os da última linha.
@@ -21,10 +21,10 @@ A referência histórica de 189 operações (148 `PERFIL`, 27 `CONTA_INSTITUCION
 | CONJUNTO | 17 | sim |
 | CONFIGURACAO | 7 | sim |
 | MESTRE | 1 | sim |
-| CARGO | 13 | não |
-| FILAS | 19 | não |
-| TITULAR | 23 | não |
-| SISTEMA | 14 | não |
+| CARGO | 21 | não |
+| FILAS | 36 | não |
+| TITULAR | 31 | não |
+| SISTEMA | 17 | não |
 | DISPENSA | 75 | não |
 
 ## PEDIDO
@@ -126,14 +126,18 @@ A referência histórica de 189 operações (148 `PERFIL`, 27 `CONTA_INSTITUCION
 ## CARGO
 
 - Configura cargos e distribuição, sem ler nem mudar pedido. A autoridade já é conferida de verdade no servidor. `ATE.AFASTAMENTO.GRAVAR`, `ATE.AUTORIZACAO.GRAVAR`, `ATE.CARGOS.CONSULTAR`, `ATE.CARGOS.MEUS`, `ATE.CHEFIA.GRAVAR`, `ATE.CHEFIA.SUBSTITUIR`, `ATE.CONFIG.CONSULTAR`, `ATE.DESTINO.GRAVAR`, `ATE.OBSERVACAO.CONSULTAR`, `ATE.PARAMETRO.GRAVAR`, `ATE.PARECERISTA.GRAVAR`, `ATE.PRAZO.GRAVAR`, `ATE.SERVICO.SETOR`
+- Configuração dos chamados e calendário: exige o cargo no setor ou o mestre, conferido no banco, e não abre pedido. `ATE.AVISO.GRAVAR`, `CHA.ASSUNTO.GRAVAR`, `CHA.CONFIG.CONSULTAR`, `CHA.ENTRADA.CONSULTAR`, `CHA.ENTRADA.GRAVAR`, `CHA.PRONTA.GRAVAR`, `INS.DIAS.CONSULTAR`, `INS.DIAS.GRAVAR`
 
 ## FILAS
 
+- Chamados (etapa 2): a própria operação declara o assunto e o pedido, e a guarda recusa quem não alcança. `ATE.AVALIACAO.EXPORTAR`, `ATE.AVALIACAO.LISTAR`, `ATE.AVALIACAO.RESUMIR`, `ATE.NOTIFICACAO.REENVIAR`, `CHA.ANEXO.ABRIR`, `CHA.CHAMADO.AGUARDAR_AREA`, `CHA.CHAMADO.ANOTAR`, `CHA.CHAMADO.CONSULTAR`, `CHA.CHAMADO.DESTINO`, `CHA.CHAMADO.ENCERRAR`, `CHA.CHAMADO.MUDAR_ASSUNTO`, `CHA.CHAMADO.PREVISAO`, `CHA.CHAMADO.REABRIR`, `CHA.CHAMADO.REGISTRAR`, `CHA.CHAMADO.RESPONDER`, `CHA.CHAMADO.RETOMAR`, `CHA.REGISTRO.CONSULTAR`
 - Filas e responsáveis (etapa 1B): a própria operação declara os serviços e o pedido, e a guarda recusa quem não alcança. `ATE.ANTERIORES.ATRIBUIR`, `ATE.ANTERIORES.CONSULTAR`, `ATE.ANTERIORES.PREVER`, `ATE.ANTERIORES.RETIRAR`, `ATE.DESTINO.LISTAR`, `ATE.DIPLOMAS.ATRIBUIR`, `ATE.FILA.CONSULTAR`, `ATE.FILA.MINHA`, `ATE.ITEM.ATRIBUIR`, `ATE.ITEM.DESFAZER`, `ATE.ITEM.DEVOLVER`, `ATE.ITEM.HISTORICO`, `ATE.ITEM.TRANSFERIR`, `ATE.LOTE.MOVER`, `ATE.NOVIDADE.CONSULTAR`, `ATE.PAINEL.CONSULTAR`, `ATE.VER_COMO.CONSULTAR`, `ATE.VIRADA.CONSULTAR`, `ATE.VIRADA.GRAVAR`
 
 ## TITULAR
 
 - Arquivos da própria conta; a operação confere o titular. A equipe abre anexo pelas operações de cada serviço. `DOC.ANEXO.LIBERAR`, `DOC.ANEXO.TROCAR`, `DOC.ARQUIVO.RECEBER`, `DOC.BILHETE.EMITIR`, `DOC.DOCUMENTO.ABRIR`, `DOC.DOCUMENTOS.CONSULTAR`
+- Avaliação de quem pediu, sobre um pedido próprio já concluído. `ATE.AVALIACAO.ENVIAR`
+- Chamados de quem pede: a própria operação confere que o pedido é da pessoa. `CHA.FORMULARIO.CONSULTAR`, `CHA.PEDIDO.CANCELAR`, `CHA.PEDIDO.COBRAR`, `CHA.PEDIDO.COMPLEMENTAR`, `CHA.PEDIDO.CONSULTAR`, `CHA.PEDIDO.ENVIAR`, `CHA.PEDIDO.RESPONDER`
 - Cria o pedido da própria conta. `BUSP.PEDIDO.ENVIAR`, `COL.PEDIDO.ENVIAR`, `EXC.PEDIDO.ENVIAR`, `HAB.PEDIDO.ENVIAR`, `MIX.PEDIDO.ENVIAR`, `TRP.PEDIDO.ENVIAR`, `TRT.PEDIDO.ENVIAR`
 - Mostra o formulário e os pedidos da própria conta. `BUSP.FORMULARIO.CONSULTAR`, `COL.FORMULARIO.ABRIR`, `EXC.FORMULARIO.CONSULTAR`, `HAB.FORMULARIO.CONSULTAR`, `MIX.FORMULARIO.CONSULTAR`, `TRP.FORMULARIO.CONSULTAR`, `TRT.FORMULARIO.CONSULTAR`
 - Muda ou reenvia o recibo só do próprio pedido; a operação confere o titular. `BUSP.ALUNO.CANCELAR`, `COL.PEDIDO.CORRIGIR`, `SOL.RECIBO.REENVIAR`
@@ -146,6 +150,7 @@ A referência histórica de 189 operações (148 `PERFIL`, 27 `CONTA_INSTITUCION
 - Reação à identificação confirmada; cria o processo sem pessoa. `DIP.ENCAMINHAMENTO.AUTOMATICO`
 - Rotina agendada da etapa 1B: registra a volta a "Sem responsável" de quem perdeu o acesso. Não lê o conteúdo de nenhum pedido. `ATE.ROTINA.ACESSOS`
 - Rotina agendada, sem pedido. `ACE.SESSOES.EXPIRAR`, `AUD.ANCORA.CRIAR`, `AUD.NAVEGACAO.EXPURGAR`, `AUD.SELO.GERAR`
+- Rotinas dos chamados: lembrete, avisos e resumo diário, sem pessoa. `ATE.ROTINA.AVISAR`, `ATE.ROTINA.RESUMIR`, `CHA.ROTINA.LEMBRAR`
 
 ## DISPENSA
 
