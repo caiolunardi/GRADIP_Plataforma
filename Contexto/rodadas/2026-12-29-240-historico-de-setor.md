@@ -22,7 +22,7 @@ Só `worker/banco/modulos/pes.mjs`, na gravação da ficha. A regra é a PES-R10
 
 ## Por que as permissões não mudam
 
-O acesso, o alcance por setor, os menus herdados e as nomeações do candidato 1A leem só o vínculo ativo, e a pessoa nunca fica sem ele: encerrar e abrir acontecem na mesma gravação. O resultado das consultas é o mesmo de quando a linha era trocada.
+O acesso, o alcance por setor, os menus herdados e as nomeações do candidato 1A leem só o vínculo ativo, e a pessoa nunca fica sem ele: encerrar e abrir acontecem na mesma gravação. A exceção está na conferência das ressalvas, abaixo.
 
 ## Consequências
 
@@ -37,9 +37,19 @@ O acesso, o alcance por setor, os menus herdados e as nomeações do candidato 1
 | --- | --- |
 | Os cinco casos novos sobre o código do `main` `6f1fe83` | 5 de 5 falham, o que confirma o defeito |
 | Os mesmos casos e os sete que já existiam em `tests/banco/pessoas_gerenciador.test.mjs`, com a correção, Node 22.24.0 e D1 local | 12 de 12 passam |
+| O mesmo arquivo, com os dois casos das ressalvas 07 e 08 | 14 de 14 passam |
 | Todas as suítes, o navegador e o P4 | Na CI do PR |
 
 Os casos novos cobrem troca de setor e de cargo, retirada do setor, campo vazio completado, engano corrigido no mesmo dia, virada do dia em São Paulo, servidor que também é docente e aluno, saída e volta, alcance por setor, permissão concedida, conta do mestre, envio repetido e falha no meio da gravação. Critério `SA-13` da arquitetura da avaliação.
+
+## Ressalvas 07 e 08 do cronograma
+
+A revisão da avaliação dos chamados (PR #155, `17ea3f8`) deixou dois pontos para este PR.
+
+- **08, acesso ao histórico: havia um defeito aqui, e foi corrigido.** `PES.PESSOA.ABRIR` devolve os vínculos encerrados. Com o histórico, quem só alcança o setor novo passaria a receber o setor anterior e as datas. Nenhuma tela usa essa operação, mas ela responde pela API. Agora os encerrados só vão a quem alcança todos os setores. `PES.FICHA.ABRIR`, que a tela usa, já devolvia só o ativo.
+- **07, mudanças no mesmo dia: conferido, sem mudança no código.** O setor do meio e a hora de cada mudança ficam na trilha, e um atendimento feito entre as duas pode ser situado. O cargo do meio se perde, porque é texto livre. Engano e mudança de verdade continuam iguais no registro. Separar os dois exigiria perguntar na ficha, e isso é decisão do responsável.
+
+O caso da ressalva 08 falha em `ede495d` e passa com a correção. O da 07 passa nos dois.
 
 ## O que falta
 

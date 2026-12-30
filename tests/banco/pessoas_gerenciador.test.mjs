@@ -164,3 +164,28 @@ test('Histórico: mestre troca o próprio setor sem perder o acesso; repetição
  assert.equal((await c.periodos(P.GESTOR)).length,2);assert.equal((await um(c.db,'SELECT count(*) n FROM ace_mestres WHERE pessoa_id=?1',P.GESTOR)).n,1);
  assert.equal((await um(c.db,'SELECT encerrada_em FROM ace_sessoes WHERE id=?1',S.GESTOR)).encerrada_em,null);passou(await c.chamar('PES.FICHA.ABRIR',{id:P.GESTOR}));
 });
+
+// Ressalvas 07 e 08 do cronograma dos chamados.
+test('Histórico: quem só alcança um setor abre a pessoa sem ver onde ela trabalhou antes',async t=>{
+ const c=await comSetores(t),f=await c.servidor();
+ const atribuicao=novo();await c.db.prepare("INSERT INTO ace_atribuicoes(id,pessoa_id,modulo_codigo,perfil_codigo,escopo_unidade_id,inicio_em,concedida_em,concedida_por_pessoa_id) VALUES (?1,?2,'pes','LEITOR',?3,?4,?4,?5)").bind(atribuicao,P.LEITOR,SETOR_B,AGORA,P.GESTOR).run();
+ await relogio(c.db,'2027-03-02T15:00:00.000Z');const g=await c.trocar(f,{unidade_id:SETOR_B}),atual=g.vinculos[0].id;
+ const leituras=['PES.FICHA.ABRIR','PES.PESSOA.ABRIR'];
+ for(const op of leituras)assert.deepEqual(passou(await c.chamar(op,{id:f.id},c.quem.leitor)).vinculos.map(v=>[v.id,v.unidade_id]),[[atual,SETOR_B]],`${op}: o setor novo vê só o período atual`);
+ await c.db.prepare('UPDATE ace_atribuicoes SET escopo_unidade_id=?2 WHERE id=?1').bind(atribuicao,UNIDADE).run();
+ for(const op of leituras)assert.equal((await c.chamar(op,{id:f.id},c.quem.leitor)).motivo,'FORA_DO_ESCOPO',`${op}: o setor antigo não abre mais a pessoa`);
+ // Quem alcança todos os setores lê os dois períodos.
+ assert.deepEqual(passou(await c.chamar('PES.PESSOA.ABRIR',{id:f.id})).vinculos.map(v=>v.unidade_id).sort(),[UNIDADE,SETOR_B].sort());
+});
+
+test('Histórico: duas mudanças de setor no mesmo dia são reconstruídas pela trilha, com a hora de cada uma',async t=>{
+ const c=await comSetores(t),f=await c.servidor();
+ await relogio(c.db,'2027-06-01T13:00:00.000Z');const g=await c.trocar(f,{unidade_id:SETOR_B,cargo:'Cargo do meio'});
+ await relogio(c.db,'2027-06-01T18:00:00.000Z');await c.trocar(g,{unidade_id:SETOR_C,cargo:'Cargo do fim'});
+ assert.deepEqual((await c.periodos(f.id)).map(x=>[x.unidade_id,x.cargo,x.inicio,x.encerrado_em]),[[UNIDADE,'Secretaria',null,'2027-06-01'],[SETOR_C,'Cargo do fim','2027-06-01',null]],'no cadastro fica um período por dia de mudança');
+ const passos=await sql(c.db,"SELECT e.ocorrido_em AS em,a.valor_anterior AS de,a.valor_novo AS para FROM aud_alteracoes AS a JOIN aud_eventos AS e ON e.seq=a.evento_seq WHERE a.tabela='pes_vinculos' AND a.campo='unidade_id' AND a.registro_id=?1 ORDER BY a.id",g.vinculos[0].id);
+ assert.deepEqual(passos,[{em:'2027-06-01T13:00:00.000Z',de:null,para:SETOR_B},{em:'2027-06-01T18:00:00.000Z',de:SETOR_B,para:SETOR_C}],'o setor em que ela estava entre as duas mudanças continua conhecido');
+ // Do cargo do meio fica só a marca de que mudou: é texto livre (DP-21).
+ const cargo=await sql(c.db,"SELECT valor_anterior,valor_novo FROM aud_alteracoes WHERE tabela='pes_vinculos' AND campo='cargo' AND registro_id=?1",g.vinculos[0].id);
+ assert.equal(cargo.length,1);assert.ok(!JSON.stringify(await sql(c.db,'SELECT * FROM aud_alteracoes')).includes('Cargo do'));
+});

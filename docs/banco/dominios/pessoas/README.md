@@ -52,6 +52,8 @@ Uma pessoa nasce de três modos, gravados em `pes_pessoas.origem`: pela equipe (
 - **períodos seguidos no mesmo setor** vêm de mudança de cargo, ou de ida e volta no mesmo dia. Para a pergunta "em que setor", contam como um só;
 - **antes da publicação desta regra**, a ficha trocava o valor na própria linha. O setor antigo dessas trocas não foi guardado;
 - **cadastro duplicado:** na incorporação, só o vínculo ativo passa ao cadastro que fica. Os períodos encerrados continuam no cadastro incorporado, e se chega a eles por `incorporada_por_id`;
+- **duas mudanças no mesmo dia:** no cadastro fica só a última. A trilha (`aud_alteracoes` com `aud_eventos.ocorrido_em`) guarda o setor do meio e a hora de cada mudança. Do cargo do meio, guarda só que mudou. A ficha não pergunta se foi engano ou mudança de verdade, então a trilha mostra o que aconteceu, e não o motivo;
+- **quem lê:** a ficha mostra só o vínculo ativo. `PES.PESSOA.ABRIR` devolve também os encerrados, mas só a quem alcança todos os setores;
 - **setor com histórico** não pode ser excluído, só encerrado.
 
 **Login.** A conta Google é ligada à pessoa sozinha só quando o e-mail verificado pertence a exatamente uma pessoa; nos outros casos, a ligação é manual (ACE-R07; [AUTENTICACAO_E_PERMISSOES.md](../../AUTENTICACAO_E_PERMISSOES.md), seção 2).

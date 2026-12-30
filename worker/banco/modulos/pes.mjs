@@ -216,6 +216,8 @@ operacoes.push(
     },
     resultado: async (_db, _id, leituras) => (leituras?.[0] ? { pessoas: JSON.parse(leituras[0].pessoas), total: leituras[0].total, limite: LIMITE_BUSCA } : null),
   },
+  // Quem só alcança um setor recebe os vínculos ativos. Os encerrados dizem
+  // onde a pessoa trabalhou antes (PES-R10) e ficam para quem alcança todos.
   {
     codigo: 'PES.PESSOA.ABRIR', natureza: 'LEITURA', exige: 'PERFIL', entidade: 'pes_pessoas', uuids: ['id'], entidadeId: (d) => d.id,
     escopo: noEscopoDaUnidade('$entidade'),
@@ -224,7 +226,7 @@ operacoes.push(
       escritas: [],
       leituras: [`SELECT json_object('id', p.id, 'nome', p.nome, 'numero_usp', p.numero_usp, 'genero_gramatical', p.genero_gramatical, 'incorporada_por_id', p.incorporada_por_id, 'versao', p.versao,
             'emails', (SELECT json_group_array(json_object('endereco', endereco, 'tipo', tipo, 'principal', principal)) FROM pes_emails WHERE pessoa_id = p.id),
-            'vinculos', (SELECT json_group_array(json_object('id', id, 'tipo_codigo', tipo_codigo, 'unidade_id', unidade_id, 'inicio', inicio, 'encerrado_em', encerrado_em, 'versao', versao)) FROM pes_vinculos WHERE pessoa_id = p.id)) AS ficha
+            'vinculos', (SELECT json_group_array(json_object('id', id, 'tipo_codigo', tipo_codigo, 'unidade_id', unidade_id, 'inicio', inicio, 'encerrado_em', encerrado_em, 'versao', versao)) FROM pes_vinculos WHERE pessoa_id = p.id AND (encerrado_em IS NULL OR ${UNIDADE_DA_ATRIBUICAO} IS NULL))) AS ficha
           FROM pes_pessoas AS p WHERE p.id = $entidade AND ${MARCA}`],
     }),
     resultado: async (_db, _id, leituras) => (leituras?.[0] ? JSON.parse(leituras[0].ficha) : null),
