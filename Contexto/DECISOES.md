@@ -554,3 +554,7 @@ Integração e publicação continuam com o responsável. Ver [rodada 242](rodad
 3. **23h54.** Cinco partes em sequência, cada uma feita e testada antes da próxima, num PR só. No fim, relatório completo e auditoria independente da etapa inteira.
 
 Ver [rodada 243](rodadas/2026-12-30-243-chamados-1b.md).
+
+## Integração de PRs por agente (30/12/2026)
+
+Às 9h58 de Brasília, o responsável autorizou o agente a fazer o merge do que estiver verde e apto. Apto quer dizer CI verde sobre a main atual, sem conflito e, no que mexe em banco, migration, autorização ou dados, parecer independente favorável. Publicar, ligar chave e atualizar o Apps Script continuam com o responsável.
