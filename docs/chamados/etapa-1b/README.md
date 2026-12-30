@@ -1,6 +1,6 @@
 # Chamados, etapa 1B: filas, painel e recusa por alcance
 
-**Estado em 30/12/2026: implementada, em rascunho, à espera de auditoria independente.** Nada publicado, nada ligado, nenhum dado real usado. Registro na [rodada 243](../../../Contexto/rodadas/2026-12-30-243-chamados-1b.md).
+**Estado em 30/12/2026: implementada e desligada. A auditoria independente é uma só, depois da etapa 4.** Nada publicado, nada ligado, nenhum dado real usado. Registro na [rodada 243](../../../Contexto/rodadas/2026-12-30-243-chamados-1b.md).
 
 | Documento | Para quê |
 |---|---|

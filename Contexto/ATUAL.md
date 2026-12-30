@@ -1,8 +1,8 @@
 # Estado atual — GRADIP Plataforma
 
-## Chamados · Etapa 1B em rascunho, 30/12/2026 · [rodada 243](rodadas/2026-12-30-243-chamados-1b.md)
+## Chamados · Etapa 1B pronta e desligada, 30/12/2026 · [rodada 243](rodadas/2026-12-30-243-chamados-1b.md)
 
-**Filas por pessoa, painel da chefia e recusa por alcance estão prontos para auditoria, em PR próprio e em rascunho.** Migration 0082, só cria. Desligado em duas camadas: a chave `CHAMADOS_1B` e a virada na tela Cargos. Nada publicado nem ligado. Publicar depende do parecer, da semana de observação da 1A e de autorização. Entrada: [etapa 1B](../docs/chamados/etapa-1b/README.md).
+**Filas por pessoa, painel da chefia e recusa por alcance estão prontos, no [PR #159](https://github.com/caiolunardi/GRADIP_Plataforma/pull/159).** Migration 0082, só cria. Desligado em duas camadas: a chave `CHAMADOS_1B` e a virada na tela Cargos. Nada publicado nem ligado. A auditoria independente é uma só, depois da etapa 4 ([decisão de 30/12](DECISOES.md)). Ligar depende da semana de observação da 1A e do responsável. A seguir, etapa 2. Entrada: [etapa 1B](../docs/chamados/etapa-1b/README.md).
 
 ## Chamados · Frente B e chave da 1A ligada, 29/12/2026 · [rodada 242](rodadas/2026-12-29-242-frente-b-aviso-busp.md)
 
