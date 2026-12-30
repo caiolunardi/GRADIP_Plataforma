@@ -1,6 +1,6 @@
 import {indiceAtende,filtrarIndice,horaIndice} from './pessoas-indice.js';
 import {nuspCopiavel} from '../ui/copiar.js';
-import {MENUS_PORTAL} from '../../shared/portal-acessos.mjs';
+import {MENUS_PORTAL,menuDesligado} from '../../shared/portal-acessos.mjs';
 import {renderAcessosPortal,lerRegrasPortal} from '../ui/portal-acessos.js';
 import {destinoDoPortal,funcionalidadesDe,regrasDasFuncionalidades,SUBSISTEMAS_GRADE,MENUS_EM_PREPARACAO} from '../../shared/portal-acessos.mjs';
 import {seloPsi} from '../ui/selo-psi.js';
@@ -26,7 +26,7 @@ export function podeAbrirEquipe(acesso,view){
  // Grade horária (10/12/2026): a página aparece com qualquer subsistema da grade.
  if(view==='grade-horaria')return SUBSISTEMAS_GRADE.some(id=>podeAbrirEquipe(acesso,id));
  if(view==='central-notificacoes')return Boolean(acesso?.confirmada);
- if(acesso?.portal_acl){if(!acesso.confirmada)return view==='painel-servidores';if(acesso.mestre)return true;if(view==='painel-servidores')return ['painel-servidores','central-notificacoes'].includes(destinoDoPortal(acesso));return (acesso.menus?.[view]??0)>=1;}
+ if(acesso?.portal_acl){if(!acesso.confirmada)return view==='painel-servidores';if(menuDesligado(acesso,view))return false;if(acesso.mestre)return true;if(view==='painel-servidores')return ['painel-servidores','central-notificacoes'].includes(destinoDoPortal(acesso));return (acesso.menus?.[view]??0)>=1;}
  if(view==='painel-servidores')return true;
  if(!acesso?.confirmada)return false;
  if(acesso.mestre)return true;

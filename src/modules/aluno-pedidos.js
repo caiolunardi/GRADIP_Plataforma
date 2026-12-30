@@ -18,3 +18,7 @@ const ENDERECOS_ANTIGOS=['painel-solicitacoes','meus-pedidos','formacao-conclusa
 export const viewAtualDoAluno=view=>ENDERECOS_ANTIGOS.includes(view)?VIEW_PEDIDOS:view;
 // Um formulário aberto mantém "Pedidos" aceso no menu.
 export const itemAtivoAluno=view=>ehTipoDePedido(view)?VIEW_PEDIDOS:view;
+// As telas dentro de Pedidos (Chamados, etapa 2). O título da página nunca leva
+// o que a pessoa escreveu (CHA-R16).
+export const tituloDoSub=sub=>sub?{pedido:'O meu pedido',outros:'Outros assuntos'}[sub.tela]:null;
+export const SUBTITULO_DO_SUB={pedido:'A situação, a conversa e o que você pode fazer agora.',outros:'Escreva para o Serviço de Graduação e acompanhe a resposta por aqui.'};

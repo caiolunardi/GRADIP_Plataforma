@@ -1,0 +1,65 @@
+/* Chamados, etapa 2: "Outros assuntos" e "O meu pedido" (aluno) e a conversa
+   da equipe. Situação sempre com ícone e palavra, além da cor. */
+.cha-pagina,.cha-pedido{display:grid;gap:16px;min-width:0;max-width:52rem}
+.app-shell[data-design-system] .cha-pagina .panel{margin:0}
+.cha-pagina h2{font-size:1.25rem;line-height:1.35;margin:0 0 10px;overflow-wrap:anywhere}
+.cha-pagina h3{font-size:1rem;margin:0 0 10px}
+.cha-pagina p{margin:0 0 10px;font-size:14px;line-height:1.6}
+.cha-pagina [data-cha-foco]:focus,.cha-pagina [data-cha-erro]:focus,.cha-pagina [data-cha-cancelar]:focus{outline:none}
+.cha-pagina .aluno-back{margin-bottom:0}
+.cha-dica{color:var(--gradip-text-muted)}
+.app-shell[data-design-system] .cha-pagina p.cha-dica{font-size:13px;margin:0 0 8px}
+.cha-caixa{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:start;padding:12px 14px;margin:0 0 14px;border:1px solid var(--gradip-info-border);border-left:4px solid var(--gradip-link);border-radius:10px;background:var(--gradip-info-bg);color:var(--gradip-text);font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.cha-caixa>svg{margin-top:2px;color:var(--gradip-link)}
+.cha-caixa p{margin:8px 0 0}
+.cha-ok{background:var(--gradip-success-bg);border-color:var(--gradip-success-border)}.cha-ok>svg{color:var(--gradip-success)}
+.cha-atencao{background:var(--gradip-warning-bg);border-color:var(--gradip-warning-border)}.cha-atencao>svg{color:var(--gradip-warning)}
+.cha-vencido{background:var(--gradip-danger-bg);border-color:var(--gradip-danger-border)}.cha-vencido>svg{color:var(--gradip-danger)}
+.cha-acoes{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.cha-acoes-fim{justify-content:flex-end}
+.cha-progresso{flex:1 1 12rem;min-width:0;font-size:13px;color:var(--gradip-text-muted);overflow-wrap:anywhere}
+.cha-pagina .btn{max-width:100%;white-space:normal;text-align:center}
+.cha-link{padding:6px 2px;border:0;background:none;color:var(--gradip-link);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}
+.cha-link:focus-visible{outline:3px solid var(--gradip-link);outline-offset:2px;border-radius:4px}
+.cha-campo{margin:0 0 14px}
+.cha-campo>small{font-size:13px;line-height:1.5;color:var(--gradip-text-muted)}
+.cha-campo textarea{resize:vertical}
+.app-shell[data-design-system] .cha-campo-erro,.cha-campo>small.cha-campo-erro{color:var(--gradip-danger);font-weight:650;font-size:13px}
+.cha-campo-erro:empty{display:none}
+.cha-assuntos{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.cha-assuntos .ger-cartao>svg{flex:none;color:var(--gradip-link)}
+.cha-arquivos{margin:0 0 4px}
+.cha-arquivos-lista{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}
+.cha-arquivos-lista li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 10px;border:1px solid var(--gradip-border);border-radius:8px;background:var(--gradip-surface);font-size:13px}
+.cha-arquivos-lista svg{flex:none;color:var(--gradip-link)}
+.cha-arquivo-nome{flex:1 1 9rem;min-width:0;overflow-wrap:anywhere}
+.cha-arquivos-lista small{color:var(--gradip-text-muted)}
+.app-shell[data-design-system] .cha-arquivos-lista .btn{min-height:2.1rem;padding:.2rem .7rem;font-size:13px}
+/* O campo de arquivo fica escondido dentro do botão: o anel de foco aparece nele. */
+.cha-anexar{position:relative;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.cha-anexar:focus-within{outline:3px solid var(--gradip-link);outline-offset:3px}
+.cha-anexar-fechado{cursor:default;opacity:.65}
+.cha-conversa ol{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.cha-mensagem{max-width:min(100%,42rem);padding:10px 14px;border:1px solid var(--gradip-border);border-radius:12px;background:var(--gradip-surface)}
+.cha-minha{justify-self:end;background:var(--gradip-info-bg);border-color:var(--gradip-info-border)}
+.cha-equipe{justify-self:start;border-left:4px solid var(--gradip-link)}
+.app-shell[data-design-system] .cha-conversa .cha-autor{margin:0 0 4px;font-size:12.5px;color:var(--gradip-text-muted)}
+.cha-autor strong{color:var(--gradip-text)}
+.app-shell[data-design-system] .cha-conversa .cha-texto{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--gradip-text)}
+.cha-mensagem .cha-arquivos-lista{margin:10px 0 0}
+.cha-historico>summary{cursor:pointer;font-weight:650;font-size:14px}
+.cha-historico>summary:focus-visible{outline:3px solid var(--gradip-link);outline-offset:4px;border-radius:4px}
+.cha-historico[open]>summary{margin-bottom:12px}
+.cha-resumo-do-pedido{font-weight:650;overflow-wrap:anywhere}
+.cha-avaliacao fieldset{border:0;margin:0 0 10px;padding:0;min-width:0}
+.cha-avaliacao legend{font-weight:650;font-size:15px;margin-bottom:8px;padding:0}
+.cha-estrelas{display:flex;gap:4px}
+.cha-estrelas label{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:8px;font-size:30px;line-height:1;color:var(--gradip-border-strong);cursor:pointer}
+.cha-estrelas .cha-estrela-cheia,.cha-estrelas-feitas{color:var(--gradip-warning)}
+.cha-estrelas label:focus-within{outline:3px solid var(--gradip-link);outline-offset:1px}
+.cha-estrelas-feitas{font-size:20px;letter-spacing:2px}.cha-estrelas-feitas>span{color:var(--gradip-border-strong)}
+.pedido-situacao-atencao{color:var(--gradip-warning);border-color:var(--gradip-warning-border);background:var(--gradip-warning-bg)}
+a.ger-cartao,a.ger-cartao:hover{color:inherit;text-decoration:none}
+[data-outros-assuntos][hidden]{display:none}
+@media (max-width:520px){.cha-acoes>.btn{flex:1 1 100%}.cha-mensagem{max-width:100%}}
+@media print{.cha-acoes,.cha-link,.cha-escrever{display:none}}

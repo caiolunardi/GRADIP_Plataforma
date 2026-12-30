@@ -75,6 +75,8 @@ const LISTAS=[
 for(const {codigo,tabela,chave,nomes,valor} of LISTAS)test(`COR-03: ${codigo} em lote devolve, na repetição, o setor, todos os itens e as versões da primeira vez`,async t=>{
  const c=await cenario1A(t);ok((await c.chefia()).r);
  // O catálogo da 1A tem um parâmetro só; dois fictícios completam o lote.
+ // Os parâmetros dos chamados só entram com a chave da etapa 2 ligada.
+ await c.db.prepare("INSERT INTO cha_entradas(versao,posicao,registrada_em,autor_pessoa_id,execucao_id) VALUES(1,'EQUIPE',?1,?2,?3)").bind(AGORA,PESSOA.MESTRE,c.novo()).run();
  for(const n of nomes.filter(x=>x.includes('FICTICIO')))await c.db.prepare("INSERT INTO ate_parametros_tipos(codigo,nome,unidade_medida,padrao,minimo,maximo) VALUES(?1,'Prazo fictício','DIAS_UTEIS',5,1,60)").bind(n).run();
  const lote=(...itens)=>({unidade_id:G,itens:itens.map(([n,versao,v])=>({id:c.novo(),[chave]:nomes[n],versao,...valor(v)}))});
  const esperado=(...versoes)=>({unidade_id:G,itens:versoes.map(([n,versao])=>({[chave]:nomes[n],versao})).sort((a,b)=>a[chave]<b[chave]?-1:1)});

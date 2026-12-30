@@ -13,7 +13,9 @@ import {criarDemonstracao,MARCA_REAL} from '../../laboratorio/trt-demo/worker.mj
 import {VARS_FIXAS,configBase} from '../../laboratorio/pessoas-reais/portais.mjs';
 const ok=(r,m)=>{assert.equal(r.resposta,'SUCESSO',(m??'')+' '+JSON.stringify(r));return r.resultado;};
 const doTipo=tipo=>[...montarCatalogo().values()].filter(o=>o.modulo==='ate'&&ALCANCE.get(o.codigo).tipo===tipo).map(o=>o.codigo).sort();
-const OPS=doTipo('CARGO'),OPS_1B=doTipo('FILAS');
+// Os avisos do setor (etapa 2) são ato de cargo, mas dependem da chave da 1B.
+const DA_ETAPA_2=['ATE.AVISO.GRAVAR'];
+const OPS=doTipo('CARGO').filter(x=>!DA_ETAPA_2.includes(x)),OPS_1B=[...doTipo('FILAS'),...DA_ETAPA_2];
 const TABELAS=['ate_chefias','ate_chefia_historico','ate_servicos_setor','ate_destinos','ate_prazos','ate_parametros','ate_afastamentos','ate_pareceristas','ate_autorizacoes_externas','ate_historico'];
 const linhasDe=async db=>{const nomes=(await sql(db,"SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'ate_%' ORDER BY 1")).map(x=>x.name),o={};for(const n of nomes)o[n]=(await sql(db,`SELECT * FROM ${n}`)).map(l=>JSON.stringify(l)).sort();return o;};
 

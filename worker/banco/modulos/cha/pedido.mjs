@@ -86,7 +86,9 @@ export const SITUACAO_PUBLICA=`CASE c.situacao WHEN 'ENCERRADO' THEN CASE WHEN $
 const REABRE=`(c.situacao='ENCERRADO' AND EXISTS(SELECT 1 FROM ${CICLO} AND ${HOJE}<=k.reabrir_ate))`;
 const PRAZO=`(SELECT json_object('data',${VENCE('k')},'prometida',k.prazo_em,'parado',${PARADO('k')},'vencido',CASE WHEN k.encerrado_em IS NULL AND NOT ${PARADO('k')} AND ${HOJE}>${VENCE('k')} THEN 1 ELSE 0 END,'cobrou_em',(SELECT max(cb.registrada_em) FROM ate_cobrancas AS cb WHERE cb.origem='CHA' AND cb.origem_id=c.id AND cb.ciclo=k.numero),'cobrar_de',${PROXIMA_COBRANCA('k')},'nova_data',(SELECT json_object('data',${PREVISAO('k')},'frase',${PREVISAO('k','frase')},'em',${PREVISAO('k','registrada_em')}) WHERE ${PREVISAO('k','motivo')}='INFORMADA'),'reabrir_ate',k.reabrir_ate) FROM ${CICLO})`;
 const PODE=`json_object('responder',c.situacao='AGUARDANDO_SOLICITANTE','complementar',c.situacao IN ('ABERTO','AGUARDANDO_AREA'),'cobrar',coalesce((SELECT ${PODE_COBRAR('k',INSTANTE)} FROM ${CICLO}),0),'cancelar',c.situacao<>'ENCERRADO','reabrir',${REABRE},'novo_sobre',c.situacao='ENCERRADO' AND NOT ${REABRE} AND ${POSICAO}='ABERTA','avaliar',${CONVITE_ABERTO(CHA,'c.id','c.ciclo')})`;
-const NOME_DO_ASSUNTO='(SELECT s.nome FROM ate_servicos AS s WHERE s.codigo=c.assunto_codigo)';
+// Assunto que só a equipe usa para classificar não aparece para quem pediu (CHA-R19).
+const DO_PUBLICO=campo=>`(SELECT ${campo} FROM cha_assuntos AS ap JOIN ate_servicos AS s ON s.codigo=ap.codigo WHERE ap.codigo=c.assunto_codigo AND ap.publico<>'EQUIPE')`;
+const NOME_DO_ASSUNTO=`coalesce(${DO_PUBLICO('s.nome')},'Outros assuntos')`;
 const RESUMO=`'id',c.id,'protocolo',c.protocolo,'assunto',${NOME_DO_ASSUNTO},'resumo',c.resumo,'situacao',c.situacao,'situacao_publica',${SITUACAO_PUBLICA},'recebido_em',c.recebido_em,'encerrado_em',c.encerrado_em,'prazo',json(${PRAZO}),'pode',json(${PODE})`;
 // A linha do tempo: os fatos que quem pediu pode ler, com a passagem para outra
 // pessoa só se o setor configurou assim (AVI-R12). Conferida na leitura.
@@ -96,7 +98,7 @@ const CONVERSA=lista(`json_object('id',m.id,'numero',m.numero,'ciclo',m.ciclo,'d
 operacoes.push({codigo:'CHA.PEDIDO.CONSULTAR',natureza:'LEITURA',exige:'CONTA_INSTITUCIONAL',entidade:'cha_chamados',uuids:[],entidadeId:d=>d.id??null,titular:`($entidade IS NULL OR ${TITULAR})`,
  validar:d=>soAsChaves(d,['id'])??(d.id===undefined?null:uuidDe(d.id,'id')),
  montar:({dados:d})=>({escritas:[],leituras:[d.id
-  ?`SELECT json_object(${RESUMO},'vista',c.ultima_mensagem,'registrado',c.origem_codigo='EQUIPE','desfecho',(SELECT de.nome_publico FROM ate_desfechos AS de WHERE de.codigo=${DESFECHO}),'relacionado',(SELECT json_object('origem',c.relacionado_origem,'id',c.relacionado_id) WHERE c.relacionado_id IS NOT NULL),'avaliacao',${avaliacaoDoCiclo(CHA,'c.id','c.ciclo')},'mensagens',${CONVERSA},'linha_do_tempo',${LINHA_DO_TEMPO}) AS dados FROM ${O_CHAMADO} AND ${MARCA}`
+  ?`SELECT json_object(${RESUMO},'vista',c.ultima_mensagem,'assunto_codigo',${DO_PUBLICO('ap.codigo')},'registrado',c.origem_codigo='EQUIPE','desfecho',(SELECT de.nome_publico FROM ate_desfechos AS de WHERE de.codigo=${DESFECHO}),'relacionado',(SELECT json_object('origem',c.relacionado_origem,'id',c.relacionado_id) WHERE c.relacionado_id IS NOT NULL),'avaliacao',${avaliacaoDoCiclo(CHA,'c.id','c.ciclo')},'mensagens',${CONVERSA},'linha_do_tempo',${LINHA_DO_TEMPO}) AS dados FROM ${O_CHAMADO} AND ${MARCA}`
   :`SELECT json_object('posicao',${POSICAO},'pedidos',${lista(`json_object(${RESUMO})`,`FROM cha_chamados AS c WHERE ${DELE('c')} ORDER BY c.recebido_em DESC,c.id LIMIT 200`)}) AS dados WHERE ${MARCA}`]}),
  resultado:parse});
 

@@ -49,6 +49,7 @@ export function criarControleCatalogo({config=trtConfig,fetchImpl=globalThis.fet
     mix.querySelector('[data-servico-periodo]').append(...visiveis.flatMap(p=>{const [pt,en]=periodoIntercambio(p.f),a=doc.createElement('span'),b=doc.createElement('span');a.textContent=`${p.pt}: ${pt}`;b.lang='en';b.textContent=`${p.en}: ${en}`;return [a,b];}));
     colocar(mix,'intercambistas');
    }
+   const outros=host.querySelector('[data-outros-assuntos]');if(outros)outros.hidden=c.outros_assuntos!==true;
    arrumarGrupos();host.dataset.catalogo='pronto';host.querySelector('[data-catalogo-falha]').hidden=true;host.querySelector('[data-catalogo-status]').textContent='';
    // Confere de novo no instante em que alguma janela abre ou fecha.
    const agora=Date.parse(c.agora),espera=Math.min(...c.formularios.flatMap(f=>[f.proxima_abertura,f.encerra_em]).filter(Boolean).map(x=>Date.parse(x)-agora+1).filter(x=>x>0));

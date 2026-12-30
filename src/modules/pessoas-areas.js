@@ -3,19 +3,21 @@
 // edita, reordena e exclui. Nenhuma área concede ou retira acesso.
 import {esc} from '../ui/escape.js';
 import {MENUS_PORTAL} from '../../shared/portal-acessos.mjs';
+import {menuOferecido} from '../ui/menus-com-chave.js';
 
 // Os mesmos menus que a ficha sempre ofereceu: tudo, menos o painel
 // geral (destino, não permissão) e a auditoria (só do mestre).
-export const MENUS_FICHA=MENUS_PORTAL.filter(m=>!['painel-servidores','auditoria'].includes(m.id));
-const IDS_FICHA=new Set(MENUS_FICHA.map(m=>m.id));
-export const nomeDoMenu=id=>MENUS_FICHA.find(m=>m.id===id)?.nome??id;
+const DA_FICHA=MENUS_PORTAL.filter(m=>!['painel-servidores','auditoria'].includes(m.id));
+export const menusDaFicha=()=>DA_FICHA.filter(m=>menuOferecido(m.id));
+const visiveis=ids=>{const v=new Set(menusDaFicha().map(m=>m.id));return (ids??[]).filter(id=>v.has(id));};
+export const nomeDoMenu=id=>DA_FICHA.find(m=>m.id===id)?.nome??id;
 
 // Cada menu aparece uma vez: na área que o contém ou em "Sem área". Sem
 // áreas carregadas, todos ficam num grupo só.
 export function gruposDaFicha(areas){
  const usados=new Set(),grupos=[];
- for(const a of areas??[]){const menus=(a.menus??[]).filter(id=>IDS_FICHA.has(id)&&!usados.has(id));menus.forEach(id=>usados.add(id));grupos.push({id:a.id,nome:a.nome,menus});}
- const sem=MENUS_FICHA.map(m=>m.id).filter(id=>!usados.has(id));
+ for(const a of areas??[]){const menus=visiveis(a.menus).filter(id=>!usados.has(id));menus.forEach(id=>usados.add(id));grupos.push({id:a.id,nome:a.nome,menus});}
+ const sem=menusDaFicha().map(m=>m.id).filter(id=>!usados.has(id));
  grupos.push({id:'',nome:areas?.length?'Sem área':'Permissões',menus:sem});
  return grupos.filter(g=>g.menus.length);
 }
@@ -24,8 +26,8 @@ export function areaDoMenu(areas,id){return (areas??[]).find(a=>(a.menus??[]).in
 const pilula=(id,on,attrs,extra='')=>`<button type="button" class="perm-pilula" aria-pressed="${on?'true':'false'}" ${attrs}><span class="perm-marca" aria-hidden="true">${on?'✓':''}</span><span class="perm-texto">${esc(nomeDoMenu(id))}${extra}</span></button>`;
 
 export function renderPermissoesFicha({areas,marcadas=[],erroAreas='',gerenciar=false}){
- const sel=new Set(marcadas),grupos=gruposDaFicha(areas);
- return `<section class="perm-ficha" data-pes-permissoes aria-labelledby="perm-titulo"><header class="perm-cab"><h3 id="perm-titulo">Permissões neste cadastro</h3><span class="perm-resumo" data-perm-resumo aria-live="polite">${sel.size} de ${MENUS_FICHA.length} permissões</span>${gerenciar?'<button type="button" class="btn btn-secondary perm-gerenciar" data-pes="gerenciar-areas">Gerenciar áreas</button>':''}</header>
+ const sel=new Set(visiveis(marcadas)),grupos=gruposDaFicha(areas);
+ return `<section class="perm-ficha" data-pes-permissoes aria-labelledby="perm-titulo"><header class="perm-cab"><h3 id="perm-titulo">Permissões neste cadastro</h3><span class="perm-resumo" data-perm-resumo aria-live="polite">${sel.size} de ${menusDaFicha().length} permissões</span>${gerenciar?'<button type="button" class="btn btn-secondary perm-gerenciar" data-pes="gerenciar-areas">Gerenciar áreas</button>':''}</header>
  <p class="perm-dica">Só o administrador concede. Clique numa permissão para ligar ou desligar.</p>${erroAreas?`<p class="notice notice-warning">${esc(erroAreas)}</p>`:''}
  ${grupos.map((g,i)=>{const k=g.menus.filter(id=>sel.has(id)).length,todas=k===g.menus.length,rot=`perm-area-${i}`;
   return `<div class="perm-area" role="group" aria-labelledby="${rot}"><div class="perm-area-cab"><h4 id="${rot}">${esc(g.nome)}</h4><span class="perm-cont">${k} de ${g.menus.length}</span><button type="button" class="perm-todas" data-pes="perm-todas" data-area="${esc(g.id)}" aria-label="${todas?'Desmarcar todas':'Marcar todas'} em ${esc(g.nome)}">${todas?'Desmarcar todas':'Marcar todas'}</button></div><div class="perm-grade">${g.menus.map(id=>pilula(id,sel.has(id),`data-pes="perm" data-perm="${esc(id)}"`)).join('')}</div></div>`;}).join('')}</section>`;
@@ -41,10 +43,10 @@ export function alternarGrupo(marcadas,areas,areaId){
 
 export function renderGerenciarAreas({areas=[],edicao=null,busy=false,carregando=false}){
  const travar=busy||carregando?'disabled':'';
- const semArea=MENUS_FICHA.map(m=>m.id).filter(id=>!areaDoMenu(areas,id));
- const cartao=(a,i)=>`<li class="area-cartao" data-area-id="${esc(a.id)}"><div class="area-ordem"><button type="button" class="btn btn-secondary area-mover" data-pes="area-subir" data-id="${esc(a.id)}" aria-label="Subir ${esc(a.nome)}" ${i===0||busy?'disabled':''}>↑</button><button type="button" class="btn btn-secondary area-mover" data-pes="area-descer" data-id="${esc(a.id)}" aria-label="Descer ${esc(a.nome)}" ${i===areas.length-1||busy?'disabled':''}>↓</button></div>
+ const semArea=menusDaFicha().map(m=>m.id).filter(id=>!areaDoMenu(areas,id));
+ const cartao=({menus,...a},i)=>{a.menus=visiveis(menus);return `<li class="area-cartao" data-area-id="${esc(a.id)}"><div class="area-ordem"><button type="button" class="btn btn-secondary area-mover" data-pes="area-subir" data-id="${esc(a.id)}" aria-label="Subir ${esc(a.nome)}" ${i===0||busy?'disabled':''}>↑</button><button type="button" class="btn btn-secondary area-mover" data-pes="area-descer" data-id="${esc(a.id)}" aria-label="Descer ${esc(a.nome)}" ${i===areas.length-1||busy?'disabled':''}>↓</button></div>
   <div class="area-corpo"><h4>${esc(a.nome)} <span class="perm-cont">· ${a.menus.length} ${a.menus.length===1?'permissão':'permissões'}</span></h4>${a.menus.length?`<ul class="area-chips">${a.menus.map(id=>`<li>${esc(nomeDoMenu(id))}</li>`).join('')}</ul>`:'<p class="perm-dica">Nenhuma permissão nesta área.</p>'}</div>
-  <div class="area-acoes"><button type="button" class="btn btn-secondary" data-pes="area-editar" data-id="${esc(a.id)}" aria-label="Editar ${esc(a.nome)}" ${travar}>Editar</button><button type="button" class="btn btn-secondary area-excluir" data-pes="area-excluir" data-id="${esc(a.id)}" aria-label="Excluir ${esc(a.nome)}" ${travar}>Excluir</button></div></li>`;
+  <div class="area-acoes"><button type="button" class="btn btn-secondary" data-pes="area-editar" data-id="${esc(a.id)}" aria-label="Editar ${esc(a.nome)}" ${travar}>Editar</button><button type="button" class="btn btn-secondary area-excluir" data-pes="area-excluir" data-id="${esc(a.id)}" aria-label="Excluir ${esc(a.nome)}" ${travar}>Excluir</button></div></li>`;};
  const lista=`<section class="panel area-lista"><header class="panel-head"><div><h2>Áreas de permissão</h2><p>As áreas só organizam as permissões na ficha de Pessoas. Ninguém ganha nem perde acesso por mudar uma área.</p></div><div class="pes-actions"><button type="button" class="btn btn-primary" data-pes="area-nova" ${travar}>Nova área</button><button type="button" class="btn btn-secondary" data-pes="voltar-ficha" ${travar}>Voltar à ficha</button></div></header>
   ${carregando?'<p role="status">Carregando as áreas…</p>':`<ol class="area-cartoes">${areas.map(cartao).join('')}</ol>
   <div class="area-cartao area-sem"><div class="area-corpo"><h4>Sem área <span class="perm-cont">· ${semArea.length} ${semArea.length===1?'permissão':'permissões'}</span></h4>${semArea.length?`<ul class="area-chips">${semArea.map(id=>`<li>${esc(nomeDoMenu(id))}</li>`).join('')}</ul>`:''}<p class="perm-dica">Permissões novas ou de áreas excluídas aparecem aqui até você colocá-las numa área.</p></div></div>`}</section>`;

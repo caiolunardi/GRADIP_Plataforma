@@ -22,7 +22,11 @@ export const MARCA='GRADIP-CONGREGACAO-20261130-ISOLADO';
 export const MARCA_REAL='GRADIP-PESSOAS-REAIS-20261129';
 export const ENCERRA_EM='2026-12-02T03:00:00.000Z';
 export const PESSOA_TESTE='00000000-0000-4000-8000-000000090003';
-const COL_ALUNO=new Set(['COL.FORMULARIO.ABRIR','COL.PEDIDO.ENVIAR','COL.PEDIDO.CORRIGIR','DOC.ANEXO.LIBERAR','DOC.DOCUMENTOS.CONSULTAR','DOC.DOCUMENTO.ABRIR']);
+// Chamados, etapa 2, do lado de quem pede. A chave fica no banco: desligada, a
+// operação existe e responde que os chamados estão fechados. Quem já se formou
+// entra pela mesma porta da colação e também pode pedir (assunto próprio).
+const CHAMADOS_ALUNO=['CHA.FORMULARIO.CONSULTAR','CHA.PEDIDO.ENVIAR','CHA.PEDIDO.CONSULTAR','CHA.PEDIDO.RESPONDER','CHA.PEDIDO.COMPLEMENTAR','CHA.PEDIDO.COBRAR','CHA.PEDIDO.CANCELAR','ATE.AVALIACAO.ENVIAR'];
+const COL_ALUNO=new Set([...CHAMADOS_ALUNO,'COL.FORMULARIO.ABRIR','COL.PEDIDO.ENVIAR','COL.PEDIDO.CORRIGIR','DOC.ANEXO.LIBERAR','DOC.DOCUMENTOS.CONSULTAR','DOC.DOCUMENTO.ABRIR']);
 const OPS=new Set(['COL.FORMULARIO.ABRIR','COL.PEDIDO.ENVIAR','COL.PEDIDO.CORRIGIR','TRT.FORMULARIO.CONSULTAR','TRT.PEDIDO.ENVIAR','TRT.PEDIDOS.LISTAR','TRT.PEDIDO.ABRIR','TRT.PEDIDO.CONCLUIR','TRT.PEDIDO.REABRIR','TRT.RELATORIO.GERAR','TRT.ALUNO.AVISAR','TRT.PEDIDO.INDEFERIR',
  // B2: Abertura de Habilitações, com o mesmo login e a mesma política do TT.
  'HAB.FORMULARIO.CONSULTAR','HAB.PEDIDO.ENVIAR','HAB.PEDIDOS.LISTAR','HAB.PEDIDO.ABRIR','HAB.RELATORIO.GERAR','HAB.PEDIDO.CONCLUIR','HAB.PEDIDO.REABRIR','HAB.PEDIDO.INDEFERIR','HAB.NOTA.ACRESCENTAR','HAB.ALUNO.AVISAR',
@@ -41,7 +45,7 @@ const OPS=new Set(['COL.FORMULARIO.ABRIR','COL.PEDIDO.ENVIAR','COL.PEDIDO.CORRIG
  'DOC.DOCUMENTOS.CONSULTAR','DOC.ANEXO.LIBERAR','DOC.DOCUMENTO.ABRIR','DOC.ANEXO.TROCAR',
  'BUSP.FORMULARIO.CONSULTAR','BUSP.PEDIDO.ENVIAR','BUSP.ALUNO.CANCELAR',
  // Matrícula dos intercambistas (B9): formulário do aluno.
- 'MIX.FORMULARIO.CONSULTAR','MIX.PEDIDO.ENVIAR']);
+ 'MIX.FORMULARIO.CONSULTAR','MIX.PEDIDO.ENVIAR',...CHAMADOS_ALUNO]);
 // Envio direto aberto: base real, portal do aluno com o endereço do Web App
 // do adaptador (ENVIO_DIRETO_URL). A pasta dos alunos entra junto, pelo
 // operador; sem ela o banco não manda o arquivo para pasta de aluno nenhuma.
@@ -56,6 +60,8 @@ const CHAMADOS_1A_OPS=new Set(['ATE.CARGOS.CONSULTAR','ATE.CARGOS.MEUS','ATE.CHE
 // Etapa 1B: filas e responsáveis, só com CHAMADOS_1B=ligada além da chave da 1A.
 // A lista sai da declaração de alcance: operação nova das filas entra sozinha.
 const CHAMADOS_1B_OPS=new Set([...ALCANCE].filter(([,d])=>d.tipo==='FILAS').map(([codigo])=>codigo));
+// Etapa 2: o que a chefia e o mestre configuram dos chamados. Também só com as filas.
+const CHAMADOS_2_OPS=new Set(['CHA.ENTRADA.CONSULTAR','CHA.ENTRADA.GRAVAR','CHA.CONFIG.CONSULTAR','CHA.ASSUNTO.GRAVAR','CHA.PRONTA.GRAVAR','ATE.AVISO.GRAVAR','INS.DIAS.CONSULTAR','INS.DIAS.GRAVAR']);
 const FORMULARIOS_OPS=new Set(['INS.CADASTROS.CONSULTAR','INS.SERVICO.SALVAR']);
 const erro=(erro,status)=>Response.json({erro},{status,headers:{'cache-control':'no-store'}});
 // S-03, S-04 e SEG-006 (auditoria de 02/12): toda resposta do portal, inclusive
@@ -157,7 +163,7 @@ export function criarDemonstracao({agora=()=>new Date().toISOString(),buscarChav
   if(u.pathname==='/__demo/contexto')return Response.json({portal:env.DEMO_PORTAL,autenticacao:'GOOGLE_REAL',cadastro:real?'PESSOAS_REAIS':'DADOS_ACADEMICOS_DE_TESTE',encerramento_trancamento:real?null:ENCERRA_EM,trancamento:real?(emEnsaio(env)?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',habilitacoes:real?(modoHab(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',exclusao:real?(modoExc(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',trancamento_parcial:real?(modoTrp(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',colacao:real?(modoCol(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',busp:real?(ensaios(env).busp?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',intercambio:real?(ensaios(env).mix?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',pessoas:pessoas?'ATIVO':'INATIVO',...(equipe&&chamados1aLigada(env)?{chamados_1a:'OBSERVACAO'}:{}),...(equipe&&chamados1bLigada(env)?{chamados_1b:'LIGADA'}:{}),anexos:envioAberto(env,real)?'ATIVO':'INATIVO',...(envioAberto(env,real)?{envio_url:env.ENVIO_DIRETO_URL}:{})},{headers:{'cache-control':'no-store'}});
   const login=u.pathname==='/api/sessao'&&request.method==='POST';
   const op=u.pathname.startsWith('/api/operacoes/')?u.pathname.slice('/api/operacoes/'.length):null;
-  if(!login&&!(u.pathname==='/api/sessao/consultar'&&request.method==='POST')&&!(u.pathname==='/api/sessao'&&request.method==='DELETE')&&!(request.method==='POST'&&(OPS.has(op)||(equipe&&(PESSOAS_OPS.has(op)||/^(DIP\.|COL\.(DOCUMENTO\.ABRIR|PEDIDOS\.LISTAR|VERSAO\.ABRIR|PEDIDO\.ABRIR|CONFIGURACAO\.)|SOL\.IDENTIFICACAO\.)/.test(op??'')||(env.FORMULARIOS_ATIVO==='1'&&FORMULARIOS_OPS.has(op))||(chamados1aLigada(env)&&CHAMADOS_1A_OPS.has(op))||(chamados1bLigada(env)&&CHAMADOS_1B_OPS.has(op)))))))return erro('OPERACAO_FORA_DO_PILOTO',404);
+  if(!login&&!(u.pathname==='/api/sessao/consultar'&&request.method==='POST')&&!(u.pathname==='/api/sessao'&&request.method==='DELETE')&&!(request.method==='POST'&&(OPS.has(op)||(equipe&&(PESSOAS_OPS.has(op)||/^(DIP\.|COL\.(DOCUMENTO\.ABRIR|PEDIDOS\.LISTAR|VERSAO\.ABRIR|PEDIDO\.ABRIR|CONFIGURACAO\.)|SOL\.IDENTIFICACAO\.)/.test(op??'')||(env.FORMULARIOS_ATIVO==='1'&&FORMULARIOS_OPS.has(op))||(chamados1aLigada(env)&&CHAMADOS_1A_OPS.has(op))||(chamados1bLigada(env)&&(CHAMADOS_1B_OPS.has(op)||CHAMADOS_2_OPS.has(op))))))))return erro('OPERACAO_FORA_DO_PILOTO',404);
   if(OPS.has(op)&&!real&&agora()>=ENCERRA_EM)return erro('DEMONSTRACAO_ENCERRADA',410);
   if((op==='DOC.ANEXO.LIBERAR'||op==='DOC.DOCUMENTO.ABRIR'||op==='DOC.ANEXO.TROCAR')&&!envioAberto(env,real))return erro('OPERACAO_FORA_DO_PILOTO',404);
   const permitidas=lista(env.PILOTO_CONTAS),alternativo=real&&env.LOGIN_EMAIL_ALTERNATIVO==='1';

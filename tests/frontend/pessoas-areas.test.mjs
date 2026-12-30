@@ -1,14 +1,22 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {MENUS_FICHA,gruposDaFicha,alternarPermissao,alternarGrupo,moverArea,renderPermissoesFicha,renderGerenciarAreas,mensagemPessoas} from '../../src/modules/pessoas-areas.js';
+import {menusDaFicha,gruposDaFicha,alternarPermissao,alternarGrupo,moverArea,renderPermissoesFicha,renderGerenciarAreas,mensagemPessoas} from '../../src/modules/pessoas-areas.js';
+import {lerMenusDaConta} from '../../src/ui/menus-com-chave.js';
 import {dadosDaFicha,novaPessoa} from '../../src/modules/pessoas.js';
 const areas=[{id:'a',nome:'Atendimento',versao:1,menus:['gerenciador-trancamento','diplomas']},{id:'b',nome:'Grade',versao:1,menus:['fluxo-grade','diplomas']}];
 
 test('Áreas: cada menu aparece uma vez, o resto em "Sem área"; sem áreas, um grupo só',()=>{
  const g=gruposDaFicha(areas);assert.deepEqual(g.map(x=>x.nome),['Atendimento','Grade','Sem área']);assert.deepEqual(g[1].menus,['fluxo-grade'],'o menu repetido fica na primeira área');
- assert.equal(g.flatMap(x=>x.menus).length,MENUS_FICHA.length);assert.equal(MENUS_FICHA.length,19);
+ assert.equal(g.flatMap(x=>x.menus).length,menusDaFicha().length);assert.equal(menusDaFicha().length,19);
  assert.deepEqual(gruposDaFicha(null).map(x=>x.nome),['Permissões']);
- assert.ok(!MENUS_FICHA.some(m=>['painel-servidores','auditoria'].includes(m.id)));
+ assert.ok(!menusDaFicha().some(m=>['painel-servidores','auditoria'].includes(m.id)));
+});
+
+test('Áreas: menu com chave só aparece ligado, e a permissão gravada não se perde na ficha',()=>{
+ const com=[{id:'a',nome:'Atendimento',versao:1,menus:['gerenciador-trancamento','gerenciador-chamados']}],h=()=>renderPermissoesFicha({areas:com,marcadas:['gerenciador-chamados']});
+ assert.doesNotMatch(h(),/Outros assuntos|gerenciador-chamados/);assert.match(h(),/0 de 19 permissões/);assert.doesNotMatch(renderGerenciarAreas({areas:com}),/gerenciador-chamados|Outros assuntos/);assert.match(renderGerenciarAreas({areas:com}),/· 1 permissão</);
+ assert.deepEqual(alternarPermissao(['gerenciador-chamados'],'pessoas'),['gerenciador-chamados','pessoas']);
+ lerMenusDaConta({menus:{'gerenciador-chamados':2}});assert.match(h(),/1 de 20 permissões/);assert.match(h(),/aria-pressed="true" data-pes="perm" data-perm="gerenciador-chamados"[\s\S]*Outros assuntos/);lerMenusDaConta(null);assert.equal(menusDaFicha().length,19);
 });
 
 test('Áreas: pílula e "marcar todas" mexem só no grupo',()=>{

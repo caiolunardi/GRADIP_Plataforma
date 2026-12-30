@@ -1,5 +1,5 @@
 import {MARCA,INSTANTE} from './unidade.mjs';
-import {nivelMenuSql} from './portal-politica.mjs';
+import {nivelMenuSql,POSICAO_DOS_CHAMADOS} from './portal-politica.mjs';
 import {ehUuid} from './uuid.mjs';
 import {normalizarJanela,FORMULARIOS} from '../../shared/formularios-periodos.mjs';
 import {estadoCalendarioColacao,filtroCalendarioColacao} from './col-calendario.mjs';
@@ -39,12 +39,13 @@ export function consultaConfiguracao(real,ensaio=real,ensaios={}){
 }
 // Projeção pública explícita: nenhuma identidade, e-mail, contagem ou URL operacional.
 export async function catalogoPublico(db,agora,{ensaio=true,ensaios={}}={}){
- const linhas=(await db.prepare(`SELECT s.codigo AS codigo,s.modulo_codigo AS modulo,s.regime,s.ativo,${estadoCalendarioColacao('s','?1')} AS estado,
+ const linhas=(await db.prepare(`SELECT s.codigo AS codigo,s.modulo_codigo AS modulo,s.regime,s.ativo,${POSICAO_DOS_CHAMADOS} AS chamados,${estadoCalendarioColacao('s','?1')} AS estado,
  (SELECT min(jn.abre_em) FROM ins_janelas jn WHERE jn.servico_codigo=s.codigo AND ${filtroCalendarioColacao()} AND jn.abre_em>?1) AS proxima_abertura,
  (SELECT jn.fecha_em FROM ins_janelas jn WHERE jn.servico_codigo=s.codigo AND ${filtroCalendarioColacao()} AND jn.abre_em>?1 ORDER BY jn.abre_em LIMIT 1) AS proximo_encerramento,
  (SELECT jn.fecha_em FROM ins_janelas jn WHERE jn.servico_codigo=s.codigo AND ${filtroCalendarioColacao()} AND jn.abre_em<=?1 AND ?1<=fecha_em ORDER BY abre_em DESC LIMIT 1) AS encerra_em
  FROM ins_servicos AS s WHERE s.modulo_codigo IN ${MODULOS_CONFIGURAVEIS_SQL} ORDER BY s.codigo`).bind(agora).all()).results??[];
- return{leitura:'OK',agora,formularios:FORMULARIOS.map(f=>{
+ // “Outros assuntos” só aparece para quem ainda não entrou quando recebe pedidos.
+ return{leitura:'OK',agora,outros_assuntos:linhas[0]?.chamados==='ABERTA',formularios:FORMULARIOS.map(f=>{
   if(!f.configuravel)return{id:f.id,nome:f.nome,estado:'EM_PREPARACAO',visivel:true};
   const r=linhas.find(x=>f.servico?x.codigo===f.servico:x.modulo===f.modulo),e=ensaios[f.modulo]??ensaio;
   return{id:f.id,nome:f.nome,estado:r?(r.estado==='ABERTO'&&e?'ENSAIO_RESTRITO':r.estado):'SEM_CONFIGURACAO',visivel:r?.ativo!==0,regime:r?.regime??null,proxima_abertura:r?.regime==='SAZONAL'?r.proxima_abertura:null,proximo_encerramento:r?.regime==='SAZONAL'?r.proximo_encerramento:null,encerra_em:r?.regime==='SAZONAL'?r.encerra_em:null,ensaio:e};

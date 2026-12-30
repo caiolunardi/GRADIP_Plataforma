@@ -3,6 +3,21 @@
 import { byId, perfisDemo, podeVisualizar, rotaModulo } from "./catalog.js";
 import { viewAtualDoAluno } from "./aluno-pedidos.js";
 
+const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+// Endereços próprios do aluno (Chamados, etapa 2): o link do e-mail abre o
+// pedido, e o de um assunto só abre a tela. Nada é enviado pelo endereço.
+function rotaDoAluno(rest,busca){
+ if(!rest.length)return {view:'pedidos',audience:'aluno',canonical:rotaModulo('pedidos')};
+ if(rest.length>1)return null;
+ const base={view:'pedidos',audience:'aluno'},q=new URLSearchParams(busca??'');
+ if(UUID.test(rest[0]))return {...base,canonical:'#/pedidos/'+rest[0],sub:{tela:'pedido',id:rest[0]}};
+ if(rest[0]!=='outros')return null;
+ const [origem,id]=(q.get('sobre')??'').split('.'),assunto=q.get('assunto')??'';
+ if(['SOL','CHA'].includes(origem)&&UUID.test(id??''))return {...base,canonical:`#/pedidos/outros?sobre=${origem}.${id}`,sub:{tela:'outros',sobre:{origem,id}}};
+ if(/^CHA\.[A-Z][A-Z_]{1,33}$/.test(assunto))return {...base,canonical:'#/pedidos/outros?assunto='+assunto,sub:{tela:'outros',assunto}};
+ return {...base,canonical:'#/pedidos/outros',sub:{tela:'outros'}};
+}
+
 export function resolveRoute(hash, fixedAudience=null){
  const perfilFixo=Object.hasOwn(perfisDemo,fixedAudience)?fixedAudience:null;
  const fallback=perfilFixo?{
@@ -15,6 +30,7 @@ export function resolveRoute(hash, fixedAudience=null){
  catch{return {...fallback,invalid:true};}
  if(!path||path==="inicio"||path==="escolher")return fallback;
  const [audience,pedida,...rest]=path.split("/");
+ if(audience==='pedidos'&&perfilFixo!=='servidor')return rotaDoAluno(pedida===undefined?[]:[pedida,...rest],String(hash).split('?')[1])??{...fallback,invalid:true};
  if(rest.length||!Object.hasOwn(perfisDemo,audience))return {...fallback,invalid:true};
  if(perfilFixo&&audience!==perfilFixo)return {...fallback,invalid:true};
  const view=audience==="aluno"?viewAtualDoAluno(pedida):pedida;

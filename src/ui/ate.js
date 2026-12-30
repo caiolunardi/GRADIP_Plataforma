@@ -70,7 +70,7 @@ export const MENSAGENS={
  COBERTURA_FORA_DO_SETOR:'Quem cobre precisa ser outra pessoa, com vínculo ativo neste setor.',COBERTURA_AFASTADA:'Quem cobre também tem afastamento nesse período.',SUBSTITUICAO_SEM_CHEFIA:'A pessoa não ocupa a chefia deste setor nesse período.',AFASTAMENTO_INEXISTENTE:'Este afastamento não existe mais. A lista foi atualizada.',AFASTAMENTO_ENCERRADO:'Este afastamento já terminou. A lista foi atualizada.',
  COBERTURA_MUDOU:'Nada foi salvo. O período a cobrir na chefia mudou enquanto esta janela estava aberta. A lista foi atualizada. Confira as datas e confirme de novo.',
  TELA_DESATUALIZADA:'Nada foi salvo. Esta página foi aberta antes de uma atualização do portal. Recarregue a página no navegador, confira as datas e confirme de novo.',
- SERVICO_SEM_CHEFIA:'Nada mudou. Há tipo de pedido sem setor ou sem chefia em exercício. Acerte nas abas Chefias e Setor de cada serviço e tente de novo.',VIRADA_SEM_MUDANCA:'As filas já estavam assim. A lista foi atualizada.',
+ SERVICO_SEM_CHEFIA:'Nada mudou. Há tipo de pedido sem setor ou sem chefia em exercício. Acerte nas abas Chefias e Setor de cada serviço e tente de novo.',VIRADA_SEM_MUDANCA:'As filas já estavam assim. A lista foi atualizada.',CHAMADOS_LIGADOS:'Os chamados estão ligados. Desligue “Outros assuntos” antes de voltar ao modo anterior.',
  CAMPO_INVALIDO:'Preencha todos os campos obrigatórios.',
 };
 export const mensagem=e=>MENSAGENS[e.codigo]??e.message??'Não foi possível concluir.';

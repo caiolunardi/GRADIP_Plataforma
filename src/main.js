@@ -30,6 +30,7 @@ import './design/account.css';
 import './design/vinculos.css';
 import './design/google-login.css';
 import './design/aluno-pedidos.css';
+import './design/chamados.css';
 import './design/formularios.css';
 import './design/notificacoes.css';
 import {criarControleConta} from './ui/account.js';
@@ -58,7 +59,9 @@ import {criarControleColacao} from './modules/colacao.js';
 import {criarControleDiplomas} from './modules/diplomas.js';
 import {criarControleIdentificacao} from './modules/identificacao.js';
 import { criarControleTrp, trpHost } from './modules/trancamento-parcial.js';
+import {lerMenusDaConta} from './ui/menus-com-chave.js';
 import {criarControleMeusPedidos} from './modules/meus-pedidos.js';
+import {criarControleChamadoAluno,chaveDaTela} from './modules/chamado-aluno.js';
 import {criarControleDocumentos,ligarPreviaLocal} from './modules/anexos.js';
 import {criarControleFormularios} from './modules/formularios.js';
 import {criarControleSetores} from './modules/setores.js';
@@ -69,7 +72,7 @@ import {criarControleCatalogo} from './modules/catalogo-formularios.js';
 import {criarControleRegras} from './modules/regras-curriculares.js';
 import {criarControleContagem} from './modules/contagem-creditos.js';
 import { byId, podeVisualizar, rotaModulo, itemDoMenu, ehTelaChamados1a } from "./modules/catalog.js";
-import {itemAtivoAluno} from './modules/aluno-pedidos.js';
+import {itemAtivoAluno,tituloDoSub} from './modules/aluno-pedidos.js';
 import { resolveRoute } from "./modules/routes.js";
 import { definirGradesPublicadas, gradeDefaults, lerSemestreSalvo, rolarCard, salvarSemestre, semestreIdeais } from "./modules/grade-preview.js";
 import { criarCargaDaGrade } from "./modules/grade-publicada.js";
@@ -148,9 +151,11 @@ function mountB7(){colacaoController?.montar(document.querySelector('[data-colac
 let meusPedidosController=null;
 let documentosController=null;
 try{if(trtAtivo())meusPedidosController=criarControleMeusPedidos();}catch{console.warn('GRADIP: acompanhamento indisponível.');}
+let chamadoAlunoController=null;
+try{if(trtAtivo())chamadoAlunoController=criarControleChamadoAluno();}catch{console.warn('GRADIP: outros assuntos indisponíveis.');}
 try{if(trtAtivo())documentosController=criarControleDocumentos();}catch{console.warn('GRADIP: documentos indisponíveis.');}
 try{ligarPreviaLocal(root,{root});}catch{console.warn('GRADIP: prévia dos anexos indisponível.');}
-function mountMeusPedidos(){meusPedidosController?.montar(document.querySelector('[data-meus-pedidos-host]'));documentosController?.montar(document.querySelector('[data-documentos-host]'));}
+function mountMeusPedidos(){meusPedidosController?.montar(document.querySelector('[data-meus-pedidos-host]'));documentosController?.montar(document.querySelector('[data-documentos-host]'));chamadoAlunoController?.montar(document.querySelector('[data-chamado-host]'),state.sub??null);}
 let formulariosController=null,catalogoController=null;
 try{if(trtAtivo()){formulariosController=criarControleFormularios({onDirty:dirty=>dirty?demoDirty.mark():demoDirty.clear()});catalogoController=criarControleCatalogo();}}catch{console.warn('GRADIP: configuração de formulários indisponível.');}
 let estruturaController=null;
@@ -183,7 +188,7 @@ try{if(trtAtivo()&&pessoasAtivo()&&fixedAudience!=='aluno'){
 function mountChamados1a(){pintarVerComo();cargosController?.montar(document.querySelector('[data-cargos-host]'));servicosDestinosController?.montar(document.querySelector('[data-servicos-destinos-host]'));}
 let pessoasController=null;
 try{if(pessoasAtivo())pessoasController=criarControlePessoas({onDirty:dirty=>dirty?demoDirty.mark():demoDirty.clear(),onAcesso:acesso=>{
- const antes=Boolean(state.equipeAcesso?.confirmada);state.equipeAcesso=acesso;const destino=destinoDoPortal(acesso??{});// Entrada (10/12/2026): a Central é a página inicial. Quem tem um só
+ const antes=Boolean(state.equipeAcesso?.confirmada);state.equipeAcesso=acesso;lerMenusDaConta(acesso);const destino=destinoDoPortal(acesso??{});// Entrada (10/12/2026): a Central é a página inicial. Quem tem um só
  // subsistema (ou só a grade) vai direto para ele ao entrar; a página de
  // serviços (painel-servidores) segue acessível pelo endereço.
  // Revisão de UX (decisão de 15/12/2026): o Painel dos Servidores sai; com o
@@ -282,7 +287,7 @@ function mountPessoas(){const el=document.querySelector('[data-pessoas-host]');p
 function route(){const r=resolveRoute(location.hash,fixedAudience);if(ehTelaChamados1a(r.view)&&(!chamados1a||state.chamados1a.estado==='DESLIGADA'))return {...resolveRoute('#/servidor/',fixedAudience),invalid:true};return trtAtivo()&&r.view==='auditoria'?resolveRoute('#/servidor/',fixedAudience):r;}
 function pageTitle(){
  if(state.filas&&state.view==='central-notificacoes')return 'Central de atendimento';
- return (byId[state.view]||byId.inicio).title;
+ return tituloDoSub(state.sub)??(byId[state.view]||byId.inicio).title;
 }
 function safePage(){
  return renderSafely(()=>renderPage(state),()=>{
@@ -382,7 +387,9 @@ function paintPage(){
 function navigate(){
  const next=route();
  const changed=state.audience!==next.audience;
- const routeChanged=changed||state.view!==next.view;
+ // Dentro de Pedidos, cada pedido e “Outros assuntos” têm endereço próprio.
+ const routeChanged=changed||state.view!==next.view||chaveDaTela(state.sub)!==chaveDaTela(next.sub),aqui=state.canonical??rotaModulo(state.view);
+ if(routeChanged&&chamadoAlunoController?.operacaoPendente()){history.replaceState(null,'',aqui);toast('Aguarde o envio terminar antes de sair.','alert');return;}
  if(routeChanged&&(colacaoController?.operacaoPendente?.()||diplomasController?.operacaoPendente?.()||identificacaoController?.operacaoPendente?.()||identificacaoDaFila?.operacaoPendente?.())){history.replaceState(null,'',rotaModulo(state.view));toast('Aguarde ou confirme a operação de colação antes de sair.','alert');return;}
  if(routeChanged&&regrasController?.operacaoPendente?.()){history.replaceState(null,'',rotaModulo(state.view));toast('Aguarde ou confirme a gravação das regras antes de sair.','alert');return;}
  if(routeChanged&&estruturaController?.operacaoPendente?.()){history.replaceState(null,'',rotaModulo(state.view));toast('Aguarde ou confirme a operação da estrutura antes de sair.','alert');return;}
@@ -395,7 +402,7 @@ function navigate(){
  }
  if(location.hash!==next.canonical)history.replaceState(null,"",next.canonical);
  if(routeChanged){closeModal({restoreFocus:false});state.tab="";state.rows=0;}
- state.audience=next.audience;state.view=next.view;
+ state.audience=next.audience;state.view=next.view;state.sub=next.sub??null;state.canonical=next.sub?next.canonical:null;
  if(changed)initShell();else paintPage();
  applyRouteLifecycle(document,pageTitle(),state.audience,{moveFocus:routeChanged});
  if(next.invalid)toast("O endereço solicitado não existe. Você foi direcionado ao painel disponível.");
@@ -632,12 +639,14 @@ window.addEventListener("resize",()=>{
  }
 });
 window.addEventListener("beforeunload",event=>{
- if(demoDirty.hasChanges()){event.preventDefault();event.returnValue="";}
+ if(demoDirty.hasChanges()||chamadoAlunoController?.temRascunho()){event.preventDefault();event.returnValue="";}
 });
 instalarFichaModal(document);
 const initial=route();
 if(location.hash!==initial.canonical)history.replaceState(null,"",initial.canonical);
 state.view=initial.view;
+state.sub=initial.sub??null;
+state.canonical=initial.sub?initial.canonical:null;
 state.audience=initial.audience;
 initShell();
 if(initial.invalid)toast("O endereço solicitado não existe. Você foi direcionado ao painel disponível.");
