@@ -23,6 +23,7 @@ import { candidatas, reservadas, conferirMarcas, LIMITE_RESERVA } from './modulo
 import { resumoDoBilhete, bilhetePeloResumo } from './modulos/doc.mjs';
 import { lote, primeira } from './d1.mjs';
 import {leituraPeloToken} from './modulos/doc/doc-leitura.mjs';
+import {chamados1bLigada} from './modulos/ate/alcance.mjs';
 
 const LIMITE_CORPO = 64 * 1024;
 const LIMITE_NAVEGACAO = 50;
@@ -110,7 +111,7 @@ export function criarApi({ env, db = env.BANCO, extras = [], verificador, agora 
     const s=await resolverSessao(request,portal);
     if(s.erro)return erro(s.erro[0],s.erro[1],cors(origem));
     if(!s.aberta)return erro(401,'SESSAO_INVALIDA',cors(origem));
-    const conta=await contaDaPropriaSessao(db,s.sessao.sessao,s.sessao.conta,portal,agora(),env.PORTAL_REAL==='1');
+    const conta=await contaDaPropriaSessao(db,s.sessao.sessao,s.sessao.conta,portal,agora(),env.PORTAL_REAL==='1',chamados1bLigada(env));
     return conta?json({resposta:'SUCESSO',conta},200,cors(origem)):erro(401,'SESSAO_INVALIDA',cors(origem));
   }
 

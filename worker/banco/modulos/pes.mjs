@@ -17,6 +17,8 @@ import {acessosAposTrocaEmail,acessosAposRetirarVinculo} from './ace.mjs';
 import {EQUIPE_SQL,ESCOPO_UNIDADE,MESTRE_ATOR,colaborador,mestre,noSetor,emailUsp,emailAlternativo,portalEquipe} from '../pessoas-regras.mjs';
 import {ehUuid} from '../uuid.mjs';
 import {menusDaContaSql} from '../portal-politica.mjs';
+import {menusDoCargoSql,comMenusDoCargo} from './ate/aplicacao.mjs';
+import {chamados1bLigada} from './ate/alcance.mjs';
 import {FILTROS_CONFERENCIA} from '../../../shared/pessoas-conferencia.mjs';
 import {consultaConferenciaPessoas,resultadoConferencia} from '../pessoas-conferencia.mjs';
 
@@ -309,7 +311,7 @@ const instrucoesDeMudanca=()=>[
 ];
 const operacoesFicha=[
  {codigo:'PES.PORTAL.CONSULTAR',natureza:'LEITURA',exige:'CONTA_INSTITUCIONAL',entidade:'pes_pessoas',entidadeId:()=>null,titular:EQUIPE_SQL,
-  montar:({env})=>({escritas:[],leituras:[`SELECT json_object('pessoa_id',i.pessoa_id,'unidade_id',i.unidade_id,'nome',coalesce(p.nome,u.nome),'email',i.email_login,'confirmada',i.vinculacao='MANUAL','mestre',${MESTRE_ATOR},'portal_acl',${env.PORTAL_REAL==='1'?1:0},'menus',${env.PORTAL_REAL==='1'?menusDaContaSql():"json('{}')"},'acessos',(SELECT json_group_array(json_object('modulo',modulo_codigo,'perfil',perfil_codigo,'setor_id',escopo_unidade_id)) FROM (${PERFIS_ATOR}))) AS dados FROM ace_identidades AS i LEFT JOIN pes_pessoas AS p ON p.id=i.pessoa_id LEFT JOIN ins_unidades AS u ON u.id=i.unidade_id WHERE i.id=$conta AND ${MARCA}`]}),resultado:parse},
+  montar:({env})=>({escritas:[],leituras:[`SELECT json_object('pessoa_id',i.pessoa_id,'unidade_id',i.unidade_id,'nome',coalesce(p.nome,u.nome),'email',i.email_login,'confirmada',i.vinculacao='MANUAL','mestre',${MESTRE_ATOR},'portal_acl',${env.PORTAL_REAL==='1'?1:0},'menus',${env.PORTAL_REAL==='1'?menusDaContaSql():"json('{}')"},'acessos',(SELECT json_group_array(json_object('modulo',modulo_codigo,'perfil',perfil_codigo,'setor_id',escopo_unidade_id)) FROM (${PERFIS_ATOR}))) AS dados FROM ace_identidades AS i LEFT JOIN pes_pessoas AS p ON p.id=i.pessoa_id LEFT JOIN ins_unidades AS u ON u.id=i.unidade_id WHERE i.id=$conta AND ${MARCA}`,...(env.PORTAL_REAL==='1'&&chamados1bLigada(env)?[`${menusDoCargoSql()} AND ${MARCA}`]:[])]}),resultado:(db,id,l)=>comMenusDoCargo(parse(db,id,l),l?.slice(1))},
  {codigo:'PES.GERENCIADOR.CONSULTAR',natureza:'LEITURA',exige:'PERFIL',entidade:'pes_pessoas',entidadeId:()=>null,escopo:ESCOPO,
   montar:({env})=>({escritas:[],leituras:[`SELECT json_object('criar',${MESTRE_ATOR},'editar',${MESTRE_ATOR},'mestre',${MESTRE_ATOR},'portal_acl',${env.PORTAL_REAL==='1'?1:0},'setores',(SELECT json_group_array(json_object('id',id,'sigla',sigla,'nome',nome,'tipo',tipo_codigo,'versao',versao)) FROM (SELECT * FROM ins_unidades WHERE encerrada_em IS NULL ORDER BY sigla)),'tipos',(SELECT json_group_array(json_object('codigo',codigo,'nome',nome)) FROM pes_tipos_vinculo WHERE ativo=1 AND codigo IN ('ALUNO','SERVIDOR','DOCENTE'))) AS dados WHERE ${MARCA}`]}),resultado:parse},
  {codigo:'PES.PESSOAS.LISTAR',natureza:'LEITURA',exige:'PERFIL',entidade:'pes_pessoas',entidadeId:()=>null,escopo:ESCOPO,conteudo:d=>({pagina:d.pagina??0,tipo:d.tipo??'',pendencia:d.pendencia??'',resumo:d.resumo??false,ingresso_ano:d.ingresso_ano??null,ingresso_semestre:d.ingresso_semestre??null,...(d.indice?{indice:true}:{})}),

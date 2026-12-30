@@ -76,6 +76,7 @@ export const FECHAR_ALCANCE='DELETE FROM ate_alcances_em_curso WHERE execucao_id
 // Quantos serviços precisam alcançar: o pedido e a criação, todos; a lista,
 // nenhum, porque quem abre a tela recebe só o que é dela (ESC-R03).
 const exigidos=alcance=>alcance.grupos.reduce((n,g)=>n+(g.modo==='CONJUNTO'?0:g.modo==='CHEFIA'&&!alcance.todos?Math.min(1,(g.servicos??[1]).length):(g.servicos??[1]).length),0);
+export const foraDaLista=alcance=>{const l=alcance.grupos.filter(g=>g.modo==='CONJUNTO').flatMap(g=>g.servicos);return l.length?` AND al.servico_codigo NOT IN (${lista(l)})`:'';};
 // A pessoa que acabou de transferir ou devolver já não alcança o pedido. A
 // mesma execução repetida (rede que caiu) responde como repetição, e não como
 // pedido inexistente; o conteúdo é conferido depois, como em toda repetição.
@@ -85,7 +86,9 @@ const jaFeita=operacao=>`EXISTS(SELECT 1 FROM aud_eventos AS jf WHERE jf.execuca
 export function condicaoDoAlcance(operacao,alcance){
  const n=exigidos(alcance);if(!n)return [];
  const motivo=alcance.grupos.some(g=>g.modo==='CHEFIA'&&!g.objeto)?'EXIGE_CHEFIA':'PEDIDO_NAO_ENCONTRADO';
- const conta=t=>t===INSTANTE?`(SELECT count(*) FROM ${EM_CURSO} AND al.autoridade IS NOT NULL)`:`(SELECT count(*) FROM (${decisaoSql(alcance,t)}) AS d WHERE d.autoridade IS NOT NULL)`;
+ // A lista que acompanha um pedido (os processos que dá para vincular) não
+ // conta: alcançar alguma coisa nela não dá alcance ao pedido.
+ const conta=t=>t===INSTANTE?`(SELECT count(*) FROM ${EM_CURSO} AND al.autoridade IS NOT NULL${foraDaLista(alcance)})`:`(SELECT count(*) FROM (${decisaoSql({...alcance,grupos:alcance.grupos.filter(g=>g.modo!=='CONJUNTO')},t)}) AS d WHERE d.autoridade IS NOT NULL)`;
  return [['alcance',motivo,t=>`(NOT (${VIRADA_EM_VIGOR}) OR ${conta(t)}>=${n}${alcance.repeticao?` OR ${jaFeita(operacao)}`:''})`]];
 }
 // O que vai no detalhe do evento: serviço, setor, cargo em exercício e a

@@ -17,14 +17,15 @@
 import { lote, primeira, todas } from './d1.mjs';
 import { ehUuid, primeiroUuidInvalido } from './uuid.mjs';
 import { impressao } from './impressao.mjs';
-import { unidadeDeTrabalho, decidir, recusaPrevia, autorizacaoPerfil, autorizacaoMestre, autorizacaoCargo, autorizacaoConta, autorizacaoRotina, autorizacaoAdaptador, autorizacaoEntrada, autorizacaoReacao } from './unidade.mjs';
+import { unidadeDeTrabalho, decidir, recusaPrevia, autorizacaoPerfil, autorizacaoMestre, autorizacaoCargo, autorizacaoPeloCargo, autorizacaoConta, autorizacaoRotina, autorizacaoAdaptador, autorizacaoEntrada, autorizacaoReacao } from './unidade.mjs';
 import { montarCatalogo, modulosHabilitados, reacoesDe } from './catalogo.mjs';
 import { identidadeValida, identidadeDeReacao } from './identidade.mjs';
 import {DONO_DA_ATRIBUICAO,guardaPortal,mestreDaConta} from './portal-politica.mjs';
 import {MESTRE_ATOR} from './pessoas-regras.mjs';
 import {chamados1aLigada} from './ate-regras.mjs';
 import {observarAlcance} from './alcance.mjs';
-import {chamados1bLigada,condicaoDoAlcance,abrirAlcance,FECHAR_ALCANCE,detalheComAlcance,detalheComCargos} from './modulos/ate/alcance.mjs';
+import {chamados1bLigada,condicaoDoAlcance,abrirAlcance,FECHAR_ALCANCE,detalheComAlcance,detalheComCargos,cargoAbre,CARGO_ABRE} from './modulos/ate/alcance.mjs';
+import {alcanceDaOperacao,semDeclaracao,leituraComAlcance,paramsDoAlcance,escritasDoAlcance} from './modulos/ate/aplicacao.mjs';
 import {entradaNasFilas,criacaoNaFila} from './modulos/ate/movimentos.mjs';
 
 const TESTE_LOCAL = 'teste-local';
@@ -86,6 +87,12 @@ export function criarServico({ env, db, extras = [], agora = () => new Date().to
     const p = { ...base };
     delete p.agora; delete p.exec_pedida;
     const classe = { modulo: def.modulo, natureza: def.natureza };
+    // Chamados, etapa 1B: com a chave ligada, a operação que toca pedido só
+    // passa para quem o alcança, conferido na guarda, no instante do banco. O
+    // que cada uma alcança vem da declaração dela; sem declaração, não passa.
+    const filas = chamados1bLigada(env);
+    if (filas && def.exige === 'PERFIL' && semDeclaracao(codigo)) return recusar('NEGADO', 'ALCANCE_NAO_DECLARADO');
+    const alcance = filas && def.exige === 'PERFIL' ? alcanceDaOperacao(def, dados) : null;
     let autorizacao; let candidatas = [];
     if (def.exige === 'PERFIL' && def.autoridade) {
       // Cargo no lugar de perfil (Chamados, etapa 1A): sem atribuição a escolher.
@@ -105,10 +112,10 @@ export function criarServico({ env, db, extras = [], agora = () => new Date().to
           WHERE ${DONO_DA_ATRIBUICAO} AND a.revogada_em IS NULL ORDER BY a.inicio_em DESC, a.id`, { conta: p.conta, operacao: codigo })).linhas.map((l) => l.id);
       if (!candidatas.length) {
         const mestre = (await primeira(db, `SELECT 1 AS ok WHERE ${mestreDaConta}`, { conta: p.conta })).linha;
-        if (!mestre) return recusar('NEGADO', 'PERFIL_SEM_OPERACAO');
-        autorizacao = autorizacaoMestre(codigo, classe);
-        if (env.PORTAL_REAL === '1') autorizacao.push(guardaPortal(def));
-        exigirMestre(autorizacao, codigo);
+        if (!mestre && !alcance?.abrePeloCargo) return recusar('NEGADO', 'PERFIL_SEM_OPERACAO');
+        autorizacao = mestre ? autorizacaoMestre(codigo, classe) : null;
+        if (autorizacao && env.PORTAL_REAL === '1') autorizacao.push(guardaPortal(def));
+        if (autorizacao) exigirMestre(autorizacao, codigo);
         // NULL liga o parâmetro e o escopo (unidade da atribuição ausente) vira o instituto inteiro.
         candidatas = [null];
       }
@@ -126,29 +133,37 @@ export function criarServico({ env, db, extras = [], agora = () => new Date().to
     }
     const montado = await def.montar({ dados, p, extras, db, identidade, env, agora: horaDoWorker });
     Object.assign(p, montado.params ?? {});
-    // Chamados, etapa 1B: com a chave ligada, a operação que toca pedido só
-    // passa para quem o alcança, conferido na guarda, no instante do banco.
-    const filas = chamados1bLigada(env);
-    const alcance = filas && def.alcance ? def.alcance(dados) : null;
-    if (alcance) autorizacao = [...autorizacao, ...condicaoDoAlcance(codigo, alcance)];
+    // Os jeitos de passar, na ordem: o perfil (ou o papel de mestre), como
+    // sempre foi, e o cargo, que abre os serviços do setor sem o menu (CAR-R02).
+    // Nos dois, o pedido precisa estar ao alcance.
+    if (alcance) Object.assign(p, paramsDoAlcance(alcance));
+    const doAlcance = alcance ? condicaoDoAlcance(codigo, alcance) : [];
+    const tentativas = autorizacao ? [{ autorizacao: [...autorizacao, ...doAlcance], candidatas: def.exige === 'PERFIL' ? candidatas : [undefined] }] : [];
+    if (alcance?.abrePeloCargo) tentativas.push({ peloCargo: true, autorizacao: [...autorizacaoPeloCargo(codigo, def.escopo, classe, cargoAbre(alcance)), ...doAlcance], candidatas: [null] });
     // Checagem prévia: as mesmas condições, com a hora do Worker. Serve para
     // responder logo e escolher a atribuição; nunca autoriza no lugar da guarda.
-    const previaSql = `SELECT ${autorizacao.map(([nome, , f]) => `${f('$agora')} AS ${nome}`).join(', ')}`;
-    let primeiraFalsa = null;
-    for (const atribuicao of def.exige === 'PERFIL' ? candidatas : [undefined]) {
-      if (atribuicao !== undefined) p.atribuicao = atribuicao;
-      const previa = (await primeira(db, previaSql, { ...p, agora: horaDoWorker })).linha;
-      const falsa = autorizacao.find(([nome]) => previa[nome] !== 1);
-      if (!falsa) { primeiraFalsa = null; break; }
-      primeiraFalsa ??= { falsa, atribuicao };
+    let primeiraFalsa = null; let passou = false;
+    for (const tentativa of tentativas) {
+      const previaSql = `SELECT ${tentativa.autorizacao.map(([nome, , f]) => `${f('$agora')} AS ${nome}`).join(', ')}`;
+      for (const atribuicao of tentativa.candidatas) {
+        if (atribuicao !== undefined) p.atribuicao = atribuicao;
+        const previa = (await primeira(db, previaSql, { ...p, agora: horaDoWorker })).linha;
+        const falsa = tentativa.autorizacao.find(([nome]) => previa[nome] !== 1);
+        if (!falsa) { passou = true; break; }
+        // Quem não exerce cargo naquele setor recebe a recusa de sempre.
+        if (tentativa.peloCargo ? previa[CARGO_ABRE[0]] === 1 : !primeiraFalsa) primeiraFalsa = { falsa, atribuicao };
+      }
+      autorizacao = tentativa.autorizacao;
+      if (passou) break;
     }
-    if (primeiraFalsa) {
+    if (!passou) {
+      if (!primeiraFalsa) return recusar('NEGADO', 'PERFIL_SEM_OPERACAO');
       // Nenhuma candidata vale: a recusa aponta a condição falsa da mais recente.
       if (primeiraFalsa.atribuicao !== undefined) p.atribuicao = primeiraFalsa.atribuicao;
       return recusar('NEGADO', primeiraFalsa.falsa[1], { checagem_previa: true, condicao: primeiraFalsa.falsa[0], ...(candidatas.length > 1 ? { candidatas: candidatas.length } : {}) });
     }
     const { params: _params, devolver, fatosPublicados = [], ...opcoesDaUnidade } = montado;
-    if (alcance) Object.assign(opcoesDaUnidade, { alcance: { abrir: abrirAlcance(alcance), fechar: FECHAR_ALCANCE }, detalheSucesso: detalheComAlcance(opcoesDaUnidade.detalheSucesso) });
+    if (alcance) Object.assign(opcoesDaUnidade, { alcance: { abrir: abrirAlcance(alcance), fechar: FECHAR_ALCANCE }, detalheSucesso: detalheComAlcance(opcoesDaUnidade.detalheSucesso), ...(alcance.abrePeloCargo ? { leituras: (opcoesDaUnidade.leituras ?? []).map((l) => leituraComAlcance(l, alcance)), escritas: [...opcoesDaUnidade.escritas, ...escritasDoAlcance(alcance)] } : {}) });
     // Ato de cargo (configuração, chefias, virada): o evento guarda também os
     // cargos em exercício de quem fez, sem deduzir depois (ressalva 03).
     else if (filas && def.autoridade && def.natureza === 'ALTERACAO') opcoesDaUnidade.detalheSucesso = detalheComCargos(opcoesDaUnidade.detalheSucesso);
@@ -205,7 +220,8 @@ export function criarServico({ env, db, extras = [], agora = () => new Date().to
     const resposta = r.plano ? await executar(r.plano) : r;
     // Chamados, etapa 1A: com a chave ligada, conta o que o alcance futuro
     // decidiria. A resposta já está pronta e não muda, nem se a conta falhar.
-    if (chamados1aLigada(env)) await observarAlcance(db, { def: catalogo.get(codigo), dados: pedido.dados ?? {}, identidade: pedido.identidade, resposta, execucao: pedido.execucao_id, agora: agora() });
+    // Na 1B a decisão é de verdade e vai no evento: não há mais o que prever.
+    if (chamados1aLigada(env) && !chamados1bLigada(env)) await observarAlcance(db, { def: catalogo.get(codigo), dados: pedido.dados ?? {}, identidade: pedido.identidade, resposta, execucao: pedido.execucao_id, agora: agora() });
     return resposta;
   }
   return { preparar, executar, alterar, catalogo, novoUuid, agora };

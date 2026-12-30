@@ -202,7 +202,11 @@ CREATE TABLE ate_alcances_em_curso (
 -- ATE-R12): FAZER = pede ação da equipe, ESPERA = aberto sem pedir ação,
 -- CONCLUIDO. A 2ª via do BUSP aparece em dois serviços, cada um com a própria
 -- situação, e a identificação (pendente ou já decidida pela equipe) é outra
--- fila do mesmo pedido.
+-- fila do mesmo pedido. A coluna classe só serve para achar os abertos pelo
+-- índice: todo pedido aberto ou em espera é ABERTA, e quem decide é situacao.
+-- Os CAST deixam cada coluna com o mesmo tipo nas partes da união; sem isso o
+-- banco lê a visão inteira para achar os pedidos de uma pessoa. São cinco
+-- partes, o máximo que o D1 aceita numa união.
 CREATE VIEW ate_vw_fila AS
 SELECT 'SOL' AS origem, s.id AS origem_id,
   CASE s.tipo_codigo WHEN 'MIX' THEN (SELECT x.servico_codigo FROM mix_pedidos AS x WHERE x.solicitacao_id = s.id) ELSE s.tipo_codigo END AS servico_codigo,
@@ -211,29 +215,31 @@ SELECT 'SOL' AS origem, s.id AS origem_id,
     WHEN s.estado_codigo IN ('AGUARDANDO_FINANCEIRO', 'AGUARDANDO_IDENTIFICACAO') THEN 'ESPERA'
     WHEN e.requer_acao_equipe = 1 THEN 'FAZER' ELSE 'ESPERA' END AS situacao,
   s.estado_codigo AS estado_codigo, e.rotulo AS estado_nome, s.recebido_em AS recebido_em, s.encerrado_em AS encerrado_em,
-  CASE s.origem WHEN 'MIGRACAO' THEN 1 ELSE 0 END AS importado, s.solicitante_pessoa_id AS solicitante_pessoa_id, s.versao AS versao_pedido
+  CASE s.origem WHEN 'MIGRACAO' THEN 1 ELSE 0 END AS importado, s.solicitante_pessoa_id AS solicitante_pessoa_id, s.versao AS versao_pedido, e.classe AS classe
 FROM sol_solicitacoes AS s JOIN sol_estados AS e ON e.tipo_codigo = s.tipo_codigo AND e.codigo = s.estado_codigo
-WHERE s.tipo_codigo IN ('TRT', 'TRP', 'EXC', 'HAB', 'MIX', 'COL', 'BUSP')
+WHERE +e.tipo_codigo IN ('TRT', 'TRP', 'EXC', 'HAB', 'MIX', 'COL', 'BUSP')
 UNION ALL
 SELECT 'SOL', s.id, 'BUSP.FINANCEIRO',
   CASE WHEN s.estado_codigo = 'AGUARDANDO_FINANCEIRO' THEN 'FAZER' WHEN b.confirmado_em IS NULL AND s.estado_codigo = 'CANCELADO' AND b.cancelado_por_pessoa_id = s.solicitante_pessoa_id THEN 'ESPERA' ELSE 'CONCLUIDO' END,
-  s.estado_codigo, e.rotulo, s.recebido_em, coalesce(b.confirmado_em, s.encerrado_em), CASE s.origem WHEN 'MIGRACAO' THEN 1 ELSE 0 END, s.solicitante_pessoa_id, s.versao
+  s.estado_codigo, e.rotulo, s.recebido_em, CAST(coalesce(b.confirmado_em, s.encerrado_em) AS TEXT), CASE s.origem WHEN 'MIGRACAO' THEN 1 ELSE 0 END, s.solicitante_pessoa_id, s.versao,
+  CAST(CASE WHEN b.confirmado_em IS NULL OR s.estado_codigo = 'AGUARDANDO_FINANCEIRO' THEN 'ABERTA' ELSE 'ENCERRADA' END AS TEXT)
 FROM busp_pedidos AS b JOIN sol_solicitacoes AS s ON s.id = b.solicitacao_id JOIN sol_estados AS e ON e.tipo_codigo = s.tipo_codigo AND e.codigo = s.estado_codigo
 WHERE b.caso = 'PERDA_EXTRAVIO'
 UNION ALL
-SELECT 'SOL', s.id, 'SOL.IDENTIFICACAO', 'FAZER', s.estado_codigo, e.rotulo, s.recebido_em, NULL, CASE s.origem WHEN 'MIGRACAO' THEN 1 ELSE 0 END, s.solicitante_pessoa_id, s.versao
+SELECT 'SOL', s.id, 'SOL.IDENTIFICACAO', 'FAZER', s.estado_codigo, e.rotulo, s.recebido_em, CAST(NULL AS TEXT), CASE s.origem WHEN 'MIGRACAO' THEN 1 ELSE 0 END, s.solicitante_pessoa_id, s.versao, CAST('ABERTA' AS TEXT)
 FROM sol_solicitacoes AS s JOIN sol_estados AS e ON e.tipo_codigo = s.tipo_codigo AND e.codigo = s.estado_codigo
 WHERE s.identificacao_estado = 'PENDENTE'
 UNION ALL
 SELECT 'SOL', s.id, 'SOL.IDENTIFICACAO', 'CONCLUIDO', s.estado_codigo, e.rotulo, s.recebido_em,
-  (SELECT max(h.ocorrido_em) FROM sol_eventos AS h WHERE h.solicitacao_id = s.id AND +h.tipo_evento_codigo = 'IDENTIFICACAO_DECIDIDA'), CASE s.origem WHEN 'MIGRACAO' THEN 1 ELSE 0 END, s.solicitante_pessoa_id, s.versao
+  CAST((SELECT max(h.ocorrido_em) FROM sol_eventos AS h WHERE h.solicitacao_id = s.id AND +h.tipo_evento_codigo = 'IDENTIFICACAO_DECIDIDA') AS TEXT), CASE s.origem WHEN 'MIGRACAO' THEN 1 ELSE 0 END, s.solicitante_pessoa_id, s.versao, CAST('ENCERRADA' AS TEXT)
 FROM sol_solicitacoes AS s JOIN sol_estados AS e ON e.tipo_codigo = s.tipo_codigo AND e.codigo = s.estado_codigo
 WHERE s.identificacao_estado <> 'PENDENTE' AND s.id IN (SELECT h.solicitacao_id FROM sol_eventos AS h WHERE h.tipo_evento_codigo = 'IDENTIFICACAO_DECIDIDA')
 UNION ALL
 SELECT 'DIP', p.id, 'DIP', CASE WHEN p.cancelado_em IS NOT NULL OR p.diploma_expedido = 1 THEN 'CONCLUIDO' ELSE 'FAZER' END,
-  CASE WHEN p.cancelado_em IS NOT NULL THEN 'CANCELADO' WHEN p.diploma_expedido = 1 THEN 'EXPEDIDO' ELSE 'EM_ANDAMENTO' END,
-  CASE WHEN p.cancelado_em IS NOT NULL THEN 'Cancelado' WHEN p.diploma_expedido = 1 THEN 'Diploma expedido' ELSE 'Em andamento' END,
-  p.criado_em, coalesce(p.cancelado_em, CASE WHEN p.diploma_expedido = 1 THEN p.atualizado_em END), CASE p.origem WHEN 'MIGRACAO' THEN 1 ELSE 0 END, p.pessoa_id, p.versao
+  CAST(CASE WHEN p.cancelado_em IS NOT NULL THEN 'CANCELADO' WHEN p.diploma_expedido = 1 THEN 'EXPEDIDO' ELSE 'EM_ANDAMENTO' END AS TEXT),
+  CAST(CASE WHEN p.cancelado_em IS NOT NULL THEN 'Cancelado' WHEN p.diploma_expedido = 1 THEN 'Diploma expedido' ELSE 'Em andamento' END AS TEXT),
+  p.criado_em, CAST(coalesce(p.cancelado_em, CASE WHEN p.diploma_expedido = 1 THEN p.atualizado_em END) AS TEXT), CASE p.origem WHEN 'MIGRACAO' THEN 1 ELSE 0 END, p.pessoa_id, p.versao,
+  CAST(CASE WHEN p.cancelado_em IS NOT NULL OR p.diploma_expedido = 1 THEN 'ENCERRADA' ELSE 'ABERTA' END AS TEXT)
 FROM dip_processos AS p;
 
 -- Cada conclusão de cada serviço, com o setor e o responsável daquele momento
@@ -299,4 +305,13 @@ INSERT INTO ace_operacoes (codigo, modulo_codigo, natureza, exige, criticidade, 
   ('ATE.ITEM.DESFAZER', 'ate', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Desfaz a movimentação que a própria pessoa acabou de fazer, se ninguém mexeu depois.', '0.2.0', 1),
   ('ATE.LOTE.MOVER', 'ate', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Move até cem pedidos abertos de um setor para uma pessoa ou para "Sem responsável", tudo ou nada; chefia em exercício ou mestre.', '0.2.0', 1),
   ('ATE.DESTINO.LISTAR', 'ate', 'LEITURA', 'PERFIL', 'MEDIA', 0, 'Quem pode receber pedidos dos serviços informados, com ausência e cobertura; a quantidade de cada pessoa só para a chefia.', '0.2.0', 1),
+  ('ATE.FILA.MINHA', 'ate', 'LEITURA', 'PERFIL', 'MEDIA', 1, 'Pedidos que estão com a pessoa da sessão, os da equipe quando o serviço é aberto ao setor e os liberados para consulta. Não aceita outra pessoa.', '0.2.0', 1),
+  ('ATE.PAINEL.CONSULTAR', 'ate', 'LEITURA', 'PERFIL', 'MEDIA', 0, 'Quantos pedidos abertos cada pessoa do setor tem e quantos estão sem responsável; só números, sem quem pediu. Chefia em exercício ou mestre.', '0.2.0', 1),
+  ('ATE.FILA.CONSULTAR', 'ate', 'LEITURA', 'PERFIL', 'MEDIA', 1, 'A fila de uma pessoa do setor ou a dos pedidos sem responsável, uma por vez; chefia em exercício ou mestre.', '0.2.0', 1),
+  ('ATE.NOVIDADE.CONSULTAR', 'ate', 'LEITURA', 'PERFIL', 'BAIXA', 0, 'Diz se mudou algo no que a pessoa alcança, sem dizer o quê.', '0.2.0', 1),
+  ('ATE.ANTERIORES.CONSULTAR', 'ate', 'LEITURA', 'PERFIL', 'MEDIA', 1, 'Abertos antes da virada por formulário, concluídos com filtro e processos de diploma por colação, só do setor; chefia em exercício ou mestre.', '0.2.0', 1),
+  ('ATE.ANTERIORES.PREVER', 'ate', 'LEITURA', 'PERFIL', 'MEDIA', 0, 'Prévia da atribuição de pedidos anteriores: quantos, de que tipo, para quem, para quê e o que fica de fora. Não grava.', '0.2.0', 1),
+  ('ATE.ANTERIORES.ATRIBUIR', 'ate', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Atribui até cem pedidos anteriores conferidos na prévia, para cuidar ou só para consultar até uma data, tudo ou nada. Não altera o pedido.', '0.2.0', 1),
+  ('ATE.ANTERIORES.RETIRAR', 'ate', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Encerra a responsabilidade ou a consulta de até cem pedidos; o histórico guarda o começo e o fim.', '0.2.0', 1),
+  ('ATE.DIPLOMAS.ATRIBUIR', 'ate', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Atribui até cem processos de diploma conferidos na prévia; os pedidos de colação das mesmas pessoas só com a marca expressa. Não altera o processo.', '0.2.0', 1),
   ('ATE.ROTINA.ACESSOS', 'ate', 'ALTERACAO', 'SISTEMA', 'MEDIA', 0, 'Rotina: registra a volta a "Sem responsável" dos pedidos abertos de quem perdeu o acesso ao serviço ou ao setor.', '0.2.0', 1);

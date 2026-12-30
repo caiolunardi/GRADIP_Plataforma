@@ -11,7 +11,7 @@ import {ehUuid} from '../../uuid.mjs';
 import {emVigor,impedimentoDoCargo,vinculoNoSetor} from '../../ate-regras.mjs';
 import {primeira} from '../../d1.mjs';
 import {chamados1bLigada,VIRADA_EM_VIGOR,daDecisao,versaoDoItem} from './alcance.mjs';
-import {FILAS_LIGADAS,VERSOES_LIDAS,PEDIDOS_EXISTEM,PEDIDOS,todosOsPedidos,recebeSql,recebeEmTodos,tipoPeloAto,mover,perdasDeAcesso} from './movimentos.mjs';
+import {FILAS_LIGADAS,VERSOES_LIDAS,PEDIDOS_EXISTEM,PEDIDOS,todosOsPedidos,todosNaFila,recebeSql,recebeEmTodos,tipoPeloAto,mover,perdasDeAcesso} from './movimentos.mjs';
 import {MODULO,invalido,exige,primeiro,lista,nomeDe,siglaDe,juntar,semDados,parse} from '../ate.mjs';
 
 export {MODULO};
@@ -65,7 +65,7 @@ registrar('ATE.VIRADA.GRAVAR',{entidade:'ate_viradas',entidadeId:()=>null,autori
 // ---------------------------------------------------------------------
 // Responsável de um pedido
 // ---------------------------------------------------------------------
-export const ABERTO=['aberto','PEDIDO_CONCLUIDO',todosOsPedidos("f.situacao IN ('FAZER','ESPERA')",{fila:true})];
+export const ABERTO=['aberto','PEDIDO_CONCLUIDO',todosNaFila("f.situacao IN ('FAZER','ESPERA')")];
 export const RECEBE=recebeEmTodos('$pessoa');
 // Dá um pedido aberto e sem responsável a alguém do setor (ATE-R02 a R04). Só
 // a chefia em exercício ou o mestre. Quem perdeu o acesso já não responde por
@@ -108,7 +108,7 @@ const naFeita=condicao=>`NOT EXISTS(SELECT 1 FROM ${FEITA} AS x LEFT JOIN ate_it
 registrar('ATE.ITEM.DESFAZER',{entidade:'ate_movimentos',uuids:['execucao'],entidadeId:d=>d.execucao,autoridade:'EQUIPE',alcance:()=>({grupos:[{modo:'DESFAZER'}]}),
  validar:d=>soAsChaves(d,['execucao'])??exige(ehUuid(d.execucao),'execucao'),
  montar:({dados:d})=>({params:{feita:d.execucao},
-  precondicao:[FILAS_LIGADAS,['desfaz','PEDIDO_NAO_ENCONTRADO',naFeita(`x.autor=${ATOR} AND ${daDecisao('autoridade','x.servico_codigo')} IS NOT NULL AND x.tipo IN ('ATRIBUICAO','TRANSFERENCIA','DEVOLUCAO','REDISTRIBUICAO','FICOU_COM_CHEFIA','ANTERIOR_ATRIBUIDO')`)],
+  precondicao:[FILAS_LIGADAS,['desfaz','PEDIDO_NAO_ENCONTRADO',naFeita(`x.autor=${ATOR} AND ${daDecisao('autoridade','x.servico_codigo')} IS NOT NULL AND x.tipo IN ('ATRIBUICAO','TRANSFERENCIA','DEVOLUCAO','REDISTRIBUICAO','FICOU_COM_CHEFIA','ANTERIOR_ATRIBUIDO','ANTERIOR_RETIRADO')`)],
    ['no_tempo','TEMPO_ESGOTADO',naFeita(`x.quando>=strftime('%Y-%m-%dT%H:%M:%fZ',${INSTANTE},'-${SEGUNDOS_PARA_DESFAZER} seconds')`)],
    ['versao','VERSAO_SUPERADA',naFeita('i.versao=x.versao')]],
   detalheSucesso:`json_object('pedidos',(SELECT count(*) FROM ${FEITA}))`,

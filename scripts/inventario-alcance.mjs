@@ -26,7 +26,7 @@ export function conferirInventario({catalogo,registros}){
 }
 const contar=(xs,f)=>{const m=new Map();for(const x of xs)m.set(f(x),(m.get(f(x))??0)+1);return [...m].sort((a,b)=>a[0]<b[0]?-1:1);};
 const linha=xs=>`| ${xs.join(' | ')} |`;
-const localizar=d=>d.localizar?`${{SOLICITACAO:'pedido',PROCESSO:'processo de diploma',VERSAO_COLACAO:'versão do pedido de colação'}[d.localizar.objeto]} em \`${d.localizar.campo}\`${d.outroPedido?`; ${d.outroPedido.servico} em \`${d.outroPedido.campo}\``:''}${d.cria?`; cria processo ${d.cria}`:''}`:d.relatorio?'relatório':'';
+const localizar=d=>d.localizar?`${{SOLICITACAO:'pedido',PROCESSO:'processo de diploma'}[d.localizar.objeto]} em \`${d.localizar.campo}\`${d.outroPedido?`; ${d.outroPedido.servico} em \`${d.outroPedido.campo}\``:''}${d.cria?`; cria processo ${d.cria}`:''}`:d.relatorio?'relatório':'';
 export function relatorioDoInventario({catalogo,registros}){
  const {soNoBanco}=conferirInventario({catalogo,registros});const ops=[...catalogo.values()].sort((a,b)=>a.codigo<b.codigo?-1:1);
  const antes=ops.filter(o=>o.modulo!=='ate');const por=(lista,campo)=>contar(lista,o=>o[campo]).map(([k,n])=>`${n} ${k}`).join(', ');

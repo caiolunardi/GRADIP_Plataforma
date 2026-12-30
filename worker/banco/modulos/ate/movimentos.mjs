@@ -10,16 +10,21 @@ import {responsavelPrevistoSql} from '../../ate-regras.mjs';
 import {VIRADA_EM_VIGOR,daDecisao,podeAtender,cargoNoServico} from './alcance.mjs';
 
 // Os pedidos de uma gravação chegam num parâmetro só, em JSON, mesmo quando é
-// um: [{origem,id,servico,versao}] (DIS-R06, limite de parâmetros do D1).
-export const PEDIDOS="(SELECT json_extract(j.value,'$.origem') AS origem,json_extract(j.value,'$.id') AS origem_id,json_extract(j.value,'$.servico') AS servico_codigo,json_extract(j.value,'$.versao') AS versao FROM json_each($itens) AS j)";
+// um: [{origem,id,servico,versao}] (DIS-R06, limite de parâmetros do D1). Nos
+// pedidos anteriores vão também a versão do próprio pedido e a consulta.
+export const PEDIDOS="(SELECT json_extract(j.value,'$.origem') AS origem,json_extract(j.value,'$.id') AS origem_id,json_extract(j.value,'$.servico') AS servico_codigo,json_extract(j.value,'$.versao') AS versao,json_extract(j.value,'$.versao_pedido') AS versao_pedido,json_extract(j.value,'$.consulta') AS consulta FROM json_each($itens) AS j)";
 const ITEM_DE=x=>`LEFT JOIN ate_itens AS i ON i.origem=${x}.origem AND i.origem_id=${x}.origem_id AND i.servico_codigo=${x}.servico_codigo`;
 // Condições sobre todos os pedidos da gravação: basta um falhar para nada mudar.
-export const todosOsPedidos=(condicao,{fila=false}={})=>`NOT EXISTS(SELECT 1 FROM ${PEDIDOS} AS x ${ITEM_DE('x')} JOIN ate_vw_servico_setor AS v ON v.servico_codigo=x.servico_codigo JOIN ate_servicos AS sv ON sv.codigo=x.servico_codigo${fila?' LEFT JOIN ate_vw_fila AS f ON f.origem=x.origem AND f.origem_id=x.origem_id AND f.servico_codigo=x.servico_codigo':''} WHERE NOT (${condicao}))`;
+export const todosOsPedidos=condicao=>`NOT EXISTS(SELECT 1 FROM ${PEDIDOS} AS x ${ITEM_DE('x')} JOIN ate_vw_servico_setor AS v ON v.servico_codigo=x.servico_codigo JOIN ate_servicos AS sv ON sv.codigo=x.servico_codigo WHERE NOT (${condicao}))`;
+// O mesmo, olhando o próprio pedido na fila do serviço informado: conta quantos
+// passam, e um que não existe ali não passa. A lista vai na frente da junção
+// para o banco procurar só os pedidos dela.
+export const todosNaFila=condicao=>`(SELECT count(*) FROM (SELECT 1 FROM ${PEDIDOS} AS x CROSS JOIN ate_vw_fila AS f ON f.origem=x.origem AND f.origem_id=x.origem_id AND f.servico_codigo=x.servico_codigo WHERE ${condicao}))=json_array_length($itens)`;
 export const FILAS_LIGADAS=['filas_ligadas','FILAS_DESLIGADAS',VIRADA_EM_VIGOR];
 export const VERSOES_LIDAS=['versao','VERSAO_SUPERADA',todosOsPedidos('coalesce(i.versao,0)=x.versao')];
 // Todos os pedidos existem no serviço informado: sem isso, um número inventado
 // pareceria só "concluído".
-export const PEDIDOS_EXISTEM=['existe','PEDIDO_NAO_ENCONTRADO',todosOsPedidos('f.origem IS NOT NULL',{fila:true})];
+export const PEDIDOS_EXISTEM=['existe','PEDIDO_NAO_ENCONTRADO',todosNaFila('1')];
 // Quem recebe pode atender no setor do serviço (ATE-R03).
 export const recebeSql=(p,t=INSTANTE)=>podeAtender(p,'v.unidade_id','sv.menu_id',cargoNoServico(p,'v.unidade_id','sv.menu_id',t));
 

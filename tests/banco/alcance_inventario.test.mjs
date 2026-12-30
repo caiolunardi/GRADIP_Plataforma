@@ -34,7 +34,8 @@ test('G-01: o tipo declarado combina com quem chama, com a tabela e com o campo 
   if(['PEDIDO','CONJUNTO','CONFIGURACAO'].includes(d.tipo)){assert.ok(d.servicos.length,k);for(const s of d.servicos)assert.ok(servicos.has(s),k+' '+s);}
   if(d.tipo==='PEDIDO')assert.equal(op.entidadeId({[d.localizar.campo]:'x'}),'x',k+': o pedido não vem em '+d.localizar.campo);
   if(d.tipo==='CONJUNTO')assert.equal(op.natureza,'LEITURA',k);
-  if(k.startsWith('ATE.'))assert.ok(op.autoridade&&op.ligada,k+': operação de chamados sem autoridade ou sem a chave');
+  // A rotina não tem quem peça: a chave dela é a virada gravada no banco.
+  if(k.startsWith('ATE.')&&d.tipo!=='SISTEMA')assert.ok(op.autoridade&&op.ligada,k+': operação de chamados sem autoridade ou sem a chave');
   // Na 1B, quem não é exclusiva do mestre diz quais pedidos alcança.
   if(d.tipo==='FILAS')assert.ok(op.autoridade==='MESTRE'||op.alcance,k+': operação das filas sem alcance');
  }

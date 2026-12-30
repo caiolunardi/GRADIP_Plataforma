@@ -24,6 +24,9 @@ const pedidoSql='(SELECT solicitacao_id FROM dip_processos WHERE id=$entidade)';
 const extras=(d,campos)=>Object.keys(d).some(k=>!campos.includes(k));
 const etapaAtual=(alvo)=>`EXISTS(SELECT 1 FROM dip_processos p WHERE p.id=$entidade AND ${etapaSql()}='${alvo}')`;
 const tarefasDoProcesso="SELECT t.id FROM int_tarefas t WHERE (t.id IN(SELECT m.tarefa_id FROM dip_comunicacoes c JOIN int_mensagens m ON m.id=c.mensagem_id WHERE c.processo_id=$entidade) OR (t.tipo_codigo='DOCS.DOCUMENTO.GERAR' AND t.entidade_tabela='doc_documentos' AND t.entidade_id IN(SELECT documento_id FROM dip_processo_documentos WHERE processo_id=$entidade)))";
+// A falha conta quando o processo dela está na consulta: nos chamados (etapa
+// 1B), quem lê só enxerga os que alcança. Falha sem processo continua contando.
+const FALHA_DO_PROCESSO=`NOT EXISTS(SELECT 1 FROM (SELECT c.processo_id AS id FROM int_mensagens m JOIN dip_comunicacoes c ON c.mensagem_id=m.id WHERE m.tarefa_id=t.id UNION ALL SELECT l.processo_id FROM dip_processo_documentos l WHERE t.entidade_tabela='doc_documentos' AND l.documento_id=t.entidade_id) AS lf WHERE lf.id NOT IN (SELECT id FROM dip_processos))`;
 const HAB_CONCLUIDA="processo_id=$entidade AND ativa=1 AND situacao_declarada='CONCLUIDA'";
 // Expedir e cancelar encerram o processo: a trilha guarda a mudança, que é o
 // que diz quando ele foi concluído (chamados, etapa 1B; ate_vw_conclusoes).
@@ -57,7 +60,7 @@ export const operacoes=[
   montar:({env})=>({escritas:[],leituras:[`SELECT json_object('servico','COL','atualizado_em',${INSTANTE},'ensaio',${ensaioCol(env)?1:0},'pendentes',(SELECT count(*) FROM dip_processos WHERE cancelado_em IS NULL AND diploma_expedido=0),
    'identificacoes',(SELECT count(*) FROM sol_solicitacoes WHERE tipo_codigo='COL' AND identificacao_estado='PENDENTE' AND estado_codigo='AGUARDANDO_IDENTIFICACAO'),
    'bloqueados',(SELECT count(*) FROM sol_solicitacoes WHERE tipo_codigo='COL' AND estado_codigo='BLOQUEADO'),
-   'falhas',(SELECT count(DISTINCT t.id) FROM int_tarefas t WHERE t.modulo_codigo='dip' AND t.estado='FALHA_DEFINITIVA')) dados WHERE ${MARCA}`]}),resultado:parse},
+   'falhas',(SELECT count(DISTINCT t.id) FROM int_tarefas t WHERE t.modulo_codigo='dip' AND t.estado='FALHA_DEFINITIVA' AND ${FALHA_DO_PROCESSO})) dados WHERE ${MARCA}`]}),resultado:parse},
  {...base,codigo:'DIP.PROCESSOS.LISTAR',natureza:'LEITURA',entidadeId:()=>null,validar:validarFiltro,
   montar:({dados,env})=>({params:parametrosFiltro(dados),escritas:[],leituras:[listaSql(env.PORTAL_REAL==='1')]}),resultado:parse},
  {...base,codigo:'DIP.PROCESSO.ABRIR',natureza:'LEITURA',validar:d=>extras(d,['id'])||!d.id?{motivo:'CAMPO_INVALIDO'}:null,

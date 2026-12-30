@@ -21,7 +21,6 @@ export const LIMITE_MS=1500;
 const OBJETOS={
  SOLICITACAO:{desde:'(SELECT recebido_em FROM sol_solicitacoes WHERE id=$objeto)',solicitacao:'$objeto'},
  PROCESSO:{desde:'(SELECT criado_em FROM dip_processos WHERE id=$objeto)',solicitacao:'(SELECT solicitacao_id FROM dip_processos WHERE id=$objeto)'},
- VERSAO_COLACAO:{desde:'(SELECT s.recebido_em FROM col_versoes AS v JOIN sol_solicitacoes AS s ON s.id=v.solicitacao_id WHERE v.id=$objeto)',solicitacao:'(SELECT solicitacao_id FROM col_versoes WHERE id=$objeto)'},
 };
 // Um objeto por serviço: em DIP.PEDIDO.VINCULAR o processo e o pedido de
 // colação são de donos diferentes.

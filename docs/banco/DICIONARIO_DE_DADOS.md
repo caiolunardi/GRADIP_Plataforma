@@ -7914,7 +7914,7 @@ BEFORE DELETE em `ate_historico`.
 
 ## 82_ate_responsabilidade.sql
 
-Futura migration: `0082_ate_responsabilidade.sql`. Linhas de referência semeadas: ace_operacoes (4), ate_movimentos_tipos (16).
+Futura migration: `0082_ate_responsabilidade.sql`. Linhas de referência semeadas: ace_operacoes (19), ate_movimentos_tipos (16).
 
 ### ate_itens
 
@@ -8260,7 +8260,7 @@ Regras citadas: ESC-R01. Decisões pendentes e lacunas citadas: —.
 
 ### Visão ate_vw_fila
 
-Pedidos de cada serviço, com a situação lida do próprio pedido (ATE-R01, ATE-R12): FAZER = pede ação da equipe, ESPERA = aberto sem pedir ação, CONCLUIDO. A 2ª via do BUSP aparece em dois serviços, cada um com a própria situação, e a identificação (pendente ou já decidida pela equipe) é outra fila do mesmo pedido.
+Pedidos de cada serviço, com a situação lida do próprio pedido (ATE-R01, ATE-R12): FAZER = pede ação da equipe, ESPERA = aberto sem pedir ação, CONCLUIDO. A 2ª via do BUSP aparece em dois serviços, cada um com a própria situação, e a identificação (pendente ou já decidida pela equipe) é outra fila do mesmo pedido. A coluna classe só serve para achar os abertos pelo índice: todo pedido aberto ou em espera é ABERTA, e quem decide é situacao. Os CAST deixam cada coluna com o mesmo tipo nas partes da união; sem isso o banco lê a visão inteira para achar os pedidos de uma pessoa. São cinco partes, o máximo que o D1 aceita numa união.
 
 ### Visão ate_vw_conclusoes
 

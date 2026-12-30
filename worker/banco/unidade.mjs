@@ -130,6 +130,21 @@ export const autorizacaoCargo = (operacao, autoridade, classe) => {
     SESSAO_ABERTA,
   ];
 };
+// O cargo no lugar do perfil e do menu, numa operação de serviço (Chamados,
+// etapa 1B; CAR-R02): sem atribuição a escolher, com a mesma conta confirmada,
+// pessoal e do portal da equipe. cargoAbre diz se o setor daquele serviço é o
+// do cargo e se ele não está bloqueado para a pessoa.
+export const autorizacaoPeloCargo = (operacao, escopo, classe, cargoAbre) => [
+  CONTA_ATIVA,
+  VINCULO_CONFIRMADO,
+  operacaoConforme(operacao, 'PERFIL', classe),
+  operacaoAtiva(operacao),
+  CONTA_PESSOAL,
+  ['portal_equipe', 'PORTAL_DIVERGENTE', () => "EXISTS (SELECT 1 FROM ace_sessoes WHERE id = $sessao AND portal = 'EQUIPE')"],
+  cargoAbre,
+  ...(escopo ? [['escopo', 'FORA_DO_ESCOPO', () => escopo]] : []),
+  SESSAO_ABERTA,
+];
 export const autorizacaoRotina = (operacao, classe) => [operacaoConforme(operacao, 'SISTEMA', classe), operacaoAtiva(operacao)];
 export const autorizacaoReacao = (operacao, classe, causas = []) => [
   ...autorizacaoRotina(operacao,classe),

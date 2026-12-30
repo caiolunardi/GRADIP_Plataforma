@@ -33,6 +33,47 @@ export async function cenario1B(t,{env=ENV_1B,chefias=true,virada=true}={}){
    c.db.prepare("INSERT INTO sol_solicitacoes(id,tipo_codigo,identidade_id,solicitante_pessoa_id,nome_informado,numero_usp_informado,email_envio,estado_codigo,identificacao_estado,origem,chave_envio,recebido_em,estado_alterado_em,encerrado_em) SELECT ?1,'TRT',i.id,i.pessoa_id,'Pessoa Ficticia Um','1000001','um@exemplo.invalid',?2,'CONFIRMADA',?5,?3,?4,?4,CASE WHEN e.classe='ENCERRADA' THEN ?4 END FROM ace_identidades i JOIN sol_estados e ON e.tipo_codigo='TRT' AND e.codigo=?2 WHERE i.pessoa_id=?6").bind(id,estado,c.novo(),recebido,origem,P.ALUNO),
    c.db.prepare("INSERT INTO trt_pedidos(solicitacao_id,ingresso_ano_informado,email_contato,confirmou_trancamento) VALUES(?1,2021,'um@exemplo.invalid',1)").bind(id)]));
   return ids;};
+ // Um pedido de cada serviço, direto nas tabelas, com um aluno fictício próprio
+ // (nome, e-mail e número diferentes) para dar para conferir quem aparece.
+ let ordem=0;
+ c.semear=async(servico,{estado,email,nome,recebido='2027-02-10T12:00:00.000Z',item=true,caso='PERDA_EXTRAVIO',mesma=null}={})=>{
+  const id=c.novo(),n=String(++ordem).padStart(3,'0'),pessoa=mesma??c.novo(),tipo=servico.startsWith('MIX')?'MIX':servico.split('.')[0]==='SOL'?'COL':servico.split('.')[0];
+  const usp='77'+n+'00',correio=email??`aluno${n}@exemplo.invalid`,quem=nome??`Estudante Fictício ${n}`,db=c.db;
+  const l=[];
+  if(!mesma)l.push(db.prepare("INSERT INTO pes_pessoas(id,nome,nome_normalizado,numero_usp,origem,criada_em,atualizada_em) VALUES(?1,?2,?3,?4,'EQUIPE',?5,?5)").bind(pessoa,quem,quem.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),usp,AGORA));
+  if(tipo==='DIP'){
+   l.push(db.prepare("INSERT INTO dip_processos(id,pessoa_id,colacao_periodo_id,origem,criado_em,atualizado_em) VALUES(?1,?2,'20271','EQUIPE',?3,?3)").bind(id,pessoa,recebido));
+   await db.batch(l);return {id,origem:'DIP',servico,pessoa,nome:quem,usp,email:correio};
+  }
+  const pendente=servico==='SOL.IDENTIFICACAO',e=estado??{TRT:'PENDENTE',TRP:'PENDENTE',EXC:'PENDENTE',HAB:'PENDENTE',MIX:'PENDENTE',COL:pendente?'AGUARDANDO_IDENTIFICACAO':'RECEBIDO',BUSP:servico==='BUSP'?'PENDENTE_EMISSAO':'AGUARDANDO_FINANCEIRO'}[tipo];
+  l.push(db.prepare("INSERT INTO sol_solicitacoes(id,tipo_codigo,solicitante_pessoa_id,identidade_id,nome_informado,numero_usp_informado,email_envio,estado_codigo,identificacao_estado,identificacao_motivo_codigo,origem,chave_envio,recebido_em,estado_alterado_em,encerrado_em) SELECT ?1,?2,CASE WHEN ?6=1 THEN NULL ELSE ?3 END,i.id,?4,?5,?7,?8,CASE WHEN ?6=1 THEN 'PENDENTE' ELSE 'CONFIRMADA' END,CASE WHEN ?6=1 THEN 'SEM_CADASTRO' END,'PORTAL',?9,?10,?10,CASE WHEN s.classe='ENCERRADA' THEN ?10 END FROM ace_identidades i JOIN sol_estados s ON s.tipo_codigo=?2 AND s.codigo=?8 WHERE i.pessoa_id=?11").bind(id,tipo,pessoa,quem,usp,pendente?1:0,correio,e,c.novo(),recebido,P.ALUNO));
+  const mais={
+   TRT:["INSERT INTO trt_pedidos(solicitacao_id,ingresso_ano_informado,email_contato,confirmou_trancamento) VALUES(?1,2021,'um@exemplo.invalid',1)"],
+   HAB:["INSERT INTO hab_pedidos(solicitacao_id,ingresso_ano_informado,realizou_trancamento_total,declarou_ciencia) VALUES(?1,2021,0,1)","INSERT INTO hab_pedido_programas(solicitacao_id,programa_codigo) SELECT ?1,min(codigo) FROM hab_programas"],
+   EXC:["INSERT INTO exc_pedidos(solicitacao_id,ingresso_ano_informado,concluira_curso_no_semestre,declarou_ciencia) VALUES(?1,2021,0,1)","INSERT INTO exc_itens(solicitacao_id,ordem,codigo_no_envio,nome_no_envio) VALUES(?1,1,'PSA9001','Disciplina Fictícia')"],
+   TRP:["INSERT INTO trp_pedidos(solicitacao_id,creditos_matriculados,ficara_abaixo_minimo_creditos,concluira_curso_no_semestre,declarou_ciencia) VALUES(?1,20,0,0,1)","INSERT INTO trp_itens(solicitacao_id,ordem,codigo_no_envio,nome_no_envio) VALUES(?1,1,'PSA9001','Disciplina Fictícia')"],
+   MIX:[`INSERT INTO mix_pedidos(solicitacao_id,modalidade,servico_codigo) VALUES(?1,'${servico==='MIX_EXC'?'EXCLUSAO':'INCLUSAO'}','${servico==='MIX_EXC'?'MIX_EXC':'MIX_INC'}')`,`INSERT INTO mix_itens(solicitacao_id,ordem,codigo_informado,chave,turma,situacao${e==='CONCLUIDO'?',decidida_em':''}) VALUES(?1,1,'PSA9001','PSA9001|A','A','${e==='CONCLUIDO'?"DEFERIDO','"+recebido+"'":"PENDENTE'"})`],
+   BUSP:[`INSERT INTO busp_pedidos(solicitacao_id,caso) VALUES(?1,'${caso}')`],
+   COL:["INSERT INTO col_pedidos(solicitacao_id,colacao_periodo_id) VALUES(?1,'20271')",`INSERT INTO col_versoes(solicitacao_id,versao,envio_impressao,conteudo_impressao,chave_envio,enviada_em,email_sessao,rg_numero,telefone_celular,email_alternativo) VALUES(?1,1,'${'a'.repeat(64)}','${'b'.repeat(64)}','${'v-'+id}','${recebido}','${correio}','RG-FICTICIO','11999999999','contato@exemplo.invalid')`],
+  }[tipo];
+  l.push(...mais.map(x=>db.prepare(x).bind(id)));await db.batch(l);
+  return {id,origem:'SOL',servico,pessoa,nome:quem,usp,email:correio};};
+ // Um documento guardado no Drive, ligado a um pedido ou processo.
+ c.arquivo=async(p,tipo=p.servico==='DIP'||p.servico==='COL'||p.servico==='SOL.IDENTIFICACAO'?'RG':'BUSP_RECIBO')=>{const id=c.novo(),db=c.db;
+  const lig=p.origem==='DIP'?["INSERT INTO dip_processo_documentos(processo_id,documento_id,origem,vinculado_em) VALUES(?1,?2,'EQUIPE',?3)"]:p.servico.startsWith('BUSP')?['INSERT INTO doc_solicitacao_documentos(solicitacao_id,documento_id,ordem,ligado_em) VALUES(?1,?2,1,?3)']:['INSERT INTO doc_solicitacao_documentos(solicitacao_id,documento_id,ordem,ligado_em) VALUES(?1,?2,1,?3)',"INSERT INTO col_documentos(solicitacao_id,versao,tipo_codigo,documento_id,origem) SELECT ?1,1,tipo_codigo,?2,'ENVIADO' FROM doc_documentos WHERE id=?2 AND ?3<>''"];
+  await db.batch([db.prepare("INSERT INTO doc_documentos(id,tipo_codigo,pessoa_id,origem,nome_arquivo,formato,tamanho_bytes,sha256,estado,drive_arquivo_id,recebido_em,transferido_em) VALUES(?1,?2,?3,'ENVIO_TITULAR','Arquivo fictício.pdf','PDF',100,?4,'NO_DRIVE',?5,?6,?6)").bind(id,tipo,p.servico==='SOL.IDENTIFICACAO'?null:p.pessoa,'c'.repeat(64),'DRIVE_FICTICIO_'+id,AGORA),...lig.map(x=>db.prepare(x).bind(p.id,id,AGORA))]);
+  return id;};
+ // Um aviso ao aluno, na fila de envio ou já com falha.
+ c.aviso=async(p,{estado='FALHA_DEFINITIVA',para=p.email,pessoa=null,criada=AGORA}={})=>{const m=c.novo(),tk=c.novo(),mod=p.origem==='DIP'?'dip':p.servico.split(/[._]/)[0].toLowerCase(),db=c.db,falhou=estado==='FALHA_DEFINITIVA';
+  await db.batch([db.prepare("INSERT INTO int_tarefas(id,tipo_codigo,modulo_codigo,entidade_tabela,entidade_id,chave_deduplicacao,estado,disponivel_em,criada_em,concluida_em,erro_codigo) VALUES(?1,'GMAIL.MENSAGEM.ENVIAR',?2,?3,?4,'mensagem-'||?5,?6,?7,?7,CASE WHEN ?8=1 THEN ?7 END,CASE WHEN ?8=1 THEN 'ENVIO_RECUSADO' END)").bind(tk,mod,p.origem==='DIP'?'dip_processos':'sol_solicitacoes',p.id,m,estado,criada,falhou?1:0),
+   db.prepare("INSERT INTO int_mensagens(id,modulo_codigo,finalidade,estado,assunto,corpo_texto,tarefa_id,criada_em) VALUES(?1,?2,?3,?4,'Assunto fictício','Corpo fictício',?5,?6)").bind(m,mod,mod.toUpperCase()+'.AVISO',falhou?'FALHOU':'PRONTA',tk,criada),
+   db.prepare("INSERT INTO int_mensagem_destinatarios(mensagem_id,endereco,papel,pessoa_id) VALUES(?1,?2,'PARA',?3)").bind(m,para,pessoa),
+   p.origem==='DIP'?db.prepare("INSERT INTO dip_comunicacoes(processo_id,finalidade,mensagem_id,registrada_em,origem) VALUES(?1,'COLACAO',?2,?3,'EQUIPE')").bind(p.id,m,criada):db.prepare("INSERT INTO sol_notificacoes(solicitacao_id,mensagem_id,finalidade,criada_em) VALUES(?1,?2,'AVISO',?3)").bind(p.id,m,criada)]);
+  return {mensagem:m,tarefa:tk};};
+ // A 2ª via do BUSP exige permissão pessoal: a do setor mostra o menu, mas não
+ // dá o perfil (PERFIL_SEM_OPERACAO, pendência conhecida da 1A).
+ c.comBusp=async()=>{for(const k of ['SERVIDORA','SERVIDOR'])ok(await c.regras({pessoa:PESSOA[k]},EDITA_TUDO),k);for(const k of ['CONTADORA','FINANCEIRO'])ok(await c.regras({pessoa:PESSOA[k]},{'painel-financeiro':2}),k);};
+ c.preparar=(codigo,quem,dados)=>c.servico.preparar(codigo,{identidade:c.conta[quem],execucao_id:c.novo(),dados});
  c.versao=async id=>(await um(c.db,'SELECT versao FROM sol_solicitacoes WHERE id=?1',id)).versao;
  c.item=(id,servico='TRT',origem='SOL')=>um(c.db,'SELECT responsavel_pessoa_id AS pessoa,unidade_id AS setor,versao FROM ate_itens WHERE origem=?1 AND origem_id=?2 AND servico_codigo=?3',origem,id,servico);
  c.movimentos=(id,servico='TRT',origem='SOL')=>sql(c.db,'SELECT * FROM ate_movimentos WHERE origem=?1 AND origem_id=?2 AND servico_codigo=?3 ORDER BY versao',origem,id,servico);
@@ -40,6 +81,7 @@ export async function cenario1B(t,{env=ENV_1B,chefias=true,virada=true}={}){
  c.evento=exec=>um(c.db,'SELECT seq,resultado,motivo_codigo,ator_pessoa_id,detalhe_json FROM aud_eventos WHERE execucao_id=?1',exec).then(e=>e&&{...e,detalhe:JSON.parse(e.detalhe_json??'null')});
  c.virar=async(ligada=true,quem='MESTRE',exec=c.novo())=>{const v=(await um(c.db,'SELECT coalesce(max(versao),0) AS v FROM ate_viradas')).v;return c.op('ATE.VIRADA.GRAVAR',quem,{ligada,versao:v},exec);};
  c.atribuir=async(id,pessoa,quem='TITULAR',{servico='TRT',origem='SOL',exec=c.novo(),versao,recado}={})=>c.op('ATE.ITEM.ATRIBUIR',quem,{origem,id,servico,versao:versao??(await c.item(id,servico,origem))?.versao??0,pessoa_id:PESSOA[pessoa]??pessoa,...(recado===undefined?{}:{recado})},exec);
+ c.transferir=async(id,pessoa,quem='TITULAR',{servico='TRT',origem='SOL',exec=c.novo(),versao,recado}={})=>c.op('ATE.ITEM.TRANSFERIR',quem,{origem,id,servico,versao:versao??(await c.item(id,servico,origem))?.versao??0,pessoa_id:PESSOA[pessoa]??pessoa,...(recado===undefined?{}:{recado})},exec);
  c.destino=async(servico,modo,pessoa=null,{quem='TITULAR',setor=SETOR.GRAD}={})=>{const l=await um(c.db,'SELECT versao FROM ate_destinos WHERE unidade_id=?1 AND servico_codigo=?2 AND fim_em IS NULL',setor,servico);return c.op('ATE.DESTINO.GRAVAR',quem,{unidade_id:setor,itens:[{id:c.novo(),versao:l?.versao??0,servico,modo,pessoa_id:pessoa?PESSOA[pessoa]:null}]});};
  // Os serviços financeiros são da Contabilidade fictícia.
  if(chefias){

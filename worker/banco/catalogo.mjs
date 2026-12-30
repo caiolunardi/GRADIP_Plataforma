@@ -27,9 +27,11 @@ import * as mix from './modulos/mix.mjs';
 import * as gh from './modulos/gh.mjs';
 import * as ate from './modulos/ate.mjs';
 import * as ateFilas from './modulos/ate/filas.mjs';
+import * as atePainel from './modulos/ate/painel.mjs';
+import * as ateAnteriores from './modulos/ate/anteriores.mjs';
 
 export const MODULOS_DO_NUCLEO = [sis, ins, pes, ace, int, aud, doc, sol];
-export const MODULOS_DE_DOMINIO = [trt, hab, ec, exc, trp, rc, col, dip, busp, mix, gh, ate, ateFilas];
+export const MODULOS_DE_DOMINIO = [trt, hab, ec, exc, trp, rc, col, dip, busp, mix, gh, ate, ateFilas, atePainel, ateAnteriores];
 
 export function montarCatalogo(extras = []) {
   const m = new Map();
