@@ -60,7 +60,9 @@ export function renderNavigation(state,groupName="gradip-servidor-menu"){
  // Chamados, etapa 1A: as telas de cargo entram em Configurações só com a
  // chave ligada no servidor e para quem tem cargo (state.chamados1a).
  const grupos=(perfil?.menus||[]).map(g=>g.id==='configuracoes'&&state.chamados1a?.telas?.length?{...g,ids:[...g.ids,...state.chamados1a.telas]}:g);
- return grupos.map(group=>{
+ // Com as filas por pessoa ligadas (etapa 1B), a Central vira o primeiro item.
+ const central=state.audience==='servidor'&&state.filas?'<a class="nav-item nav-item-central '+(itemAtual==='central-notificacoes'||state.view==='central-notificacoes'?'active':'')+'" href="'+link('central-notificacoes')+'" '+(state.view==='central-notificacoes'?'aria-current="page"':'')+'><span class="nav-icon">'+icon('inbox',19)+'</span><span>Central de atendimento</span></a>':'';
+ return central+grupos.map(group=>{
   const entries=group.ids.map(id=>{
    const item=byId[id];if(!item)return "";
    const active=(state.audience==='aluno'?itemAtivoAluno(state.view):itemAtual)===id;
@@ -78,6 +80,8 @@ export function renderNavigation(state,groupName="gradip-servidor-menu"){
  }).join("");
 }
 
+// Com as filas por pessoa (etapa 1B), a Central mostra só o que cabe a cada um.
+export const subtituloDa=(state,m)=>state.filas&&m.id==='central-notificacoes'?'Os pedidos que estão com você e, para a chefia, os do setor inteiro.':m.subtitle;
 // A grade final e a contagem de créditos ocupam a janela inteira e trazem o próprio título e a volta ao portal.
 export const telaDaGrade=view=>['grade','grade-aluno'].includes(view);
 export const telaCheia=view=>telaDaGrade(view)||(view==='contagem-creditos'&&trtAtivo());
@@ -107,7 +111,7 @@ export function renderShell(state,body){
  '<span class="usp-brand"><img class="logo-light" src="/assets/usp-preto.svg" alt="Universidade de São Paulo"><img class="logo-dark" src="/assets/usp-branco.svg" alt="Universidade de São Paulo"></span>'+contaHost()+'</div></header>'+
  '<div class="institution-bar" aria-hidden="true"></div>'+
  '<main id="main-content" class="content" tabindex="-1">'+
- '<div class="page-heading"><div><div class="eyebrow">SERVIÇO DE GRADUAÇÃO / '+(state.audience==="aluno"?"ÁREA DO ALUNO":state.audience==="servidor"?"ÁREA DOS SERVIDORES":"LABORATÓRIO VISUAL")+'</div><h1>'+(state.audience==='servidor'&&state.view===perfil.inicial?esc(perfil.titulo):esc(m.title))+'</h1><p>'+esc(m.subtitle)+'</p></div>'+(semSelos?'':'<span class="beta-label">'+(conectado?'SERVIÇO CONECTADO':catalogoAluno?'CATÁLOGO DE SERVIÇOS':'PRÉVIA VISUAL')+'</span>')+'</div>'+
+ '<div class="page-heading"><div><div class="eyebrow">SERVIÇO DE GRADUAÇÃO / '+(state.audience==="aluno"?"ÁREA DO ALUNO":state.audience==="servidor"?"ÁREA DOS SERVIDORES":"LABORATÓRIO VISUAL")+'</div><h1>'+(state.filas&&state.view==='central-notificacoes'?'Central de atendimento':state.audience==='servidor'&&state.view===perfil.inicial?esc(perfil.titulo):esc(m.title))+'</h1><p>'+esc(subtituloDa(state,m))+'</p></div>'+(semSelos?'':'<span class="beta-label">'+(conectado?'SERVIÇO CONECTADO':catalogoAluno?'CATÁLOGO DE SERVIÇOS':'PRÉVIA VISUAL')+'</span>')+'</div>'+
  '<div class="content-body">'+body+'</div></main>'+
  '<footer class="footer">'+(semSelos?rodapeCatalogo():conectado?'GRADIP · Serviço de Graduação · Cadastros e serviços acadêmicos':catalogoAluno?rodapeCatalogo():'GRADIP · Laboratório V2.0 · Navegação simulada · Nenhuma alteração acadêmica')+'</footer></div></div>'+
  (state.modal?renderModal(state.modal):"")+

@@ -43,7 +43,8 @@ export function nivelPorRegra(p,c,{proposta=false}={}){
 const perfilDoBusp=(p,c)=>`(CASE ${c} ${LADOS.map(l=>`WHEN ${caminhoDoMenu(MENU_DO_LADO[l])} THEN EXISTS(SELECT 1 FROM ace_atribuicoes AS ab WHERE ab.pessoa_id=${p} AND ab.modulo_codigo='busp' AND ab.perfil_codigo='${l}' AND ab.revogada_em IS NULL AND ab.fim_em IS NULL)`).join(' ')} ELSE 1 END)`;
 // Edição que vale de fato: menu no nível 2 (ou mestre) e, se a pessoa já tem
 // conta, ao menos uma sem bloqueio.
-export const temEdicao=(p,c)=>`((EXISTS(SELECT 1 FROM ace_mestres WHERE pessoa_id=${p}) OR (${nivelPorRegra(p,c)}>=2 AND ${perfilDoBusp(p,c)})) AND (NOT EXISTS(SELECT 1 FROM ace_identidades WHERE pessoa_id=${p}) OR EXISTS(SELECT 1 FROM ace_identidades WHERE pessoa_id=${p} AND bloqueada_em IS NULL)))`;
+export const contaLiberada=p=>`(NOT EXISTS(SELECT 1 FROM ace_identidades WHERE pessoa_id=${p}) OR EXISTS(SELECT 1 FROM ace_identidades WHERE pessoa_id=${p} AND bloqueada_em IS NULL))`;
+export const temEdicao=(p,c)=>`((EXISTS(SELECT 1 FROM ace_mestres WHERE pessoa_id=${p}) OR (${nivelPorRegra(p,c)}>=2 AND ${perfilDoBusp(p,c)})) AND ${contaLiberada(p)})`;
 
 // ---- Vigência ----
 // Início inclusivo, fim exclusivo. Período vazio (encerrado antes de
@@ -123,4 +124,11 @@ export function destinoPrevisto(f){
  if(!f.cobertura_no_setor||!f.cobertura_edita)return sem('COBERTURA_SEM_ACESSO');
  if(f.cobertura_afastada)return sem('COBERTURA_AFASTADA');
  return {responsavel:f.cobertura,motivo:'COBERTURA'};
+}
+// A mesma decisão de destinoPrevisto em SQL, para o pedido novo já nascer com
+// quem vai atender (chamados, etapa 1B; DIS-R02). Um teste compara as duas em
+// todas as combinações. NULL = "Sem responsável".
+export function responsavelPrevistoSql({servico,menu,setor,t}){
+ const c=caminhoDaColuna(menu);const vale=p=>`(${vinculoNoSetor(p,setor)} AND ${temEdicao(p,c)})`;
+ return `(SELECT CASE WHEN dd.modo_codigo<>'PESSOA' OR NOT ${vale('dd.pessoa_id')} THEN NULL WHEN NOT ${afastada('dd.pessoa_id',t)} THEN dd.pessoa_id ELSE (SELECT cb.pessoa FROM (SELECT ${cobertura('dd.pessoa_id',t)} AS pessoa) AS cb WHERE cb.pessoa IS NOT NULL AND ${vale('cb.pessoa')} AND NOT ${afastada('cb.pessoa',t)}) END FROM ate_destinos AS dd WHERE dd.unidade_id=${setor} AND dd.servico_codigo=${servico} AND ${emVigor('dd',t)} LIMIT 1)`;
 }

@@ -21,6 +21,7 @@ import { todas } from '../d1.mjs';
 import { ehUuid } from '../uuid.mjs';
 import { reacoesDe } from '../catalogo.mjs';
 import { pessoaDoEmailAtual } from '../pessoas-regras.mjs';
+import { avisosSemAlcance, EMAIL_PARADO_HA_UM_DIA } from './ate/avisos.mjs';
 
 export const MODULO = 'int';
 // TRT-R09/S-01: contato declarado não autoriza um destinatário. O cadastro
@@ -261,6 +262,9 @@ export const operacoes = [
         );
       });
       const lista = dados.candidatas.map((_, i) => `$r${i}`).join(', ');
+      // Aviso à equipe para quem já não alcança o pedido: cancelado antes da
+      // reserva, para não virar falha nem envio incerto (AVI-R11).
+      antesDoEvento.unshift(...cancelarTarefas(avisosSemAlcance(dados.candidatas.map((_, i) => `$t${i}`).join(', ')), 'PESSOA_SEM_ALCANCE'));
       return { params, antesDoEvento, escritas: [], detalheSucesso: `json_object('candidatas', ${dados.candidatas.length}, 'reservadas', (SELECT count(*) FROM int_tarefas WHERE reserva_id IN (${lista})))` };
     },
   },
@@ -434,6 +438,7 @@ export const operacoes = [
             "SELECT id AS ref, modulo_codigo AS modulo FROM int_tarefas WHERE estado = 'FALHA_DEFINITIVA' AND coalesce(erro_codigo, '') <> 'ENVIO_INCERTO'"),
           divergencia('RESERVA_PARADA', 'int_tarefas', 'x.ref', 'Tarefa reservada com a reserva vencida há mais de um dia (adaptador parado).',
             `SELECT id AS ref, modulo_codigo AS modulo FROM int_tarefas WHERE estado = 'EM_EXECUCAO' AND reservada_ate < ${umDia}`),
+          divergencia('EMAIL_PARADO', 'int_tarefas', 'x.ref', 'E-mail na fila há mais de um dia sem ser buscado pelo adaptador (AUD-A01-02).', EMAIL_PARADO_HA_UM_DIA),
           divergencia('TRANSFERENCIA_NAO_CONCLUIDA', 'doc_documentos', 'x.ref', 'Envio direto com bilhete apresentado e vencido sem conclusão; o arquivo pode estar no Drive com a propriedade gradipDocumento (P3-B-02).',
             "SELECT d.id AS ref, 'doc' AS modulo FROM doc_documentos AS d JOIN doc_bilhetes AS b ON b.documento_id = d.id WHERE d.estado = 'FALHA_TRANSFERENCIA' AND b.usado_em IS NOT NULL AND b.concluido_em IS NULL"),
           divergencia('MARCA_SOBRANDO', 'sis_execucoes_em_curso', 'x.ref', 'Marca da unidade de trabalho que sobrou de um batch interrompido (portão G-D1-01).',

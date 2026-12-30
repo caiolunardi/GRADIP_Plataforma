@@ -14,8 +14,10 @@ import {modoCol} from '../../worker/banco/col-modo.mjs';
 import {modoTrp} from '../../worker/banco/trp-modo.mjs';
 import {criarServico} from '../../worker/banco/servico.mjs';
 import {chamados1aLigada} from '../../worker/banco/ate-regras.mjs';
+import {chamados1bLigada} from '../../worker/banco/modulos/ate/alcance.mjs';
+import {ALCANCE} from '../../worker/banco/alcance-declaracoes.mjs';
 import {BRIDGE_ORIGEM,BRIDGE_QUADRO,BRIDGE_ROTAS} from '../../shared/bridge.mjs';
-import {CRON_DIARIO,expirarSessoes,selar,encerrarBilhetes,expurgarNavegacao,ancorar,reconciliar} from '../../worker/banco/rotinas.mjs';
+import {CRON_DIARIO,expirarSessoes,selar,encerrarBilhetes,expurgarNavegacao,ancorar,reconciliar,devolverSemAcesso} from '../../worker/banco/rotinas.mjs';
 export const MARCA='GRADIP-CONGREGACAO-20261130-ISOLADO';
 export const MARCA_REAL='GRADIP-PESSOAS-REAIS-20261129';
 export const ENCERRA_EM='2026-12-02T03:00:00.000Z';
@@ -51,6 +53,9 @@ const PESSOAS_OPS=new Set(['EC.ESTRUTURA.CONSULTAR','EC.ESTRUTURA.SALVAR','EC.IM
 // da equipe e só com a chave CHAMADOS_1A=observacao. Sem ela, estes códigos
 // respondem como qualquer operação que o portal não conhece.
 const CHAMADOS_1A_OPS=new Set(['ATE.CARGOS.CONSULTAR','ATE.CARGOS.MEUS','ATE.CHEFIA.GRAVAR','ATE.CHEFIA.SUBSTITUIR','ATE.SERVICO.SETOR','ATE.AUTORIZACAO.GRAVAR','ATE.PARECERISTA.GRAVAR','ATE.CONFIG.CONSULTAR','ATE.DESTINO.GRAVAR','ATE.PRAZO.GRAVAR','ATE.PARAMETRO.GRAVAR','ATE.AFASTAMENTO.GRAVAR','ATE.OBSERVACAO.CONSULTAR']);
+// Etapa 1B: filas e responsáveis, só com CHAMADOS_1B=ligada além da chave da 1A.
+// A lista sai da declaração de alcance: operação nova das filas entra sozinha.
+const CHAMADOS_1B_OPS=new Set([...ALCANCE].filter(([,d])=>d.tipo==='FILAS').map(([codigo])=>codigo));
 const FORMULARIOS_OPS=new Set(['INS.CADASTROS.CONSULTAR','INS.SERVICO.SALVAR']);
 const erro=(erro,status)=>Response.json({erro},{status,headers:{'cache-control':'no-store'}});
 // S-03, S-04 e SEG-006 (auditoria de 02/12): toda resposta do portal, inclusive
@@ -93,7 +98,7 @@ export async function rotinasDoPortal(cron,env,agora=()=>new Date().toISOString(
  if(marca?.marca!==MARCA_REAL)return {rotina:'IGNORADA',motivo:'BANCO_DO_PILOTO_NAO_CONFIRMADO'};
  const servico=criarServico({env:ambienteDaApi(env,null),db:env.BANCO,agora});
  if(cron!==CRON_DIARIO)return {rotina:'FREQUENTE',resultados:[...(await expirarSessoes(servico,env.BANCO)),...(await selar(servico,env.BANCO,SELO_DO_PORTAL.rodadas,SELO_DO_PORTAL.lote))]};
- const resultados=[...(await encerrarBilhetes(servico)),...(await expurgarNavegacao(servico))];
+ const resultados=[...(await encerrarBilhetes(servico)),...(await expurgarNavegacao(servico)),...(await devolverSemAcesso(servico,env.BANCO))];
  if(env.ROTINAS_INTEGRACAO==='1')resultados.push(...(await selar(servico,env.BANCO,SELO_DO_PORTAL.rodadas,SELO_DO_PORTAL.lote)),...(await ancorar(servico,env.BANCO)),...(await reconciliar(servico)));
  // Rodada diária de conferência do Drive (decisão do Caio, 08/12/2026): entra
  // com os anexos abertos (ENVIO_DIRETO=1, o adaptador já tem o Drive), sem
@@ -149,10 +154,10 @@ export function criarDemonstracao({agora=()=>new Date().toISOString(),buscarChav
    if(!real||request.method!=='POST'||!env.ADAPTADOR_AUDIENCIAS||env.DEMO_PORTAL!=='EQUIPE'||((bilhetes||leitura)&&env.ENVIO_DIRETO!=='1'))return erro('ROTA_INDISPONIVEL',404);
    return criarApi({env:ambienteDaApi(env,u),verificador:google,agora}).fetch(request);
   }
-  if(u.pathname==='/__demo/contexto')return Response.json({portal:env.DEMO_PORTAL,autenticacao:'GOOGLE_REAL',cadastro:real?'PESSOAS_REAIS':'DADOS_ACADEMICOS_DE_TESTE',encerramento_trancamento:real?null:ENCERRA_EM,trancamento:real?(emEnsaio(env)?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',habilitacoes:real?(modoHab(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',exclusao:real?(modoExc(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',trancamento_parcial:real?(modoTrp(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',colacao:real?(modoCol(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',busp:real?(ensaios(env).busp?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',intercambio:real?(ensaios(env).mix?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',pessoas:pessoas?'ATIVO':'INATIVO',...(equipe&&chamados1aLigada(env)?{chamados_1a:'OBSERVACAO'}:{}),anexos:envioAberto(env,real)?'ATIVO':'INATIVO',...(envioAberto(env,real)?{envio_url:env.ENVIO_DIRETO_URL}:{})},{headers:{'cache-control':'no-store'}});
+  if(u.pathname==='/__demo/contexto')return Response.json({portal:env.DEMO_PORTAL,autenticacao:'GOOGLE_REAL',cadastro:real?'PESSOAS_REAIS':'DADOS_ACADEMICOS_DE_TESTE',encerramento_trancamento:real?null:ENCERRA_EM,trancamento:real?(emEnsaio(env)?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',habilitacoes:real?(modoHab(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',exclusao:real?(modoExc(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',trancamento_parcial:real?(modoTrp(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',colacao:real?(modoCol(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',busp:real?(ensaios(env).busp?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',intercambio:real?(ensaios(env).mix?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',pessoas:pessoas?'ATIVO':'INATIVO',...(equipe&&chamados1aLigada(env)?{chamados_1a:'OBSERVACAO'}:{}),...(equipe&&chamados1bLigada(env)?{chamados_1b:'LIGADA'}:{}),anexos:envioAberto(env,real)?'ATIVO':'INATIVO',...(envioAberto(env,real)?{envio_url:env.ENVIO_DIRETO_URL}:{})},{headers:{'cache-control':'no-store'}});
   const login=u.pathname==='/api/sessao'&&request.method==='POST';
   const op=u.pathname.startsWith('/api/operacoes/')?u.pathname.slice('/api/operacoes/'.length):null;
-  if(!login&&!(u.pathname==='/api/sessao/consultar'&&request.method==='POST')&&!(u.pathname==='/api/sessao'&&request.method==='DELETE')&&!(request.method==='POST'&&(OPS.has(op)||(equipe&&(PESSOAS_OPS.has(op)||/^(DIP\.|COL\.(DOCUMENTO\.ABRIR|PEDIDOS\.LISTAR|VERSAO\.ABRIR|PEDIDO\.ABRIR|CONFIGURACAO\.)|SOL\.IDENTIFICACAO\.)/.test(op??'')||(env.FORMULARIOS_ATIVO==='1'&&FORMULARIOS_OPS.has(op))||(chamados1aLigada(env)&&CHAMADOS_1A_OPS.has(op)))))))return erro('OPERACAO_FORA_DO_PILOTO',404);
+  if(!login&&!(u.pathname==='/api/sessao/consultar'&&request.method==='POST')&&!(u.pathname==='/api/sessao'&&request.method==='DELETE')&&!(request.method==='POST'&&(OPS.has(op)||(equipe&&(PESSOAS_OPS.has(op)||/^(DIP\.|COL\.(DOCUMENTO\.ABRIR|PEDIDOS\.LISTAR|VERSAO\.ABRIR|PEDIDO\.ABRIR|CONFIGURACAO\.)|SOL\.IDENTIFICACAO\.)/.test(op??'')||(env.FORMULARIOS_ATIVO==='1'&&FORMULARIOS_OPS.has(op))||(chamados1aLigada(env)&&CHAMADOS_1A_OPS.has(op))||(chamados1bLigada(env)&&CHAMADOS_1B_OPS.has(op)))))))return erro('OPERACAO_FORA_DO_PILOTO',404);
   if(OPS.has(op)&&!real&&agora()>=ENCERRA_EM)return erro('DEMONSTRACAO_ENCERRADA',410);
   if((op==='DOC.ANEXO.LIBERAR'||op==='DOC.DOCUMENTO.ABRIR'||op==='DOC.ANEXO.TROCAR')&&!envioAberto(env,real))return erro('OPERACAO_FORA_DO_PILOTO',404);
   const permitidas=lista(env.PILOTO_CONTAS),alternativo=real&&env.LOGIN_EMAIL_ALTERNATIVO==='1';

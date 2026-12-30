@@ -9,6 +9,7 @@
 import { identidadeDeRotina } from './identidade.mjs';
 import { loteParaSelar } from './modulos/aud.mjs';
 import { haSessoesVencidas } from './modulos/ace.mjs';
+import { haPerdasDeAcesso } from './modulos/ate/filas.mjs';
 import { primeira } from './d1.mjs';
 
 export const CRON_FREQUENTE = '*/5 * * * *';
@@ -52,6 +53,14 @@ export async function encerrarBilhetes(servico) {
   return [resumo('DOC.BILHETES.ENCERRAR', await servico.alterar('DOC.BILHETES.ENCERRAR', { identidade: identidadeDeRotina(), execucao_id: servico.novoUuid(), dados: {} }))];
 }
 
+// Pedidos de quem perdeu o acesso voltam a "Sem responsável" (chamados, etapa
+// 1B; ATE-R09). O alcance já não vale desde a perda; aqui fica o registro. Sem
+// virada ou sem perda, nada é gravado.
+export async function devolverSemAcesso(servico, db) {
+  if (!(await haPerdasDeAcesso(db, servico.agora()))) return [];
+  return [resumo('ATE.ROTINA.ACESSOS', await servico.alterar('ATE.ROTINA.ACESSOS', { identidade: identidadeDeRotina(), execucao_id: servico.novoUuid(), dados: {} }))];
+}
+
 export async function expurgarNavegacao(servico) {
   return [resumo('AUD.NAVEGACAO.EXPURGAR', await servico.alterar('AUD.NAVEGACAO.EXPURGAR', { identidade: identidadeDeRotina(), execucao_id: servico.novoUuid(), dados: {} }))];
 }
@@ -61,7 +70,7 @@ export async function rotinaFrequente(servico, db) {
 }
 // A âncora vem depois do selo do dia, para ancorar o último evento selado.
 export async function rotinaDiaria(servico, db) {
-  return [...(await selar(servico, db)), ...(await ancorar(servico, db)), ...(await encerrarBilhetes(servico)), ...(await reconciliar(servico)), ...(await expurgarNavegacao(servico))];
+  return [...(await selar(servico, db)), ...(await ancorar(servico, db)), ...(await encerrarBilhetes(servico)), ...(await reconciliar(servico)), ...(await expurgarNavegacao(servico)), ...(await devolverSemAcesso(servico, db))];
 }
 
 export async function rodarAgendada(servico, db, cron) {

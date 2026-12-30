@@ -1,6 +1,6 @@
 # Sistema de chamados
 
-**29/12/2026.** [Fechamento da 1A](../../Contexto/rodadas/2026-12-29-241-fechamento-1a.md). PR #154 integrado e publicado. A chave foi ligada em observação às 23h06, e a semana ainda não começou a contar. A [Frente B](../../Contexto/rodadas/2026-12-29-242-frente-b-aviso-busp.md) está em PR próprio, não publicada. Frente A publicada apenas no Worker. Frente D publicada. [Proposta de mandato da 1B](PROPOSTA_MANDATO_1B.md) para avaliação, sem autorização de execução.
+**30/12/2026.** [Fechamento da 1A](../../Contexto/rodadas/2026-12-29-241-fechamento-1a.md). PR #154 integrado e publicado. A chave foi ligada em observação às 23h06, e a semana ainda não começou a contar. A [Frente B](../../Contexto/rodadas/2026-12-29-242-frente-b-aviso-busp.md) foi integrada em 30/12 (#158) e espera a publicação. Frente A publicada apenas no Worker. Frente D publicada. [Etapa 1B](etapa-1b/README.md) implementada em rascunho, à espera de auditoria, pelo [mandato](PROPOSTA_MANDATO_1B.md).
 
 | Documento | Para quê |
 | --- | --- |
@@ -12,6 +12,7 @@
 | Documento | Uso |
 | --- | --- |
 | [Etapa 1A](etapa-1a/README.md) | Cargos, configuração e alcance em observação: telas, chave, limites, [matriz de aceite](etapa-1a/MATRIZ_DE_ACEITE.md), [roteiro da observação](etapa-1a/OBSERVACAO.md) e [inventário](etapa-1a/INVENTARIO_ALCANCE.md) |
+| [Etapa 1B](etapa-1b/README.md) | Filas, painel e recusa por alcance, em rascunho: [matriz de aceite](etapa-1b/MATRIZ_DE_ACEITE.md), [projeto](etapa-1b/PROJETO.md) e [roteiro de ativação](etapa-1b/ATIVACAO.md) |
 | [Parecer independente Dot](rev-02/PARECER_DOT.md) | Veredito, 20 achados, provas, ressalvas vinculantes de leitura e próximo passo |
 | [Arquitetura revisada](rev-02/CHAMADOS-ARQ-01_ARQUITETURA_DEFINITIVA_REVISADA.md) | Especificação completa; ler a seção da etapa em execução, não a história inteira |
 | [Cronograma](rev-02/CHAMADOS-AUD-01_CRONOGRAMA_DEFINITIVO.md) | Ordem, dependências, gates e rollback |

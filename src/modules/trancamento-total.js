@@ -1,6 +1,7 @@
 import {etiquetaVinculo} from '../ui/vinculo.js';
 import {abrirPedido,aposCarregarFila} from './gerenciador-rota.js';
 import { esc } from '../ui/escape.js';
+import {extrasDaOperacao} from './filas-estado.js';
 import {montarLoginGoogle} from '../ui/google-login.js';
 import {captureFocus,restoreFocus} from '../ui/focus.js';
 import {renderGerenciadorTrt,renderFilaTrt,renderFichaTrt,renderAvisosTrt,renderGuiaTrt,ROTA_TRT} from '../ui/trt-gerenciador.js';
@@ -36,6 +37,8 @@ const msg = {
   PEDIDO_SOMENTE_LEITURA:'Pedidos do histórico 2021–2022 são só para consulta.',
   DISCIPLINA_SEM_NOME:'Uma das disciplinas não está no catálogo. Digite o nome dela.', DISCIPLINA_REPETIDA:'A mesma disciplina aparece mais de uma vez no pedido.', QUANTIDADE_DE_DISCIPLINAS:'Informe de 1 a 6 disciplinas.', LIMITE_DE_DISCIPLINAS:'Informe de 1 a 15 disciplinas.', CODIGO_INVALIDO:'Confira o código da disciplina: de 3 a 12 letras ou números, sem espaços.', DISCIPLINA_INVALIDA:'Informe o código ou o nome da disciplina, com até 80 caracteres, sem fórmula.', TURMA_INVALIDA:'Informe a turma de cada disciplina (até 20 caracteres).', DISCIPLINA_JA_SOLICITADA:'Essa disciplina já está em análise ou já foi incluída.', DISCIPLINA_NAO_MATRICULADA:'Só é possível pedir a exclusão de uma disciplina com inclusão deferida e sem exclusão deferida posterior.', ITENS_INDISPONIVEIS:'Alguma disciplina já foi decidida ou não pertence a este pedido. Atualize a lista.', MOTIVO_OBRIGATORIO:'Informe o motivo quando a disciplina não for incluída ou excluída.', TERMO_CURTO:'Digite ao menos 2 caracteres para buscar.', IDENTIFICACAO_INCOMPLETA:'Informe o nome e o número USP. A conta autenticada continua sendo a titular do pedido.',
   HABILITACAO_INDISPONIVEL:'Uma das habilitações escolhidas não está disponível. Atualize a página.', ITEM_JA_DECIDIDO:'Esta disciplina já foi decidida. Atualize o pedido.', ITEM_PENDENTE:'Esta disciplina ainda não foi decidida.', ITEM_INEXISTENTE:'A disciplina não foi encontrada no pedido. Atualize o pedido.', PEDIDO_INEXISTENTE:'O pedido não foi encontrado. Atualize a fila.',
+  PEDIDO_NAO_ENCONTRADO:'Este pedido não foi encontrado na sua fila. Ele pode ter passado para outra pessoa.', EXIGE_CHEFIA:'Só a chefia do setor pode fazer isto.',
+  VER_COMO_SO_LEITURA:'Você está só olhando como outra pessoa. Saia dessa visão para fazer alterações.', VER_COMO_SO_MESTRE:'Só a administração do portal pode ver como outra pessoa.', FILAS_DESLIGADAS:'As filas por pessoa estão desligadas no momento. Recarregue a página.',
   AVISO_EM_ENSAIO:'Pedidos de ensaio não enviam e-mail.', SEM_EMAIL:'O pedido não tem e-mail para o aviso.', PEDIDO_NAO_CONCLUIDO:'Registre a conclusão antes de enviar o aviso de atendimento.', TEXTO_LONGO_DEMAIS:'A mensagem passa de 2.000 caracteres.',
 };
 export function validarTrt(d,ano=new Date().getFullYear(),ensaio=false) {
@@ -61,7 +64,7 @@ export function criarClienteTrt(base,{fetchImpl=globalThis.fetch,novoId=()=>cryp
     return j;
   }
   return {
-    operacao:(codigo,dados={},execucao_id=novoId())=>pedir('/api/operacoes/'+codigo,{execucao_id,dados}),
+    operacao:(codigo,dados={},execucao_id=novoId())=>pedir('/api/operacoes/'+codigo,{execucao_id,dados,...extrasDaOperacao(codigo)}),
     conta:()=>pedir('/api/sessao/consultar',{}),
     entrar:async credencial=>{const r=await pedir('/api/sessao',{credencial});globalThis.dispatchEvent?.(new Event('gradip-sessao-iniciada'));return r;}, sair:async(todas=false)=>{let r;try{r=await pedir(todas?'/api/sessao?todas=1':'/api/sessao',undefined,'DELETE');}catch(e){if(!['SESSAO_AUSENTE','SESSAO_INVALIDA'].includes(e.codigo))throw e;r={resposta:'SUCESSO'};}globalThis.dispatchEvent?.(new Event('gradip-sessao-encerrada'));return r;},
     intencao:dados=>({execucao_id:novoId(),dados:{...dados,id:novoId(),chave_envio:novoId()}}),

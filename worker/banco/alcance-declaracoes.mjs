@@ -11,6 +11,7 @@
 //                da chefia, as listas passam a mostrar só a própria fila;
 //  CONFIGURACAO  configura o serviço, sem abrir pedido: da chefia do setor;
 //  MESTRE        exclusiva do mestre, mas alcança pedido;
+//  FILAS         operação das filas da 1B, com o alcance em modulos/ate/filas.mjs;
 //  CARGO         operação da própria 1A, com a autoridade em modulos/ate.mjs;
 //  TITULAR       do próprio solicitante, com a conferência dele no portal;
 //  SISTEMA       adaptador ou rotina, sem pessoa;
@@ -51,8 +52,10 @@ configuracao(['BUSP'],['BUSP.CONFIGURACAO.CONSULTAR','BUSP.CONFIGURACAO.SALVAR']
 pedido(['BUSP.FINANCEIRO'],['BUSP.FINANCEIRO.ABRIR','BUSP.FINANCEIRO.CONFIRMAR','BUSP.FINANCEIRO.DOCUMENTO_ABRIR']);
 lista(['BUSP.FINANCEIRO'],['BUSP.FINANCEIRO.LISTAR']);
 // ---- Colação e diplomas ----
-pedido(['COL'],['COL.PEDIDO.ABRIR','COL.DOCUMENTO.ABRIR']);
-pedido(['COL'],['COL.VERSAO.ABRIR'],{objeto:'VERSAO_COLACAO',campo:'id'});
+// A versão é aberta pelo número do pedido e o da versão: o pedido é o objeto.
+pedido(['COL'],['COL.DOCUMENTO.ABRIR','COL.VERSAO.ABRIR']);
+// A ficha oferece os processos da mesma pessoa para vincular (AUD-10).
+pedido(['COL'],['COL.PEDIDO.ABRIR'],SOLICITACAO,{oferece:['DIP']});
 lista(['COL'],['COL.PEDIDOS.LISTAR']);
 configuracao(['COL'],['COL.CONFIGURACAO.CONSULTAR','COL.CONFIGURACAO.SALVAR']);
 pedido(['DIP'],['DIP.PROCESSO.ABRIR','DIP.PROCESSO.SALVAR','DIP.ETAPA.SALVAR','DIP.HABILITACAO.SALVAR','DIP.PROCESSO.CANCELAR','DIP.NOTA.ACRESCENTAR','DIP.HISTORICO.ANALISAR','DIP.HISTORICO.CONFIRMAR','DIP.DOCUMENTO.ABRIR','DIP.DOCUMENTO.RETOMAR','DIP.DOCUMENTO.ENVIAR','DIP.DOCUMENTO.DESVINCULAR','DIP.DOCUMENTO.GERAR','DIP.ALUNO.AVISAR'],PROCESSO);
@@ -85,6 +88,10 @@ sistema(['INT.TAREFA.RESERVAR','INT.TAREFA.CONCLUIR','INT.RECONCILIACAO.EXECUTAR
 sistema(['ACE.SESSOES.EXPIRAR','AUD.SELO.GERAR','AUD.ANCORA.CRIAR','AUD.NAVEGACAO.EXPURGAR'],'Rotina agendada, sem pedido.');
 // ---- Etapa 1A ----
 declarar(['ATE.CARGOS.CONSULTAR','ATE.CARGOS.MEUS','ATE.CHEFIA.GRAVAR','ATE.CHEFIA.SUBSTITUIR','ATE.SERVICO.SETOR','ATE.AUTORIZACAO.GRAVAR','ATE.PARECERISTA.GRAVAR','ATE.CONFIG.CONSULTAR','ATE.DESTINO.GRAVAR','ATE.PRAZO.GRAVAR','ATE.PARAMETRO.GRAVAR','ATE.AFASTAMENTO.GRAVAR','ATE.OBSERVACAO.CONSULTAR'],{tipo:'CARGO',porque:'Configura cargos e distribuição, sem ler nem mudar pedido. A autoridade já é conferida de verdade no servidor.'});
+// ---- Etapa 1B ----
+// O alcance destas é conferido de verdade no servidor, declarado em cada uma.
+declarar(['ATE.VIRADA.CONSULTAR','ATE.VIRADA.GRAVAR','ATE.ITEM.ATRIBUIR','ATE.ITEM.HISTORICO','ATE.ITEM.TRANSFERIR','ATE.ITEM.DEVOLVER','ATE.ITEM.DESFAZER','ATE.LOTE.MOVER','ATE.DESTINO.LISTAR','ATE.FILA.MINHA','ATE.PAINEL.CONSULTAR','ATE.FILA.CONSULTAR','ATE.NOVIDADE.CONSULTAR','ATE.ANTERIORES.CONSULTAR','ATE.ANTERIORES.PREVER','ATE.ANTERIORES.ATRIBUIR','ATE.ANTERIORES.RETIRAR','ATE.DIPLOMAS.ATRIBUIR','ATE.VER_COMO.CONSULTAR'],{tipo:'FILAS',porque:'Filas e responsáveis (etapa 1B): a própria operação declara os serviços e o pedido, e a guarda recusa quem não alcança.'});
+sistema(['ATE.ROTINA.ACESSOS'],'Rotina agendada da etapa 1B: registra a volta a "Sem responsável" de quem perdeu o acesso. Não lê o conteúdo de nenhum pedido.');
 // ---- Não tocam pedido ----
 dispensa('Conta, sessão, perfil ou permissão do portal: não lê pedido.',['ACE.SESSAO.INICIAR','ACE.SESSAO.ENCERRAR','ACE.IDENTIDADE.VINCULAR','ACE.ATRIBUICAO.CONCEDER','ACE.ATRIBUICAO.REVOGAR','ACE.IDENTIDADE.BLOQUEAR','ACE.ADMISSAO.CONCEDER','ACE.ADMISSAO.REVOGAR','ACE.PERFIS.CONSULTAR','ACE.PERFIL.SALVAR','ACE.PORTAL.CONSULTAR','ACE.PORTAL.CONFIGURAR','ACE.AREAS.CONSULTAR','ACE.AREA.SALVAR','ACE.AREA.EXCLUIR','ACE.AREAS.ORDENAR']);
 dispensa('Cadastro de pessoas: a ficha não lista pedidos (13.3, linha Comunidade IPUSP).',['PES.PESSOA.SALVAR','PES.EMAIL.SALVAR','PES.VINCULO.SALVAR','PES.VINCULO.ENCERRAR','PES.PESSOA.INCORPORAR','PES.PESSOA.BUSCAR','PES.PESSOA.ABRIR','PES.PORTAL.CONSULTAR','PES.GERENCIADOR.CONSULTAR','PES.PESSOAS.LISTAR','PES.PESSOAS.EXPORTAR','PES.FICHA.ABRIR','PES.FICHA.SALVAR']);

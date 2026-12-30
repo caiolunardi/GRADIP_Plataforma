@@ -130,6 +130,21 @@ export const autorizacaoCargo = (operacao, autoridade, classe) => {
     SESSAO_ABERTA,
   ];
 };
+// O cargo no lugar do perfil e do menu, numa operação de serviço (Chamados,
+// etapa 1B; CAR-R02): sem atribuição a escolher, com a mesma conta confirmada,
+// pessoal e do portal da equipe. cargoAbre diz se o setor daquele serviço é o
+// do cargo e se ele não está bloqueado para a pessoa.
+export const autorizacaoPeloCargo = (operacao, escopo, classe, cargoAbre) => [
+  CONTA_ATIVA,
+  VINCULO_CONFIRMADO,
+  operacaoConforme(operacao, 'PERFIL', classe),
+  operacaoAtiva(operacao),
+  CONTA_PESSOAL,
+  ['portal_equipe', 'PORTAL_DIVERGENTE', () => "EXISTS (SELECT 1 FROM ace_sessoes WHERE id = $sessao AND portal = 'EQUIPE')"],
+  cargoAbre,
+  ...(escopo ? [['escopo', 'FORA_DO_ESCOPO', () => escopo]] : []),
+  SESSAO_ABERTA,
+];
 export const autorizacaoRotina = (operacao, classe) => [operacaoConforme(operacao, 'SISTEMA', classe), operacaoAtiva(operacao)];
 export const autorizacaoReacao = (operacao, classe, causas = []) => [
   ...autorizacaoRotina(operacao,classe),
@@ -190,7 +205,10 @@ const ou = (lista) => lista.map((s) => `(${s})`).join(' AND ') || '1';
 // (contagens, sem dado pessoal); canal, ator e sessao: SQL do canal, da conta
 // que agiu e da sessão do evento (o adaptador e as rotinas não têm conta).
 // entidade null: operação sem registro principal (rotina que sela, por exemplo).
-export function unidadeDeTrabalho({ operacao, autorizacao, precondicao = [], entidade, envio = false, registroEnvio = 'SOL', escritas, antesDoEvento = [], leituras = [], p, detalheConflito, detalheSucesso = null, canal = 'API', ator = '$conta', sessao = '$sessao' }) {
+// Chamados, etapa 1B: alcance = {abrir, fechar}, a instrução que grava a
+// decisão de alcance logo depois da marca e a que a retira antes dela, para a
+// guarda, a classificação, o evento e as escritas lerem a mesma decisão.
+export function unidadeDeTrabalho({ operacao, autorizacao, precondicao = [], entidade, envio = false, registroEnvio = 'SOL', escritas, antesDoEvento = [], leituras = [], p, detalheConflito, detalheSucesso = null, alcance = null, canal = 'API', ator = '$conta', sessao = '$sessao' }) {
   // Uma correção de Colação é um envio versionado. Mantém a mesma guarda
   // de idempotência e titularidade do núcleo, inclusive entre execuções.
   if(!['SOL','COL_VERSAO'].includes(registroEnvio))throw new Error('registro de envio desconhecido');
@@ -263,6 +281,7 @@ export function unidadeDeTrabalho({ operacao, autorizacao, precondicao = [], ent
         AND NOT EXISTS (SELECT 1 FROM aud_eventos WHERE execucao_id = $outra)`;
   const instrucoes = [
     [`INSERT INTO sis_execucoes_em_curso (execucao_id, operacao_codigo, iniciada_em, impressao) VALUES ($exec, '${operacao}', ${RELOGIO_DO_BANCO}, $impressao)`, p],
+    ...(alcance ? [[alcance.abrir, p]] : []),
     [`UPDATE sis_execucoes_em_curso SET admitida = 1
       WHERE execucao_id = $exec
         AND ${guarda}`, p],
@@ -272,6 +291,7 @@ export function unidadeDeTrabalho({ operacao, autorizacao, precondicao = [], ent
     ...escritas.map((sql) => [sql, p]),
     ...leituras.map((sql) => [sql, p]),
     [negado, p], [conflito, p], [recusado, p],
+    ...(alcance ? [[alcance.fechar, p]] : []),
     ['DELETE FROM sis_execucoes_em_curso WHERE execucao_id = $exec', p],
   ];
   return { operacao, autorizacao: auth, precondicao: pre, envio, entidade, p, instrucoes, escritas: antesDoEvento.length + escritas.length, ator };

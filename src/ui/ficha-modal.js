@@ -57,6 +57,8 @@ let instalado=false,canal=null;
 const ouvintes=new Set();
 export function aoMensagemAtendimento(fn){ouvintes.add(fn);return ()=>ouvintes.delete(fn);}
 export function avisarOutrasJanelas(mensagem){try{canal?.postMessage(mensagem);}catch{}}
+// Nas outras janelas e nesta: o pedido mudou de mãos fora do gerenciador dele.
+export function avisarTodasAsJanelas(mensagem){avisarOutrasJanelas(mensagem);for(const fn of ouvintes)try{fn(mensagem);}catch{}}
 
 let janelaRef=null;
 export const janelaSeparadaAberta=()=>Boolean(janelaRef&&!janelaRef.closed);
@@ -101,7 +103,8 @@ export function instalarFichaModal(doc=globalThis.document){
   doc.addEventListener('dblclick',e=>{if(e.target.closest?.('[data-ficha-arrastar]')&&!e.target.closest('button')){posicao.x=0;posicao.y=0;aplicarPosicao(doc);}});
 
   doc.addEventListener('keydown',e=>{
-    const caixa=doc.querySelector('.ficha-modal-caixa');if(!caixa)return;
+    // A de cima, quando há uma janela sobre a ficha (transferir, histórico).
+    const caixa=[...doc.querySelectorAll('.ficha-modal-caixa')].at(-1);if(!caixa)return;
     // Esc fecha a ficha (como "Voltar à fila").
     if(e.key==='Escape'&&caixa.contains(doc.activeElement)&&doc.documentElement.dataset.janela!=='pedido'){const b=caixa.querySelector('[data-trt="voltar"]:not([disabled])');if(b){e.preventDefault();b.click();}return;}
     // Abas: setas, Home e End (padrão APG).

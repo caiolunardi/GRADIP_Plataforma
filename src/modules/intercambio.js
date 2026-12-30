@@ -1,5 +1,7 @@
 // Formulário e gerenciador da Matrícula dos Intercambistas (B9).
 // Português e inglês na mesma tela, como o cartão e os e-mails do legado.
+import { podeAtenderPedido } from './filas-estado.js';
+import { faixaAtendimento } from '../ui/encaminhar.js';
 import { esc } from '../ui/escape.js';
 import {nuspCopiavel,codigosCopiaveis} from '../ui/copiar.js';
 import { montarLoginGoogle } from '../ui/google-login.js';
@@ -99,7 +101,7 @@ function renderEquipe(s) {
 
 const SITUACAO_ITEM = { PENDENTE: 'Pendente', DEFERIDO: 'Deferida', INDEFERIDO: 'Indeferida' };
 function renderFicha(s) {
-  const f = s.ficha, exclusao = f.modalidade === 'EXCLUSAO', travado = Boolean(s.busy);
+  const f = s.ficha, exclusao = f.modalidade === 'EXCLUSAO', travado = Boolean(s.busy) || !podeAtenderPedido(f);
   const pend = (f.disciplinas ?? []).filter((d) => d.situacao === 'PENDENTE');
   const escolhidas = pend.filter((d) => s.decisoes?.[d.ordem]).length;
   const itens = (f.disciplinas ?? []).map((d) => {
@@ -119,8 +121,8 @@ function renderFicha(s) {
     ['Identificação', esc(f.identificacao ?? '')],
     f.observacoes ? ['Observações do aluno (acesso restrito)', esc(f.observacoes), { largo: true, classe: 'trt-justificativa' }] : null,
   ]);
-  const corpo = `${aviso(s)}${ok(s)}${f.ensaio ? '<p class="notice notice-info">Ensaio de apresentação. Este atendimento não efetiva um ato acadêmico.</p>' : ''}${dados}<section class="ger-atendimento" aria-labelledby="mix-atendimento-titulo"><h3 id="mix-atendimento-titulo" class="ger-atendimento-titulo">${pend.length ? 'Atendimento' : 'Disciplinas'}</h3><ol class="ger-itens">${itens}</ol>${avisar}</section>`;
-  const rodape = `<div class="trt-actions"><button type="button" class="btn btn-secondary" data-mix="fechar" ${travado ? 'disabled' : ''}>Fechar / Close</button>${pend.length ? `<button type="button" class="btn btn-primary" data-mix="salvar" ${travado || !escolhidas ? 'disabled' : ''}>Salvar / Save</button>` : ''}</div>`;
+  const corpo = `${aviso(s)}${ok(s)}${f.ensaio ? '<p class="notice notice-info">Ensaio de apresentação. Este atendimento não efetiva um ato acadêmico.</p>' : ''}${faixaAtendimento(f)}${dados}<section class="ger-atendimento" aria-labelledby="mix-atendimento-titulo"><h3 id="mix-atendimento-titulo" class="ger-atendimento-titulo">${pend.length ? 'Atendimento' : 'Disciplinas'}</h3><ol class="ger-itens">${itens}</ol>${avisar}</section>`;
+  const rodape = `<div class="trt-actions"><button type="button" class="btn btn-secondary" data-mix="fechar" ${s.busy ? 'disabled' : ''}>Fechar / Close</button>${pend.length ? `<button type="button" class="btn btn-primary" data-mix="salvar" ${travado || !escolhidas ? 'disabled' : ''}>Salvar / Save</button>` : ''}</div>`;
   const sub = `${f.numero_usp ? nuspCopiavel(f.numero_usp) : ''} <span class="ficha-selo ficha-selo-${pend.length ? 'pendente' : 'concluido'}">${pend.length ? 'Pendente' : 'Concluído'}</span>`;
   return renderFichaModal({ id: 'mix-ficha', kicker: 'Matrícula de intercambista / Exchange enrollment', titulo: f.nome ? `Pedido de ${f.nome}` : 'Pedido sem nome informado', subtitulo: sub, corpo, rodape, busy: s.busy });
 }

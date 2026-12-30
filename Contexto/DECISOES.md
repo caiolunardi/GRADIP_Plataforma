@@ -546,3 +546,23 @@ A mudança não recupera períodos perdidos. A distinção entre correção e du
 3. O aviso sai também para aluno sem e-mail da USP, com a resposta para `gradip@usp.br` (AVI-R14).
 
 Integração e publicação continuam com o responsável. Ver [rodada 242](rodadas/2026-12-29-242-frente-b-aviso-busp.md).
+
+## Chamados · Etapa 1B em rascunho e "Ver como" (29/12/2026)
+
+1. **23h32 de Brasília.** O "Ver como" entra na 1B: só o mestre, só leitura, com o que a pessoa escolhida vê.
+2. **23h39.** Autorizado programar a 1B em PR próprio e em rascunho. Nada publicado nem ligado antes da semana de observação da 1A.
+3. **23h54.** Cinco partes em sequência, cada uma feita e testada antes da próxima, num PR só. No fim, relatório completo e auditoria independente da etapa inteira.
+
+Ver [rodada 243](rodadas/2026-12-30-243-chamados-1b.md).
+
+## Chamados · Ritmo das próximas etapas e integração por agente (30/12/2026)
+
+Horários de Brasília.
+
+1. **9h58.** O responsável autorizou o agente a fazer o merge do que estiver verde e apto: CI verde sobre a main atual e sem conflito.
+2. **10h27.** Um comando de publicação só, no fim, seguido do relatório final para a auditoria.
+3. **11h06 e 11h09.** Uma etapa por vez, cada uma no próprio PR. Com a CI verde, o agente faz o merge e começa a próxima. A ordem é 1B, 2, 2B, 3 e 4.
+4. **A auditoria independente é uma só, no fim**, comparando o que foi feito com a arquitetura. Para estas etapas, substitui a exigência de parecer antes de cada merge ([CONTRIBUTING](../CONTRIBUTING.md)).
+5. As etapas 5 e 6, de externos, ficam fora por ora. Dependem de plano pago da Cloudflare, da cota de e-mails medida e de quem confira identidade.
+
+Cada etapa entra desligada. Publicar, ligar chave, ler dado real e atualizar o Apps Script continuam só com o responsável.

@@ -6,13 +6,14 @@
 
 | Origem | Total | Por exigência |
 | --- | ---: | --- |
-| Catálogo do código (`montarCatalogo()`) | 202 | 27 CONTA_INSTITUCIONAL, 161 PERFIL, 1 PUBLICO, 13 SISTEMA |
-| Sem as operações da 1A | 189 | 27 CONTA_INSTITUCIONAL, 148 PERFIL, 1 PUBLICO, 13 SISTEMA |
+| Catálogo do código (`montarCatalogo()`) | 222 | 27 CONTA_INSTITUCIONAL, 180 PERFIL, 1 PUBLICO, 14 SISTEMA |
+| Sem as operações dos chamados | 189 | 27 CONTA_INSTITUCIONAL, 148 PERFIL, 1 PUBLICO, 13 SISTEMA |
 | Operações da 1A (`ATE.*`) | 13 | 13 PERFIL |
-| Registros em `ace_operacoes` | 226 | 31 CONTA_INSTITUCIONAL, 177 PERFIL, 1 PUBLICO, 17 SISTEMA |
+| Operações da 1B (`ATE.*`) | 19 | 19 PERFIL |
+| Registros em `ace_operacoes` | 246 | 31 CONTA_INSTITUCIONAL, 196 PERFIL, 1 PUBLICO, 18 SISTEMA |
 | Só no banco, sem código | 24 | 4 CONTA_INSTITUCIONAL, 16 PERFIL, 4 SISTEMA |
 
-A referência histórica de 189 operações (148 `PERFIL`, 27 `CONTA_INSTITUCIONAL`, 1 `PUBLICO` e 13 `SISTEMA`) é a linha "Sem as operações da 1A". As "4 só no SQL" da arquitetura são só as de `CONTA_INSTITUCIONAL`; contando todas as exigências, os registros sem código são os da última linha.
+A referência histórica de 189 operações (148 `PERFIL`, 27 `CONTA_INSTITUCIONAL`, 1 `PUBLICO` e 13 `SISTEMA`) é a linha "Sem as operações dos chamados". As "4 só no SQL" da arquitetura são só as de `CONTA_INSTITUCIONAL`; contando todas as exigências, os registros sem código são os da última linha.
 
 | Tipo de alcance | Operações | Observada na 1A |
 | --- | ---: | --- |
@@ -21,8 +22,9 @@ A referência histórica de 189 operações (148 `PERFIL`, 27 `CONTA_INSTITUCION
 | CONFIGURACAO | 7 | sim |
 | MESTRE | 1 | sim |
 | CARGO | 13 | não |
+| FILAS | 19 | não |
 | TITULAR | 23 | não |
-| SISTEMA | 13 | não |
+| SISTEMA | 14 | não |
 | DISPENSA | 75 | não |
 
 ## PEDIDO
@@ -39,7 +41,7 @@ A referência histórica de 189 operações (148 `PERFIL`, 27 `CONTA_INSTITUCION
 | `BUSP.PEDIDO.EMITIR` | ALTERACAO | BUSP | pedido em `id` |
 | `COL.DOCUMENTO.ABRIR` | LEITURA | COL | pedido em `id` |
 | `COL.PEDIDO.ABRIR` | LEITURA | COL | pedido em `id` |
-| `COL.VERSAO.ABRIR` | LEITURA | COL | versão do pedido de colação em `id` |
+| `COL.VERSAO.ABRIR` | LEITURA | COL | pedido em `id` |
 | `DIP.ALUNO.AVISAR` | ALTERACAO | DIP | processo de diploma em `id` |
 | `DIP.DOCUMENTO.ABRIR` | LEITURA | DIP | processo de diploma em `id` |
 | `DIP.DOCUMENTO.DESVINCULAR` | ALTERACAO | DIP | processo de diploma em `id` |
@@ -125,6 +127,10 @@ A referência histórica de 189 operações (148 `PERFIL`, 27 `CONTA_INSTITUCION
 
 - Configura cargos e distribuição, sem ler nem mudar pedido. A autoridade já é conferida de verdade no servidor. `ATE.AFASTAMENTO.GRAVAR`, `ATE.AUTORIZACAO.GRAVAR`, `ATE.CARGOS.CONSULTAR`, `ATE.CARGOS.MEUS`, `ATE.CHEFIA.GRAVAR`, `ATE.CHEFIA.SUBSTITUIR`, `ATE.CONFIG.CONSULTAR`, `ATE.DESTINO.GRAVAR`, `ATE.OBSERVACAO.CONSULTAR`, `ATE.PARAMETRO.GRAVAR`, `ATE.PARECERISTA.GRAVAR`, `ATE.PRAZO.GRAVAR`, `ATE.SERVICO.SETOR`
 
+## FILAS
+
+- Filas e responsáveis (etapa 1B): a própria operação declara os serviços e o pedido, e a guarda recusa quem não alcança. `ATE.ANTERIORES.ATRIBUIR`, `ATE.ANTERIORES.CONSULTAR`, `ATE.ANTERIORES.PREVER`, `ATE.ANTERIORES.RETIRAR`, `ATE.DESTINO.LISTAR`, `ATE.DIPLOMAS.ATRIBUIR`, `ATE.FILA.CONSULTAR`, `ATE.FILA.MINHA`, `ATE.ITEM.ATRIBUIR`, `ATE.ITEM.DESFAZER`, `ATE.ITEM.DEVOLVER`, `ATE.ITEM.HISTORICO`, `ATE.ITEM.TRANSFERIR`, `ATE.LOTE.MOVER`, `ATE.NOVIDADE.CONSULTAR`, `ATE.PAINEL.CONSULTAR`, `ATE.VER_COMO.CONSULTAR`, `ATE.VIRADA.CONSULTAR`, `ATE.VIRADA.GRAVAR`
+
 ## TITULAR
 
 - Arquivos da própria conta; a operação confere o titular. A equipe abre anexo pelas operações de cada serviço. `DOC.ANEXO.LIBERAR`, `DOC.ANEXO.TROCAR`, `DOC.ARQUIVO.RECEBER`, `DOC.BILHETE.EMITIR`, `DOC.DOCUMENTO.ABRIR`, `DOC.DOCUMENTOS.CONSULTAR`
@@ -138,6 +144,7 @@ A referência histórica de 189 operações (148 `PERFIL`, 27 `CONTA_INSTITUCION
 - Fila do adaptador (e-mails e Drive). O aviso à equipe passa a conferir o destinatário na 1B (AVI-R11). `INT.RECONCILIACAO.EXECUTAR`, `INT.TAREFA.CONCLUIR`, `INT.TAREFA.RESERVAR`
 - O adaptador usa o bilhete de leitura e confere de novo o menu da conta que o emitiu. A emissão já é observada na operação do serviço; o alcance no uso entra na 1B (AUD-09). `DOC.LEITURA.AUSENTE`, `DOC.LEITURA.USAR`
 - Reação à identificação confirmada; cria o processo sem pessoa. `DIP.ENCAMINHAMENTO.AUTOMATICO`
+- Rotina agendada da etapa 1B: registra a volta a "Sem responsável" de quem perdeu o acesso. Não lê o conteúdo de nenhum pedido. `ATE.ROTINA.ACESSOS`
 - Rotina agendada, sem pedido. `ACE.SESSOES.EXPIRAR`, `AUD.ANCORA.CRIAR`, `AUD.NAVEGACAO.EXPURGAR`, `AUD.SELO.GERAR`
 
 ## DISPENSA

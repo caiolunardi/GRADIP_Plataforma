@@ -5,12 +5,15 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {cenario1A,ENV_1A,SETOR,PESSOA,EDITA_TUDO,sql,um,AGORA} from './apoio/ate.mjs';
 import {criarServico} from '../../worker/banco/servico.mjs';
+import {ALCANCE} from '../../worker/banco/alcance-declaracoes.mjs';
+import {chamados1bLigada} from '../../worker/banco/modulos/ate/alcance.mjs';
 import {montarCatalogo} from '../../worker/banco/catalogo.mjs';
 import {chamados1aLigada} from '../../worker/banco/ate-regras.mjs';
 import {criarDemonstracao,MARCA_REAL} from '../../laboratorio/trt-demo/worker.mjs';
 import {VARS_FIXAS,configBase} from '../../laboratorio/pessoas-reais/portais.mjs';
 const ok=(r,m)=>{assert.equal(r.resposta,'SUCESSO',(m??'')+' '+JSON.stringify(r));return r.resultado;};
-const OPS=[...montarCatalogo().values()].filter(o=>o.modulo==='ate').map(o=>o.codigo).sort();
+const doTipo=tipo=>[...montarCatalogo().values()].filter(o=>o.modulo==='ate'&&ALCANCE.get(o.codigo).tipo===tipo).map(o=>o.codigo).sort();
+const OPS=doTipo('CARGO'),OPS_1B=doTipo('FILAS');
 const TABELAS=['ate_chefias','ate_chefia_historico','ate_servicos_setor','ate_destinos','ate_prazos','ate_parametros','ate_afastamentos','ate_pareceristas','ate_autorizacoes_externas','ate_historico'];
 const linhasDe=async db=>{const nomes=(await sql(db,"SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'ate_%' ORDER BY 1")).map(x=>x.name),o={};for(const n of nomes)o[n]=(await sql(db,`SELECT * FROM ${n}`)).map(l=>JSON.stringify(l)).sort();return o;};
 
@@ -56,5 +59,17 @@ test('Portal: desligada, o contexto não muda e a operação responde como desco
   assert.deepEqual(await chamar(codigo,{DEMO_PORTAL:'EQUIPE'}),[404,'OPERACAO_FORA_DO_PILOTO'],codigo);
   assert.deepEqual(await chamar(codigo,{DEMO_PORTAL:'ALUNO',CHAMADOS_1A:'observacao'}),[404,'OPERACAO_FORA_DO_PILOTO'],codigo+' aluno');
   const [status]=await chamar(codigo,{DEMO_PORTAL:'EQUIPE',CHAMADOS_1A:'observacao'});assert.equal(status,401,codigo+': aceita a rota e pede sessão');
+ }
+ // Etapa 1B: só com a própria chave, que não vale sem a da 1A.
+ const as1b={CHAMADOS_1A:'observacao',CHAMADOS_1B:'ligada'};
+ for(const v of [undefined,'','1','LIGADA','ligada ',true])assert.equal(chamados1bLigada({CHAMADOS_1A:'observacao',CHAMADOS_1B:v}),false);
+ assert.equal(chamados1bLigada({CHAMADOS_1B:'ligada'}),false);assert.equal(chamados1bLigada(as1b),true);
+ assert.ok(!('CHAMADOS_1B' in VARS_FIXAS));assert.equal(configBase({conta:'c',id:'i',vars:{CHAMADOS_1B:'ligada'}}).vars.CHAMADOS_1B,'ligada');
+ assert.deepEqual(await contexto({DEMO_PORTAL:'EQUIPE',CHAMADOS_1B:'ligada'}),antes);
+ assert.deepEqual(await contexto({DEMO_PORTAL:'EQUIPE',...as1b}),{...antes,chamados_1a:'OBSERVACAO',chamados_1b:'LIGADA'});
+ assert.deepEqual(await contexto({DEMO_PORTAL:'ALUNO',...as1b}),await contexto({DEMO_PORTAL:'ALUNO'}));
+ for(const codigo of OPS_1B){
+  for(const e of [{DEMO_PORTAL:'EQUIPE',CHAMADOS_1A:'observacao'},{DEMO_PORTAL:'EQUIPE',CHAMADOS_1B:'ligada'},{DEMO_PORTAL:'ALUNO',...as1b}])assert.deepEqual(await chamar(codigo,e),[404,'OPERACAO_FORA_DO_PILOTO'],codigo);
+  assert.equal((await chamar(codigo,{DEMO_PORTAL:'EQUIPE',...as1b}))[0],401,codigo);
  }
 });

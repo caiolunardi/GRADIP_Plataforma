@@ -50,12 +50,12 @@ function buscarAoDigitar(c,termo){
  const vale=()=>c.s===s&&s.pedidoBusca===pedido&&c.atual()&&!s.busy&&!s.ficha&&!s.pedidoCol&&!s.config&&!s.pedidosCol;
  esperaBusca=setTimeout(async()=>{if(!vale())return;try{const [l,e]=await consultarListas(c);if(!vale())return;s.lista=l;s.entradaCol=e;pintarResultados(c);}catch(e){if(vale()){s.erro=mensagemB7(e);c.pintar();}}},300);
 }
-function inicial(){const q=new URLSearchParams(globalThis.location?.hash.split('?')[1]??'');return {filtros:{periodo:'',etapa:'',busca:'',pagina:0,antecipada:false},abrirColacao:/^\d{4}[12]$/.test(q.get('colacao')??'')?q.get('colacao'):'',selecionados:[],paginaCol:0,paginaEntrada:0,estadoCol:q.get('estado')??'',abrirPedidos:q.get('aba')==='pedidos',abrirPedidoId:q.get('pedido'),pagina:0,buscas:{}};}
+function inicial(){const q=new URLSearchParams(globalThis.location?.hash.split('?')[1]??'');return {filtros:{periodo:'',etapa:'',busca:'',pagina:0,antecipada:false},abrirColacao:/^\d{4}[12]$/.test(q.get('colacao')??'')?q.get('colacao'):'',selecionados:[],paginaCol:0,paginaEntrada:0,estadoCol:q.get('estado')??'',abrirPedidos:q.get('aba')==='pedidos',abrirPedidoId:q.get('pedido'),abrirProcessoId:q.get('processo'),pagina:0,buscas:{}};}
 const aposFicha=async(_r,c)=>abrirFicha(c,c.s.ficha.processo.id);
 const validarMotivo=f=>{const m=String(f.get('motivo')??'').trim();if(m.length<3)throw new Error('Informe o motivo (ao menos três caracteres).');return m;};
 export function criarControleDiplomas(options={}){
  return criarTelaB7({...options,inicial,render:renderDiplomas,
-  async carregar(c){if(c.s.abrirColacao)await abrirColacao(c,c.s.abrirColacao);else await lista(c);c.s.envioUrl=await urlDeEnvio({config:options.config});if(c.s.abrirPedidos||c.s.abrirPedidoId)await pedidosCol(c);if(c.s.abrirPedidoId)await abrirPedido(c,c.s.abrirPedidoId);},
+  async carregar(c){if(c.s.abrirColacao)await abrirColacao(c,c.s.abrirColacao);else await lista(c);c.s.envioUrl=await urlDeEnvio({config:options.config});if(c.s.abrirPedidos||c.s.abrirPedidoId)await pedidosCol(c);if(c.s.abrirPedidoId)await abrirPedido(c,c.s.abrirPedidoId);if(c.s.abrirProcessoId)await abrirFicha(c,c.s.abrirProcessoId);},
   input(c,t,tipo){if(t.closest('[data-identificacao=buscar]'))return;if(t.dataset.selecao){const a=c.s.selecionados.filter(x=>x!==t.dataset.selecao);if(t.checked)a.push(t.dataset.selecao);c.s.selecionados=a;pintarResultados(c);return;}
    if('selecaoTodos' in t.dataset){c.s.selecionados=t.checked?c.s.lista.processos.map(p=>p.id):[];pintarResultados(c);return;}
    if(t.name==='busca'&&t.closest('[data-dip-form=filtros]')){if(tipo==='input'&&c.s.filtros.periodo)buscarAoDigitar(c,t.value);return;}
@@ -129,7 +129,16 @@ export function criarControleDiplomas(options={}){
 }
 // As execuções são conservadas item a item; resposta incerta interrompe o
 // lote e a retomada confirma a mesma execução antes de seguir aos demais.
-async function executarLote(c){c.s.busy=true;c.pintar();try{for(const item of c.s.lote){if(item.concluido)continue;try{
- if(!item.dados){const f=await c.consultar('DIP.PROCESSO.ABRIR',{id:item.id});item.op=['COLACAO','DIPLOMA'].includes(item.operacao)?'DIP.ALUNO.AVISAR':'DIP.DOCUMENTO.GERAR';item.dados={id:item.id,versao:f.processo.versao,...(item.op==='DIP.ALUNO.AVISAR'?{finalidade:item.operacao,reenviar:false}:{documento_id:crypto.randomUUID(),tipo:item.operacao,regenerar:false})};}
- await c.api.operacao(item.op,item.dados,item.exec);item.resultado='Solicitação registrada na fila';item.concluido=true;item.incerto=false;
- }catch(e){item.resultado=mensagemB7(e);item.incerto=e.codigo==='TRANSPORTE';if(item.incerto)break;item.concluido=true;}c.pintar();}}finally{c.s.busy=false;c.pintar();}}
+// Primeiro abre todos: se algum passou para outra pessoa, nada é gravado e a
+// lista diz qual (DPL-R08, H-16).
+export async function executarLote(c){
+ c.s.busy=true;c.pintar();const falhar=(item,e)=>{item.resultado=mensagemB7(e);item.incerto=e.codigo==='TRANSPORTE';if(!item.incerto)item.concluido=true;};
+ try{
+  for(const item of c.s.lote){if(item.concluido||item.dados)continue;try{
+   const f=await c.consultar('DIP.PROCESSO.ABRIR',{id:item.id});item.op=['COLACAO','DIPLOMA'].includes(item.operacao)?'DIP.ALUNO.AVISAR':'DIP.DOCUMENTO.GERAR';item.incerto=false;
+   item.dados={id:item.id,versao:f.processo.versao,...(item.op==='DIP.ALUNO.AVISAR'?{finalidade:item.operacao,reenviar:false}:{documento_id:crypto.randomUUID(),tipo:item.operacao,regenerar:false})};
+  }catch(e){falhar(item,e);if(item.incerto)return;item.fora=e.codigo==='PEDIDO_NAO_ENCONTRADO';}}
+  if(c.s.lote.some(x=>x.fora)){for(const item of c.s.lote)Object.assign(item,{concluido:true,resultado:item.fora?'Não está mais com você. Tire da seleção e tente de novo.':'Nada foi gravado.'});return;}
+  for(const item of c.s.lote){if(item.concluido)continue;try{await c.api.operacao(item.op,item.dados,item.exec);item.resultado='Solicitação registrada na fila';item.concluido=true;item.incerto=false;}catch(e){falhar(item,e);if(item.incerto)break;}c.pintar();}
+ }finally{c.s.busy=false;c.pintar();}
+}

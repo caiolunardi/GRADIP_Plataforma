@@ -1,8 +1,12 @@
 # Estado atual — GRADIP Plataforma
 
+## Chamados · Etapa 1B pronta e desligada, 30/12/2026 · [rodada 243](rodadas/2026-12-30-243-chamados-1b.md)
+
+**Filas por pessoa, painel da chefia e recusa por alcance estão prontos, no [PR #159](https://github.com/caiolunardi/GRADIP_Plataforma/pull/159).** Migration 0082, só cria. Desligado em duas camadas: a chave `CHAMADOS_1B` e a virada na tela Cargos. Nada publicado nem ligado. A auditoria independente é uma só, depois da etapa 4 ([decisão de 30/12](DECISOES.md)). Ligar depende da semana de observação da 1A e do responsável. A seguir, etapa 2. Entrada: [etapa 1B](../docs/chamados/etapa-1b/README.md).
+
 ## Chamados · Frente B e chave da 1A ligada, 29/12/2026 · [rodada 242](rodadas/2026-12-29-242-frente-b-aviso-busp.md)
 
-**Frente B em PR próprio, em rascunho.** O CPF sai dos avisos do BUSP ao Apoio Financeiro, os dois levam o link do painel e o aviso passa a sair também quando o aluno usa Gmail. Só Worker, sem migration e sem Apps Script. Nada publicado.
+**Frente B integrada em 30/12 ([PR #158](https://github.com/caiolunardi/GRADIP_Plataforma/pull/158)). Publicação com o responsável.** O CPF sai dos avisos do BUSP ao Apoio Financeiro, os dois levam o link do painel e o aviso passa a sair também quando o aluno usa Gmail. Só Worker, sem migration e sem Apps Script.
 
 **`CHAMADOS_1A` foi ligada em observação pelo responsável às 23h06**, depois do fechamento da rodada 241. A etapa financeira do BUSP está no setor de Apoio Financeiro com "Qualquer pessoa do setor", as pessoas do setor têm permissão pessoal no Painel BUSP e as chefias dos dois setores estão em exercício. Nenhum dia foi contado: é recesso, e a semana de observação começa quando houver atendimento de verdade.
 

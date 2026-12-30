@@ -1,9 +1,11 @@
 import {MARCA,INSTANTE} from '../../unidade.mjs';
 import {sha256Hex} from '../../impressao.mjs';
-import {todas} from '../../d1.mjs';
+import {todas,primeira} from '../../d1.mjs';
 import {alteracao} from '../aud.mjs';
 import {nivelMenuSql,DONO_DA_ATRIBUICAO,mestreDaConta} from '../../portal-politica.mjs';
 
+import {chamados1bLigada} from '../ate/alcance.mjs';
+import {alcanceNoUso} from '../ate/aplicacao.mjs';
 import {anexoDoAlunoColacaoSql,historicoDaEquipeSql} from '../../col-titularidade.mjs';
 // Anexo que o aluno mandou num pedido: ligado a um pedido, fora do histórico
 // da equipe e, na Colação, só os campos do aluno. Também os documentos que o
@@ -32,22 +34,47 @@ export async function leituraPeloToken(db,token){
 const permissao=`EXISTS(SELECT 1 FROM ace_atribuicoes a JOIN ace_identidades i ON i.id=l.identidade_id JOIN ace_perfis p ON p.modulo_codigo=a.modulo_codigo AND p.codigo=a.perfil_codigo AND p.ativo=1
  JOIN ace_operacoes o ON o.codigo=l.operacao_codigo AND o.ativa=1 JOIN ace_perfil_operacoes po ON po.modulo_codigo=a.modulo_codigo AND po.perfil_codigo=a.perfil_codigo AND po.operacao_codigo=l.operacao_codigo
  WHERE ${DONO_DA_ATRIBUICAO} AND a.revogada_em IS NULL AND a.inicio_em<=${INSTANTE} AND (a.fim_em IS NULL OR ${INSTANTE}<a.fim_em))`;
+// Chamados, etapa 1B (AUD-09, ESC-R06): com as filas ligadas, o uso confere de
+// novo se a conta do bilhete alcança o pedido do arquivo. O mesmo arquivo pode
+// estar em mais de um pedido: vale o que a pessoa alcança agora, e a escolha é
+// refeita dentro da gravação. Quem exerce o cargo lê sem o menu (CAR-R02).
+const DO_ARQUIVO={
+ 'DIP.DOCUMENTO.ABRIR':'SELECT v.processo_id AS id FROM dip_processo_documentos v JOIN dip_processos p ON p.id=v.processo_id WHERE v.documento_id=$documento_da_leitura AND v.retirado_em IS NULL AND p.cancelado_em IS NULL',
+ 'COL.DOCUMENTO.ABRIR':'SELECT DISTINCT c.solicitacao_id AS id FROM col_documentos c WHERE c.documento_id=$documento_da_leitura',
+ 'SOL.IDENTIFICACAO.ANEXO_ABRIR':'SELECT DISTINCT c.solicitacao_id AS id FROM col_documentos c WHERE c.documento_id=$documento_da_leitura',
+ 'BUSP.DOCUMENTO.ABRIR':'SELECT b.solicitacao_id AS id FROM doc_solicitacao_documentos lb JOIN busp_pedidos b ON b.solicitacao_id=lb.solicitacao_id WHERE lb.documento_id=$documento_da_leitura',
+};
+DO_ARQUIVO['BUSP.FINANCEIRO.DOCUMENTO_ABRIR']=DO_ARQUIVO['BUSP.DOCUMENTO.ABRIR'];
+async function alcanceDoBilhete(db,env,id,agora){
+ const nada={params:{},pedido:'1',cargo:'',unidade:{}};
+ if(!chamados1bLigada(env))return nada;
+ const l=(await primeira(db,'SELECT operacao_codigo AS operacao,identidade_id AS conta,documento_id AS documento FROM doc_leituras WHERE id=$id',{id})).linha;
+ if(!l||l.operacao==='DOC.DOCUMENTO.ABRIR')return nada;
+ const pedidos=DO_ARQUIVO[l.operacao];if(!pedidos)return {...nada,pedido:'0'};
+ const uso=alcanceNoUso(l.operacao,{conta:'$conta_da_leitura',pedido:'$pedido_da_leitura'});
+ const params={conta_da_leitura:l.conta,documento_da_leitura:l.documento,pedido_da_leitura:null};
+ for(const {id:pedido} of (await todas(db,pedidos,{documento_da_leitura:l.documento})).linhas){
+  params.pedido_da_leitura=pedido;
+  if((await primeira(db,`SELECT ${uso.previa('$agora')} AS ok`,{...params,agora})).linha?.ok===1)break;
+ }
+ return {params,pedido:`(${uso.alcanca} AND ($pedido_da_leitura IS NULL OR $pedido_da_leitura IN (${pedidos})))`,cargo:` OR ${uso.cargo}`,unidade:{alcance:{abrir:uso.abrir,fechar:uso.fechar}}};
+}
 export const operacaoLeitura={
  codigo:'DOC.LEITURA.USAR',natureza:'INTEGRACAO',exige:'SISTEMA',chamador:'adaptador',entidade:'doc_leituras',uuids:['leitura_id'],entidadeId:d=>d.leitura_id,
  validar:d=>!d.leitura_id||Object.keys(d).some(k=>!['leitura_id'].includes(k))?{motivo:'CAMPO_INVALIDO'}:null,
- montar:({env})=>({precondicao:[['leitura_autorizada','LEITURA_INDISPONIVEL',`EXISTS(SELECT 1 FROM doc_leituras l JOIN doc_documentos d ON d.id=l.documento_id JOIN ace_identidades i ON i.id=l.identidade_id JOIN ace_sessoes s ON s.id=l.sessao_id AND s.identidade_id=i.id
+ montar:async({env,db,dados,agora})=>{const filas=await alcanceDoBilhete(db,env,dados.leitura_id,agora),menu=(id,nivel)=>env.PORTAL_REAL==='1'?`AND (${nivelMenuSql(id).replaceAll('$conta','l.identidade_id')}>=${nivel}${filas.cargo})`:'';return {...filas.unidade,params:filas.params,precondicao:[['alcance_do_pedido','LEITURA_INDISPONIVEL',filas.pedido],['leitura_autorizada','LEITURA_INDISPONIVEL',`EXISTS(SELECT 1 FROM doc_leituras l JOIN doc_documentos d ON d.id=l.documento_id JOIN ace_identidades i ON i.id=l.identidade_id JOIN ace_sessoes s ON s.id=l.sessao_id AND s.identidade_id=i.id
  WHERE l.id=$entidade AND l.usado_em IS NULL AND ${INSTANTE}<l.expira_em AND d.estado='NO_DRIVE' AND d.sha256 IS NOT NULL AND length(d.sha256)=64 AND d.sha256 NOT GLOB '*[^0-9a-f]*' AND typeof(d.tamanho_bytes)='integer' AND d.tamanho_bytes BETWEEN 1 AND 10485760 AND d.versao=l.documento_versao AND i.bloqueada_em IS NULL AND s.encerrada_em IS NULL AND ${INSTANTE}<s.expira_em
  AND ((l.operacao_codigo='DOC.DOCUMENTO.ABRIR' AND s.portal='ALUNO' AND ((i.pessoa_id IS NOT NULL AND d.pessoa_id=i.pessoa_id AND ${ANEXO_PROPRIO('d')}) OR (${ANEXO_DO_PEDIDO_PENDENTE('d','l.identidade_id')})))
- OR (i.vinculacao='MANUAL' AND s.portal='EQUIPE' AND (${permissao} OR ${mestreDaConta.replaceAll('$conta','l.identidade_id')})
+ OR (i.vinculacao='MANUAL' AND s.portal='EQUIPE' AND (${permissao} OR ${mestreDaConta.replaceAll('$conta','l.identidade_id')}${filas.cargo})
  AND ((l.operacao_codigo='DIP.DOCUMENTO.ABRIR' AND EXISTS(SELECT 1 FROM dip_processo_documentos v JOIN dip_processos p ON p.id=v.processo_id WHERE v.documento_id=d.id AND v.retirado_em IS NULL AND p.cancelado_em IS NULL AND p.pessoa_id=d.pessoa_id)
- ${env.PORTAL_REAL==='1'?'AND '+nivelMenuSql('diplomas').replaceAll('$conta','l.identidade_id')+'>=1':''})
- OR (l.operacao_codigo='BUSP.DOCUMENTO.ABRIR' AND EXISTS(SELECT 1 FROM doc_solicitacao_documentos lb JOIN busp_pedidos b ON b.solicitacao_id=lb.solicitacao_id WHERE lb.documento_id=d.id) ${env.PORTAL_REAL==='1'?'AND '+nivelMenuSql('gerenciador-busp').replaceAll('$conta','l.identidade_id')+'>=1':''})
- OR (l.operacao_codigo='BUSP.FINANCEIRO.DOCUMENTO_ABRIR' AND EXISTS(SELECT 1 FROM doc_solicitacao_documentos lb JOIN busp_pedidos b ON b.solicitacao_id=lb.solicitacao_id WHERE lb.documento_id=d.id AND b.caso='PERDA_EXTRAVIO') ${env.PORTAL_REAL==='1'?'AND '+nivelMenuSql('painel-financeiro').replaceAll('$conta','l.identidade_id')+'>=1':''})
- OR (l.operacao_codigo='COL.DOCUMENTO.ABRIR' AND EXISTS(SELECT 1 FROM col_documentos c WHERE c.documento_id=d.id) ${env.PORTAL_REAL==='1'?'AND '+nivelMenuSql('diplomas').replaceAll('$conta','l.identidade_id')+'>=1':''})
+ ${menu('diplomas',1)})
+ OR (l.operacao_codigo='BUSP.DOCUMENTO.ABRIR' AND EXISTS(SELECT 1 FROM doc_solicitacao_documentos lb JOIN busp_pedidos b ON b.solicitacao_id=lb.solicitacao_id WHERE lb.documento_id=d.id) ${menu('gerenciador-busp',1)})
+ OR (l.operacao_codigo='BUSP.FINANCEIRO.DOCUMENTO_ABRIR' AND EXISTS(SELECT 1 FROM doc_solicitacao_documentos lb JOIN busp_pedidos b ON b.solicitacao_id=lb.solicitacao_id WHERE lb.documento_id=d.id AND b.caso='PERDA_EXTRAVIO') ${menu('painel-financeiro',1)})
+ OR (l.operacao_codigo='COL.DOCUMENTO.ABRIR' AND EXISTS(SELECT 1 FROM col_documentos c WHERE c.documento_id=d.id) ${menu('diplomas',1)})
  OR (l.operacao_codigo='SOL.IDENTIFICACAO.ANEXO_ABRIR' AND EXISTS(SELECT 1 FROM col_documentos c JOIN col_pedidos p ON p.solicitacao_id=c.solicitacao_id JOIN sol_solicitacoes z ON z.id=p.solicitacao_id WHERE c.documento_id=d.id AND c.versao=p.versao_conteudo_atual AND z.identificacao_estado='PENDENTE')
- ${env.PORTAL_REAL==='1'?'AND '+nivelMenuSql('pessoas').replaceAll('$conta','l.identidade_id')+'>=2':''})))))`]],
+ ${menu('pessoas',2)})))))`]],
  escritas:[`UPDATE doc_leituras SET usado_em=${INSTANTE} WHERE id=$entidade AND ${MARCA}`],
- leituras:[`SELECT json_object('documento_id',d.id,'drive_arquivo_id',d.drive_arquivo_id,'formato',d.formato,'sha256',d.sha256,'tamanho_bytes',d.tamanho_bytes,'nome_arquivo',d.nome_arquivo) dados FROM doc_leituras l JOIN doc_documentos d ON d.id=l.documento_id WHERE l.id=$entidade AND ${MARCA}`]}),
+ leituras:[`SELECT json_object('documento_id',d.id,'drive_arquivo_id',d.drive_arquivo_id,'formato',d.formato,'sha256',d.sha256,'tamanho_bytes',d.tamanho_bytes,'nome_arquivo',d.nome_arquivo) dados FROM doc_leituras l JOIN doc_documentos d ON d.id=l.documento_id WHERE l.id=$entidade AND ${MARCA}`]};},
  resultado:(_db,_id,l)=>l?.[0]?JSON.parse(l[0].dados):null,
 };
 

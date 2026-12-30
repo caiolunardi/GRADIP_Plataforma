@@ -1,5 +1,7 @@
 // Ficha do aluno na colação (janela arrastável) e configurações. A escolha da
 // colação, as abas e os pedidos ficam em diplomas-colacao.js.
+import {podeAtenderPedido} from '../modules/filas-estado.js';
+import {faixaAtendimento} from './encaminhar.js';
 import {nuspCopiavel} from './copiar.js';
 import {esc} from './escape.js';
 import {seloPsi} from './selo-psi.js';
@@ -45,7 +47,7 @@ function emissao(p,editar){
  return bloco('Documento e aviso',`${editar&&!p.ensaio?`<div class="dip-duas">${gerar}${avisar}</div>`:''}${p.comunicacoes.length?`<ul>${p.comunicacoes.map(x=>`<li>${esc(comunicacaoTexto(x))}${x.motivo?' · '+esc(x.motivo):''}</li>`).join('')}</ul>`:editar&&!p.ensaio?'':'<p>Nenhum aviso registrado.</p>'}`);
 }
 export function renderFichaDiplomas(s){
- const p=s.ficha.processo,editar=Boolean(s.ficha.editar&&!p.cancelado_em),lock=s.busy||s.intencao,atual=ETAPAS_DIPLOMAS.findIndex(([x])=>x===p.etapa);
+ const p=s.ficha.processo,editar=Boolean(s.ficha.editar&&!p.cancelado_em&&podeAtenderPedido(s.ficha)),lock=s.busy||s.intencao,atual=ETAPAS_DIPLOMAS.findIndex(([x])=>x===p.etapa);
  const avisos=`${p.ensaio?'<p class="notice notice-info">Ensaio: não gera documentos oficiais nem envia avisos, mesmo após a liberação do serviço.</p>':''}${p.cancelado_em?`<p class="notice notice-warning">Processo cancelado: ${esc(p.motivo_cancelamento)}</p>`:''}${!p.genero&&!p.cancelado_em?'<p class="notice notice-info">Falta a concordância dos documentos (masculina ou feminina). Informe na ficha da pessoa, em Pessoas.</p>':''}`;
  const passos=`<ol class="dip-passos">${ETAPAS_DIPLOMAS.map(([,t],i)=>`<li ${i===atual?'aria-current="step"':''} ${i<atual?'data-feita':''}><span aria-hidden="true">${i<atual?'✓':i+1}</span>${esc(t)}${i<atual?'<span class="visually-hidden"> (concluída)</span>':''}</li>`).join('')}</ol>`;
  const etapa={DADOS_PESSOAIS:()=>bloco('Dados pessoais e conferência',`<form data-dip-form="etapa">${dados(p)}${area('observacao','Observação da etapa')}${editar?`<div class="b7-actions">${submit('Salvar e concluir dados pessoais')}${botao('Salvar dados sem avançar','salvar-dados')}</div>`:''}</form>`),
@@ -53,7 +55,7 @@ export function renderFichaDiplomas(s){
  const concluir=editar&&['HISTORICO_ESCOLAR','COLACAO_ENCERRAMENTO'].includes(p.etapa)?bloco('Concluir a etapa',`<form data-dip-form="etapa">${area('observacao','Observação da etapa')}${submit('Concluir esta etapa')}</form>`):'';
  const notas=recolhido(`Notas da equipe (${p.notas.length})`,`${p.notas.length?`<ul>${p.notas.map(n=>`<li>${esc(n.texto)} — ${esc(n.responsavel??'Equipe')} · ${esc(data(n.registrada_em))}</li>`).join('')}</ul>`:''}${editar?`<form data-dip-form="nota">${area('texto','Acrescentar nota interna',null,4000)}${submit('Acrescentar nota')}</form>`:''}`,p.notas.length>0);
  const mais=`${editar&&p.etapa!=='DADOS_PESSOAIS'?recolhido('Reabrir uma etapa anterior',retorno(p)):''}${recolhido('Histórico das operações',`<ul>${p.historico.map(e=>`<li>${esc(data(e.ocorrido_em))} · ${esc(e.operacao)} · ${esc(e.responsavel??'Sistema')}</li>`).join('')}</ul>`)}${editar?recolhido('Cancelar processo',`<form data-dip-form="cancelar">${area('motivo','Motivo do cancelamento *',null,300)}${p.ensaio?'':check('avisar','Avisar o aluno por e-mail, com o motivo acima',Boolean(p.solicitacao_id))}${submit('Cancelar este processo')}</form>`):''}`;
- const corpo=`${avisos}${passos}<fieldset class="b7-fields" ${lock?'disabled':''}><legend class="visually-hidden">Conferência do processo</legend>${documentos(p,editar)}${etapa}${concluir}<div class="dip-mais">${notas}${mais}</div></fieldset>`;
+ const corpo=`${avisos}${faixaAtendimento({id:p.id,nome:p.nome,atendimento:s.ficha.atendimento},'DIP')}${passos}<fieldset class="b7-fields" ${lock?'disabled':''}><legend class="visually-hidden">Conferência do processo</legend>${documentos(p,editar)}${etapa}${concluir}<div class="dip-mais">${notas}${mais}</div></fieldset>`;
  return renderFichaModal({id:'dip-ficha',kicker:`Colação ${colacaoTexto(p.periodo)}`,titulo:p.nome+(p.ensaio?' — Ensaio':''),subtitulo:`<span>${nuspCopiavel(p.numero_usp)}</span><span>${esc(habilitacoesTexto(p.habilitacoes))}</span>${seloPsi(seloPsiDoProcesso(p))}${p.colacao_antecipada?'<span class="ficha-selo dip-antecipada">Antecipada</span>':''}${seloDoProcesso(p)}`,corpo,
   rodape:`<div class="trt-actions"><small class="dip-versao">versão ${p.versao}</small>${botao('Atualizar ficha','ficha',`data-id="${esc(p.id)}" ${lock?'disabled':''}`)}${botao('Fechar','fechar',lock?'disabled':'')}</div>`,busy:lock,janela:false,classe:'dip-ficha',fechar:'data-b7="fechar"',rotuloFechar:'Voltar à lista'});
 }

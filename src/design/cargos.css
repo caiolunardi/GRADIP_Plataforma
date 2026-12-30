@@ -36,6 +36,8 @@
 .ate-linha>small{color:var(--v3-ink-secondary);align-self:center}
 #ate-prazo-servicos{display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem;min-width:0}
 
+.ate-marcar{display:flex;align-items:flex-start;gap:.55rem;min-height:2rem;padding:.35rem 0;cursor:pointer}
+.ate-marcar input{flex:none;width:1.1rem;height:1.1rem;margin:.15rem 0 0}
 .ate-efeito{padding:.65rem .85rem;border-left:4px solid var(--v3-accent-outline);border-radius:0 var(--v3-r-xs) var(--v3-r-xs) 0;background:var(--v3-accent-soft);color:var(--v3-ink);font-size:.875rem;line-height:1.45}
 .ate-efeito ul{margin:.25rem 0 0;padding-left:1.1rem}
 .ate-salvar{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:.5rem .75rem}

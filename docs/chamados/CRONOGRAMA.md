@@ -42,15 +42,15 @@ flowchart LR
 | Etapa | Entrega, em uma linha | O que a avaliação acrescenta | Depende de | Situação em 29/12/2026 |
 | --- | --- | --- | --- | --- |
 | Frente A | Limpeza e travas do adaptador de e-mail | Nada | Nada | Worker publicado (#153). Apps Script pendente |
-| Frente B | CPF fora do e-mail do BUSP | Nada | Contabilidade no Painel Financeiro | Autorizada e implementada em 29/12, em PR próprio. Não publicada |
+| Frente B | CPF fora do e-mail do BUSP | Nada | Contabilidade no Painel Financeiro | Integrada em 30/12 (#158). Publicação com o responsável |
 | Frente C | Remetente noreply | Nada | Frente A em produção | Não autorizada |
 | **Frente D** | **Mudança de setor ou cargo na ficha deixa histórico** | É a própria frente. `SA-13` | Nada | Integrada e publicada (#156) |
 | 1A | Cargos, configuração e alcance em observação | **Nada. O PR #154 não muda** | Portal estável | Publicada (#154). Chave ligada em observação em 29/12, às 23h06. Semana ainda não contada |
-| 1B | Filas, painel, transferência e recusa no servidor | Setor de origem e de destino na movimentação. `SA-01` | 1A e uma semana de observação | Não autorizada |
-| 2 | Outros assuntos, com prazo | Desfecho em cada ciclo, área aguardada no evento, avaliação, lista da chefia com planilha e página de leitura. Resposta pronta usada, entradas que podem crescer e endereço de cada assunto. `SA-02` a `SA-10`, `SA-14` a `SA-17` e `T-07` | 1B, uma semana de uso e Frente A em produção | Não autorizada |
-| 2B | Pareceres | Nada | 2 | Não autorizada |
-| 3 | Documentos pelo portal | Nada | 2 | Não autorizada |
-| 4 | Prazo nos formulários | A mesma avaliação nos formulários, com convite único para colação e diploma. `SA-11` | 2 | Não autorizada |
+| 1B | Filas, painel, transferência e recusa no servidor | Setor de origem e de destino na movimentação. `SA-01` | 1A e uma semana de observação | [Implementada](etapa-1b/README.md) e desligada (#159). Publicar e ligar dependem do responsável, e ligar, também da semana de observação |
+| 2 | Outros assuntos, com prazo | Desfecho em cada ciclo, área aguardada no evento, avaliação, lista da chefia com planilha e página de leitura. Resposta pronta usada, entradas que podem crescer e endereço de cada assunto. `SA-02` a `SA-10`, `SA-14` a `SA-17` e `T-07` | 1B, uma semana de uso e Frente A em produção | Código autorizado em 30/12 ([decisão](../../Contexto/DECISOES.md)). Não iniciada |
+| 2B | Pareceres | Nada | 2 | Código autorizado em 30/12 ([decisão](../../Contexto/DECISOES.md)). Não iniciada |
+| 3 | Documentos pelo portal | Nada | 2 | Código autorizado em 30/12 ([decisão](../../Contexto/DECISOES.md)). Não iniciada |
+| 4 | Prazo nos formulários | A mesma avaliação nos formulários, com convite único para colação e diploma. `SA-11` | 2 | Código autorizado em 30/12 ([decisão](../../Contexto/DECISOES.md)). Não iniciada |
 | 5 | Externos com Google | A mesma avaliação, com a conta deles. `SA-12` | 3 | Não autorizada |
 | 6 | Externos sem Google | A mesma avaliação. `SA-12` | 5 | Não autorizada |
 | ~~7~~ | ~~Rotina e relatórios~~ | Retirada (D-60) | | Retirada |

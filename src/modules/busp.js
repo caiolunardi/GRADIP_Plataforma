@@ -1,3 +1,5 @@
+import {podeAtenderPedido} from './filas-estado.js';
+import {faixaAtendimento} from '../ui/encaminhar.js';
 import {criarClienteTrt,trtConfig} from './trancamento-total.js';
 import {pedidoDaRota,semPedidoNaRota} from './gerenciador-rota.js';
 import {nuspCopiavel} from '../ui/copiar.js';
@@ -76,13 +78,13 @@ function renderGraduacao(s){
  const c=s.context??{pedidos:[]};
  const busca=`<label class="field trt-queue-search" for="busp-termo"><span>Buscar</span><input id="busp-termo" type="search" data-busp-busca value="${esc(s.termo??'')}" maxlength="100" placeholder="Protocolo, nome ou nº USP"></label>`;
  const cartoes=renderCartoesPedidos((c.pedidos??[]).map(p=>({id:p.id,nome:p.nome,linha:`Protocolo ${p.protocolo} · Nº USP ${p.numero_usp??'não informado'} · ${CASOS[p.caso]??p.caso} · pedido em ${data(p.recebido_em)}`,email:p.email,psi:p.selo_psi,selo:seloBusp(p)})),{aria:'Pedidos da 2ª via do BUSP',busy:s.busy});
- const lista=`<section class="panel trt-fila-compacta"><div class="trt-linha-titulo"><h2>2ª via do BUSP</h2><div class="trt-actions">${btn('Atualizar','atualizar',s.busy?'disabled':'')}${btn('Configuração','config',s.busy?'disabled':'')}</div></div><p class="trt-section-hint">A emissão no Júpiter é feita fora da plataforma. Aqui só se registra.</p>${filtros('Lista','busp-lista','lista',LISTAS_GRADUACAO,s.lista,busca)}<div data-busp-resultados>${cartoes||'<p>Nenhum pedido nesta lista.</p>'}</div></section>`;
+ const lista=`<section class="panel trt-fila-compacta"><div class="trt-linha-titulo"><h2>2ª via do BUSP</h2><div class="trt-actions">${btn('Atualizar','atualizar',s.busy?'disabled':'')}${btn('Configuração','config','data-so-chefia'+(s.busy?' disabled':''))}</div></div><p class="trt-section-hint">A emissão no Júpiter é feita fora da plataforma. Aqui só se registra.</p>${filtros('Lista','busp-lista','lista',LISTAS_GRADUACAO,s.lista,busca)}<div data-busp-resultados>${cartoes||'<p>Nenhum pedido nesta lista.</p>'}</div></section>`;
  const aberto=s.ficha||s.config;
  return `${aberto?'':mensagens(s)}${lista}${s.ficha?renderFichaGraduacao(s):s.config?renderConfig(s):''}`;
 }
 
 function renderFichaGraduacao(s){
- const f=s.ficha,travado=Boolean(s.busy),emitir=podeEmitir(f),cancelar=podeCancelar(f),d=s.decisao;
+ const f=s.ficha,travado=Boolean(s.busy)||!podeAtenderPedido(f),emitir=podeEmitir(f),cancelar=podeCancelar(f),d=s.decisao;
  const dados=renderDadosFicha([
   ['Protocolo',esc(f.protocolo)],
   ['Caso',esc(CASOS[f.caso]??f.caso??'')],
@@ -109,7 +111,7 @@ function renderFichaGraduacao(s){
   atendimento=`<section class="ger-atendimento" aria-labelledby="busp-atendimento-titulo"><h3 id="busp-atendimento-titulo" class="ger-atendimento-titulo">Aviso de retirada</h3><p class="trt-section-hint">${ja?'O aluno já foi avisado de que o cartão está disponível na Unidade.':'Quando o cartão chegar à Unidade, avise o aluno de que ele já pode retirá-lo.'}</p>${ja?`<label class="trt-check"><input type="checkbox" name="reenviar" ${s.reenviar?'checked':''} ${travado?'disabled':''}> Confirmo o reenvio</label>`:''}</section>`;
   principal=`<button type="button" class="btn btn-primary" data-busp="avisar" ${travado||(ja&&!s.reenviar)?'disabled':''}>${ja?'Reenviar aviso':'Avisar o aluno'}</button>`;
  }
- const corpo=`${mensagens(s)}${f.aviso_financeiro===0?'<p class="notice notice-warning">O aviso à Contabilidade não foi enviado. Confira o e-mail em Configuração.</p>':''}${dados}${renderAnexosDoPedido(f.anexos)}${atendimento}`;
+ const corpo=`${mensagens(s)}${faixaAtendimento(f)}${f.aviso_financeiro===0?'<p class="notice notice-warning">O aviso à Contabilidade não foi enviado. Confira o e-mail em Configuração.</p>':''}${dados}${renderAnexosDoPedido(f.anexos)}${atendimento}`;
  const rodape=`<div class="trt-actions"><button type="button" class="btn btn-secondary" data-busp="fechar">Fechar</button>${principal}</div>`;
  return renderFichaModal({id:'busp-ficha',kicker:'2ª via do BUSP',titulo:f.nome?`Pedido de ${f.nome}`:'Pedido sem nome informado',subtitulo:`${f.numero_usp?nuspCopiavel(f.numero_usp):''} ${seloBusp(f)}`,corpo,rodape,busy:s.busy});
 }
@@ -131,7 +133,7 @@ function renderFinanceiro(s){
 }
 
 function renderFichaFinanceiro(s){
- const f=s.ficha,pendente=f.estado==='AGUARDANDO_FINANCEIRO'||f.cancelado_pelo_aluno;
+ const f=s.ficha,pendente=(f.estado==='AGUARDANDO_FINANCEIRO'||f.cancelado_pelo_aluno)&&podeAtenderPedido(f);
  const dados=renderDadosFicha([
   ['Protocolo',esc(f.protocolo)],
   ['E-mail',esc(f.email??'Não informado')],
@@ -141,7 +143,7 @@ function renderFichaFinanceiro(s){
   f.observacoes?['Observações do aluno',esc(f.observacoes),{largo:true}]:null,
  ]);
  const arquivos=pendente?`<form id="busp-financeiro"><section class="ger-atendimento" aria-labelledby="busp-fin-titulo"><h3 id="busp-fin-titulo" class="ger-atendimento-titulo">Recolhimento</h3><p class="trt-section-hint">O Serviço Técnico de Apoio Financeiro envia o Pix por fora do sistema. Depois do pagamento, anexe o recibo e o recolhimento. Os arquivos ficam na pasta do aluno. O portal não devolve valor.</p><label class="field"><span>Recibo</span><input name="recibo" type="file" accept=".pdf,.jpg,.jpeg,.png" required></label><label class="field"><span>Recolhimento</span><input name="recolhimento" type="file" accept=".pdf,.jpg,.jpeg,.png" required></label></section></form>`:'<p class="trt-section-hint">Recolhimento já confirmado.</p>';
- const corpo=`${mensagens(s)}${f.cancelado_pelo_aluno?'<p class="notice notice-warning">Cancelado pelo aluno. Se o pagamento foi identificado, confirmar reativa o pedido. Não há devolução pelo portal.</p>':''}${dados}${arquivos}`;
+ const corpo=`${mensagens(s)}${faixaAtendimento(f)}${f.cancelado_pelo_aluno?'<p class="notice notice-warning">Cancelado pelo aluno. Se o pagamento foi identificado, confirmar reativa o pedido. Não há devolução pelo portal.</p>':''}${dados}${arquivos}`;
  const rodape=`<div class="trt-actions"><button type="button" class="btn btn-secondary" data-busp="fechar">Fechar</button>${pendente?`<button class="btn btn-primary" type="submit" form="busp-financeiro" ${s.busy?'disabled':''}>${f.cancelado_pelo_aluno?'Confirmar e reativar':'Confirmar recolhimento'}</button>`:''}</div>`;
  return renderFichaModal({id:'busp-fin-ficha',kicker:'Painel BUSP · perda ou extravio',titulo:f.nome?`Pedido de ${f.nome}`:'Pedido sem nome informado',subtitulo:f.numero_usp?nuspCopiavel(f.numero_usp):'',corpo,rodape,busy:s.busy,janela:false});
 }
@@ -229,7 +231,7 @@ export function criarControleBusp({onDirty}={}){
   host.addEventListener('submit',e=>{e.preventDefault();if(e.target.matches('[data-busp-filtros]')){void carregar();return;}void enviar(e.target);},o);
   // Link da Central de notificações (?pedido=<id>): abre a ficha depois da fila.
   // carregar() avança a geração; o que vale é continuar no mesmo espaço.
-  const alvo=modo==='graduacao'?pedidoDaRota():null,montado=host,sinal=abort.signal;
+  const alvo=modo!=='aluno'?pedidoDaRota():null,montado=host,sinal=abort.signal;
   void carregar().then(()=>{if(alvo&&host===montado&&!sinal.aborted&&host?.isConnected){globalThis.history?.replaceState(null,'',semPedidoNaRota());return abrir(alvo);}});
  },operacaoPendente:()=>Boolean(s.busy)};
  async function enviar(form){

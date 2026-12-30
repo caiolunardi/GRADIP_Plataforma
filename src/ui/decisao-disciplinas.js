@@ -7,6 +7,8 @@
 // indeferida), a última decisão conclui o pedido e reabrir uma disciplina
 // corrige engano. O aviso com o resultado vai no mesmo Salvar quando todas
 // as disciplinas ficam decididas, ou depois, pela aba E-mails.
+import {podeAtenderPedido} from '../modules/filas-estado.js';
+import {faixaAtendimento} from './encaminhar.js';
 import {esc} from './escape.js';
 import {nuspCopiavel,codigoCopiavel} from './copiar.js';
 import {renderFichaModal,renderDadosFicha,renderAbasFicha} from './ficha-modal.js';
@@ -98,7 +100,7 @@ export function criarGerenciadorPorDisciplina(cfg){
   function renderFicha(s){
     if(s.abrindo)return renderFichaModal({id:`${px}-ficha`,kicker:cfg.kicker,titulo:'Carregando o pedido…',corpo:'<p role="status">Carregando o pedido…</p>',carregando:true});
     const f=s.ficha;if(!f)return '';
-    const editar=s.context?.editar!==0;
+    const editar=s.context?.editar!==0&&podeAtenderPedido(f);
     const p=proximoPasso(f,{editar});
     const passo=renderPassoFicha(p,p?.botaoAviso?btn(s.reenvio==='ATENDIDO'?'Confirmar novo aviso com o resultado':'Avisar o resultado ao aluno','avisar',`data-modelo="ATENDIDO" ${s.busy?'disabled':''}`).replace('btn-secondary','btn-primary'):'');
     const dados=renderDadosFicha([
@@ -113,7 +115,7 @@ export function criarGerenciadorPorDisciplina(cfg){
       {id:'notas',rotulo:'Notas',contagem:(f.notas??[]).length,html:renderNotasHab(s,f)},
       f.ensaio||!editar?null:{id:'emails',rotulo:'E-mails',contagem:(f.avisos??[]).length,html:renderAviso(s,f)},
     ],s.abaFicha,`${px}-ficha`);
-    const corpo=`${renderAvisosTrt(s)}${f.ensaio?'<p class="notice notice-info">Ensaio de apresentação. Este atendimento não efetiva um ato acadêmico.</p>':''}${passo}${dados}${renderAtendimento(s,f,{atende:editar})}${abas}`;
+    const corpo=`${renderAvisosTrt(s)}${f.ensaio?'<p class="notice notice-info">Ensaio de apresentação. Este atendimento não efetiva um ato acadêmico.</p>':''}${faixaAtendimento(f)}${passo}${dados}${renderAtendimento(s,f,{atende:editar})}${abas}`;
     const sub=`${nuspCopiavel(f.numero_usp)} <span class="ficha-selo ficha-selo-${esc(String(f.estado).toLowerCase())}">${esc(SITUACAO[f.estado]??f.estado)}</span>`;
     return renderFichaModal({id:`${px}-ficha`,kicker:cfg.kicker,titulo:f.nome?`Pedido de ${f.nome}`:'Pedido sem nome informado',subtitulo:sub,corpo,rodape:renderRodape(s,f,{atende:editar}),busy:s.busy});
   }
