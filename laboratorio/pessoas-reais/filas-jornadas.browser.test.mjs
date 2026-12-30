@@ -75,9 +75,12 @@ test('Jornadas de quem atende: cada serviço abre pela fila, transferir em dois 
  assert.equal(await outra.locator('textarea[name="indeferir_motivo"]').inputValue(),texto);assert.equal((await x.db.prepare('SELECT estado_codigo AS e FROM sol_solicitacoes WHERE id=?1').bind(mais[4].id).first()).e,'PENDENTE');
  // P-04: o endereço antigo do pedido, com ou sem a janela separada, abre o mesmo
  // pedido para quem o alcança; para quem não alcança, a frase geral.
+ // Página nova de verdade: a tela tira o pedido do endereço depois de abrir, e
+ // recarregar em seguida às vezes pegava o endereço já sem ele.
+ const doZero=async h=>{await bruno.goto('about:blank');await bruno.goto(x.equipe+h);};
  for(const q of ['','&janela=1']){
-  await bruno.goto(x.equipe+'/#/servidor/gerenciador-habilitacoes?estado=PENDENTE&pedido='+ps.HAB.id+q);await bruno.reload();await bruno.locator('.ficha-modal-caixa').filter({hasText:ps.HAB.nome}).first().waitFor();
-  await bruno.goto(x.equipe+'/#/servidor/gerenciador-trancamento?estado=PENDENTE&pedido='+mais[4].id+q);await bruno.reload();await bruno.getByText(/não foi encontrado|passado para outra pessoa/).first().waitFor();assert.equal(await bruno.getByText(mais[4].nome).count(),0);
+  await doZero('/#/servidor/gerenciador-habilitacoes?estado=PENDENTE&pedido='+ps.HAB.id+q);await bruno.locator('.ficha-modal-caixa').filter({hasText:ps.HAB.nome}).first().waitFor();
+  await doZero('/#/servidor/gerenciador-trancamento?estado=PENDENTE&pedido='+mais[4].id+q);await bruno.getByText(/não foi encontrado|passado para outra pessoa/).first().waitFor();assert.equal(await bruno.getByText(mais[4].nome).count(),0);
  }
  // F-05 e F-06: o banco não responde (cota do dia ou queda). A lista de antes
  // fica, com a hora dela; sem lista nenhuma, a tela diz e oferece tentar de novo.
