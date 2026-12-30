@@ -15,7 +15,7 @@ import {modoTrp} from '../../worker/banco/trp-modo.mjs';
 import {criarServico} from '../../worker/banco/servico.mjs';
 import {chamados1aLigada} from '../../worker/banco/ate-regras.mjs';
 import {chamados1bLigada} from '../../worker/banco/modulos/ate/alcance.mjs';
-import {operacoes as OPERACOES_1B} from '../../worker/banco/modulos/ate/filas.mjs';
+import {ALCANCE} from '../../worker/banco/alcance-declaracoes.mjs';
 import {BRIDGE_ORIGEM,BRIDGE_QUADRO,BRIDGE_ROTAS} from '../../shared/bridge.mjs';
 import {CRON_DIARIO,expirarSessoes,selar,encerrarBilhetes,expurgarNavegacao,ancorar,reconciliar,devolverSemAcesso} from '../../worker/banco/rotinas.mjs';
 export const MARCA='GRADIP-CONGREGACAO-20261130-ISOLADO';
@@ -54,7 +54,8 @@ const PESSOAS_OPS=new Set(['EC.ESTRUTURA.CONSULTAR','EC.ESTRUTURA.SALVAR','EC.IM
 // respondem como qualquer operação que o portal não conhece.
 const CHAMADOS_1A_OPS=new Set(['ATE.CARGOS.CONSULTAR','ATE.CARGOS.MEUS','ATE.CHEFIA.GRAVAR','ATE.CHEFIA.SUBSTITUIR','ATE.SERVICO.SETOR','ATE.AUTORIZACAO.GRAVAR','ATE.PARECERISTA.GRAVAR','ATE.CONFIG.CONSULTAR','ATE.DESTINO.GRAVAR','ATE.PRAZO.GRAVAR','ATE.PARAMETRO.GRAVAR','ATE.AFASTAMENTO.GRAVAR','ATE.OBSERVACAO.CONSULTAR']);
 // Etapa 1B: filas e responsáveis, só com CHAMADOS_1B=ligada além da chave da 1A.
-const CHAMADOS_1B_OPS=new Set(OPERACOES_1B.map(o=>o.codigo));
+// A lista sai da declaração de alcance: operação nova das filas entra sozinha.
+const CHAMADOS_1B_OPS=new Set([...ALCANCE].filter(([,d])=>d.tipo==='FILAS').map(([codigo])=>codigo));
 const FORMULARIOS_OPS=new Set(['INS.CADASTROS.CONSULTAR','INS.SERVICO.SALVAR']);
 const erro=(erro,status)=>Response.json({erro},{status,headers:{'cache-control':'no-store'}});
 // S-03, S-04 e SEG-006 (auditoria de 02/12): toda resposta do portal, inclusive

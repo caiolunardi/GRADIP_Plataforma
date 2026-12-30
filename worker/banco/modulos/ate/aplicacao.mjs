@@ -44,6 +44,9 @@ export function alcanceDaOperacao(def,dados){
   // Quem decide pela chefia ou pela equipe um pedido sem responsável fica com ele.
   ...(!leitura&&objetos.length&&!SO_REGISTRA.has(def.codigo)?{atende:`(${objetos.join(' UNION ALL ')})`}:{})};
 }
+// A mesma leitura, vista como outra pessoa: lista, fila, painel e ficha. O
+// arquivo não entra (o bilhete é de quem abre), nem nada que grave.
+export const alcanceVendoComo=(def,alcance)=>alcance&&def.natureza==='LEITURA'&&!(def.uuids??[]).includes('documento_id')?{...alcance,verComo:true}:null;
 // As etapas que são outra fila do mesmo pedido são recortadas por ela; nas
 // demais listas, vale o serviço de cada pedido.
 const servicoDaLista=servicos=>servicos.length===1&&servicos[0].includes('.')?`'${servicos[0]}'`:servicoDoPedido('e');
@@ -55,10 +58,11 @@ const atendimentoSql=alcance=>`(SELECT json_object('servico',al.servico_codigo,'
 // "editar" vem do menu. Quem exerce o cargo edita sem o menu (CAR-R02), e quem
 // só tem consulta liberada não edita nem com ele.
 const EDITAR=`CASE WHEN json_type(lida.dados,'$.editar') IS NULL THEN lida.dados WHEN EXISTS(SELECT 1 FROM ${EM_CURSO} AND al.autoridade='CONSULTA') THEN json_set(lida.dados,'$.editar',0) WHEN EXISTS(SELECT 1 FROM ${EM_CURSO} AND al.cargo IS NOT NULL) THEN json_set(lida.dados,'$.editar',1) ELSE lida.dados END`;
+const so=alcance=>alcance.verComo?`(SELECT json_set(ed.dados,'$.editar',0) FROM (SELECT ${EDITAR} AS dados) AS ed)`:EDITAR;
 export function leituraComAlcance(leitura,alcance){
  const dentro=alcance.recortar?comAlcance(leitura,alcance.recortar):leitura;
  if(!alcance.recortar&&!alcance.ficha&&!alcance.grupos.every(g=>g.modo==='CHEFIA'))return leitura;
- return `SELECT ${alcance.ficha?`json_set(${EDITAR},'$.atendimento',json(${atendimentoSql(alcance)}))`:EDITAR} AS dados FROM (${dentro}) AS lida WHERE ${MARCA}`;
+ return `SELECT ${alcance.ficha?`json_set(${so(alcance)},'$.atendimento',json(${atendimentoSql(alcance)}))`:so(alcance)} AS dados FROM (${dentro}) AS lida WHERE ${MARCA}`;
 }
 export const paramsDoAlcance=alcance=>({...(alcance.params??{}),...(alcance.ficha?{origem_alcance:alcance.grupos.find(g=>g.objeto)?.objeto.origem??null}:{})});
 export const escritasDoAlcance=alcance=>alcance.atende?atendimentoNaFila(alcance.atende):[];

@@ -94,7 +94,10 @@ export function condicaoDoAlcance(operacao,alcance){
 // O que vai no detalhe do evento: serviço, setor, cargo em exercício e a
 // autoridade que permitiu o ato (ressalva 03; ESC-R10).
 export const ALCANCE_NO_EVENTO=`(SELECT json_group_array(json_object('servico',al.servico_codigo,'setor',al.unidade_id,'cargo',al.cargo,'autoridade',al.autoridade)) FROM ${EM_CURSO})`;
-export const detalheComAlcance=detalhe=>`CASE WHEN ${VIRADA_EM_VIGOR} THEN json_set(coalesce(${detalhe??'NULL'},'{}'),'$.alcance',json(${ALCANCE_NO_EVENTO})) ELSE ${detalhe??'NULL'} END`;
+export const detalheComAlcance=(detalhe,{verComo}={})=>`CASE WHEN ${VIRADA_EM_VIGOR} THEN json_set(coalesce(${detalhe??'NULL'},'{}'),'$.alcance',json(${ALCANCE_NO_EVENTO})${verComo?",'$.ver_como',$ver_como":''}) ELSE ${detalhe??'NULL'} END`;
+// "Ver como": quem olha é o mestre, com as filas em vigor. Sem elas não há
+// recorte nenhum, e a tela mostraria mais do que a pessoa escolhida vê.
+export const SO_MESTRE_VE_COMO=[['ver_como','VER_COMO_SO_MESTRE',()=>mestreDaConta],['ver_como_filas','FILAS_DESLIGADAS',()=>VIRADA_EM_VIGOR],['ver_como_pessoa','PESSOA_INEXISTENTE',()=>'EXISTS(SELECT 1 FROM pes_pessoas AS vq WHERE vq.id=$ver_como)']];
 // Nos atos de cargo da 1A, o papel usado já está no detalhe. Entram os cargos
 // em exercício no mesmo instante: um ato exclusivo do mestre feito durante uma
 // substituição mostra a autoridade MESTRE e o cargo SUBSTITUTA.

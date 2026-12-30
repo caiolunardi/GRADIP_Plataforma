@@ -314,4 +314,5 @@ INSERT INTO ace_operacoes (codigo, modulo_codigo, natureza, exige, criticidade, 
   ('ATE.ANTERIORES.ATRIBUIR', 'ate', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Atribui até cem pedidos anteriores conferidos na prévia, para cuidar ou só para consultar até uma data, tudo ou nada. Não altera o pedido.', '0.2.0', 1),
   ('ATE.ANTERIORES.RETIRAR', 'ate', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Encerra a responsabilidade ou a consulta de até cem pedidos; o histórico guarda o começo e o fim.', '0.2.0', 1),
   ('ATE.DIPLOMAS.ATRIBUIR', 'ate', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Atribui até cem processos de diploma conferidos na prévia; os pedidos de colação das mesmas pessoas só com a marca expressa. Não altera o processo.', '0.2.0', 1),
+  ('ATE.VER_COMO.CONSULTAR', 'ate', 'LEITURA', 'PERFIL', 'MEDIA', 0, 'De quem o mestre pode ver as filas, com setor e cargo; somente mestre. A visão em si usa as operações de leitura, com a pessoa escolhida e sem gravar.', '0.2.0', 1),
   ('ATE.ROTINA.ACESSOS', 'ate', 'ALTERACAO', 'SISTEMA', 'MEDIA', 0, 'Rotina: registra a volta a "Sem responsável" dos pedidos abertos de quem perdeu o acesso ao serviço ou ao setor.', '0.2.0', 1);

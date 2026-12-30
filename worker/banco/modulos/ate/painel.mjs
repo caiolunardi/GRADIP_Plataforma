@@ -7,7 +7,7 @@
 // serviços saem da decisão de alcance da própria execução.
 import {INSTANTE,MARCA} from '../../unidade.mjs';
 import {ehUuid} from '../../uuid.mjs';
-import {emVigor} from '../../ate-regras.mjs';
+import {emVigor,impedimentoDoCargo} from '../../ate-regras.mjs';
 import {limitesPeriodoTrt,validarPeriodoTrt} from '../../../../shared/trt-filtros.mjs';
 import {chamados1bLigada,abertoAEquipe} from './alcance.mjs';
 import {FILAS_LIGADAS,recebeSql} from './movimentos.mjs';
@@ -128,3 +128,11 @@ const marca=de=>`(SELECT count(*)||'.'||coalesce(sum(x.versao),0)||'.'||coalesce
 registrar('ATE.NOVIDADE.CONSULTAR',{alcance:d=>({grupos:[{servicos:SERVICOS,modo:d.setor?'CHEFIA':'CONJUNTO'}],leitura:true}),uuids:['setor'],validar:d=>soAsChaves(d,['setor']),
  montar:({dados:d})=>{const pecas=d.setor?[marca(`SELECT f.versao_pedido AS versao_pedido,coalesce(i.versao,0) AS versao FROM ${ALCANCADOS} JOIN ate_vw_fila AS f ON f.servico_codigo=al.servico_codigo ${ITEM_DA_FILA} WHERE ${doSetor('$setor')} AND ${ABERTOS}`)]:[marca(minha("'FAZER'")),marca(minha("'ESPERA'")),marca(paraConsulta())];
   return {params:{setor:d.setor??null},escritas:[],precondicao:[FILAS_LIGADAS,...(d.setor?[NO_SETOR]:[])],leituras:[`SELECT json_object('marca',${pecas.join("||'/'||")}) AS dados WHERE ${MARCA}`]};},resultado:parse});
+
+// ---- Ver como ----
+// De quem o mestre pode ver as filas: quem atende algum serviço do próprio
+// setor ou exerce cargo nele. A leitura em si usa as mesmas operações da tela,
+// com a pessoa escolhida no lugar da conta (servico.mjs), e não grava nada.
+registrar('ATE.VER_COMO.CONSULTAR',{autoridade:'MESTRE',validar:d=>soAsChaves(d,[]),
+ montar:()=>({params:{},escritas:[],precondicao:[FILAS_LIGADAS],leituras:[
+  `SELECT json_object('pessoas',${lista("json_object('id',p.id,'nome',p.nome,'setor',x.sigla,'cargo',x.cargo)",`FROM (SELECT q.pessoa AS pessoa,q.unidade AS unidade,${siglaDe('q.unidade')} AS sigla,q.cargo AS cargo FROM (SELECT vp.pessoa_id AS pessoa,vp.unidade_id AS unidade,(SELECT ch.papel FROM ate_chefias AS ch WHERE ch.pessoa_id=vp.pessoa_id AND ch.unidade_id=vp.unidade_id AND ${emVigor('ch',INSTANTE)} AND ${impedimentoDoCargo('ch',INSTANTE)} IS NULL LIMIT 1) AS cargo FROM pes_vinculos AS vp WHERE vp.encerrado_em IS NULL AND vp.unidade_id IN (SELECT unidade_id FROM ate_vw_servico_setor) GROUP BY vp.pessoa_id,vp.unidade_id) AS q WHERE q.cargo IS NOT NULL OR EXISTS(SELECT 1 FROM ate_vw_servico_setor AS v JOIN ate_servicos AS sv ON sv.codigo=v.servico_codigo WHERE v.unidade_id=q.unidade AND ${recebeSql('q.pessoa')})) AS x JOIN pes_pessoas AS p ON p.id=x.pessoa ORDER BY x.sigla,p.nome COLLATE NOCASE,p.id`)}) AS dados WHERE ${MARCA}`]}),resultado:parse});

@@ -6,11 +6,11 @@
 
 | Origem | Total | Por exigência |
 | --- | ---: | --- |
-| Catálogo do código (`montarCatalogo()`) | 221 | 27 CONTA_INSTITUCIONAL, 179 PERFIL, 1 PUBLICO, 14 SISTEMA |
+| Catálogo do código (`montarCatalogo()`) | 222 | 27 CONTA_INSTITUCIONAL, 180 PERFIL, 1 PUBLICO, 14 SISTEMA |
 | Sem as operações dos chamados | 189 | 27 CONTA_INSTITUCIONAL, 148 PERFIL, 1 PUBLICO, 13 SISTEMA |
 | Operações da 1A (`ATE.*`) | 13 | 13 PERFIL |
-| Operações da 1B (`ATE.*`) | 18 | 18 PERFIL |
-| Registros em `ace_operacoes` | 245 | 31 CONTA_INSTITUCIONAL, 195 PERFIL, 1 PUBLICO, 18 SISTEMA |
+| Operações da 1B (`ATE.*`) | 19 | 19 PERFIL |
+| Registros em `ace_operacoes` | 246 | 31 CONTA_INSTITUCIONAL, 196 PERFIL, 1 PUBLICO, 18 SISTEMA |
 | Só no banco, sem código | 24 | 4 CONTA_INSTITUCIONAL, 16 PERFIL, 4 SISTEMA |
 
 A referência histórica de 189 operações (148 `PERFIL`, 27 `CONTA_INSTITUCIONAL`, 1 `PUBLICO` e 13 `SISTEMA`) é a linha "Sem as operações dos chamados". As "4 só no SQL" da arquitetura são só as de `CONTA_INSTITUCIONAL`; contando todas as exigências, os registros sem código são os da última linha.
@@ -22,7 +22,7 @@ A referência histórica de 189 operações (148 `PERFIL`, 27 `CONTA_INSTITUCION
 | CONFIGURACAO | 7 | sim |
 | MESTRE | 1 | sim |
 | CARGO | 13 | não |
-| FILAS | 18 | não |
+| FILAS | 19 | não |
 | TITULAR | 23 | não |
 | SISTEMA | 14 | não |
 | DISPENSA | 75 | não |
@@ -129,7 +129,7 @@ A referência histórica de 189 operações (148 `PERFIL`, 27 `CONTA_INSTITUCION
 
 ## FILAS
 
-- Filas e responsáveis (etapa 1B): a própria operação declara os serviços e o pedido, e a guarda recusa quem não alcança. `ATE.ANTERIORES.ATRIBUIR`, `ATE.ANTERIORES.CONSULTAR`, `ATE.ANTERIORES.PREVER`, `ATE.ANTERIORES.RETIRAR`, `ATE.DESTINO.LISTAR`, `ATE.DIPLOMAS.ATRIBUIR`, `ATE.FILA.CONSULTAR`, `ATE.FILA.MINHA`, `ATE.ITEM.ATRIBUIR`, `ATE.ITEM.DESFAZER`, `ATE.ITEM.DEVOLVER`, `ATE.ITEM.HISTORICO`, `ATE.ITEM.TRANSFERIR`, `ATE.LOTE.MOVER`, `ATE.NOVIDADE.CONSULTAR`, `ATE.PAINEL.CONSULTAR`, `ATE.VIRADA.CONSULTAR`, `ATE.VIRADA.GRAVAR`
+- Filas e responsáveis (etapa 1B): a própria operação declara os serviços e o pedido, e a guarda recusa quem não alcança. `ATE.ANTERIORES.ATRIBUIR`, `ATE.ANTERIORES.CONSULTAR`, `ATE.ANTERIORES.PREVER`, `ATE.ANTERIORES.RETIRAR`, `ATE.DESTINO.LISTAR`, `ATE.DIPLOMAS.ATRIBUIR`, `ATE.FILA.CONSULTAR`, `ATE.FILA.MINHA`, `ATE.ITEM.ATRIBUIR`, `ATE.ITEM.DESFAZER`, `ATE.ITEM.DEVOLVER`, `ATE.ITEM.HISTORICO`, `ATE.ITEM.TRANSFERIR`, `ATE.LOTE.MOVER`, `ATE.NOVIDADE.CONSULTAR`, `ATE.PAINEL.CONSULTAR`, `ATE.VER_COMO.CONSULTAR`, `ATE.VIRADA.CONSULTAR`, `ATE.VIRADA.GRAVAR`
 
 ## TITULAR
 
