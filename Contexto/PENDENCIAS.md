@@ -13,11 +13,11 @@
 - [x] Revisão da rodada 237. CHAMADOS-AUD-1A05 APTO em `2917d11`, CAR-R04 encerrada tecnicamente.
 - [x] Implementar as correções de AUD-1A05-01 e 02 na [rodada 239](rodadas/2026-12-29-239-chamados-1a-nomeacao.md).
 - [x] Revisão da rodada 239 de nomeação concluída. CHAMADOS-AUD-1A06 APTO, AUD-1A05-01 e 02 encerrados, CI e VL aprovadas no candidato. Aceite e integração pelo responsável.
-- [x] PR #154 publicado às 22h49 em 29/12. Migration 0081 aplicada e `CHAMADOS_1A` desligada. Ver [rodada 241](rodadas/2026-12-29-241-fechamento-1a.md).
+- [x] PR #154 publicado às 22h49 em 29/12, com a migration 0081. Ver [rodada 241](rodadas/2026-12-29-241-fechamento-1a.md). `CHAMADOS_1A` ligada em observação às 23h06 pelo responsável. Ver [rodada 242](rodadas/2026-12-29-242-frente-b-aviso-busp.md).
 - [x] Frente D (#156) publicada. D-59 a D-69 e PES-R10 registradas em [Decisões](DECISOES.md).
 - [x] [Mandato da 1B](../docs/chamados/PROPOSTA_MANDATO_1B.md) avaliado e autorizado em 29/12, só para programar em rascunho.
-- [ ] Uma semana real em observação, em janela autorizada, pelo [roteiro](../docs/chamados/etapa-1a/OBSERVACAO.md). Não foi iniciada.
-- [ ] Definir o setor da etapa financeira da 2ª via do BUSP e marcar nela "Qualquer pessoa do setor". Definir a chefia em exercício nos outros setores que recebem pedido. Condição da 1B.
+- [ ] Uma semana real em observação, em janela autorizada, pelo [roteiro](../docs/chamados/etapa-1a/OBSERVACAO.md). A chave está ligada, mas nenhum dia foi contado. Começa quando houver atendimento de verdade, depois do recesso.
+- [x] Setor da etapa financeira da 2ª via do BUSP definido, com "Qualquer pessoa do setor", e chefias em exercício no Serviço de Graduação e no Apoio Financeiro (29/12).
 - [ ] Decidir a permissão da 2ª via do BUSP e do Painel Financeiro dada ao setor: as pessoas veem o menu e recebem `PERFIL_SEM_OPERACAO`. É anterior à 1A e não foi mudada. Enquanto não for corrigida, cada pessoa do apoio financeiro precisa da permissão pessoal. Correção em PR próprio, porque muda acesso em produção.
 - [ ] Rodada de ajustes de tela, depois de fechadas as revisões: cartão do pedido menos esticado, na lista e ao arrastar, e o brilho com relevo da rodada 198 em todo cartão clicável. Pedido do responsável em 28/12. A Central com cartões é da 1B.
 - [ ] **Ajustes de tela · AUD-1A06-01 (baixa)**. Em `src/modules/servicos-destinos.js`, se a conta perde o papel de mestre com Indicar aberto, explicar a perda de permissão sem afirmar que mudou a chefia. Provar as duas mensagens separadamente. A recusa já impede a gravação.
@@ -42,7 +42,7 @@
 - [x] Aceite do responsável e integração do PR #153 (`6f1fe83`). Em 29/12, publicação parcial, apenas o Worker.
 - [ ] Apps Script da Frente A ainda não atualizado. Autorização específica para homologar e ensaiar a volta no Workspace. Ordem protegida de publicação Worker → Apps Script.
 - [ ] AUD-A01-02 acompanha o alerta da etapa 1B. Até lá, consultar o registro de execuções. AUD-A01-03 requer medir espera por pasta e consumo de tentativas na homologação. Sem ajuste preventivo.
-- [ ] Frente B: confirmar consulta da Contabilidade ao Painel Financeiro, retirar CPF e corrigir Reply-To em PR próprio. Frente C depois da A em produção; noreply não é dependência da etapa 2.
+- [ ] Frente B: implementada na [rodada 242](rodadas/2026-12-29-242-frente-b-aviso-busp.md), integrada em 30/12 (#158). Faltam a publicação pelo responsável e a Contabilidade confirmar que abre a ficha no Painel BUSP. Frente C depois da A em produção; noreply não é dependência da etapa 2.
 - [ ] 1B somente com a semana de observação da 1A concluída, chefias em exercício, testes de alcance/lotes e uma semana sem pedido perdido. Etapa 2 após 1B + A em produção. Não ativar chaves sem gate.
 - [ ] 2B pareceristas cadastrados; 3 documentos; 4 D-56; 5 D-22 e conferência de identidade; 6 cota Workspace e duas semanas sem incidente; 7 D-09; Hermes fora do mandato. [Cronograma](../docs/chamados/rev-02/CHAMADOS-AUD-01_CRONOGRAMA_DEFINITIVO.md).
 - [ ] Não divulgar o link de chamados públicos no site institucional até existir rota homologada/publicada.

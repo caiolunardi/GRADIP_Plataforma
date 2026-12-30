@@ -1,16 +1,22 @@
 # Estado atual — GRADIP Plataforma
 
-## Chamados · Fechamento da 1A em 29/12/2026 · [rodada 241](rodadas/2026-12-29-241-fechamento-1a.md)
+## Chamados · Etapa 1B em rascunho, 30/12/2026 · [rodada 243](rodadas/2026-12-30-243-chamados-1b.md)
+
+**Filas por pessoa, painel da chefia e recusa por alcance estão prontos para auditoria, em PR próprio e em rascunho.** Migration 0082, só cria. Desligado em duas camadas: a chave `CHAMADOS_1B` e a virada na tela Cargos. Nada publicado nem ligado. Publicar depende do parecer, da semana de observação da 1A e de autorização. Entrada: [etapa 1B](../docs/chamados/etapa-1b/README.md).
+
+## Chamados · Frente B e chave da 1A ligada, 29/12/2026 · [rodada 242](rodadas/2026-12-29-242-frente-b-aviso-busp.md)
+
+**Frente B integrada em 30/12 ([PR #158](https://github.com/caiolunardi/GRADIP_Plataforma/pull/158)). Publicação com o responsável.** O CPF sai dos avisos do BUSP ao Apoio Financeiro, os dois levam o link do painel e o aviso passa a sair também quando o aluno usa Gmail. Só Worker, sem migration e sem Apps Script.
+
+**`CHAMADOS_1A` foi ligada em observação pelo responsável às 23h06**, depois do fechamento da rodada 241. A etapa financeira do BUSP está no setor de Apoio Financeiro com "Qualquer pessoa do setor", as pessoas do setor têm permissão pessoal no Painel BUSP e as chefias dos dois setores estão em exercício. Nenhum dia foi contado: é recesso, e a semana de observação começa quando houver atendimento de verdade.
+
+## Chamados · Fechamento da 1A em 29/12/2026, antes de ligar a chave · [rodada 241](rodadas/2026-12-29-241-fechamento-1a.md)
 
 **1A integrada e publicada com a chave desligada.** A revisão da rodada 239 de nomeação terminou com CHAMADOS-AUD-1A06 APTO em `8e75f2d`. AUD-1A05-01 e 02 encerrados. O responsável integrou o [PR #154](https://github.com/caiolunardi/GRADIP_Plataforma/pull/154) em `6fb05ca` e informou publicação às 22h49 com `publicar.ps1`, resultado OK e apenas a migration 0081. [CI da main](https://github.com/caiolunardi/GRADIP_Plataforma/actions/runs/52657104080) · aprovada nos cinco jobs.
 
 A publicação inclui o Worker da Frente A (#153), sem atualizar o Apps Script, e a Frente D (#156, PES-R10). As duas rodadas 239 são a de [avaliação](rodadas/2026-12-29-239-chamados-avaliacao-arquitetura.md) e a de [nomeação](rodadas/2026-12-29-239-chamados-1a-nomeacao.md). Os registros abaixo são históricos.
 
 **Próximo passo operacional** · Aguardar autorização para a semana de observação. Nenhum dia medido. A [proposta da 1B](../docs/chamados/PROPOSTA_MANDATO_1B.md) aguarda avaliação. A implementação não foi autorizada.
-
-## Chamados · Etapa 1B em rascunho, 30/12/2026 · [rodada 243](rodadas/2026-12-30-243-chamados-1b.md)
-
-**Filas por pessoa, painel da chefia e recusa por alcance estão prontos para auditoria, em PR próprio e em rascunho.** Migration 0082, só cria. Desligado em duas camadas: a chave `CHAMADOS_1B` e a virada na tela Cargos. Nada publicado nem ligado. Publicar depende do parecer, da semana de observação da 1A e de autorização. Entrada: [etapa 1B](../docs/chamados/etapa-1b/README.md).
 
 ## Chamados · [rodada 239](rodadas/2026-12-29-239-chamados-1a-nomeacao.md) (29/12/2026)
 

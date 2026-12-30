@@ -537,6 +537,16 @@ Mudar o setor ou o cargo de servidor ou docente na ficha encerra o vínculo naqu
 
 A mudança não recupera períodos perdidos. A distinção entre correção e duas mudanças reais no mesmo dia continua em aberto. A proteção do histórico da ressalva 08 foi aplicada no #156.
 
+## Chamados · Frente B, avisos do BUSP ao Apoio Financeiro (29/12/2026)
+
+Às 23h35 de Brasília, o responsável autorizou implementar a Frente B em rascunho:
+
+1. O CPF sai dos e-mails ao Serviço Técnico de Apoio Financeiro e fica só no painel. **Substitui a confirmação de 05/12/2026**, que mantinha o CPF no aviso.
+2. O link do painel continua no aviso e passa a ir também no cancelamento.
+3. O aviso sai também para aluno sem e-mail da USP, com a resposta para `gradip@usp.br` (AVI-R14).
+
+Integração e publicação continuam com o responsável. Ver [rodada 242](rodadas/2026-12-29-242-frente-b-aviso-busp.md).
+
 ## Chamados · Etapa 1B em rascunho e "Ver como" (29/12/2026)
 
 1. **23h32 de Brasília.** O "Ver como" entra na 1B: só o mestre, só leitura, com o que a pessoa escolhida vê.
