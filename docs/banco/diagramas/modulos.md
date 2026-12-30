@@ -20,6 +20,7 @@ flowchart BT
     fin
     busp
     mix
+    ate
   end
   subgraph TRANSVERSAL
     sis
@@ -36,6 +37,9 @@ flowchart BT
   end
   ace -->|5| ins
   ace -->|10| pes
+  ate -->|1| ace
+  ate -->|7| ins
+  ate -->|20| pes
   aud -->|4| ace
   aud -->|1| int
   aud -->|1| pes

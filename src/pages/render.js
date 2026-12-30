@@ -1,5 +1,5 @@
 import {estruturaHost} from '../modules/estrutura.js';
-import { modulos, byId, pessoasDemo, processosDemo, disciplinasDemo, perfisDemo, rotaModulo, itemDoMenu } from "../modules/catalog.js";
+import { modulos, byId, pessoasDemo, processosDemo, disciplinasDemo, perfisDemo, rotaModulo, itemDoMenu, ehTelaChamados1a } from "../modules/catalog.js";
 import {SUBSISTEMAS_GRADE} from '../../shared/portal-acessos.mjs';
 import { renderAuditPreview } from "../modules/auditoria-preview.js";
 import { icon } from "../ui/icons.js";
@@ -34,6 +34,8 @@ import {centralHost} from '../modules/central-notificacoes.js';
 import {VIEW_PEDIDOS,tiposDePedido,ehTipoDePedido,itemAtivoAluno} from '../modules/aluno-pedidos.js';
 import {renderAtendimento} from '../modules/atendimento.js';
 import {contaHost} from '../ui/account.js';
+import {cargosHost} from '../modules/cargos.js';
+import {servicosDestinosHost} from '../modules/servicos-destinos.js';
 export { esc };
 
 const link=rotaModulo;
@@ -55,7 +57,10 @@ export function renderNavigation(state,groupName="gradip-servidor-menu"){
  // categoria é um accordion nativo, com a rota atual aberta por padrão.
  // Rotas internas (subsistemas da Grade horária) acendem o item do menu.
  const itemAtual=state.audience==='servidor'?itemDoMenu('servidor',state.view):state.view;
- return (perfil?.menus||[]).map(group=>{
+ // Chamados, etapa 1A: as telas de cargo entram em Configurações só com a
+ // chave ligada no servidor e para quem tem cargo (state.chamados1a).
+ const grupos=(perfil?.menus||[]).map(g=>g.id==='configuracoes'&&state.chamados1a?.telas?.length?{...g,ids:[...g.ids,...state.chamados1a.telas]}:g);
+ return grupos.map(group=>{
   const entries=group.ids.map(id=>{
    const item=byId[id];if(!item)return "";
    const active=(state.audience==='aluno'?itemAtivoAluno(state.view):itemAtual)===id;
@@ -78,7 +83,7 @@ export const telaDaGrade=view=>['grade','grade-aluno'].includes(view);
 export const telaCheia=view=>telaDaGrade(view)||(view==='contagem-creditos'&&trtAtivo());
 // Telas ligadas ao banco: uma lista só para a moldura montada aqui e para a
 // troca de tela sem recarregar (main.js).
-const TELAS_CONECTADAS=new Set(['trancamento-total','gerenciador-trancamento','abertura-form','gerenciador-habilitacoes','exclusao-form','gerenciador-exclusao','trancamento-parcial','gerenciador-trancamento-parcial','busp-form','gerenciador-busp','painel-financeiro','colacao-form','diplomas','central-notificacoes','grade-horaria','intercambio-form','gerenciador-intercambio','pessoas','pedidos','painel-servidores','formularios','setores','estrutura','regras-curriculares','contagem-creditos','fluxo-grade','fluxo-grade-docente','fluxo-grade-consolidacao']);
+const TELAS_CONECTADAS=new Set(['trancamento-total','gerenciador-trancamento','abertura-form','gerenciador-habilitacoes','exclusao-form','gerenciador-exclusao','trancamento-parcial','gerenciador-trancamento-parcial','busp-form','gerenciador-busp','painel-financeiro','colacao-form','diplomas','central-notificacoes','grade-horaria','intercambio-form','gerenciador-intercambio','pessoas','pedidos','painel-servidores','formularios','setores','estrutura','regras-curriculares','contagem-creditos','fluxo-grade','fluxo-grade-docente','fluxo-grade-consolidacao','cargos','servicos-destinos']);
 export const telaConectada=view=>trtAtivo()&&TELAS_CONECTADAS.has(view);
 export const rodapeCatalogo=()=>trtAtivo()?'GRADIP · Serviço de Graduação · Portal do aluno':'GRADIP · Serviço de Graduação · Prévia · Nenhuma alteração acadêmica';
 export function renderShell(state,body){
@@ -268,6 +273,13 @@ function renderServers(){
 export function renderPage(state){
  if(pessoasAtivo()&&state.audience==='servidor'){
   if(state.view==='painel-servidores'||!state.equipeAcesso?.confirmada)return pessoasHost('portal');
+  // Telas de cargo: o acesso vem do cargo, não da matriz de menus.
+  if(ehTelaChamados1a(state.view)){
+   const c=state.chamados1a;
+   if(c?.telas?.includes(state.view))return state.view==='cargos'?cargosHost():servicosDestinosHost();
+   if(!c||c.estado==='NAO_VERIFICADO')return '<p role="status">Conferindo o seu cargo…</p>';
+   return '<section class="panel"><h2>'+(c.estado==='ERRO'?'Não foi possível conferir o seu cargo':'Acesso não liberado')+'</h2><p>'+(c.estado==='ERRO'?'Confira sua conexão e recarregue a página.':state.view==='cargos'?'Esta tela é só da administração do portal.':'Esta tela é da chefia de cada setor e de quem a substitui.')+'</p><a class="btn btn-secondary" href="#/servidor/central-notificacoes">Voltar ao início</a></section>';
+  }
   if(!podeAbrirEquipe(state.equipeAcesso,state.view))return '<section class="panel"><h2>Acesso não liberado</h2><p>Este serviço não foi concedido ao seu perfil. Procure a administração do GRADIP.</p><a class="btn btn-secondary" href="#/servidor/central-notificacoes">Voltar ao início</a></section>';
  }
  const m=byId[state.view]||byId.inicio;

@@ -1,15 +1,36 @@
 # Pendências — GRADIP Plataforma
 
-## Chamados — Frente A, rodada 230 (27/12/2026)
+## Chamados — etapa 1A, rodadas 231 a 239 (29/12/2026)
+
+- [x] Implementar cargos, configuração, inventário e alcance em observação no PR da branch `feat/chamados-1a-cargos-observacao`, com a [matriz de aceite](../docs/chamados/etapa-1a/MATRIZ_DE_ACEITE.md).
+- [x] Corrigir os quatro achados da revisão independente, AUD-1A01-01 a 04, no mesmo PR, na [rodada 232](rodadas/2026-12-28-232-chamados-1a-correcoes.md).
+- [x] Tirar a resposta direta do parecerista e abrir a etapa financeira do BUSP a todo o setor, por decisão do responsável, na [rodada 233](rodadas/2026-12-28-233-chamados-1a-decisoes-do-responsavel.md).
+- [x] Corrigir os dois achados da segunda revisão, AUD-1A02-01 e 02, na [rodada 234](rodadas/2026-12-28-234-chamados-1a-cobertura-e-painel.md).
+- [x] Corrigir a cobertura entre nomeações seguidas (variante de AUD-1A02-01) e o instante da troca em curso, na [rodada 235](rodadas/2026-12-28-235-chamados-1a-nomeacoes-e-troca-em-curso.md).
+- [x] Corrigir AUD-1A04-01, a substituta que recebia a chefia fora do período confirmado, com as variações encontradas, na [rodada 236](rodadas/2026-12-29-236-chamados-1a-confirmacao-da-substituicao.md).
+- [x] Nas janelas **Mudar** o afastamento e **Mudar** a substituição, mostrar o início gravado no campo travado depois da recusa (visto na rodada 235). Corrigido na rodada 236, também nas janelas da chefia e do parecerista em Cargos.
+- [x] Preservar os comandos do mestre em substituição na tela Serviços e destinos na [rodada 237](rodadas/2026-12-29-237-chamados-1a-mestre-em-substituicao.md).
+- [x] Revisão da rodada 237. CHAMADOS-AUD-1A05 APTO em `2917d11`, CAR-R04 encerrada tecnicamente.
+- [x] Implementar as correções de AUD-1A05-01 e 02 na [rodada 239](rodadas/2026-12-29-239-chamados-1a-nomeacao.md).
+- [ ] Revisão independente das correções da rodada 239 e aceite do responsável. Conferir CI e validação em contêiner do SHA final na descrição do PR.
+- [ ] Publicação com autorização própria: migration 0081, depois o Worker, com a chave desligada. O Apps Script não muda nesta etapa.
+- [ ] Uma semana real em observação, em janela autorizada, pelo [roteiro](../docs/chamados/etapa-1a/OBSERVACAO.md). Não foi iniciada.
+- [ ] Definir o setor da etapa financeira da 2ª via do BUSP e marcar nela "Qualquer pessoa do setor". Definir a chefia em exercício nos outros setores que recebem pedido. Condição da 1B.
+- [ ] Decidir a permissão da 2ª via do BUSP e do Painel Financeiro dada ao setor: as pessoas veem o menu e recebem `PERFIL_SEM_OPERACAO`. É anterior à 1A e não foi mudada. Enquanto não for corrigida, cada pessoa do apoio financeiro precisa da permissão pessoal. Correção em PR próprio, porque muda acesso em produção.
+- [ ] Rodada de ajustes de tela, depois de fechadas as revisões: cartão do pedido menos esticado, na lista e ao arrastar, e o brilho com relevo da rodada 198 em todo cartão clicável. Pedido do responsável em 28/12. A Central com cartões é da 1B.
+- [ ] Na 1B, repetir G-19 com a transferência real e provar o vínculo duplo e a criação de processo de diploma. No destino "Qualquer pessoa do setor", provar que duas pessoas não concluem o mesmo pedido.
+- [ ] Quando os externos entrarem, desenhar o prazo por quem pede: pessoa externa poderá ter prazo maior.
+
+## Chamados — Frente A, integrada em 27/12/2026
 
 - [x] Receber revisão documental e maquete corrigida; verificar integridade, matriz e logs de testes.
-- [x] PR #152 integrado e arquitetura ratificada pelo responsável com as [ressalvas do Dot](../docs/chamados/rev-02/PARECER_DOT.md). Autorizado somente o candidato da Frente A.
-- [x] Implementar o [mandato da Frente A](../docs/chamados/rev-02/MANDATO_GPT_FRENTE_A.md) e entregar provas locais de F-11, AT-04A, AT-05A e AT-14A na [rodada 229](rodadas/2026-12-27-229-frente-a-adaptador.md).
-- [x] Receber o [parecer CHAMADOS-AUD-A01](../docs/chamados/frente-a/CHAMADOS-AUD-A01_PARECER.md) e corrigir AUD-A01-01 e 04 na [rodada 230](rodadas/2026-12-27-230-frente-a-correcoes.md).
-- [ ] Conferir o delta posterior ao parecer, CI do PR #153, validação local em contêiner no SHA final (AUD-A01-05) e aceite de Caio. Aguardar autorização específica para homologar e ensaiar a volta no Workspace. Ordem protegida de publicação futura Worker → Apps Script.
+- [x] PR #152 integrado e arquitetura ratificada pelo responsável com as [ressalvas do Dot](../docs/chamados/rev-02/PARECER_DOT.md).
+- [x] Implementar o [mandato da Frente A](../docs/chamados/rev-02/MANDATO_GPT_FRENTE_A.md) na [rodada 229](rodadas/2026-12-27-229-frente-a-adaptador.md) e corrigir AUD-A01-01 e 04 na [rodada 230](rodadas/2026-12-27-230-frente-a-correcoes.md).
+- [x] Aceite do responsável e integração do PR #153 (`6f1fe83`). Integrada, não publicada.
+- [ ] Autorização específica para homologar e ensaiar a volta no Workspace. Ordem protegida de publicação Worker → Apps Script.
 - [ ] AUD-A01-02 acompanha o alerta da etapa 1B. Até lá, consultar o registro de execuções. AUD-A01-03 requer medir espera por pasta e consumo de tentativas na homologação. Sem ajuste preventivo.
 - [ ] Frente B: confirmar consulta da Contabilidade ao Painel Financeiro, retirar CPF e corrigir Reply-To em PR próprio. Frente C depois da A em produção; noreply não é dependência da etapa 2.
-- [ ] 1A com observação de uma semana, D-27 recomendada; 1B somente com chefias em exercício, testes de alcance/lotes e uma semana sem pedido perdido. Etapa 2 após 1B + A em produção. Não ativar chaves sem gate.
+- [ ] 1B somente com a semana de observação da 1A concluída, chefias em exercício, testes de alcance/lotes e uma semana sem pedido perdido. Etapa 2 após 1B + A em produção. Não ativar chaves sem gate.
 - [ ] 2B pareceristas cadastrados; 3 documentos; 4 D-56; 5 D-22 e conferência de identidade; 6 cota Workspace e duas semanas sem incidente; 7 D-09; Hermes fora do mandato. [Cronograma](../docs/chamados/rev-02/CHAMADOS-AUD-01_CRONOGRAMA_DEFINITIVO.md).
 - [ ] Não divulgar o link de chamados públicos no site institucional até existir rota homologada/publicada.
 

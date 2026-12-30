@@ -463,3 +463,52 @@ Após a integração do PR #152, o responsável ratificou a arquitetura com as r
 ## Chamados — correções do parecer CHAMADOS-AUD-A01 (27/12/2026)
 
 O responsável autorizou corrigir AUD-A01-01 e AUD-A01-04 no PR #153 e registrar o parecer. O pacote REV-02 permanece íntegro. O alerta da 1B e a medição de concorrência em homologação mantêm seus marcos. O aceite final do PR e as autorizações de homologação, integração e publicação permanecem pendentes. [Rodada 230](rodadas/2026-12-27-230-frente-a-correcoes.md).
+
+## Chamados — aceite da Frente A e autorização da etapa 1A (27/12/2026)
+
+O responsável aceitou a Frente A e integrou o PR #153, sem publicar. No mesmo dia autorizou exclusivamente a etapa 1A (mandato CHAMADOS-IMP-1A01): cargos, configuração e alcance em observação, com a chave desligada por padrão, até o PR em rascunho com as evidências. Uma validação operacional futura será controlada em produção, em janela própria, sem infraestrutura de homologação. Merge, publicação, migration remota, chave real, Frentes B e C e etapa 1B continuam sem autorização.
+
+Sobre a trava entre Graduação e Contabilidade, o responsável decidiu que **o mestre pode chefiar um setor**. O acesso amplo do mestre não conta como menu exclusivo. Ele só é recusado se tiver regra pessoal ou de setor para o Painel Financeiro, ou um cargo, do outro lado. Ver [rodada 231](rodadas/2026-12-28-231-chamados-1a-cargos-observacao.md).
+
+## Chamados — parecer, etapa financeira do BUSP e regras da 1A (28/12/2026)
+
+Decisões do responsável, às 14h06 e às 14h09 de Brasília, depois de ver as telas da 1A:
+
+1. **O parecer vai para a equipe, e só a equipe responde ao solicitante.** Sai a opção de o parecerista responder direto ao aluno. Substitui, na arquitetura REV-02, a PAR-R06, a PAR-R07 e as telas `SOL-6.2`, `PAR-2.1`, `PAR-2.2` e a autorização para responder da `MES-3.2`. O pacote REV-02 fica como foi ratificado, e esta decisão prevalece.
+2. **A etapa financeira da 2ª via do BUSP é de qualquer pessoa cadastrada no serviço de apoio financeiro, chefe ou não.** Ela ganha o destino "Qualquer pessoa do setor" (DIS-R11). Setor em que todos os serviços usam esse destino não precisa de chefia.
+3. Só o responsável define chefias. Ele ocupará a chefia do GRADIP, e todos os pedidos do GRADIP começam em "A chefia distribui".
+4. **Prazo:** 10 dias úteis para aluno regular. Colação e diplomas têm prazo próprio. Pessoa externa poderá ter prazo **maior**, a desenhar quando os externos entrarem: hoje o prazo é por tipo de pedido, e não por quem pede.
+5. **Afastamento:** quem cobre recebe só os pedidos novos. Quem sai deixa os antigos em ordem.
+6. **Substituição da chefia:** confirmada como está, inclusive o bloqueio em um serviço suspender a substituição inteira naquele setor.
+
+Ver [rodada 233](rodadas/2026-12-28-233-chamados-1a-decisoes-do-responsavel.md).
+
+## Chamados — correção da cobertura e do painel da 1A (28/12/2026)
+
+Mandato CHAMADOS-COR-1A02, às 16h22 de Brasília. O responsável autorizou corrigir AUD-1A02-01 e AUD-1A02-02 no próprio PR #154, até o rascunho com as evidências, e deixou encerrado que:
+
+1. O bloqueio pessoal em um serviço suspende a substituição inteira no setor e não é retirado automaticamente.
+2. Substituta impedida não cobre afastamento novo. O afastamento já registrado permanece, e a tela precisa permitir regularizá-lo sem desfazê-lo.
+3. A herança de permissões do Painel BUSP fica para PR próprio.
+
+Merge, publicação, migration remota, chave real, semana de observação, Apps Script, outras frentes e etapa 1B continuam sem autorização. Ver [rodada 234](rodadas/2026-12-28-234-chamados-1a-cobertura-e-painel.md).
+
+## Chamados — cobertura entre nomeações e troca em curso na 1A (28/12/2026)
+
+Mandato CHAMADOS-COR-1A03, às 22h31 de Brasília. O responsável autorizou corrigir os dois pontos no próprio PR #154, até o rascunho com as evidências, e definiu que:
+
+1. Nenhum período de chefia fica sem substituição válida por causa de um afastamento novo ou ampliado, inclusive na renovação da mesma pessoa no mesmo setor. Atravessar nomeações não é proibido, e a tela não cria várias substituições sozinha.
+2. A troca de uma substituição já começada vale no instante da gravação. Uma data futura é recusada, sem antecipar a escolha em silêncio.
+3. AUD-1A02-02, o painel de observação, está encerrado.
+
+Continuam sem autorização: aprovação, merge, publicação, migration remota, chave real, semana de observação, Apps Script, outras frentes e etapa 1B. Ver [rodada 235](rodadas/2026-12-28-235-chamados-1a-nomeacoes-e-troca-em-curso.md).
+
+## Chamados — a substituição vale como foi confirmada, na 1A (29/12/2026)
+
+Mandato CHAMADOS-COR-1A04, à 1h56 de Brasília. A prioridade é a segurança. O responsável autorizou corrigir AUD-1A04-01, as variações confirmadas no mesmo fluxo e a pendência das janelas de edição, no próprio PR #154, até o rascunho com as evidências, e definiu que:
+
+1. A pessoa só recebe os poderes de substituta na nomeação e no período que o responsável confirmou.
+2. Se a cobertura mudou e a confirmação deixou de corresponder ao que seria salvo, a gravação inteira é recusada e a tela pede nova confirmação.
+3. O pedido da substituição criada com o afastamento pode ganhar os campos necessários para isso. Uma tela antiga, sem eles, é recusada.
+
+Continuam sem autorização: aprovação, merge, publicação, migration remota, chave real, semana de observação, Apps Script, outras frentes e etapa 1B. Ver [rodada 236](rodadas/2026-12-29-236-chamados-1a-confirmacao-da-substituicao.md).

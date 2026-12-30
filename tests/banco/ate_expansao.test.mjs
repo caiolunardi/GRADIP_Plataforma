@@ -1,0 +1,58 @@
+// Migration 0081 (chamados, etapa 1A): instalação limpa e expansão sobre uma
+// base preenchida (hipótese D-27: 8 pessoas da equipe e 300 pedidos, todos
+// sintéticos). A migration só cria: nenhuma linha antiga muda, ninguém ganha
+// cargo e nenhum pedido ganha responsável.
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {cpSync,mkdirSync,readdirSync,rmSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {abrirProxy,configComMigrations,modeloMigrado,novoBanco,pastaTemporaria,wranglerLocal,RAIZ} from './apoio/d1_local.mjs';
+import {carregar,sql,um,uuid,AGORA,I,P} from './apoio/cenario.mjs';
+import {semear} from './apoio/ate.mjs';
+const NOVA='0081_ate_cargos_e_configuracao.sql';
+const esquema=async db=>Object.fromEntries((await sql(db,"SELECT type||':'||name AS k,sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' AND name<>'d1_migrations' AND name NOT LIKE 'teste%' AND name<>'tst_pedidos' ORDER BY 1")).map(x=>[x.k,x.sql]));
+async function fotografia(db){
+ const linhas={},vinculos={};
+ for(const {name} of await sql(db,"SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' AND name<>'d1_migrations' ORDER BY 1")){
+  linhas[name]=(await sql(db,`SELECT * FROM "${name}"`)).map(l=>JSON.stringify(l)).sort();vinculos[name]=(await sql(db,`SELECT * FROM pragma_foreign_key_list('${name}')`)).map(l=>JSON.stringify(l)).sort();
+ }
+ return {linhas,vinculos,esquema:await esquema(db)};
+}
+async function comBanco(dir,f){const proxy=await abrirProxy(dir);try{return await f(proxy.env.BANCO);}finally{await proxy.dispose();}}
+
+test('0081: expansão sobre base preenchida só acrescenta; contagens, vínculos, índices e gatilhos antigos iguais; o resultado é o da instalação limpa',async t=>{
+ const dir=pastaTemporaria('ate-expansao'),antigas=join(dir,'antigas'),config=join(dir,'wrangler.json');t.after(()=>rmSync(dir,{recursive:true,force:true}));
+ mkdirSync(antigas);for(const f of readdirSync(join(RAIZ,'migrations')))if(/^\d{4}_.*\.sql$/.test(f)&&f<NOVA)cpSync(join(RAIZ,'migrations',f),join(antigas,f));
+ assert.ok(readdirSync(join(RAIZ,'migrations')).includes(NOVA));writeFileSync(config,configComMigrations(antigas));
+ const a=wranglerLocal(['d1','migrations','apply','BANCO'],{persistir:dir,config,cwd:dir});assert.equal(a.status,0,a.saida);
+ const antes=await comBanco(dir,async db=>{
+  assert.equal((await um(db,"SELECT count(*) AS n FROM sqlite_master WHERE name LIKE 'ate_%'")).n,0,'a base ainda não tem a 1A');
+  await carregar(db);await semear(db);
+  await db.prepare("INSERT INTO sol_solicitacoes(id,tipo_codigo,identidade_id,solicitante_pessoa_id,nome_informado,numero_usp_informado,email_envio,estado_codigo,identificacao_estado,origem,chave_envio,recebido_em,estado_alterado_em) WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM n WHERE i<300) SELECT printf('00000000-0000-4000-8000-%012d',700000+i),'TRT',?1,?2,'Pessoa Ficticia Um','1000001','um@exemplo.invalid','PENDENTE','CONFIRMADA','PORTAL','chave-ficticia-'||i,?3,?3 FROM n").bind(I.ALUNO,P.ALUNO,AGORA).run();
+  await db.prepare("INSERT INTO trt_pedidos(solicitacao_id,ingresso_ano_informado,email_contato,confirmou_trancamento) SELECT id,2021,'um@exemplo.invalid',1 FROM sol_solicitacoes WHERE tipo_codigo='TRT'").run();
+  assert.equal((await um(db,'SELECT count(*) AS n FROM trt_pedidos')).n,300);assert.deepEqual(await sql(db,'PRAGMA foreign_key_check'),[]);
+  return fotografia(db);
+ });
+ const b=wranglerLocal(['d1','migrations','apply','BANCO'],{persistir:dir});assert.equal(b.status,0,b.saida);
+ await comBanco(dir,async db=>{
+  const depois=await fotografia(db);
+  // Só três tabelas antigas recebem linhas, e só novas: o módulo, as 13 operações e o registro da migration.
+  const novasLinhas={};
+  for(const tabela of Object.keys(antes.linhas)){
+   const eram=new Set(antes.linhas[tabela]);assert.deepEqual(antes.linhas[tabela].filter(l=>!depois.linhas[tabela].includes(l)),[],tabela+': linha antiga mudou');
+   const a=depois.linhas[tabela].filter(l=>!eram.has(l));if(a.length)novasLinhas[tabela]=a.length;
+   assert.deepEqual(depois.vinculos[tabela],antes.vinculos[tabela],tabela+': chaves estrangeiras');
+  }
+  assert.deepEqual(novasLinhas,{ace_operacoes:13,sis_migracoes_registro:1,sis_modulos:1});
+  for(const [k,v] of Object.entries(antes.esquema))assert.equal(depois.esquema[k],v,k+' mudou');
+  assert.ok(Object.keys(depois.esquema).filter(k=>!(k in antes.esquema)).every(k=>/^(table|index|trigger|view):ate_/.test(k)),'objeto novo fora do prefixo ate_');
+  // Nenhuma atribuição automática: cargos, destinos, prazos e histórico vazios; só os catálogos vêm preenchidos.
+  const cheias=Object.entries(depois.linhas).filter(([k,v])=>k.startsWith('ate_')&&v.length).map(([k,v])=>[k,v.length]);
+  assert.deepEqual(cheias,[['ate_modos_destino',3],['ate_orgaos',1],['ate_parametros_tipos',1],['ate_servicos',11]]);
+  assert.equal((await um(db,"SELECT count(*) AS n FROM ace_perfil_operacoes WHERE operacao_codigo LIKE 'ATE.%'")).n,0,'nenhum perfil ganha as operações da 1A');
+  assert.deepEqual(await sql(db,'PRAGMA foreign_key_check'),[]);assert.equal((await um(db,'PRAGMA quick_check')).quick_check,'ok');
+  // Aplicar de novo não faz nada; o esquema é o mesmo da instalação limpa.
+  const limpo=await novoBanco();try{assert.deepEqual(depois.esquema,await esquema(limpo.db));assert.deepEqual(await sql(limpo.db,'PRAGMA foreign_key_check'),[]);}finally{await limpo.fechar();}
+ });
+ const c=wranglerLocal(['d1','migrations','apply','BANCO'],{persistir:dir});assert.equal(c.status,0,c.saida);assert.match(c.saida,/No migrations to apply/);
+});

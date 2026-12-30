@@ -111,7 +111,15 @@ export const modulos=[
  {id:"fluxo-grade-docente",title:"Grade horária · Docentes",short:"Docentes",icon:"book-user",type:"grade-workflow",subtitle:"Participação como ministrante e ficha das optativas teóricas: oferta, horário e vagas.",source:"Protótipo conceitual — fluxo de elaboração da grade"},
  {id:"fluxo-grade-consolidacao",title:"Grade horária · Serviço de Graduação",short:"Serviço de Graduação",icon:"layers-3",type:"grade-workflow",subtitle:"Preparação, liberação com prazo, correções e recebimento das grades dos departamentos.",source:"Protótipo conceitual — fluxo de elaboração da grade"}
 ];
-export const byId=Object.fromEntries(modulos.map(m=>[m.id,m]));
+// Chamados, etapa 1A: telas que só existem com a chave CHAMADOS_1A ligada no
+// servidor e para quem tem cargo. Ficam fora do catálogo comum e da matriz de
+// menus: o acesso vem do cargo, conferido no servidor a cada operação.
+export const telasChamados1a=[
+ {id:'cargos',title:'Cargos',short:'Cargos',icon:'book-user',type:'cargos',subtitle:'Quem está na chefia de cada setor, o setor de cada serviço, os pareceristas e o que a regra nova mudaria.',source:'CHAMADOS-IMP-1A01, etapa 1A'},
+ {id:'servicos-destinos',title:'Serviços e destinos',short:'Serviços e destinos',icon:'network',type:'servicos-destinos',subtitle:'Para quem vai cada pedido novo do setor, os prazos, os afastamentos e a substituição da chefia.',source:'CHAMADOS-IMP-1A01, etapa 1A'},
+];
+export const ehTelaChamados1a=id=>telasChamados1a.some(t=>t.id===id);
+export const byId=Object.fromEntries([...modulos,...telasChamados1a].map(m=>[m.id,m]));
 export const formIds=modulos.filter(m=>m.type==="form").map(m=>m.id);
 
 
@@ -133,6 +141,6 @@ export const perfisDemo={
   internas:{"painel-servidores":null,"central-notificacoes":null,"fluxo-grade-docente":"grade-horaria","fluxo-grade":"grade-horaria","fluxo-grade-consolidacao":"grade-horaria","grade":"grade-horaria"}}
 };
 export const itemDoMenu=(perfil,id)=>perfisDemo[perfil]?.internas?.[id]??id;
-export const perfilDoModulo=id=>Object.keys(perfisDemo).find(perfil=>perfisDemo[perfil].menus.some(g=>g.ids.includes(id))||Object.hasOwn(perfisDemo[perfil].internas??{},id)||(perfil==='aluno'&&ehTipoDePedido(id)))||null;
+export const perfilDoModulo=id=>Object.keys(perfisDemo).find(perfil=>perfisDemo[perfil].menus.some(g=>g.ids.includes(id))||Object.hasOwn(perfisDemo[perfil].internas??{},id)||(perfil==='aluno'&&ehTipoDePedido(id))||(perfil==='servidor'&&ehTelaChamados1a(id)))||null;
 export const podeVisualizar=(perfil,id)=>perfilDoModulo(id)===perfil;
 export const rotaModulo=id=>{const perfil=perfilDoModulo(id);return perfil?"#/"+perfil+"/"+id:"#/inicio";};

@@ -1,14 +1,46 @@
 # Estado atual — GRADIP Plataforma
 
-## Chamados — Frente A, rodada 230 (27/12/2026)
+## Chamados · [rodada 239](rodadas/2026-12-29-239-chamados-1a-nomeacao.md) (29/12/2026)
 
-[PR #153](https://github.com/caiolunardi/GRADIP_Plataforma/pull/153) em revisão. O [parecer do Claude](../docs/chamados/frente-a/CHAMADOS-AUD-A01_PARECER.md) foi favorável com ressalvas para `05ddf36`. Após o parecer, `6a7215f` isolou a reserva inválida e cadastrou três endereços exatos da REV-02. [Rodada 230](rodadas/2026-12-27-230-frente-a-correcoes.md) reúne evidências, pendências e critérios de retomada. Confira a CI e o relatório VL do SHA final no PR. Aguardar aceite. Sem merge, publicação, operação no Google ou início de outra frente.
+Correções de AUD-1A05-01 e 02 no PR #154 em rascunho. A nomeação indicada determina a autoridade registrada e a data seleciona a chefia programada. Conferir CI, validação em contêiner e revisão do novo SHA antes do aceite. Nada publicado. A memória da rodada 238 permanece separada e está vinculada à rodada 239.
+
+## Chamados — mestre em substituição, rodada 237 (29/12/2026)
+
+Em **Serviços e destinos**, o mestre mantém os comandos de substituição mesmo quando substitui a chefia. A substituta comum continua sem poder delegar. Correção de tela no [PR #154](https://github.com/caiolunardi/GRADIP_Plataforma/pull/154), em rascunho. Conferir a validação do commit final no PR e aguardar revisão e aceite. Nada publicado. [Registro da rodada](rodadas/2026-12-29-237-chamados-1a-mestre-em-substituicao.md).
+
+## Chamados — a substituição vale como foi confirmada, rodada 236 (29/12/2026)
+
+A quarta revisão independente da 1A apontou AUD-1A04-01 no `d0381ef`: se outra pessoa mudasse a cobertura com a janela do afastamento aberta, a substituta podia receber a chefia em dias que ninguém confirmou. Corrigido no mesmo [PR #154](https://github.com/caiolunardi/GRADIP_Plataforma/pull/154), em rascunho. O pedido leva a nomeação e as datas mostradas, o banco confere na gravação e recusa tudo se mudaram, e a tela pede nova confirmação. Também foi resolvida a pendência do campo de início travado. Sem migration e sem mudança no adaptador. **Nada publicado; chave desligada.** [Registro da rodada](rodadas/2026-12-29-236-chamados-1a-confirmacao-da-substituicao.md).
+
+## Chamados — duas nomeações seguidas e troca em curso, rodada 235 (28/12/2026)
+
+A terceira revisão independente da 1A encerrou o achado do painel e apontou dois pontos no `cf4d59a`, corrigidos no mesmo [PR #154](https://github.com/caiolunardi/GRADIP_Plataforma/pull/154), em rascunho. Um afastamento que atravessa duas nomeações da mesma pessoa agora exige substituição que valha em cada uma, e a tela diz qual período falta. A troca de uma substituição já em curso vale no instante da gravação, sem intervalo. Sem migration e sem mudança no adaptador. **Nada publicado; chave desligada.** A revisão pediu as correções da rodada 236, acima. [Registro da rodada](rodadas/2026-12-28-235-chamados-1a-nomeacoes-e-troca-em-curso.md).
+
+## Chamados — cobertura do afastamento e painel de observação, rodada 234 (28/12/2026)
+
+A segunda revisão independente da 1A apontou dois achados no `8fe1f6b`, corrigidos no mesmo [PR #154](https://github.com/caiolunardi/GRADIP_Plataforma/pull/154), em rascunho. Quando a substituta da chefia perde o efeito, **Trocar pessoa** coloca outra numa gravação só e preserva o afastamento. Levar um afastamento para datas novas passa a exigir substituição que valha. O painel de observação deixa de chamar de completa uma lista que não bate com os totais. Sem migration e sem mudança no adaptador. **Nada publicado; chave desligada.** A revisão pediu as correções da rodada 235, acima. [Registro da rodada](rodadas/2026-12-28-234-chamados-1a-cobertura-e-painel.md).
+
+## Chamados — decisões do responsável na etapa 1A, rodada 233 (28/12/2026)
+
+Depois de ver as telas, o responsável tirou a resposta direta do parecerista ao aluno e abriu a etapa financeira da 2ª via do BUSP a qualquer pessoa do setor, sem depender de chefia. As duas mudanças estão no mesmo [PR #154](https://github.com/caiolunardi/GRADIP_Plataforma/pull/154), em rascunho, para a revisão independente ver uma versão só. A migration 0081, ainda não publicada, mudou. Adaptador sem mudança. **Nada publicado; chave desligada.** A revisão pediu as correções da rodada 234, acima. [Registro da rodada](rodadas/2026-12-28-233-chamados-1a-decisoes-do-responsavel.md).
+
+## Chamados — correções da etapa 1A, rodada 232 (28/12/2026)
+
+A revisão independente da 1A apontou quatro achados no `6917c32`. Os quatro foram corrigidos no [PR #154](https://github.com/caiolunardi/GRADIP_Plataforma/pull/154): vigência da substituição ao adiar a chefia, bloqueio pessoal dado depois da indicação, repetição de gravação e totais da observação. Sem migration e sem mudança no adaptador. **Nada publicado; chave desligada.** A revisão seguinte foi feita sobre a rodada 233, acima. [Registro da rodada](rodadas/2026-12-28-232-chamados-1a-correcoes.md).
+
+## Chamados — etapa 1A, rodada 231 (28/12/2026)
+
+Implementada a [etapa 1A](../docs/chamados/etapa-1a/README.md): telas **Cargos** e **Serviços e destinos** no portal da equipe, 13 operações do módulo `ate`, migration 0081 só de acréscimo, inventário das 202 operações e a regra de alcance em observação. Tudo atrás da chave `CHAMADOS_1A`, desligada por padrão. Com ela desligada, o portal segue igual. **Candidata para revisão, em PR de rascunho; nada publicado.** Adaptador sem mudança. A revisão independente pediu as correções da rodada 232, acima. Falta o aceite do responsável e, em janela autorizada, a [semana de observação](../docs/chamados/etapa-1a/OBSERVACAO.md). Não iniciar 1B, Frentes B ou C. [Registro da rodada](rodadas/2026-12-28-231-chamados-1a-cargos-observacao.md).
+
+## Chamados — Frente A, rodadas 229 e 230 (27/12/2026)
+
+[PR #153](https://github.com/caiolunardi/GRADIP_Plataforma/pull/153) aceito e **integrado** à `main` em 27/12/2026, às 22h43 de Brasília (`6f1fe83`). **Integrar não é publicar:** não há publicação dessa versão registrada, e o Apps Script não foi atualizado. A publicação segue a ordem Worker e depois Apps Script, com autorização própria e homologação no Workspace. O [parecer do Claude](../docs/chamados/frente-a/CHAMADOS-AUD-A01_PARECER.md) cobre `05ddf36`, e a [rodada 230](rodadas/2026-12-27-230-frente-a-correcoes.md) reúne as correções e as pendências.
 
 ### Histórico da entrega ao revisor, rodada 229
 
 Caio ratificou a arquitetura do PR #152 e autorizou somente CHAMADOS-IMP-A01. O candidato acrescenta a conferência das marcas pelo Worker da equipe, o controle de espaço antes de reservar, o tratamento do envio incerto e a separação das travas de ciclo e arquivo. Preserva remetente, destinatários, Reply-To, escopos, permissões e formulários. Sem migration. Nenhuma publicação, alteração remota do Apps Script ou mensagem real.
 
-Consultar a [rodada 229](rodadas/2026-12-27-229-frente-a-adaptador.md), o [mandato](../docs/chamados/rev-02/MANDATO_GPT_FRENTE_A.md) e o [parecer Dot](../docs/chamados/rev-02/PARECER_DOT.md). Permanecem a revisão independente do delta, as verificações de integração, a homologação Workspace autorizada e o aceite. **Parar aqui.** Não iniciar 1A, B, C ou etapa 2. O [cronograma](../docs/chamados/rev-02/CHAMADOS-AUD-01_CRONOGRAMA_DEFINITIVO.md) continua valendo.
+Consultar a [rodada 229](rodadas/2026-12-27-229-frente-a-adaptador.md), o [mandato](../docs/chamados/rev-02/MANDATO_GPT_FRENTE_A.md) e o [parecer Dot](../docs/chamados/rev-02/PARECER_DOT.md). Na data daquela entrega, permaneciam a revisão independente do delta, as verificações de integração, a homologação Workspace autorizada e o aceite. O [cronograma](../docs/chamados/rev-02/CHAMADOS-AUD-01_CRONOGRAMA_DEFINITIVO.md) continua valendo.
 
 ## Pedidos do aluno numa página só — rodada 226 (24/12/2026)
 

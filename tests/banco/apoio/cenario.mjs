@@ -6,6 +6,7 @@ import { novoBanco } from './d1_local.mjs';
 import { criarServico } from '../../../worker/banco/servico.mjs';
 import { identidadeDeTeste } from '../../../worker/banco/identidade.mjs';
 import * as tst from './modulo_tst.mjs';
+import { comPerfilDeChefia } from './perfil_chefia.mjs';
 
 export const AGORA = '2027-03-01T12:00:00.000Z';
 export const INICIO = '2027-02-01T00:00:00.000Z';
@@ -83,6 +84,9 @@ export const um = async (db, q, ...v) => (await sql(db, q, ...v))[0] ?? null;
 export async function cenario({ env = ENV_TESTE, agora = () => AGORA } = {}) {
   const b = await novoBanco();
   try { await carregar(b.db); } catch (e) { await b.fechar(); throw e; }
+  // P-02 (chamados, etapa 1A): a mesma suíte, com a conta da equipe em
+  // exercício de chefia. Só com GRADIP_PERFIL_CHEFIA=1; sem ela, nada muda.
+  if (process.env.GRADIP_PERFIL_CHEFIA === '1') env = await comPerfilDeChefia(b, env);
   let n = 9000;
   const servico = criarServico({ env, db: b.db, extras: [tst.tst, tst.tsx], agora, novoUuid: () => uuid(++n) });
   const id = (conta, sessao) => identidadeDeTeste(env, { conta, sessao });

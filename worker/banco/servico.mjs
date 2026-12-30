@@ -17,11 +17,13 @@
 import { lote, primeira, todas } from './d1.mjs';
 import { ehUuid, primeiroUuidInvalido } from './uuid.mjs';
 import { impressao } from './impressao.mjs';
-import { unidadeDeTrabalho, decidir, recusaPrevia, autorizacaoPerfil, autorizacaoMestre, autorizacaoConta, autorizacaoRotina, autorizacaoAdaptador, autorizacaoEntrada, autorizacaoReacao } from './unidade.mjs';
+import { unidadeDeTrabalho, decidir, recusaPrevia, autorizacaoPerfil, autorizacaoMestre, autorizacaoCargo, autorizacaoConta, autorizacaoRotina, autorizacaoAdaptador, autorizacaoEntrada, autorizacaoReacao } from './unidade.mjs';
 import { montarCatalogo, modulosHabilitados, reacoesDe } from './catalogo.mjs';
 import { identidadeValida, identidadeDeReacao } from './identidade.mjs';
 import {DONO_DA_ATRIBUICAO,guardaPortal,mestreDaConta} from './portal-politica.mjs';
 import {MESTRE_ATOR} from './pessoas-regras.mjs';
+import {chamados1aLigada} from './ate-regras.mjs';
+import {observarAlcance} from './alcance.mjs';
 
 const TESTE_LOCAL = 'teste-local';
 const ESCRITAS_DE_CADASTRO = new Set(['PES.PESSOA.SALVAR','PES.EMAIL.SALVAR','PES.VINCULO.SALVAR','PES.VINCULO.ENCERRAR','PES.PESSOA.INCORPORAR','PES.FICHA.SALVAR']);
@@ -71,6 +73,9 @@ export function criarServico({ env, db, extras = [], agora = () => new Date().to
     if (campo) return recusar('RECUSADO', 'UUID_INVALIDO', { campo });
     base.entidade = def.entidadeId ? def.entidadeId(dados) ?? null : null;
     if (!habilitados.has(def.modulo)) return recusar('NEGADO', 'MODULO_NAO_HABILITADO', { modulo: def.modulo });
+    // Operação de uma etapa ainda atrás de chave (def.ligada): desligada, recusa
+    // antes de validar ou de ler qualquer tabela dela.
+    if (def.ligada && !def.ligada(env)) return recusar('NEGADO', 'FUNCAO_DESLIGADA');
     const invalido = def.validar ? await def.validar(dados, {db}) : null;
     // SEG-003: alguns validadores apontam a chave extra que o cliente mandou;
     // a trilha só guarda nome de campo com a forma dos nossos campos.
@@ -80,7 +85,11 @@ export function criarServico({ env, db, extras = [], agora = () => new Date().to
     delete p.agora; delete p.exec_pedida;
     const classe = { modulo: def.modulo, natureza: def.natureza };
     let autorizacao; let candidatas = [];
-    if (def.exige === 'PERFIL') {
+    if (def.exige === 'PERFIL' && def.autoridade) {
+      // Cargo no lugar de perfil (Chamados, etapa 1A): sem atribuição a escolher.
+      autorizacao = autorizacaoCargo(codigo, typeof def.autoridade === 'function' ? def.autoridade(dados) : def.autoridade, classe);
+      candidatas = [undefined];
+    } else if (def.exige === 'PERFIL') {
       autorizacao = autorizacaoPerfil(codigo, def.escopo, classe);
       if(env.PORTAL_REAL==='1')autorizacao.push(guardaPortal(def));
       exigirMestre(autorizacao, codigo);
@@ -149,7 +158,10 @@ export function criarServico({ env, db, extras = [], agora = () => new Date().to
     if (d.resposta === 'SUCESSO' && plano.devolver) saida.devolvido = plano.devolver;
     if (d.resposta === 'SUCESSO' || (d.resposta === 'REPETICAO' && d.registrado === 'SUCESSO')) await depoisDoFato(plano,d.entidade ?? uw.p.entidade);
     if (def.resultado && (d.resposta === 'SUCESSO' || (d.resposta === 'REPETICAO' && d.registrado === 'SUCESSO'))) {
-      saida.resultado = await def.resultado(db, d.entidade ?? uw.p.entidade, d.leituras);
+      // O quarto argumento diz se é repetição, com os dados desta execução: quem
+      // precisa devolver o resultado da primeira vez, e não o que está gravado
+      // agora, refaz a resposta a partir dele.
+      saida.resultado = await def.resultado(db, d.entidade ?? uw.p.entidade, d.leituras, { repetida: d.resposta === 'REPETICAO', p: uw.p });
     }
     return saida;
   }
@@ -175,7 +187,11 @@ export function criarServico({ env, db, extras = [], agora = () => new Date().to
 
   async function alterar(codigo, pedido, opcoes) {
     const r = await preparar(codigo, pedido, opcoes);
-    return r.plano ? executar(r.plano) : r;
+    const resposta = r.plano ? await executar(r.plano) : r;
+    // Chamados, etapa 1A: com a chave ligada, conta o que o alcance futuro
+    // decidiria. A resposta já está pronta e não muda, nem se a conta falhar.
+    if (chamados1aLigada(env)) await observarAlcance(db, { def: catalogo.get(codigo), dados: pedido.dados ?? {}, identidade: pedido.identidade, resposta, execucao: pedido.execucao_id, agora: agora() });
+    return resposta;
   }
   return { preparar, executar, alterar, catalogo, novoUuid, agora };
 }
