@@ -7,7 +7,7 @@ import {criarSemeador} from '../../tests/banco/apoio/ate_filas.mjs';
 import {fixture,loteFicticio,cadastroFicticio} from './fixture-local.mjs';
 import {planejar,hash,sqlInicio,sqlLimpeza,montarCarga,sqlFecho,conferirCarga,idEstavel} from './importacao.mjs';
 
-const ATENDE={'gerenciador-trancamento':2,'gerenciador-trancamento-parcial':2,'gerenciador-exclusao':2,'gerenciador-habilitacoes':2,'gerenciador-intercambio':2,'gerenciador-busp':2,diplomas:2};
+export const ATENDE={'gerenciador-trancamento':2,'gerenciador-trancamento-parcial':2,'gerenciador-exclusao':2,'gerenciador-habilitacoes':2,'gerenciador-intercambio':2,'gerenciador-busp':2,diplomas:2};
 export const PESSOAS={ana:['Ana Fictícia','chefia.ensaio@usp.br','GRADIP',ATENDE],bruno:['Bruno Fictício','servidor.ensaio@usp.br','GRADIP',ATENDE],carla:['Carla Fictícia','servidora.ensaio@usp.br','GRADIP',{'gerenciador-trancamento':2,'gerenciador-habilitacoes':2}],elisa:['Elisa Fictícia','contabil.ensaio@usp.br','CTBF',{'painel-financeiro':2}],fabio:['Fábio Fictício','financeiro.ensaio@usp.br','CTBF',{'painel-financeiro':2}]};
 export const id=k=>idEstavel('filas-'+k);
 export const dia=(n,base)=>new Date(Date.parse(base)+n*86400000).toISOString();

@@ -19,8 +19,12 @@ html[data-ver-como] :is([data-so-atende],.ficha-modal-destacar){display:none!imp
 .fila-painel .trt-linha-titulo{margin:0}
 .fila-painel h2{margin:0}
 .fila-painel h2:focus{outline:none}
+.fila-barra{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:.5rem 1.25rem}
+:is(.fila-barra,.fila-painel .trt-linha-titulo)>.fila-filtros{flex:1 1 22rem;max-width:32rem;min-width:0}
+.fila-painel .trt-linha-titulo>.fila-filtros{margin-left:auto}
+.app-shell[data-design-system] .fila-filtros :is(select,input){min-height:2.25rem;padding-block:.35rem}
 .fila-guias{display:flex;flex-wrap:wrap;gap:.35rem}
-.fila-filtros{display:grid;grid-template-columns:minmax(10rem,16rem) minmax(12rem,24rem);gap:.5rem .75rem;align-items:end}
+.fila-filtros{display:grid;grid-template-columns:minmax(9rem,12rem) minmax(11rem,1fr);gap:.5rem .75rem;align-items:end}
 .fila-filtros .field{margin:0;min-width:0}
 .ant-filtros{grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr))}
 
@@ -46,6 +50,7 @@ html[data-ver-como] :is([data-so-atende],.ficha-modal-destacar){display:none!imp
 .fila-linha[draggable="true"]{cursor:grab}
 .app-shell[data-design-system] [data-central-host] .fila-cartao.ger-cartao{width:100%;align-items:flex-start;gap:.6rem}
 .app-shell[data-design-system] [data-central-host] .fila-com-marca .fila-cartao.ger-cartao{padding-left:2.6rem}
+.app-shell[data-design-system] .fila-cartao .ger-cartao-texto{gap:.05rem;line-height:1.35}
 .fila-cartao .ger-cartao-linha,.fila-cartao .ger-cartao-nome,.fila-pessoa .ger-cartao-nome,.fila-pessoa .ger-cartao-linha{overflow-wrap:anywhere}
 .fila-cartao .central-servico{font-size:.6875rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--gradip-link)}
 .app-shell[data-design-system] .fila-cartao .ficha-selo{max-width:9rem;white-space:normal;text-align:center;justify-content:center}
@@ -124,3 +129,4 @@ html[data-ver-como] :is([data-so-atende],.ficha-modal-destacar){display:none!imp
 }
 /* E-mails parados ou que não chegaram, acima da fila. */
 .fila-envios{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin-bottom:var(--fila-vao,12px)}
+.b7[data-pedido]{max-width:52rem}

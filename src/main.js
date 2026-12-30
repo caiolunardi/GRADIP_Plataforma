@@ -139,10 +139,10 @@ let buspController=null;
 try{if(trtAtivo())buspController=criarControleBusp({onDirty:dirty=>dirty?demoDirty.mark():demoDirty.clear()});}catch{console.warn('GRADIP: 2ª via do BUSP indisponível.');}
 function modoBusp(){return state.view==='painel-financeiro'?'financeiro':state.view==='gerenciador-busp'?'graduacao':'aluno';}
 function mountBusp(){const host=document.querySelector('[data-busp-host]');if(host&&!buspController){host.innerHTML='<p role="alert">Não foi possível abrir a 2ª via do BUSP. Tente novamente mais tarde.</p>';return;}buspController?.montar(host,modoBusp());}
-let colacaoController=null,diplomasController=null,identificacaoController=null;
+let colacaoController=null,diplomasController=null,identificacaoController=null,identificacaoDaFila=null;
 try{if(trtAtivo()){
  const options={onDirty:dirty=>dirty?demoDirty.mark():demoDirty.clear()};
- colacaoController=criarControleColacao(options);diplomasController=criarControleDiplomas(options);identificacaoController=criarControleIdentificacao(options);
+ colacaoController=criarControleColacao(options);diplomasController=criarControleDiplomas(options);identificacaoController=criarControleIdentificacao(options);identificacaoDaFila=criarControleIdentificacao(options);
 }}catch{console.warn('GRADIP: serviço de colação indisponível.');}
 function mountB7(){colacaoController?.montar(document.querySelector('[data-colacao-host]'));diplomasController?.montar(document.querySelector('[data-diplomas-host]'));identificacaoController?.montar(document.querySelector('[data-identificacao-host]'));}
 let meusPedidosController=null;
@@ -242,7 +242,7 @@ try{if(trtAtivo())centralController=criarControleCentral({notificacoes:()=>notif
 // das duas vale, nenhuma lê o banco.
 function centralDecidida(){return state.audience!=='servidor'||!chamados1a||state.chamados1a.estado!=='NAO_VERIFICADO';}
 const movimentos=(()=>{try{return trtAtivo()&&fixedAudience!=='aluno'?criarMovimentos():null;}catch{return null;}})();
-try{if(trtAtivo()&&fixedAudience!=='aluno')filasController=criarControleFilas({abrirNaCentral,movimentos,anteriores:criarControleAnteriores({movimentos}),aoLer:lido=>notificacoesController?.receberFilas(lido),aoDesligar:()=>filasMudaram()});}catch{console.warn('GRADIP: filas por pessoa indisponíveis.');}
+try{if(trtAtivo()&&fixedAudience!=='aluno')filasController=criarControleFilas({abrirNaCentral,movimentos,anteriores:criarControleAnteriores({movimentos}),identificacao:identificacaoDaFila,aoLer:lido=>notificacoesController?.receberFilas(lido),aoDesligar:()=>filasMudaram()});}catch{console.warn('GRADIP: filas por pessoa indisponíveis.');}
 function filasMudaram(){
  const ligada=filas().ligada;if(Boolean(state.filas)===ligada)return;state.filas=ligada;
  if(state.audience!=='servidor')return;
@@ -271,7 +271,7 @@ function mountCentral(){const host=document.querySelector('[data-central-host]')
  filasController?.montar(novas);if(host&&!centralDecidida()){centralController?.montar(null);host.innerHTML='<p role="status">Carregando a sua fila…</p>';return;}
  centralController?.montar(novas?null:host,state.equipeAcesso);if(host&&!novas)centralController?.definirConta(state.equipeAcesso);
  if(host){const chip=document.querySelector('.chip-test');if(chip)chip.textContent='Serviço conectado';const badge=document.querySelector('.beta-label');if(badge)badge.textContent='SERVIÇO CONECTADO';const foot=document.querySelector('.side-foot');if(foot)foot.innerHTML='<span class="status-dot"></span> Serviço conectado<br><small>Cadastros e serviços acadêmicos</small>';const footer=document.querySelector('.footer');if(footer)footer.textContent='GRADIP · Serviço de Graduação · Cadastros e serviços acadêmicos';}}
-const contaController=criarControleConta({aoAtualizarConta:c=>notificacoesController?.definirConta(c&&(c.portal==='ALUNO')===(state.audience==='aluno')?c:null),aoPedirNotificacoes:forcar=>void notificacoesController?.atualizar({forcar}),antesDeSair:()=>{if(colacaoController?.operacaoPendente?.()||diplomasController?.operacaoPendente?.()||identificacaoController?.operacaoPendente?.()||trtController?.operacaoPendente?.()||habController?.operacaoPendente?.()||excController?.operacaoPendente?.()||mixController?.operacaoPendente?.()||trpController?.operacaoPendente?.()||pessoasController?.operacaoPendente?.()||formulariosController?.operacaoPendente?.()||setoresController?.operacaoPendente?.()||estruturaController?.operacaoPendente?.()||regrasController?.operacaoPendente?.()||cargosController?.operacaoPendente()||servicosDestinosController?.operacaoPendente()){toast('Aguarde ou confirme a operação em andamento antes de sair.','alert');return false;}return demoDirty.confirmLeave();}});
+const contaController=criarControleConta({aoAtualizarConta:c=>notificacoesController?.definirConta(c&&(c.portal==='ALUNO')===(state.audience==='aluno')?c:null),aoPedirNotificacoes:forcar=>void notificacoesController?.atualizar({forcar}),antesDeSair:()=>{if(colacaoController?.operacaoPendente?.()||diplomasController?.operacaoPendente?.()||identificacaoController?.operacaoPendente?.()||identificacaoDaFila?.operacaoPendente?.()||trtController?.operacaoPendente?.()||habController?.operacaoPendente?.()||excController?.operacaoPendente?.()||mixController?.operacaoPendente?.()||trpController?.operacaoPendente?.()||pessoasController?.operacaoPendente?.()||formulariosController?.operacaoPendente?.()||setoresController?.operacaoPendente?.()||estruturaController?.operacaoPendente?.()||regrasController?.operacaoPendente?.()||cargosController?.operacaoPendente()||servicosDestinosController?.operacaoPendente()){toast('Aguarde ou confirme a operação em andamento antes de sair.','alert');return false;}return demoDirty.confirmLeave();}});
 window.addEventListener('gradip-sessao-iniciada',()=>{state.equipeAcesso=null;queueMicrotask(()=>paintPage());});
 function mountConta(){contaController.montar(document.querySelector('[data-account-host]'));}
 function mountPessoas(){const el=document.querySelector('[data-pessoas-host]');pessoasController?.montar(el);filtrarAcessos();}
@@ -383,7 +383,7 @@ function navigate(){
  const next=route();
  const changed=state.audience!==next.audience;
  const routeChanged=changed||state.view!==next.view;
- if(routeChanged&&(colacaoController?.operacaoPendente?.()||diplomasController?.operacaoPendente?.()||identificacaoController?.operacaoPendente?.())){history.replaceState(null,'',rotaModulo(state.view));toast('Aguarde ou confirme a operação de colação antes de sair.','alert');return;}
+ if(routeChanged&&(colacaoController?.operacaoPendente?.()||diplomasController?.operacaoPendente?.()||identificacaoController?.operacaoPendente?.()||identificacaoDaFila?.operacaoPendente?.())){history.replaceState(null,'',rotaModulo(state.view));toast('Aguarde ou confirme a operação de colação antes de sair.','alert');return;}
  if(routeChanged&&regrasController?.operacaoPendente?.()){history.replaceState(null,'',rotaModulo(state.view));toast('Aguarde ou confirme a gravação das regras antes de sair.','alert');return;}
  if(routeChanged&&estruturaController?.operacaoPendente?.()){history.replaceState(null,'',rotaModulo(state.view));toast('Aguarde ou confirme a operação da estrutura antes de sair.','alert');return;}
  if(routeChanged&&formulariosController?.operacaoPendente?.()){history.replaceState(null,'',rotaModulo(state.view));toast('Aguarde ou confirme a gravação do calendário antes de sair.','alert');return;}

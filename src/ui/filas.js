@@ -4,7 +4,6 @@
 import {esc} from './escape.js';
 import {haQuanto,itemTarefa,tarefasDosEnvios} from './notificacoes.js';
 import {dataBr,br,ultimoDia} from './ate.js';
-import {rotaDoPedido} from './central-notificacoes.js';
 import {plural} from './encaminhar.js';
 
 // Os serviços como a fila os conhece: nome na tela, menu e onde o pedido abre.
@@ -20,7 +19,7 @@ export const SERVICOS_DA_FILA={
  'BUSP.FINANCEIRO':{nome:'BUSP, etapa da Contabilidade',menu:'painel-financeiro',central:'BUSP_FIN'},
  COL:{nome:'Pedido de colação',menu:'diplomas',rota:id=>`#/servidor/diplomas?aba=pedidos&pedido=${id}`},
  DIP:{nome:'Processo de diploma',menu:'diplomas',rota:id=>`#/servidor/diplomas?processo=${id}`},
- 'SOL.IDENTIFICACAO':{nome:'Identificação a conferir',menu:'pessoas',rota:(id,l)=>rotaDoPedido(l?.tipo,id)},
+ 'SOL.IDENTIFICACAO':{nome:'Identificação a conferir',menu:'pessoas',rota:id=>`#/servidor/central-notificacoes?identificacao=${id}`},
 };
 // Gerenciadores que pedem a situação no endereço para abrir um pedido.
 const COM_ESTADO=new Set(['gerenciador-trancamento','gerenciador-trancamento-parcial','gerenciador-exclusao','gerenciador-habilitacoes']);
@@ -44,7 +43,7 @@ function paginas(total,pagina,por=30){
  return `<nav class="fila-paginas" aria-label="Páginas">${btn('pagina','Anteriores',`data-pagina="${pagina-1}" ${pagina<=0?'disabled':''}`)}<span>Página ${pagina+1} de ${ultima+1}</span>${btn('pagina','Próximos',`data-pagina="${pagina+1}" ${pagina>=ultima?'disabled':''}`)}</nav>`;
 }
 function filtros(f,servicos,rotulo){
- return `<div class="fila-filtros"><label class="field"><span>Serviço</span><select data-fila-filtro="servico" id="fila-servico"><option value="">Todos</option>${servicos.map(s=>`<option value="${esc(s.codigo)}" ${f.servico===s.codigo?'selected':''}>${esc(nomeDoServico(s.codigo))}</option>`).join('')}</select></label><label class="field"><span>Buscar</span><input type="search" id="fila-termo" data-fila-filtro="termo" maxlength="100" value="${esc(f.termo)}" placeholder="Nome, número USP ou protocolo" aria-label="${esc(rotulo)}"></label></div>`;
+ return `<div class="fila-filtros"><label class="field"><span class="visually-hidden">Serviço</span><select data-fila-filtro="servico" id="fila-servico"><option value="">Todos os serviços</option>${servicos.map(s=>`<option value="${esc(s.codigo)}" ${f.servico===s.codigo?'selected':''}>${esc(nomeDoServico(s.codigo))}</option>`).join('')}</select></label><label class="field"><span class="visually-hidden">Buscar</span><input type="search" id="fila-termo" data-fila-filtro="termo" maxlength="100" value="${esc(f.termo)}" placeholder="Nome, número USP ou protocolo" aria-label="${esc(rotulo)}"></label></div>`;
 }
 const nada=(f,texto)=>f.termo||f.servico?`<p class="notif-vazio"><strong>Nada encontrado</strong><small>Nenhum pedido com ${f.termo?`"${esc(f.termo)}"`:'este serviço'} aqui.</small></p>${btn('limpar','Limpar a busca')}`:`<p class="notif-vazio notif-em-dia"><strong>Tudo em dia</strong><small>${esc(texto)}</small></p>`;
 const guias=(lista,atual,n)=>`<div class="fila-guias" role="group" aria-label="O que mostrar">${lista.map(([k,nome,campo])=>`<button type="button" class="central-filtro" data-fila="situacao" data-situacao="${k}" aria-pressed="${atual===k}">${nome}${campo&&n?` <span class="central-filtro-n">${esc(n[campo]??0)}</span>`:''}</button>`).join('')}</div>`;
@@ -55,7 +54,7 @@ export function renderMinha(s,agora){
  const lista=GUIAS.filter(([k])=>k!=='CONSULTA'||m.consulta>0||f.situacao==='CONSULTA');
  const vazio={FAZER:'Nenhum pedido espera por você agora.',ESPERA:'Nada em espera.',CONCLUIDO:'Nenhum pedido concluído com você.',CONSULTA:'Nenhum pedido liberado para consulta.'}[f.situacao];
  const itens=m.pedidos.map(l=>cartaoDoPedido(l,{agora,mover:s.vendo||l.sem_responsavel||l.consulta_ate?'':'Transferir',daPessoa:Boolean(s.vendo)})).join('');
- return `<section class="panel fila-painel" aria-labelledby="fila-titulo" aria-busy="${s.carregando}"><div class="trt-linha-titulo"><h2 id="fila-titulo" tabindex="-1">Minha fila</h2>${btn('atualizar',s.carregando?'Atualizando…':'Atualizar',s.carregando?'aria-disabled="true"':'')}</div>${guias(lista,f.situacao,m)}${filtros(f,m.servicos??[],'Buscar na minha fila')}<p role="status" class="visually-hidden">${plural(m.total,'pedido','pedidos')}</p>${itens?`<ul class="fila-cartoes" aria-label="Minha fila">${itens}</ul>`:nada(f,vazio)}${paginas(m.total,f.pagina)}</section>`;
+ return `<section class="panel fila-painel" aria-labelledby="fila-titulo" aria-busy="${s.carregando}"><div class="trt-linha-titulo"><h2 id="fila-titulo" tabindex="-1">Minha fila</h2>${guias(lista,f.situacao,m)}${filtros(f,m.servicos??[],'Buscar na minha fila')}${btn('atualizar',s.carregando?'Atualizando…':'Atualizar',s.carregando?'aria-disabled="true"':'')}</div><p role="status" class="visually-hidden">${plural(m.total,'pedido','pedidos')}</p>${itens?`<ul class="fila-cartoes" aria-label="Minha fila">${itens}</ul>`:nada(f,vazio)}${paginas(m.total,f.pagina)}</section>`;
 }
 
 // ---- Painel do setor ----
@@ -78,7 +77,7 @@ export function renderPainel(s,agora){
  const itens=q?q.pedidos.map(l=>cartaoDoPedido(l,{agora,marcar:podeMarcar,marcado:s.sel.has(chaveDaLinha(l)),mudou:s.mudaram.has(chaveDaLinha(l)),mover:s.vendo?'':mover,daPessoa:aberta.id!==LIVRE})).join(''):'';
  const n=s.sel.size,barra=n?`<div class="fila-lote" role="group" aria-label="Pedidos selecionados"><strong>${plural(n,'selecionado','selecionados')}</strong>${btn('mover-lote',mover,'','primary')}${p.pessoas.some(x=>x.eu)&&!aberta.eu?btn('ficar','Ficar comigo'):''}${aberta.id===LIVRE?'':btn('soltar','Deixar sem responsável')}${btn('desmarcar','Limpar seleção')}</div>`:podeMarcar&&q?.pedidos.length?`<div class="fila-lote">${btn('todos',q.total>q.pedidos.length?`Selecionar ${Math.min(q.total,100)}${q.total>100?` dos ${q.total}`:''}`:'Selecionar todos')}</div>`:'';
  return `${substitui}<section class="panel fila-painel" aria-labelledby="painel-titulo"><div class="trt-linha-titulo"><h2 id="painel-titulo">Setor ${esc(setor?.sigla??p.sigla)}</h2><span class="fila-topo">${escolher}${btn('atualizar',s.carregando?'Atualizando…':'Atualizar',s.carregando?'aria-disabled="true"':'')}</span></div><p class="ate-nota">Clique num cartão para abrir a fila. Para passar um pedido, arraste-o até o cartão da pessoa ou use o botão do pedido.</p><ul class="fila-pessoas" aria-label="Pendências por pessoa">${lista.map(x=>cartaoDaPessoa(x,{aberta:x.id===aberta.id,agora})).join('')}</ul></section>
-<section class="panel fila-painel" aria-labelledby="fila-titulo" aria-busy="${s.carregando}"><div class="trt-linha-titulo"><h2 id="fila-titulo" tabindex="-1">${esc(titulo)}</h2>${barra}</div>${aberta.ausente_ate?`<p class="ate-nota">Fora até ${esc(br(ultimoDia(aberta.ausente_ate)))}. ${aberta.cobre?`Os pedidos novos vão para ${esc(aberta.cobre)}.`:'Sem cobertura, os pedidos novos ficam sem responsável.'}</p>`:''}${guias(situacoes,f.situacao,aberta.pendencias)}${filtros(f,setor?.servicos??[],'Buscar nesta fila')}${q?`<p role="status" class="visually-hidden">${plural(q.total,'pedido','pedidos')} em ${esc(titulo)}</p>${itens?`<ul class="fila-cartoes" aria-label="${esc(titulo)}">${itens}</ul>`:nada(f,aberta.id===LIVRE?'Todo pedido tem quem cuide.':'Nada nesta fila.')}${paginas(q.total,f.pagina)}`:'<p role="status">Carregando a fila…</p>'}</section>`;
+<section class="panel fila-painel" aria-labelledby="fila-titulo" aria-busy="${s.carregando}"><div class="trt-linha-titulo"><h2 id="fila-titulo" tabindex="-1">${esc(titulo)}</h2>${barra}</div>${aberta.ausente_ate?`<p class="ate-nota">Fora até ${esc(br(ultimoDia(aberta.ausente_ate)))}. ${aberta.cobre?`Os pedidos novos vão para ${esc(aberta.cobre)}.`:'Sem cobertura, os pedidos novos ficam sem responsável.'}</p>`:''}<div class="fila-barra">${guias(situacoes,f.situacao,aberta.pendencias)}${filtros(f,setor?.servicos??[],'Buscar nesta fila')}</div>${q?`<p role="status" class="visually-hidden">${plural(q.total,'pedido','pedidos')} em ${esc(titulo)}</p>${itens?`<ul class="fila-cartoes" aria-label="${esc(titulo)}">${itens}</ul>`:nada(f,aberta.id===LIVRE?'Todo pedido tem quem cuide.':'Nada nesta fila.')}${paginas(q.total,f.pagina)}`:'<p role="status">Carregando a fila…</p>'}</section>`;
 }
 
 // ---- Moldura da página ----
@@ -87,7 +86,7 @@ export function renderFilas(s,agora=Date.now()){
  const troca=vistas.length>1?`<div class="fila-vistas" role="group" aria-label="Visão">${vistas.map(([k,n])=>`<button type="button" class="btn ${s.ver===k?'btn-primary':'btn-secondary'}" data-fila="ver" data-ver="${k}" aria-pressed="${s.ver===k}">${n}</button>`).join('')}</div>`:'';
  const grupos={};for(const p of s.pessoasVerComo??[])(grupos[p.setor]??=[]).push(p);
  const comoOutra=s.mestre?`<label class="field fila-ver-como"><span>Ver como</span><select id="fila-ver-como" data-fila-filtro="ver-como"><option value="">Minha própria visão</option>${Object.entries(grupos).map(([setor,ps])=>`<optgroup label="${esc(setor)}">${ps.map(p=>`<option value="${esc(p.id)}" ${s.vendo?.id===p.id?'selected':''}>${esc(p.nome)}${p.cargo?` (${p.cargo==='TITULAR'?'chefia':'substitui a chefia'})`:''}</option>`).join('')}</optgroup>`).join('')}</select></label>`:'';
- const atalhos=chefia&&!s.vendo?'<a class="btn btn-secondary btn-compact" href="#/servidor/servicos-destinos">Distribuição e afastamentos</a>':'';
+ const atalhos=chefia&&!s.vendo?'<a class="btn btn-secondary btn-compact" href="#/servidor/servicos-destinos?aba=afastamentos">Afastamentos</a><a class="btn btn-secondary btn-compact" href="#/servidor/servicos-destinos">Distribuição</a>':'';
  const topo=troca||comoOutra?`<div class="fila-cabeca">${troca}<span class="fila-topo">${atalhos}${comoOutra}</span></div>`:'';
  const avisos=`${s.erro?`<p class="notice notice-warning" role="alert" tabindex="-1" data-fila-erro>${esc(s.erro)}</p>`:''}${s.semConexao?`<p class="notice notice-warning" role="status">Sem conexão. O que aparece é de ${esc(s.semConexao)}. ${btn('atualizar','Tentar de novo')}</p>`:''}${s.novidade?`<p class="notice notice-info fila-novidade" role="status">Há novidades na fila. ${btn('atualizar','Atualizar')}</p>`:''}`;
  const emails=s.semPessoa||s.ver==='anteriores'?[]:tarefasDosEnvios(s.envios,{agora});

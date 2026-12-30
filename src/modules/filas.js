@@ -6,17 +6,18 @@ import {criarJanelaEmbutida} from './central-notificacoes.js';
 import {captureFocus,restoreFocus} from '../ui/focus.js';
 import {renderFilas,chaveDaLinha,destinoDaLinha,pessoasDoPainel} from '../ui/filas.js';
 import {plural} from '../ui/encaminhar.js';
+import {esc} from '../ui/escape.js';
 import {LIMITE_DO_LOTE,mensagemDeMovimento} from './encaminhar.js';
 import {filas,verComo,definirVerComo,definirFilas} from './filas-estado.js';
 
 const POR_PAGINA=30,LIVRE='LIVRE',SITUACOES=['FAZER','ESPERA','CONCLUIDO','CONSULTA'];
 const DESLIGADAS=['FILAS_DESLIGADAS','FUNCAO_DESLIGADA','OPERACAO_FORA_DO_PILOTO','OPERACAO_DESCONHECIDA'];
 const filtroInicial=()=>({situacao:'FAZER',servico:'',termo:'',pagina:0});
-const inicial=()=>({ver:null,chefia:false,minha:null,painel:null,fila:null,pessoa:LIVRE,setor:null,filtro:filtroInicial(),sel:new Map(),mudaram:new Set(),carregando:false,erro:'',novidade:false,semConexao:'',lidoEm:'',pessoasVerComo:null});
+const inicial=()=>({ver:null,chefia:false,minha:null,painel:null,fila:null,pessoa:LIVRE,setor:null,filtro:filtroInicial(),sel:new Map(),mudaram:new Set(),carregando:false,erro:'',novidade:false,semConexao:'',lidoEm:'',pessoasVerComo:null,identificar:null});
 // O que o endereço pede (links do aviso do perfil): visão, serviço e situação.
 export function pedidoDaUrl(hash=globalThis.location?.hash??''){
  const q=new URLSearchParams(String(hash).split('?')[1]??''),ver=q.get('ver'),servico=q.get('servico')??'';
- return {ver:['painel','minha','anteriores'].includes(ver)?ver:null,servico:/^[A-Z][A-Z._]{1,39}$/.test(servico)?servico:'',situacao:SITUACOES.includes(q.get('situacao'))?q.get('situacao'):'FAZER',};
+ return {ver:['painel','minha','anteriores'].includes(ver)?ver:null,servico:/^[A-Z][A-Z._]{1,39}$/.test(servico)?servico:'',situacao:SITUACOES.includes(q.get('situacao'))?q.get('situacao'):'FAZER',identificar:/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(q.get('identificacao')??'')?q.get('identificacao'):null};
 }
 // Depois de uma recusa: o que mudou entre o que foi escolhido e o que está lá.
 export function conferirSelecao(itens,linhas){
@@ -25,14 +26,14 @@ export function conferirSelecao(itens,linhas){
  return {mudaram,sairam,iguais};
 }
 
-export function criarControleFilas({config=trtConfig,api=config.api?criarClienteTrt(config.api):null,abrirNaCentral=null,movimentos=null,anteriores=null,aoLer=()=>{},aoDesligar=()=>{},agora=()=>Date.now()}={}){
+export function criarControleFilas({config=trtConfig,api=config.api?criarClienteTrt(config.api):null,abrirNaCentral=null,movimentos=null,anteriores=null,identificacao=null,aoLer=()=>{},aoDesligar=()=>{},agora=()=>Date.now()}={}){
  let host=null,conteudo=null,abort=null,consulta=0,espera=null,s=inicial(),arrastando=null,segurando=false,pinturaEsperando=false,envios=null;
  // Os números lidos aqui servem ao aviso do perfil, menos os de outra pessoa.
  const ler=lido=>{if(!verComo())aoLer(lido);};
  const op=async(codigo,dados)=>(await api.operacao(codigo,dados)).resultado;
  const embutida=criarJanelaEmbutida({abrirNaCentral,aoFechar:id=>{void carregar().then(()=>focar(`[data-fila="abrir"][data-chave*="${id}"]`)||focar('#fila-titulo'));},aoFalhar:()=>{s.erro='Não foi possível abrir este pedido. Ele pode ter passado para outra pessoa.';void carregar({manterErro:true});}});
  const focar=seletor=>{const el=conteudo?.querySelector(seletor);el?.focus();return Boolean(el);};
- const ocupada=()=>Boolean(s.sel.size||arrastando||embutida.aberta()||movimentos?.aberta()||conteudo?.contains(globalThis.document?.activeElement)&&globalThis.document.activeElement.matches('input[type=search]'));
+ const ocupada=()=>Boolean(s.sel.size||s.identificar||arrastando||embutida.aberta()||movimentos?.aberta()||conteudo?.contains(globalThis.document?.activeElement)&&globalThis.document.activeElement.matches('input[type=search]'));
  // Redesenhar no meio do arrasto, ou entre apertar e soltar o botão do mouse,
  // tiraria o cartão da mão da pessoa ou perderia o clique: a leitura que
  // terminar nessa hora aparece assim que ela largar.
@@ -74,6 +75,15 @@ export function criarControleFilas({config=trtConfig,api=config.api?criarCliente
   const el=host?.querySelector('[data-filas-anteriores]');if(!el||!anteriores)return;const mostra=s.ver==='anteriores';el.hidden=!mostra;
   if(mostra){if(!el.firstElementChild)el.innerHTML='<div></div>';anteriores.montar(el.firstElementChild);}else if(el.firstElementChild){anteriores.montar(null);el.innerHTML='';}
  }
+ // Conferir a identificação de quem pediu abre aqui mesmo: quem confere pode
+ // não atender o serviço do pedido.
+ function mostrarIdentificacao(){
+  const el=host?.querySelector('[data-filas-identificacao]');if(!el||!identificacao)return;const id=s.identificar;conteudo.hidden=Boolean(id);el.hidden=!id;
+  if(!id){identificacao.montar(null);el.innerHTML='';return;}
+  el.innerHTML=`<section class="b7" data-pedido="${esc(id)}" tabindex="-1" aria-label="Conferir a identificação"></section>`;
+  identificacao.montar(el.firstElementChild);el.firstElementChild.focus();
+ }
+ identificacao?.aoFechar(()=>{const id=s.identificar;s.identificar=null;mostrarIdentificacao();void carregar().then(()=>focar(`[data-fila="abrir"][data-chave*="${id}"]`)||focar('#fila-titulo'));});
  function mudarFiltro(novo,{agora:ja=true}={}){Object.assign(s.filtro,{pagina:0},novo);s.sel.clear();s.mudaram.clear();clearTimeout(espera);if(ja)void carregar();else espera=setTimeout(()=>void carregar(),350);}
  const linhas=()=>(s.ver==='painel'?s.fila:s.minha)?.pedidos??[];
  const linhaDe=chave=>linhas().find(l=>chaveDaLinha(l)===chave)??s.sel.get(chave);
@@ -105,7 +115,7 @@ export function criarControleFilas({config=trtConfig,api=config.api?criarCliente
  function relerEnvios(){if(api&&s.ver==='painel'&&!verComo())op('ATE.FILA.MINHA',{situacao:'FAZER'}).then(m=>{if(host)ler({minha:m});}).catch(()=>{});}
 
  // ---- Cliques, teclado e arrastar ----
- function abrirPedido(l){const {central,rota}=destinoDaLinha(l);if(central)embutida.abrir(central,l.id,rota);else if(rota)globalThis.location.hash=rota.slice(1);}
+ function abrirPedido(l){const {central,rota}=destinoDaLinha(l);if(l.servico==='SOL.IDENTIFICACAO'&&identificacao){s.identificar=l.id;mostrarIdentificacao();}else if(central)embutida.abrir(central,l.id,rota);else if(rota)globalThis.location.hash=rota.slice(1);}
  function clique(e){
   const b=e.target.closest('[data-fila]');if(!b||b.disabled)return;const a=b.dataset.fila,l=b.dataset.chave?linhaDe(b.dataset.chave):null;
   if(a==='abrir'){if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();if(l)abrirPedido(l);}
@@ -157,7 +167,7 @@ export function criarControleFilas({config=trtConfig,api=config.api?criarCliente
  // ---- O que acontece fora daqui ----
  globalThis.addEventListener?.('gradip-pedido-movido',()=>{if(!host)return;s.sel.clear();s.mudaram.clear();if(!embutida.aberta())void carregar();});
  globalThis.addEventListener?.('gradip-movimento-recusado',e=>{if(host&&s.ver!=='anteriores')void depoisDaRecusa(e.detail.itens,e.detail.codigo);});
- globalThis.addEventListener?.('gradip-ver-como',()=>{const pessoas=s.pessoasVerComo;s={...inicial(),pessoasVerComo:pessoas};if(host){embutida.fechar({atualizar:false});mostrarAnteriores();void carregar();}});
+ globalThis.addEventListener?.('gradip-ver-como',()=>{const pessoas=s.pessoasVerComo;s={...inicial(),pessoasVerComo:pessoas};if(host){embutida.fechar({atualizar:false});mostrarAnteriores();mostrarIdentificacao();void carregar();}});
  globalThis.addEventListener?.('gradip-sessao-encerrada',()=>{consulta++;embutida.fechar({atualizar:false});s=inicial();});
  return {
   // O que esta página mantém atualizado: 'minha', 'painel' ou nada.
@@ -169,15 +179,16 @@ export function criarControleFilas({config=trtConfig,api=config.api?criarCliente
   // uma escolha, espera a próxima pintura.
   definirEnvios(novos){if(JSON.stringify(novos??null)===JSON.stringify(envios))return;envios=novos??null;if(host&&!ocupada())pintar();},
   montar(el){
-   if(el===host)return;abort?.abort();embutida.fechar({atualizar:false});clearTimeout(espera);consulta++;arrastando=null;segurando=pinturaEsperando=false;anteriores?.montar(null);host=el;conteudo=null;embutida.usar(null);if(!host)return;
+   if(el===host)return;abort?.abort();embutida.fechar({atualizar:false});clearTimeout(espera);consulta++;arrastando=null;segurando=pinturaEsperando=false;anteriores?.montar(null);identificacao?.montar(null);host=el;conteudo=null;embutida.usar(null);if(!host)return;
    abort=new AbortController();const o={signal:abort.signal},pessoas=s.pessoasVerComo,pedida=pedidoDaUrl();
-   s={...inicial(),pessoasVerComo:pessoas,pedida};Object.assign(s.filtro,{servico:pedida.servico,situacao:pedida.situacao});
-   host.innerHTML='<div data-filas-conteudo></div><div data-filas-anteriores hidden></div><div class="central-embutido" data-central-embutido hidden></div>';
+   s={...inicial(),pessoasVerComo:pessoas,pedida,identificar:pedida.identificar};Object.assign(s.filtro,{servico:pedida.servico,situacao:pedida.situacao});
+   host.innerHTML='<div data-filas-conteudo></div><div data-filas-anteriores hidden></div><div data-filas-identificacao hidden></div><div class="central-embutido" data-central-embutido hidden></div>';
    conteudo=host.querySelector('[data-filas-conteudo]');embutida.usar(host.querySelector('[data-central-embutido]'));
    conteudo.addEventListener('click',clique,o);conteudo.addEventListener('change',mudanca,o);conteudo.addEventListener('keydown',tecla,o);
    conteudo.addEventListener('input',e=>{if(e.target.dataset.filaFiltro==='termo')mudarFiltro({termo:e.target.value},{agora:false});},o);
    conteudo.addEventListener('pointerdown',apertar,o);conteudo.addEventListener('click',()=>{segurando=false;},{...o,capture:true});for(const ev of ['pointerup','pointercancel'])globalThis.document?.addEventListener?.(ev,aliviar,o);
    for(const [ev,fn] of [['dragstart',pegar],['dragover',sobre],['drop',soltar],['dragend',largar]])conteudo.addEventListener(ev,fn,o);
+   if(s.identificar)mostrarIdentificacao();
    void carregar().then(()=>{if(filas().mestre&&!s.pessoasVerComo&&host)void op('ATE.VER_COMO.CONSULTAR',{}).then(r=>{s.pessoasVerComo=r.pessoas;pintar();}).catch(()=>{});});
   },
  };

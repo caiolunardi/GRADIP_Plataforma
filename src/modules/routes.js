@@ -41,8 +41,11 @@ export function resolveRoute(hash, fixedAudience=null){
   if(['painel','minha','anteriores'].includes(q.get('ver')))saida.set('ver',q.get('ver'));
   if(/^[A-Z][A-Z._]{1,39}$/.test(q.get('servico')??''))saida.set('servico',q.get('servico'));
   if(['FAZER','ESPERA','CONCLUIDO','CONSULTA'].includes(q.get('situacao')))saida.set('situacao',q.get('situacao'));
+  if(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(q.get('identificacao')??''))saida.set('identificacao',q.get('identificacao'));
   filtro=saida.size?'?'+saida.toString():'';
  }
+ // Do painel da chefia direto para a aba de afastamentos (J-11).
+ if(audience==='servidor'&&id==='servicos-destinos'&&new URLSearchParams(String(hash).split('?')[1]??'').get('aba')==='afastamentos')filtro='?aba=afastamentos';
  if(audience==='servidor'&&id==='diplomas'){
   const entrada=new URLSearchParams(String(hash).split('?')[1]??''),saida=new URLSearchParams();
   if(entrada.get('aba')==='pedidos')saida.set('aba','pedidos');

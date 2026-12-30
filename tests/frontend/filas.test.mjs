@@ -61,7 +61,7 @@ test('Painel do setor: sem responsável primeiro, "Comigo" depois, afastamento c
  const sub=renderPainel({...s,painel:painel({setores:[{id:'g',sigla:'GRADIP',cargo:'SUBSTITUTA',cargo_ate:'2027-03-11T03:00:00.000Z',servicos:[]}]})},AGORA);assert.match(sub,/em substituição à chefia de GRADIP até 10\/03\/2027/);
 });
 test('A página: quem só atende não vê outras visões; conta de setor recebe a explicação; a faixa do "Ver como" diz que é leitura',()=>{
- const html=renderFilas(base(),AGORA);assert.doesNotMatch(html,/data-fila="ver"|Ver como|Distribuição e afastamentos/);
+ const html=renderFilas(base(),AGORA);assert.doesNotMatch(html,/data-fila="ver"|Ver como|Distribuição|Afastamentos/);
  const chefe=renderFilas(base({chefia:true}),AGORA);for(const v of ['painel','minha','anteriores'])assert.match(chefe,new RegExp(`data-ver="${v}"`));
  assert.match(renderFilas(base({semPessoa:true}),AGORA),/Entre com a sua conta pessoal/);
  assert.match(renderFilas(base({mestre:true,pessoasVerComo:[{id:U(8),nome:'Bruno',setor:'GRADIP',cargo:null}]}),AGORA),/<optgroup label="GRADIP"><option value="[^"]+" >Bruno/);
@@ -69,8 +69,12 @@ test('A página: quem só atende não vê outras visões; conta de setor recebe 
 });
 
 test('o endereço só aceita visão, serviço e situação conhecidos',()=>{
- assert.deepEqual(pedidoDaUrl('#/servidor/central-notificacoes?ver=minha&servico=BUSP.FINANCEIRO&situacao=ESPERA'),{ver:'minha',servico:'BUSP.FINANCEIRO',situacao:'ESPERA'});
- assert.deepEqual(pedidoDaUrl('#/x?ver=tudo&servico=<b>&situacao=OUTRA'),{ver:null,servico:'',situacao:'FAZER'});
+ assert.deepEqual(pedidoDaUrl('#/servidor/central-notificacoes?ver=minha&servico=BUSP.FINANCEIRO&situacao=ESPERA'),{ver:'minha',servico:'BUSP.FINANCEIRO',situacao:'ESPERA',identificar:null});
+ assert.deepEqual(pedidoDaUrl('#/x?ver=tudo&servico=<b>&situacao=OUTRA'),{ver:null,servico:'',situacao:'FAZER',identificar:null});
+ // Conferir a identificação abre na própria fila, seja qual for o serviço do
+ // pedido: quem confere pode não atender esse serviço.
+ for(const tipo of ['COL','TRT','MIX'])assert.equal(destinoDaLinha(linha(1,{servico:'SOL.IDENTIFICACAO',tipo})).rota,'#/servidor/central-notificacoes?identificacao='+U(1));
+ assert.equal(pedidoDaUrl('#/servidor/central-notificacoes?identificacao='+U(1)).identificar,U(1));assert.equal(pedidoDaUrl('#/servidor/central-notificacoes?identificacao=<b>').identificar,null);
 });
 test('depois da recusa, a tela separa o que mudou, o que saiu e o que continua igual',()=>{
  const itens=[linha(1),linha(2),linha(3)],r=conferirSelecao(itens,[linha(1),linha(2,{versao:1})]);
