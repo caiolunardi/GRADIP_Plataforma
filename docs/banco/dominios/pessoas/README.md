@@ -45,6 +45,17 @@ Uma pessoa nasce de três modos, gravados em `pes_pessoas.origem`: pela equipe (
 
 **Vínculos.** Aluno, docente e servidor são vínculos da mesma pessoa ao longo do tempo, com unidade e período; um tipo novo entra por linha em `pes_tipos_vinculo`. Encerrar um vínculo pede data e motivo (`PES.VINCULO.ENCERRAR`). Há um vínculo ativo por pessoa e tipo (DP-22). O vínculo de aluno tem curso e ingresso como ano e semestre (PES-R06).
 
+**Onde a pessoa trabalhou (PES-R10).** Cada linha de servidor ou docente em `pes_vinculos` é um período num setor e num cargo. Mudar um dos dois na ficha encerra a linha e abre outra. Para ler o histórico:
+
+- **ordem e datas:** o dia em `encerrado_em` já pertence ao período seguinte. As datas da mudança são as do dia em que a ficha foi salva, em São Paulo, e podem ser posteriores à mudança real;
+- **`inicio` vazio** quer dizer que a data não é conhecida, e não que a pessoa sempre esteve ali. É o caso dos vínculos importados e dos criados sem data;
+- **períodos seguidos no mesmo setor** vêm de mudança de cargo, ou de ida e volta no mesmo dia. Para a pergunta "em que setor", contam como um só;
+- **antes da publicação desta regra**, a ficha trocava o valor na própria linha. O setor antigo dessas trocas não foi guardado;
+- **cadastro duplicado:** na incorporação, só o vínculo ativo passa ao cadastro que fica. Os períodos encerrados continuam no cadastro incorporado, e se chega a eles por `incorporada_por_id`;
+- **duas mudanças no mesmo dia:** no cadastro fica só a última. A trilha (`aud_alteracoes` com `aud_eventos.ocorrido_em`) guarda o setor do meio e a hora de cada mudança. Do cargo do meio, guarda só que mudou. A ficha não pergunta se foi engano ou mudança de verdade, então a trilha mostra o que aconteceu, e não o motivo;
+- **quem lê:** a ficha mostra só o vínculo ativo. `PES.PESSOA.ABRIR` devolve também os encerrados, mas só a quem alcança todos os setores;
+- **setor com histórico** não pode ser excluído, só encerrado.
+
 **Login.** A conta Google é ligada à pessoa sozinha só quando o e-mail verificado pertence a exatamente uma pessoa; nos outros casos, a ligação é manual (ACE-R07; [AUTENTICACAO_E_PERMISSOES.md](../../AUTENTICACAO_E_PERMISSOES.md), seção 2).
 
 **Duplicidade.** O critério do legado para "mesma pessoa" (Nº USP e nome para alunos, nome e e-mail para docentes) serve para achar candidatos, nunca como chave (PES-R03). A equipe resolve a duplicidade com `PES.PESSOA.INCORPORAR`: o registro duplicado passa a apontar o que fica (`incorporada_por_id`), e os e-mails e vínculos vão para ele; nada é apagado (PES-R04). O que acontece com as referências de outros módulos à pessoa incorporada é a decisão DP-26.

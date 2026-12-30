@@ -163,7 +163,7 @@ Algumas operações dependem de qual registro está em jogo, não só do perfil.
 | Aluno vê e corrige só o que é seu | operações CONTA_INSTITUCIONAL | filtro pela conta da sessão (`sol_solicitacoes` guarda a identidade que enviou) e, quando houver, pela pessoa vinculada |
 | Secretaria preenche só as suas abas da grade | `gh_escopos_edicao` (perfil SECRETARIA) | a gravação de `gh_linhas` exige escopo da atribuição para o grupo da linha (GH-R07) |
 | Parecerista emite só o parecer designado a ele | simulação `apr_pareceres` ([EXTENSIBILIDADE.md](EXTENSIBILIDADE.md), seção 4) | o parecer só é aceito se o parecerista é a pessoa da sessão |
-| Conta de setor | `ace_atribuicoes.unidade_id` | DP-02 (D-045): perfil `LEITOR` no escopo da unidade; `PES.PESSOA.BUSCAR` e `PES.PESSOA.ABRIR` só alcançam pessoas com vínculo ativo na unidade da atribuição (`FORA_DO_ESCOPO`); escrita recusada com `CONTA_DE_SETOR` |
+| Conta de setor | `ace_atribuicoes.unidade_id` | DP-02 (D-045): perfil `LEITOR` no escopo da unidade; `PES.PESSOA.BUSCAR` e `PES.PESSOA.ABRIR` só alcançam pessoas com vínculo ativo na unidade da atribuição (`FORA_DO_ESCOPO`) e devolvem só os vínculos ativos, sem os setores anteriores (PES-R10); escrita recusada com `CONTA_DE_SETOR` |
 
 ## 5. Revogação e bloqueio
 
