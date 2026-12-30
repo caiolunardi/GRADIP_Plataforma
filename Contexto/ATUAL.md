@@ -1,6 +1,12 @@
 # Estado atual — GRADIP Plataforma
 
-## Chamados · Fechamento da 1A em 29/12/2026 · [rodada 241](rodadas/2026-12-29-241-fechamento-1a.md)
+## Chamados · Frente B e chave da 1A ligada, 29/12/2026 · [rodada 242](rodadas/2026-12-29-242-frente-b-aviso-busp.md)
+
+**Frente B em PR próprio, em rascunho.** O CPF sai dos avisos do BUSP ao Apoio Financeiro, os dois levam o link do painel e o aviso passa a sair também quando o aluno usa Gmail. Só Worker, sem migration e sem Apps Script. Nada publicado.
+
+**`CHAMADOS_1A` foi ligada em observação pelo responsável às 23h06**, depois do fechamento da rodada 241. A etapa financeira do BUSP está no setor de Apoio Financeiro com "Qualquer pessoa do setor", as pessoas do setor têm permissão pessoal no Painel BUSP e as chefias dos dois setores estão em exercício. Nenhum dia foi contado: é recesso, e a semana de observação começa quando houver atendimento de verdade.
+
+## Chamados · Fechamento da 1A em 29/12/2026, antes de ligar a chave · [rodada 241](rodadas/2026-12-29-241-fechamento-1a.md)
 
 **1A integrada e publicada com a chave desligada.** A revisão da rodada 239 de nomeação terminou com CHAMADOS-AUD-1A06 APTO em `8e75f2d`. AUD-1A05-01 e 02 encerrados. O responsável integrou o [PR #154](https://github.com/caiolunardi/GRADIP_Plataforma/pull/154) em `6fb05ca` e informou publicação às 22h49 com `publicar.ps1`, resultado OK e apenas a migration 0081. [CI da main](https://github.com/caiolunardi/GRADIP_Plataforma/actions/runs/52657104080) · aprovada nos cinco jobs.
 

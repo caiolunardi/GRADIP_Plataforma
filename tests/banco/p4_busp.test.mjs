@@ -5,6 +5,7 @@ import {cenario,ENV_TESTE,P,I,S,UNIDADE,AGORA,sql,um} from './apoio/cenario.mjs'
 import {uuid} from './apoio/cenario.mjs';
 import {identidadeDoAdaptador} from '../../worker/banco/identidade.mjs';
 import {leituraPeloToken} from '../../worker/banco/modulos/doc/doc-leitura.mjs';
+import {servicosGoogle,carregarAdaptador,simples} from './apoio/google_apps.mjs';
 
 const env={...ENV_TESTE,MODULOS_HABILITADOS:ENV_TESTE.MODULOS_HABILITADOS+',busp,trt',ORIGENS:'https://equipe.exemplo.invalid=EQUIPE'};
 let n=880000;const id=()=>uuid(++n);
@@ -77,10 +78,10 @@ test('BUSP: roubo segue análise, emissão e retirada; perda passa pela Contabil
  assert.ok(msgs.some(m=>m.assunto.includes('Disponível para retirada')));
  assert.ok(msgs.some(m=>m.assunto.includes('Recolhimento confirmado')&&m.corpo_texto.includes('Serviço Técnico de Apoio Financeiro')));
  const avisoFin=msgs.find(m=>m.assunto.includes('Recolhimento e Recibo'));
- assert.match(avisoFin.corpo_texto,/529\.982\.247-25/);
  assert.match(avisoFin.corpo_texto,/N\.USP: 1000001/);
  assert.match(avisoFin.corpo_texto,/https:\/\/equipe\.exemplo\.invalid\/#\/servidor\/painel-financeiro/);
- assert.ok(msgs.filter(m=>!m.assunto.includes('Recolhimento e Recibo')).every(m=>!m.corpo_texto.includes('529')));
+ assert.ok(msgs.every(m=>!/529\.?982/.test(m.assunto+m.corpo_texto)),'nenhum e-mail leva o CPF');
+ assert.equal(ok(await c.op('gestor','BUSP.FINANCEIRO.ABRIR',{id:perda.id})).cpf,'529.982.247-25','o CPF continua na ficha');
  assert.match(msgs.find(m=>m.corpo_texto.includes('QR Code')).corpo_texto,/Serviço Técnico de Apoio Financeiro/);
  const resumo=ok(await c.op('equipe','BUSP.PAINEL.RESUMO',{}));
  assert.equal(resumo.analise,0);assert.equal(resumo.sem_aviso,0);
@@ -152,7 +153,7 @@ test('BUSP: cancelamento do aluno, aviso, reativação e cancelamento da equipe'
  assert.equal(cancelada.estado_codigo,'CANCELADO');
  const aviso=await um(c.db,"SELECT corpo_texto FROM int_mensagens WHERE assunto LIKE '%pedido cancelado pelo aluno%'");
  assert.match(aviso.corpo_texto,/não gerar \/ desconsiderar o QR Code/);
- assert.match(aviso.corpo_texto,/529\.982\.247-25/);
+ assert.ok(!/CPF|529/.test(aviso.corpo_texto),'o cancelamento não leva o CPF');
  assert.match(aviso.corpo_texto,/N\.USP: 1000001/);
  assert.match(aviso.corpo_texto,/Protocolo: /);
  const fila=ok(await c.op('gestor','BUSP.FINANCEIRO.LISTAR',{aba:'pendentes'}));
@@ -169,6 +170,37 @@ test('BUSP: cancelamento do aluno, aviso, reativação e cancelamento da equipe'
  const pronto=ok(await c.op('equipe','BUSP.PEDIDO.EMITIR',{id:emitido.id,versao:1,avisar:false}));
  assert.equal((await c.op('equipe','BUSP.PEDIDO.CANCELAR',{id:emitido.id,versao:pronto.versao,motivo:'Tarde demais.'})).motivo,'ESTADO_NAO_PERMITE');
  assert.equal((await c.op('aluno','BUSP.ALUNO.CANCELAR',{id:emitido.id,versao:pronto.versao})).motivo,'ESTADO_NAO_PERMITE');
+});
+
+// AT-07 (AVI-R14, Frente B): os dois avisos ao Apoio Financeiro, conferidos
+// também pelo adaptador real em modo de produção, com o Google simulado.
+const PAINEL='https://equipe.exemplo.invalid/#/servidor/painel-financeiro',GRADUACAO='gradip@usp.br';
+for(const [nome,email,responder] of [
+ ['e-mail da USP','pessoa.ficticia@usp.br','pessoa.ficticia@usp.br'],
+ ['subdomínio da USP','pessoa.ficticia@ip.usp.br','pessoa.ficticia@ip.usp.br'],
+ ['Gmail','teste.ficticio@gmail.com',GRADUACAO],
+ ['domínio parecido com o da USP','x@fakeusp.br',GRADUACAO],
+ ['USP no começo de outro domínio','x@usp.br.evil.com',GRADUACAO],
+])test(`BUSP AT-07: pedido e cancelamento chegam ao Apoio Financeiro sem CPF e com o link, aluno com ${nome}`,async t=>{
+ const c=await criar(t);
+ await c.db.prepare('UPDATE ace_identidades SET email_login=?1 WHERE id=?2').bind(email,I.ALUNO).run();
+ const pedido=ok(await c.op('aluno','BUSP.PEDIDO.ENVIAR',base({caso:'PERDA_EXTRAVIO'})));
+ ok(await c.op('aluno','BUSP.ALUNO.CANCELAR',{id:pedido.id,versao:1,declaracao:true}));
+ const avisos=await sql(c.db,`SELECT m.id,m.assunto,m.corpo_texto,m.responder_para,d.endereco,d.papel FROM int_mensagens m JOIN int_mensagem_destinatarios d ON d.mensagem_id=m.id WHERE d.endereco='contabilidade@exemplo.invalid' ORDER BY m.assunto LIKE '%cancelado%'`);
+ assert.equal(avisos.length,2);assert.match(avisos[0].assunto,/Recolhimento e Recibo/);assert.match(avisos[1].assunto,/cancelado pelo aluno/);
+ const google=servicosGoogle({props:{AMBIENTE:'producao'}}),ad=carregarAdaptador(google);
+ for(const a of avisos){
+  assert.ok(!/529\.?982|CPF:/.test(a.assunto+a.corpo_texto),'sem CPF');
+  assert.ok(a.corpo_texto.includes('Painel: '+PAINEL),'com o link do painel');
+  assert.ok(a.corpo_texto.includes('Protocolo: '+pedido.id.slice(0,8)));assert.match(a.corpo_texto,/N\.USP: 1000001/);
+  assert.equal(a.responder_para,responder);
+  const r=simples(ad.N.executar(ad.g,{id:'tarefa-'+a.id,tipo_codigo:'GMAIL.MENSAGEM.ENVIAR',payload:{},mensagem:{id:a.id,assunto:a.assunto,corpo_texto:a.corpo_texto,responder_para:a.responder_para,destinatarios:[{endereco:a.endereco,papel:a.papel}]}}));
+  assert.equal(r.resultado,'SUCESSO',JSON.stringify(r));
+ }
+ assert.deepEqual(google.rascunhos.map(r=>[r.para,r.opcoes.replyTo]),Array(2).fill(['contabilidade@exemplo.invalid',responder]));
+ // O endereço do aluno segue no pedido novo, e só fora da USP a mensagem diz para onde vai a resposta.
+ assert.ok(avisos[0].corpo_texto.includes('E-mail: '+email));
+ assert.equal(avisos[0].corpo_texto.includes('A resposta a esta mensagem vai para o Serviço de Graduação.'),responder===GRADUACAO);
 });
 
 test('BUSP: serviço sazonal sem janela não recebe pedido',async t=>{

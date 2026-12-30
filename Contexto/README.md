@@ -2,7 +2,7 @@
 
 Ponto de entrada para qualquer novo chat ou agente que vá continuar o laboratório.
 
-**Retomada dos chamados em 29/12.** Comece pela [rodada 241](rodadas/2026-12-29-241-fechamento-1a.md) e pelas [pendências](PENDENCIAS.md). 1A publicada com a chave desligada. Observação ainda não iniciada. A 1B está em proposta.
+**Retomada dos chamados em 29/12.** Comece pela [rodada 241](rodadas/2026-12-29-241-fechamento-1a.md) e pelas [pendências](PENDENCIAS.md). 1A publicada, com a chave ligada em observação desde 23h06 ([rodada 242](rodadas/2026-12-29-242-frente-b-aviso-busp.md)). A semana de observação ainda não começou a contar. A 1B está em proposta.
 
 Leia, nesta ordem:
 1. [HANDOFF_2026-11-13.md](HANDOFF_2026-11-13.md) — retomada completa, produto, portais, UX, agentes e próximos passos;
