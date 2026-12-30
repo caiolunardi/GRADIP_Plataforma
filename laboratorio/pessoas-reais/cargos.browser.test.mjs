@@ -355,6 +355,26 @@ test('Cargos e Serviços e destinos: chave desligada, jornadas da administraçã
  const carlaExerce=async quando=>{await andar(quando);const p=await entrar('carla',equipe,'servicos-destinos'),x=await api(p,'ATE.CONFIG.CONSULTAR',{unidade_id:setor.GRADIP}),v=(await c.db.prepare("SELECT max(versao) AS v FROM ate_parametros WHERE unidade_id=?1").bind(setor.GRADIP).first()).v??0,g=await api(p,'ATE.PARAMETRO.GRAVAR',{unidade_id:setor.GRADIP,itens:[{id:crypto.randomUUID(),parametro:'PRAZO_SETOR',valor:11+v,versao:v}]});await p.getByText(/Nenhum setor para configurar agora|Você está substituindo a chefia deste setor/).first().waitFor();const visto=[x.resultado?.papel??x.motivo,g.resposta==='SUCESSO'?'GRAVOU':g.motivo,await p.getByRole('tab').count()>0];await p.context().close();return visto;};
  const semCargo=['SEM_CARGO_NO_SETOR','SEM_CARGO_NO_SETOR',false];assert.deepEqual(await carlaExerce(dia(31,d0)),semCargo,'durante o afastamento, antes do período dela');assert.deepEqual(await carlaExerce(dia(34,d0)),['SUBSTITUTA','GRAVOU',true],'no período confirmado');assert.deepEqual(await carlaExerce(n(36)),semCargo,'na virada para o dia seguinte ao último');
 
+ // AUD-1A05-02: a data muda a titular no próprio formulário, sem fechar a janela.
+ const m7=await entrar('mestre',equipe,'servicos-destinos');
+ await pronto(m7,'ATE.CHEFIA.GRAVAR',{acao:'ALTERAR',id:id('renovada-2'),versao:(await cargoGravado(id('renovada-2'))).versao,...cargo,inicio:null,fim:n(40)});
+ await pronto(m7,'ATE.CHEFIA.GRAVAR',{acao:'CONCEDER',id:id('proxima-carla'),versao:0,unidade_id:setor.GRADIP,pessoa_id:id('carla'),...cargo,inicio:n(40),fim:null});
+ await m7.reload();await m7.locator('#ate-unidade').selectOption(setor.GRADIP);await aba(m7,'Substituição da chefia');
+ await m7.getByRole('button',{name:'Indicar substituição'}).click();
+ const indicacao=janela(m7).locator('[data-ate-parcial="indicacao"]'),quemSubstitui=janela(m7).getByLabel('Quem substitui');
+ assert.match(await indicacao.innerText(),/Chefia: Ana Fictícia/);
+ await quemSubstitui.selectOption({label:'Carla Fictícia'});
+ await janela(m7).getByLabel('Começa em').fill(iso(dia(40,d0)));
+ assert.match(await indicacao.innerText(),/Chefia: Carla Fictícia/);
+ assert.equal(await quemSubstitui.inputValue(),'');
+ assert.equal(await quemSubstitui.locator('option[value="'+id('carla')+'"]').count(),0);
+ await quemSubstitui.selectOption({label:'Ana Fictícia'});
+ await janela(m7).getByLabel('Último dia').fill(iso(dia(41,d0)));
+ await janela(m7).getByRole('button',{name:'Indicar',exact:true}).click();await ok(m7,'Substituição indicada.');
+ const futura=m7.ate.find(([op])=>op==='ATE.CHEFIA.SUBSTITUIR')[1].dados;
+ assert.equal(futura.titular_chefia_id,id('proxima-carla'));
+ assert.equal((await cargoGravado(futura.id)).titular_chefia_id,id('proxima-carla'));
+
  // ---- Volta à chave desligada: some da tela, fica no banco ----
  const total=async()=>(await c.db.prepare('SELECT (SELECT count(*) FROM ate_chefias)+(SELECT count(*) FROM ate_destinos)+(SELECT count(*) FROM ate_historico) AS n').first()).n,guardado=await total();
  const m3=await entrar('mestre',desligada);assert.deepEqual(await menu(m3),MENU_DE_HOJE);assert.deepEqual(m3.ate,[]);const depois=await api(await entrar('carla',desligada),'TRT.PEDIDOS.LISTAR',{estado:'PENDENTE',pagina:0,termo:''});assert.deepEqual(depois.resultado,antes.resultado,'a mesma lista, com a chave ligada ou não');assert.equal(await total(),guardado);

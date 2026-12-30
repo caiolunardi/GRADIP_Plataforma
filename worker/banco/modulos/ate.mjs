@@ -156,6 +156,10 @@ const podeSubstituir=(p,titular,ini,fim,{proprio='$entidade'}={})=>[
 ];
 // Cada titular indica quem a substitui (CAR-R04), não quem substituirá outra
 // chefia do mesmo setor, como a que já está programada para depois.
+// Só para o evento de sucesso. A guarda já exigiu mestre quando a
+// nomeação é de outra pessoa. Na renovação da própria chefia continua
+// valendo o papel de titular em exercício. O histórico lê o mesmo evento.
+const papelDaIndicacao=chefia=>`(CASE WHEN (SELECT pessoa_id FROM ate_chefias WHERE id=${chefia})<>${PESSOA_DA_CONTA} THEN 'MESTRE' ELSE ${papelQueIndica(INSTANTE)} END)`;
 const daPropriaChefia=titular=>['chefia_propria','CHEFIA_DE_OUTRA_PESSOA',`(${mestreDaConta} OR ${titular}=${PESSOA_DA_CONTA})`];
 // O afastamento da titular que depende desta substituição continua coberto, em
 // qualquer setor em que tenha sido registrado: conta a parte dele, de agora em
@@ -195,15 +199,16 @@ registrar('ATE.CHEFIA.SUBSTITUIR',{entidade:'ate_chefias',uuids:['id','nova_id',
  },
  montar({dados:d}){
   const params=base(d,{setor:d.unidade_id,titular:d.titular_chefia_id??null,substituta:d.pessoa_id??null});
-  const leituras=[gravado('ate_chefias')];const detalheSucesso=detalhe(papelQueIndica(INSTANTE),",'setor',$setor");
+  const nova=d.acao==='INDICAR',troca=d.acao==='TROCAR';
+  const chefia=nova?'$titular':daLinha('titular_chefia_id');
+  const leituras=[gravado('ate_chefias')];const detalheSucesso=detalhe(papelDaIndicacao(chefia),",'setor',$setor");
   const daSubstituicao=[versaoLida('ate_chefias'),
    ['substituicao','CARGO_INEXISTENTE',"EXISTS(SELECT 1 FROM ate_chefias WHERE id=$entidade AND papel='SUBSTITUTA' AND unidade_id=$setor)"],
    ['em_aberto','CARGO_ENCERRADO',`EXISTS(SELECT 1 FROM ate_chefias AS c WHERE c.id=$entidade AND ${aindaVale('c',INSTANTE)})`]];
-  if(d.acao==='ENCERRAR')return {params,detalheSucesso,leituras,precondicao:[...daSubstituicao,daPropriaChefia(`(SELECT pessoa_id FROM ate_chefias WHERE id=${daLinha('titular_chefia_id')})`),['afastamento_coberto','AFASTAMENTO_DEPENDE',cobreAfastamento()]],
+  if(d.acao==='ENCERRAR')return {params,detalheSucesso,leituras,precondicao:[...daSubstituicao,daPropriaChefia(`(SELECT pessoa_id FROM ate_chefias WHERE id=${chefia})`),['afastamento_coberto','AFASTAMENTO_DEPENDE',cobreAfastamento()]],
    escritas:encerrarSubstituicao()};
-  const nova=d.acao==='INDICAR',troca=d.acao==='TROCAR';
   if(troca)Object.assign(params,{nova:d.nova_id,afastamentos:JSON.stringify(d.afastamentos.map(a=>({id:a.id,versao:a.versao})))});
-  const p=nova||troca?'$substituta':daLinha('pessoa_id');const chefia=nova?'$titular':daLinha('titular_chefia_id');
+  const p=nova||troca?'$substituta':daLinha('pessoa_id');
   const ini=nova?`coalesce($inicio,${INSTANTE})`:troca?`coalesce($inicio,${maior(daLinha('inicio_em'),INSTANTE)})`:`coalesce($inicio,${daLinha('inicio_em')})`;
   const precondicao=[
    ...(nova?[idLivre('ate_chefias')]:daSubstituicao),
@@ -417,7 +422,7 @@ registrar('ATE.AFASTAMENTO.GRAVAR',{entidade:'ate_afastamentos',uuids:['id','uni
  montar({dados:d}){
   const s=d.substituicao,com=!!s;
   const params=base(d,{setor:d.unidade_id,pessoa:d.pessoa_id??null,cobertura:d.cobertura_pessoa_id??null,substituicao:s?.id??null,substituta:s?.pessoa_id??null,sub_titular:s?.titular_chefia_id??null,sub_inicio:s?.inicio??null,sub_fim:s?.fim??null});
-  const leituras=[gravado('ate_afastamentos')];const detalheSucesso=detalhe(com?papelQueIndica(INSTANTE):papelNoSetor(INSTANTE),",'setor',$setor");
+  const leituras=[gravado('ate_afastamentos')];const detalheSucesso=detalhe(com?papelDaIndicacao('$sub_titular'):papelNoSetor(INSTANTE),",'setor',$setor");
   const linha=c=>`(SELECT ${c} FROM ate_afastamentos WHERE id=$entidade)`;
   const aberto=[versaoLida('ate_afastamentos'),['afastamento','AFASTAMENTO_INEXISTENTE','EXISTS(SELECT 1 FROM ate_afastamentos WHERE id=$entidade AND unidade_id=$setor)'],['em_aberto','AFASTAMENTO_ENCERRADO',`EXISTS(SELECT 1 FROM ate_afastamentos AS a WHERE a.id=$entidade AND ${aindaVale('a',INSTANTE)})`]];
   if(d.acao==='ENCERRAR')return {params,leituras,detalheSucesso,precondicao:aberto,escritas:[

@@ -276,3 +276,12 @@ Os mesmos casos de banco (`ate_confirmacao`) rodaram numa cópia do código revi
 | Critério | Prova | Resultado local |
 | --- | --- | --- |
 | CAR-R04 | `chamados-1a` e `ate_confirmacao` | O mestre em exercício como substituto mantém os quatro comandos e indica pela aba e pelo afastamento. A substituta comum continua sem os comandos e o servidor recusa a delegação. |
+
+## Rodada 239 · CHAMADOS-COR-1A05
+
+| Achado | Verificação | Evidência |
+|---|---|---|
+| AUD-1A05-01 | Mesmo autor, titular na própria chefia e mestre na de outra pessoa. Conferir o evento e todas as linhas de histórico, inclusive troca e indicação junto ao afastamento. | `tests/banco/ate_confirmacao.test.mjs` · dois casos novos. Ensaio local da expressão SQL em SQLite descrito na [rodada 239](../../../Contexto/rodadas/2026-12-29-239-chamados-1a-nomeacao.md). |
+| AUD-1A05-02 | Virada entre titulares, lista de pessoas, ausência de nomeação, titular comum e mestre em diferentes papéis. Conferir também a nomeação gravada. | `tests/frontend/chamados-1a.test.mjs`, `tests/banco/ate_confirmacao.test.mjs` e jornada ampliada em `laboratorio/pessoas-reais/cargos.browser.test.mjs`. |
+
+Os resultados de D1 e Chromium devem ser conferidos no [PR #154](https://github.com/caiolunardi/GRADIP_Plataforma/pull/154) pelo SHA da correção. O aceite anterior de CAR-R04 se refere a `2917d11`.

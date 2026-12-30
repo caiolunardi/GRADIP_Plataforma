@@ -1,6 +1,6 @@
 # Pendências — GRADIP Plataforma
 
-## Chamados — etapa 1A, rodadas 231 a 237 (29/12/2026)
+## Chamados — etapa 1A, rodadas 231 a 239 (29/12/2026)
 
 - [x] Implementar cargos, configuração, inventário e alcance em observação no PR da branch `feat/chamados-1a-cargos-observacao`, com a [matriz de aceite](../docs/chamados/etapa-1a/MATRIZ_DE_ACEITE.md).
 - [x] Corrigir os quatro achados da revisão independente, AUD-1A01-01 a 04, no mesmo PR, na [rodada 232](rodadas/2026-12-28-232-chamados-1a-correcoes.md).
@@ -10,7 +10,9 @@
 - [x] Corrigir AUD-1A04-01, a substituta que recebia a chefia fora do período confirmado, com as variações encontradas, na [rodada 236](rodadas/2026-12-29-236-chamados-1a-confirmacao-da-substituicao.md).
 - [x] Nas janelas **Mudar** o afastamento e **Mudar** a substituição, mostrar o início gravado no campo travado depois da recusa (visto na rodada 235). Corrigido na rodada 236, também nas janelas da chefia e do parecerista em Cargos.
 - [x] Preservar os comandos do mestre em substituição na tela Serviços e destinos na [rodada 237](rodadas/2026-12-29-237-chamados-1a-mestre-em-substituicao.md).
-- [ ] Revisão independente da correção da rodada 237 e aceite do responsável. Conferir CI e validação em contêiner do SHA final na descrição do PR.
+- [x] Revisão da rodada 237. CHAMADOS-AUD-1A05 APTO em `2917d11`, CAR-R04 encerrada tecnicamente.
+- [x] Implementar as correções de AUD-1A05-01 e 02 na [rodada 239](rodadas/2026-12-29-239-chamados-1a-nomeacao.md).
+- [ ] Revisão independente das correções da rodada 239 e aceite do responsável. Conferir CI e validação em contêiner do SHA final na descrição do PR.
 - [ ] Publicação com autorização própria: migration 0081, depois o Worker, com a chave desligada. O Apps Script não muda nesta etapa.
 - [ ] Uma semana real em observação, em janela autorizada, pelo [roteiro](../docs/chamados/etapa-1a/OBSERVACAO.md). Não foi iniciada.
 - [ ] Definir o setor da etapa financeira da 2ª via do BUSP e marcar nela "Qualquer pessoa do setor". Definir a chefia em exercício nos outros setores que recebem pedido. Condição da 1B.

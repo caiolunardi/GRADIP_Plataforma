@@ -1,6 +1,6 @@
 # Sistema de chamados
 
-**29/12/2026.** A Frente A foi aceita e integrada à `main` em 27/12 ([PR #153](https://github.com/caiolunardi/GRADIP_Plataforma/pull/153)), sem publicação. A [etapa 1A](etapa-1a/README.md) está implementada, com os achados das quatro revisões corrigidos e as decisões do responsável aplicadas em 28/12, e volta para a revisão independente. Retome pela [rodada 237](../../Contexto/rodadas/2026-12-29-237-chamados-1a-mestre-em-substituicao.md). Nada foi publicado, nenhuma chave foi ligada e a semana de observação está pendente. Frentes B e C, etapa 1B e seguintes não estão autorizadas.
+**29/12/2026.** A Frente A foi aceita e integrada à `main` em 27/12 ([PR #153](https://github.com/caiolunardi/GRADIP_Plataforma/pull/153)), sem publicação. A [etapa 1A](etapa-1a/README.md) está implementada, com os dois achados da quinta revisão tratados e as decisões do responsável aplicadas em 28/12, e volta para a revisão independente. Retome pela [rodada 239](../../Contexto/rodadas/2026-12-29-239-chamados-1a-nomeacao.md). Nada foi publicado, nenhuma chave foi ligada e a semana de observação está pendente. Frentes B e C, etapa 1B e seguintes não estão autorizadas.
 
 | Documento | Para quê |
 | --- | --- |

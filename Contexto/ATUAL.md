@@ -1,5 +1,9 @@
 # Estado atual — GRADIP Plataforma
 
+## Chamados · [rodada 239](rodadas/2026-12-29-239-chamados-1a-nomeacao.md) (29/12/2026)
+
+Correções de AUD-1A05-01 e 02 no PR #154 em rascunho. A nomeação indicada determina a autoridade registrada e a data seleciona a chefia programada. Conferir CI, validação em contêiner e revisão do novo SHA antes do aceite. Nada publicado. A memória da rodada 238 permanece separada e está vinculada à rodada 239.
+
 ## Chamados — mestre em substituição, rodada 237 (29/12/2026)
 
 Em **Serviços e destinos**, o mestre mantém os comandos de substituição mesmo quando substitui a chefia. A substituta comum continua sem poder delegar. Correção de tela no [PR #154](https://github.com/caiolunardi/GRADIP_Plataforma/pull/154), em rascunho. Conferir a validação do commit final no PR e aguardar revisão e aceite. Nada publicado. [Registro da rodada](rodadas/2026-12-29-237-chamados-1a-mestre-em-substituicao.md).

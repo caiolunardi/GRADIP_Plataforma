@@ -374,3 +374,26 @@ test('CAR-R04: mestre em substituição mantém os comandos e o aviso, sem esten
  s.meus.mestre=0;
  assert.doesNotMatch(renderServicosDestinos(s),/data-ate="(nova|trocar|editar|encerrar)-substituicao"|A substituição da chefia por Bruno está sem efeito/);
 });
+
+test('AUD-1A05-02: a data troca a chefia, as opções e a nomeação enviada pelo mestre',()=>{
+ const s=comRenovacao([],{tipo:'nova-substituicao',campos:{inicio:'2027-03-14',fim:'2027-03-16',pessoa:'p2'}});
+ s.aba='substituicao';s.meus.mestre=1;
+ Object.assign(s.dados.chefias[1],{pessoa_id:'p2',pessoa:'Bruno'});
+ const opcoes=()=>renderServicosDestinos(s).split('name="pessoa"')[1].split('</select>')[0];
+ assert.equal(envio(s)[1].titular_chefia_id,'c1');
+ assert.match(opcoes(),/value="p2" selected/);
+ s.janela.campos.inicio='2027-03-15';
+ assert.equal(envio(s),undefined,'não envia a escolha que passou a ser a titular');
+ assert.doesNotMatch(opcoes(),/value="p2"/,'a nova chefia não pode substituir a si mesma');
+ assert.match(opcoes(),/value="p1"/);
+ assert.match(renderServicosDestinos(s),/data-ate-parcial="indicacao"[^>]*>[\s\S]*Chefia: Bruno/);
+ s.janela.campos.pessoa='p1';
+ for(const papel of ['TITULAR','SUBSTITUTA','MESTRE']){
+  s.dados.papel=papel;
+  assert.equal(envio(s)[1].titular_chefia_id,'c2',papel);
+ }
+ s.meus.mestre=0;s.dados.papel='TITULAR';
+ assert.equal(envio(s),undefined,'a titular comum não indica para outra pessoa');
+ s.meus.mestre=1;s.dados.chefias[1].inicio=inicioDoDia('2027-03-16');
+ assert.equal(envio(s),undefined,'não usa a titular anterior para preencher uma lacuna');
+});

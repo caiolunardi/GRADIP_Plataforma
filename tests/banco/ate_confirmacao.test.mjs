@@ -7,7 +7,7 @@
 // falham nela.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {SETOR,PESSOA,sql,um} from './apoio/ate.mjs';
+import {cenario1A,SETOR,PESSOA,sql,um} from './apoio/ate.mjs';
 import {G,EXIGE,ok,nao,pronto,dia,das,ate,aoMeioDia,retrato,semSobreposicao,semSucesso,renovada,janelaReal} from './apoio/ate_janela.mjs';
 import {MENSAGENS} from '../../src/ui/ate.js';
 const CARLA='SERVIDORA',DAVI='SERVIDOR',BRUNO='SUBST',MUDOU='COBERTURA_MUDOU';
@@ -232,4 +232,46 @@ test('CAR-R04: mestre em substituição indica pela aba e pelo afastamento, e a 
  k.preencher({pessoa:PESSOA.TITULAR,inicio:dia(8),fim:dia(9)});
  assert.doesNotMatch(k.html(),/name="substituta"/);
  assert.equal((await c.substituir(c.segunda,DAVI,das(8),ate(9),CARLA)).r.resposta,'NEGADO');
+});
+
+// AUD-1A05: o mestre é titular hoje. A chefia seguinte é de Ana.
+async function conferirPapel(c,x,papel,linhas=1){
+ ok(x.r);
+ const e=await um(c.db,'SELECT ator_pessoa_id,detalhe_json FROM aud_eventos WHERE execucao_id=?1',x.exec);
+ assert.deepEqual([e.ator_pessoa_id,JSON.parse(e.detalhe_json).papel],[PESSOA.MESTRE,papel],x.dados.acao);
+ const h=await sql(c.db,'SELECT autor_pessoa_id,papel FROM ate_historico WHERE execucao_id=?1',x.exec);
+ assert.equal(h.length,linhas);
+ for(const l of h)assert.deepEqual([l.autor_pessoa_id,l.papel],[PESSOA.MESTRE,papel],x.dados.acao);
+}
+test('AUD-1A05-01/02: mestre titular indica, muda, troca e encerra na próxima chefia de outra pessoa',async t=>{
+ const c=await cenario1A(t),atual=await c.chefia('MESTRE',G,{fim:ate(5)}),outra=await c.chefia('TITULAR',G,{inicio:das(6)});
+ pronto(atual.r,'mestre titular');pronto(outra.r,'próxima chefia');
+ const pelaTela=async(tipo,id,campos,papel='MESTRE',linhas=1)=>{
+  const j=await janelaReal(c,tipo,id);assert.equal(j.s.dados.papel,'TITULAR');
+  j.preencher(campos);const x=await j.salvar();await conferirPapel(c,x,papel,linhas);return x.dados;
+ };
+ const a=await pelaTela('nova-substituicao',null,{pessoa:PESSOA.SUBST,inicio:dia(4),fim:dia(5)},'TITULAR');
+ assert.equal(a.titular_chefia_id,atual.id);
+ const b=await pelaTela('nova-substituicao',null,{pessoa:PESSOA.SERVIDORA,inicio:dia(6),fim:dia(8)});
+ assert.equal(b.titular_chefia_id,outra.id);
+ await pelaTela('editar-substituicao',b.id,{fim:dia(9)});
+ const troca=await pelaTela('trocar-substituicao',b.id,{pessoa:PESSOA.SERVIDOR},'MESTRE',2);
+ const l=await um(c.db,'SELECT * FROM ate_chefias WHERE id=?1',troca.nova_id);
+ assert.deepEqual([l.titular_chefia_id,l.pessoa_id,l.fim_em],[outra.id,PESSOA.SERVIDOR,ate(9)]);
+ await pelaTela('encerrar-substituicao',troca.nova_id,{});
+});
+test('AUD-1A05-01: a indicação junto com o afastamento da próxima titular usa a autoridade do mestre nos dois registros',async t=>{
+ const c=await cenario1A(t);
+ pronto((await c.chefia('MESTRE',G,{fim:ate(5)})).r,'mestre titular');
+ const outra=await c.chefia('TITULAR',G,{inicio:das(6)});pronto(outra.r,'próxima chefia');
+ const a=await janelaReal(c,'novo-afastamento');
+ a.preencher({pessoa:PESSOA.TITULAR,inicio:dia(6),fim:dia(7),substituta:PESSOA.SERVIDORA});
+ const x=await a.salvar();await conferirPapel(c,x,'MESTRE',2);
+ assert.equal(x.dados.substituicao.titular_chefia_id,outra.id);
+ const b=await janelaReal(c,'novo-afastamento');
+ b.preencher({pessoa:PESSOA.TITULAR,inicio:dia(3),fim:dia(4)});
+ const antes=await b.salvar();await conferirPapel(c,antes,'TITULAR');
+ const j=await janelaReal(c,'editar-afastamento',antes.dados.id);
+ j.preencher({inicio:dia(9),fim:dia(10),substituta:PESSOA.SUBST});
+ await conferirPapel(c,await j.salvar(),'MESTRE',2);
 });
