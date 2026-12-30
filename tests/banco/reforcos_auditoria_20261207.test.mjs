@@ -50,9 +50,11 @@ test('I-1: toda tabela anotada "só inserção" e "exclusão nunca" tem os gatil
   // testes de prazo e fica de fora; os três do núcleo de pedidos só contra
   // alteração (a importação de pessoas apaga os pedidos de teste).
   const cobertas = new Set([...SO_INCLUSAO, ...SO_SEM_ALTERACAO, 'aud_eventos', 'aud_selos', 'aud_alteracoes', 'sis_migracoes_registro', 'sol_notificacoes', 'ate_historico', 'ate_lotes', 'ate_movimentos', 'ate_viradas']);
-  // Tabela posterior à 0072: os dois gatilhos vêm na própria migration (0081).
-  const ate = readFileSync(join(RAIZ, 'migrations', '0081_ate_cargos_e_configuracao.sql'), 'utf8');
-  for (const [nome, quando] of [['sem_alteracao', 'UPDATE'], ['sem_exclusao', 'DELETE']]) assert.match(ate, new RegExp(`CREATE TRIGGER ate_historico_${nome} BEFORE ${quando} ON ate_historico\\s+BEGIN SELECT RAISE\\(ABORT, 'ate_historico aceita só inclusão'\\); END;`));
+  // Tabela posterior à 0072: os dois gatilhos vêm na própria migration (0081 e 0082).
+  for (const [arquivo, tabelas] of [['0081_ate_cargos_e_configuracao.sql', ['ate_historico']], ['0082_ate_responsabilidade.sql', ['ate_lotes', 'ate_movimentos', 'ate_viradas', 'ate_avisos']]]) {
+    const ate = readFileSync(join(RAIZ, 'migrations', arquivo), 'utf8');
+    for (const tb of tabelas) for (const [nome, quando] of [['sem_alteracao', 'UPDATE'], ['sem_exclusao', 'DELETE']]) assert.match(ate, new RegExp(`CREATE TRIGGER ${tb}_${nome} BEFORE ${quando} ON ${tb}\\s+BEGIN SELECT RAISE\\(ABORT, '${tb} aceita só inclusão'\\); END;`));
+  }
   assert.ok(anotadas.length >= 20, anotadas.join(','));
   assert.deepEqual(anotadas.filter((t) => !cobertas.has(t)), []);
   for (const t of SO_INCLUSAO) {

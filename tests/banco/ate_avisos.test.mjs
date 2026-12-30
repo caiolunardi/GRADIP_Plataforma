@@ -37,6 +37,7 @@ async function reservar(c,servico=c.servico){
 test('AT-14B: transferir, devolver, lote e desfazer cancelam o aviso que ainda estava na fila, na mesma gravação, sem falha nem envio incerto',async t=>{
  const c=await cenario1B(t),ps=[];for(let i=0;i<4;i++){const p=await c.semear('TRT');ok(await c.atribuir(p.id,A));ps.push(p);}
  const [um1,dois,tres,quatro]=ps,av=[];for(const p of ps)av.push(await avisar(c,p,A));
+ for(const q of ["UPDATE ate_avisos SET servico_codigo='HAB'",'DELETE FROM ate_avisos'])await assert.rejects(c.db.prepare(q).run(),/só inclusão/,q);
  const versao=async p=>(await c.item(p.id)).versao;
  // Uma recusa não cancela nada: o cancelamento é da mesma gravação.
  assert.deepEqual(recusa(await c.transferir(um1.id,B,T,{versao:9})),['CONFLITO','VERSAO_SUPERADA']);assert.deepEqual(await estado(c,av[0]),NA_FILA);

@@ -137,4 +137,8 @@ test('diplomas: por colação, situação e etapa; o processo não herda o pedid
  const k=ok(await prever(c,{itens:[chave(exp)],pessoa_id:B,finalidade:'CONSULTAR',consulta_ate:'2027-03-31'}));ok(await atribuir(c,k,{consulta_ate:'2027-03-31'},E));assert.equal(ok(await c.op('DIP.PROCESSO.ABRIR',B,{id:exp.id})).atendimento.autoridade,'CONSULTA');
  // Processo não entra pela porta dos pedidos.
  assert.deepEqual(recusa(await atribuir(c,p)),['RECUSADO','CAMPO_INVALIDO']);
+ // O lote e a liberação de consulta ficam para sempre, também fora das operações.
+ for(const [q,erro] of [['UPDATE ate_lotes SET quantidade=1',/só inclusão/],['DELETE FROM ate_lotes',/só inclusão/],['DELETE FROM ate_consultas',/não aceita exclusão/]]){
+  assert.ok((await um(db,'SELECT count(*) AS n FROM '+/ate_\w+/.exec(q)[0])).n>0,q);await assert.rejects(db.prepare(q).run(),erro,q);
+ }
 });

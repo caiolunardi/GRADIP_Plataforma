@@ -71,7 +71,7 @@ test('G-19: encerrar a chefia enquanto ela redistribui de verdade: vale o que gr
  assert.notEqual((await c.servico.executar(x.plano)).resposta,'SUCESSO');assert.deepEqual(await estado(),[0,0]);
  // As duas ao mesmo tempo, várias vezes.
  let venceu=0;for(let i=0;i<6;i++){
-  ok((await c.chefia(T)).r);await c.db.batch([c.db.prepare('DELETE FROM ate_movimentos'),c.db.prepare('DELETE FROM ate_lotes'),c.db.prepare('DELETE FROM ate_itens')]).catch(()=>{});
+  ok((await c.chefia(T)).r);
   const base=await estado(),vs=await Promise.all(ids.map(async id=>(await c.item(id))?.versao??0)),com=(await c.item(ids[0]))?.pessoa,para=com===PESSOA[A]?B:A;
   const dados={itens:itens.map((v,k)=>({...v,versao:vs[k]})),pessoa_id:PESSOA[para]},fim=encerrar(c,T);if(i%2)await new Promise(r=>setTimeout(r,i*4));const [r,e]=await Promise.all([c.op('ATE.LOTE.MOVER',T,dados),fim]);ok(e);
   const donos=await sql(c.db,'SELECT responsavel_pessoa_id AS p,count(*) AS n FROM ate_itens GROUP BY 1'),depois=await estado();
