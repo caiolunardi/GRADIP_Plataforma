@@ -1,5 +1,13 @@
 # Estado atual — GRADIP Plataforma
 
+## Chamados · Fechamento da 1A em 29/12/2026 · [rodada 241](rodadas/2026-12-29-241-fechamento-1a.md)
+
+**1A integrada e publicada com a chave desligada.** A revisão da rodada 239 de nomeação terminou com CHAMADOS-AUD-1A06 APTO em `8e75f2d`. AUD-1A05-01 e 02 encerrados. O responsável integrou o [PR #154](https://github.com/caiolunardi/GRADIP_Plataforma/pull/154) em `6fb05ca` e informou publicação às 22h49 com `publicar.ps1`, resultado OK e apenas a migration 0081. [CI da main](https://github.com/caiolunardi/GRADIP_Plataforma/actions/runs/52657104080) · aprovada nos cinco jobs.
+
+A publicação inclui o Worker da Frente A (#153), sem atualizar o Apps Script, e a Frente D (#156, PES-R10). As duas rodadas 239 são a de [avaliação](rodadas/2026-12-29-239-chamados-avaliacao-arquitetura.md) e a de [nomeação](rodadas/2026-12-29-239-chamados-1a-nomeacao.md). Os registros abaixo são históricos.
+
+**Próximo passo operacional** · Aguardar autorização para a semana de observação. Nenhum dia medido. A [proposta da 1B](../docs/chamados/PROPOSTA_MANDATO_1B.md) aguarda avaliação. A implementação não foi autorizada.
+
 ## Chamados · [rodada 239](rodadas/2026-12-29-239-chamados-1a-nomeacao.md) (29/12/2026)
 
 Correções de AUD-1A05-01 e 02 no PR #154 em rascunho. A nomeação indicada determina a autoridade registrada e a data seleciona a chefia programada. Conferir CI, validação em contêiner e revisão do novo SHA antes do aceite. Nada publicado. A memória da rodada 238 permanece separada e está vinculada à rodada 239.

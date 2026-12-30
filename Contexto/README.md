@@ -2,7 +2,7 @@
 
 Ponto de entrada para qualquer novo chat ou agente que vá continuar o laboratório.
 
-**Retomada dos chamados em 29/12.** Comece por [ATUAL.md](ATUAL.md) e pela [rodada 239](rodadas/2026-12-29-239-chamados-1a-nomeacao.md). Consulte o [índice](../docs/chamados/README.md) conforme a dúvida. A Frente A está integrada (PR #153). A etapa 1A está no PR #154, em rascunho. Aguarde aceite antes de avançar.
+**Retomada dos chamados em 29/12.** Comece pela [rodada 241](rodadas/2026-12-29-241-fechamento-1a.md) e pelas [pendências](PENDENCIAS.md). 1A publicada com a chave desligada. Observação ainda não iniciada. A 1B está em proposta.
 
 Leia, nesta ordem:
 1. [HANDOFF_2026-11-13.md](HANDOFF_2026-11-13.md) — retomada completa, produto, portais, UX, agentes e próximos passos;

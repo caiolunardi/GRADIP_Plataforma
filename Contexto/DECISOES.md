@@ -512,3 +512,27 @@ Mandato CHAMADOS-COR-1A04, à 1h56 de Brasília. A prioridade é a segurança. O
 3. O pedido da substituição criada com o afastamento pode ganhar os campos necessários para isso. Uma tela antiga, sem eles, é recusada.
 
 Continuam sem autorização: aprovação, merge, publicação, migration remota, chave real, semana de observação, Apps Script, outras frentes e etapa 1B. Ver [rodada 236](rodadas/2026-12-29-236-chamados-1a-confirmacao-da-substituicao.md).
+
+## Chamados · Avaliação e histórico de pessoas (29/12/2026)
+
+O [PR #155](https://github.com/caiolunardi/GRADIP_Plataforma/pull/155) incorporou a [CHAMADOS-ARQ-02](../docs/chamados/avaliacao/CHAMADOS-ARQ-02_AVALIACAO_E_REGISTROS.md) e o [cronograma vigente](../docs/chamados/CRONOGRAMA.md). A numeração abaixo é a dos chamados. Cada etapa exige autorização própria.
+
+| Decisão | Regra ratificada |
+| --- | --- |
+| D-59 | Avaliação de 1 a 5 estrelas com comentário opcional. Sem questionário. Guardar só o fato |
+| D-60 | A etapa 7 (rotina e relatórios) sai do cronograma. Os relatórios ficam para o Hermes, em mandato próprio |
+| D-61 | Os chamados são finalizados para guardar dados que possam ser pesquisados e sustentar um raciocínio, e não para implementar o Hermes |
+| D-62 | Setores de origem e destino no movimento (1B), desfecho por ciclo, área aguardada e avaliação (etapa 2), conforme §§3.1 a 3.4 |
+| D-63 | Chefia em exercício e mestre consultam as avaliações do próprio setor por responsável na conclusão. Cada servidor vê só o próprio resumo, sem comentário ou pedido. O solicitante vê a própria resposta. Sem ranking (§6) |
+| D-64 | Lista simples das avaliações para a chefia, com planilha, na etapa 2 (seção 7) |
+| D-65 | Corrigir a perda do setor antigo na ficha do servidor, em PR próprio (seção 8) |
+| D-66 | A etapa 4 passa a fazer parte da entrega definitiva, porque é ela que leva a avaliação aos formulários |
+| D-67 | Pedido cancelado não fica de fora: conta na estatística e também pode ser avaliado. Ajuda a encontrar gargalos administrativos |
+| D-68 | As regras `SAT-R01` a `SAT-R15` da seção 4 e o texto da seção 5 |
+| D-69 | Os três acréscimos das seções 3.5 a 3.7: resposta pronta usada, lista de entradas que pode crescer e endereço próprio de cada assunto |
+
+### PES-R10 · Frente D publicada pelo PR #156
+
+Mudar o setor ou o cargo de servidor ou docente na ficha encerra o vínculo naquele dia e abre outro, com início no mesmo dia (data de São Paulo). O anterior não é apagado. Completar campo vazio, ou corrigir no mesmo dia o que foi registrado no dia, não abre período; a correção do setor fica na trilha com antes e depois, e a do cargo só com a marca, porque é texto livre (DP-21). Acesso e alcance leem só o vínculo ativo, e os períodos encerrados só são devolvidos a quem alcança todos os setores. [Regra e rastreabilidade](../docs/banco/REGRAS_DE_NEGOCIO.md) · [rodada 240](rodadas/2026-12-29-240-historico-de-setor.md).
+
+A mudança não recupera períodos perdidos. A distinção entre correção e duas mudanças reais no mesmo dia continua em aberto. A proteção do histórico da ressalva 08 foi aplicada no #156.
