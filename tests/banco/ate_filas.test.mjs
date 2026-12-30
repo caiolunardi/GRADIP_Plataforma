@@ -137,7 +137,7 @@ test('cadastros unidos: os pedidos e as consultas seguem para quem fica, com a m
  const c=await cenario1B(t);const [id,outro]=await c.semearTrt(2);
  ok(await c.atribuir(id,'SERVIDORA'));ok(await c.atribuir(outro,'SUBST'));
  // O cadastro repetido não tem vínculo próprio, como na vida real.
- await c.db.prepare('UPDATE pes_vinculos SET encerrado_em='2027-03-01' WHERE pessoa_id=?1').bind(PESSOA.SERVIDORA).run();
+ await c.db.prepare("UPDATE pes_vinculos SET encerrado_em='2027-03-01',motivo_encerramento='Cadastro repetido' WHERE pessoa_id=?1").bind(PESSOA.SERVIDORA).run();
  const pes=await sql(c.db,'SELECT id,versao FROM pes_pessoas WHERE id IN (?1,?2)',PESSOA.SERVIDORA,PESSOA.SERVIDOR),v=k=>pes.find(p=>p.id===PESSOA[k]).versao;
  const r=await c.op('PES.PESSOA.INCORPORAR','MESTRE',{id:PESSOA.SERVIDORA,fica_id:PESSOA.SERVIDOR,versao:v('SERVIDORA'),versao_fica:v('SERVIDOR')});
  ok(r);
