@@ -74,7 +74,7 @@ export function comCabecalhosDeSeguranca(r){
  for(const [k,v] of Object.entries(CABECALHOS_DE_SEGURANCA))headers.set(k,v);
  return new Response(r.body,{status:r.status,statusText:r.statusText,headers});
 }
-const ambienteDaApi=(env,u)=>({...env,MODULOS_HABILITADOS:'sis,ins,pes,ace,int,aud,doc,sol,trt,hab,ec,exc,trp,rc,col,dip,busp,mix,gh'+(chamados1aLigada(env)?',ate':''),CONTAS_GMAIL:'RECUSADAS',ORIGENS:u?u.origin+'='+env.DEMO_PORTAL:'',SESSAO_EQUIPE_MINUTOS:'480',SESSAO_ALUNO_MINUTOS:'720',SESSAO_ULTIMO_USO_MINUTOS:'5'});
+const ambienteDaApi=(env,u)=>({...env,MODULOS_HABILITADOS:'sis,ins,pes,ace,int,aud,doc,sol,trt,hab,ec,exc,trp,rc,col,dip,busp,mix,gh,cha'+(chamados1aLigada(env)||env.DEMO_PORTAL==='ALUNO'?',ate':''),CONTAS_GMAIL:'RECUSADAS',ORIGENS:u?u.origin+'='+env.DEMO_PORTAL:'',SESSAO_EQUIPE_MINUTOS:'480',SESSAO_ALUNO_MINUTOS:'720',SESSAO_ULTIMO_USO_MINUTOS:'5'});
 // SEG-001 (auditoria de 02/12): as rotinas do banco no portal publicado. Só o
 // Worker da equipe da base real roda (os dois portais usam o mesmo banco), e
 // só com a marca do banco confirmada (o operador troca a marca durante a

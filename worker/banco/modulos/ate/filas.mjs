@@ -8,9 +8,10 @@
 // virada em vigor, com FILAS_DESLIGADAS.
 import {INSTANTE,MARCA,ATOR} from '../../unidade.mjs';
 import {ehUuid} from '../../uuid.mjs';
-import {emVigor,impedimentoDoCargo,vinculoNoSetor} from '../../ate-regras.mjs';
+import {emVigor,vinculoNoSetor} from '../../ate-regras.mjs';
 import {primeira} from '../../d1.mjs';
-import {chamados1bLigada,VIRADA_EM_VIGOR,daDecisao,versaoDoItem} from './alcance.mjs';
+import {chamados1bLigada,VIRADA_EM_VIGOR,CHAMADOS_LIGADOS,daDecisao,versaoDoItem} from './alcance.mjs';
+import {comChefia} from './assuntos.mjs';
 import {FILAS_LIGADAS,VERSOES_LIDAS,PEDIDOS_EXISTEM,PEDIDOS,todosOsPedidos,todosNaFila,recebeSql,recebeEmTodos,tipoPeloAto,mover,perdasDeAcesso} from './movimentos.mjs';
 import {MODULO,invalido,exige,primeiro,lista,nomeDe,siglaDe,juntar,semDados,parse} from './pecas.mjs';
 
@@ -34,7 +35,6 @@ const ITEM_GRAVADO=`SELECT json_object('id',i.origem_id,'versao',i.versao) AS da
 // ---------------------------------------------------------------------
 const ABERTOS="(SELECT json_group_object(g.servico_codigo,json_object('fazer',g.fazer,'espera',g.espera)) FROM (SELECT f.servico_codigo AS servico_codigo,sum(f.situacao='FAZER') AS fazer,sum(f.situacao='ESPERA') AS espera FROM ate_vw_fila AS f WHERE f.situacao<>'CONCLUIDO' GROUP BY f.servico_codigo) AS g)";
 const VERSAO_DA_VIRADA='coalesce((SELECT max(versao) FROM ate_viradas),0)';
-const comChefia=u=>`EXISTS(SELECT 1 FROM ate_chefias AS cc WHERE cc.unidade_id=${u} AND ${emVigor('cc',INSTANTE)} AND ${impedimentoDoCargo('cc',INSTANTE)} IS NULL)`;
 const abertoAgora='EXISTS(SELECT 1 FROM ate_destinos AS dd WHERE dd.unidade_id=v.unidade_id AND dd.servico_codigo=s.codigo AND dd.fim_em IS NULL AND dd.modo_codigo=\'EQUIPE_DO_SETOR\')';
 // Serviço pronto: tem setor e alguém para distribuir ou uma equipe com a fila aberta.
 const PRONTO=`(v.unidade_id IS NOT NULL AND (${abertoAgora} OR ${comChefia('v.unidade_id')}))`;
@@ -54,7 +54,9 @@ registrar('ATE.VIRADA.GRAVAR',{entidade:'ate_viradas',entidadeId:()=>null,autori
  validar:d=>soAsChaves(d,['ligada','versao'])??primeiro(exige(typeof d.ligada==='boolean','ligada'),exige(Number.isInteger(d.versao)&&d.versao>=0,'versao')),
  montar:({dados:d})=>({params:{versao:d.versao,ligar:d.ligada?1:0},
   precondicao:[['versao','VERSAO_SUPERADA',`${VERSAO_DA_VIRADA}=$versao`],['muda','VIRADA_SEM_MUDANCA',`(${VIRADA_EM_VIGOR})<>$ligar`],
-   ...(d.ligada?[['servicos_prontos','SERVICO_SEM_CHEFIA',`NOT EXISTS(SELECT 1 FROM ${SERVICOS} WHERE NOT ${PRONTO})`]]:[])],
+   ...(d.ligada?[['servicos_prontos','SERVICO_SEM_CHEFIA',`NOT EXISTS(SELECT 1 FROM ${SERVICOS} WHERE NOT ${PRONTO})`]]
+    // Os chamados só existem com as filas: antes delas, a chave deles (18.4).
+    :[['chamados_desligados','CHAMADOS_LIGADOS',`NOT (${CHAMADOS_LIGADOS})`]])],
   detalheSucesso:"json_object('papel','MESTRE','ligada',$ligar)",
   escritas:[`INSERT INTO ate_viradas(versao,ligada,registrada_em,contagem_json,autor_pessoa_id,execucao_id) SELECT $versao+1,$ligar,${INSTANTE},${ABERTOS},${ATOR},$exec WHERE ${MARCA}`],
   leituras:[`SELECT json_object('versao',versao,'ligada',ligada,'quando',registrada_em,'contagem',json(contagem_json)) AS dados FROM ate_viradas WHERE execucao_id=$exec AND ${MARCA}`]}),

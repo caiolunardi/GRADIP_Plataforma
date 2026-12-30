@@ -41,13 +41,14 @@ export const informarPrevisao=(o,id,data,frase)=>[`INSERT INTO ate_previsoes(ori
 export const cobrar=(o,id,servico)=>[`INSERT INTO ate_cobrancas(origem,origem_id,ciclo,numero,proxima_em,registrada_em,execucao_id) SELECT k.origem,k.origem_id,k.numero,${seguinte('ate_cobrancas','k')},${somarDiasUteis(HOJE,parametroDoSetor('COBRANCA',setorDoServico(servico),INSTANTE))},${INSTANTE},$exec FROM ${cicloAberto(o,id)} AND ${MARCA}`];
 
 // ---- Calendário (PRZ-R04) ----
-// Um dia entrou ou saiu do calendário: recalcula só os ciclos abertos, com o
-// relógio andando, em que o dia cai entre o começo da contagem e o prazo. Quem
+// Dias entraram ou saíram do calendário: recalcula só os ciclos abertos, com o
+// relógio andando, em que um deles cai entre o começo da contagem e o prazo. Quem
 // já estava vencido na última pausa continua com a data que tinha. A previsão
 // informada pela equipe não muda.
 const ULTIMA=campo=>`(SELECT ${campo} FROM ate_pausas AS ul WHERE ul.origem=k.origem AND ul.origem_id=k.origem_id AND ul.ciclo=k.numero ORDER BY ul.numero DESC LIMIT 1)`;
-const AFETADOS=dia=>`(SELECT y.*,CASE WHEN y.pausas=0 THEN ${somarDiasUteis('y.base','y.saldo')} ELSE ${voltarComSaldo('y.base','y.saldo')} END AS depois FROM (SELECT k.origem AS origem,k.origem_id AS origem_id,k.numero AS numero,k.prazo_em AS antes,(SELECT count(*) FROM ate_pausas AS qp WHERE qp.origem=k.origem AND qp.origem_id=k.origem_id AND qp.ciclo=k.numero) AS pausas,coalesce(${diaDe(ULTIMA('ul.fim_em'))},${diaDe('k.inicio_em')}) AS base,CASE WHEN ${ULTIMA('ul.numero')} IS NULL THEN k.prazo_dias ELSE ${ULTIMA('ul.saldo_dias')} END AS saldo FROM ate_ciclos AS k WHERE k.encerrado_em IS NULL AND k.prazo_em>=${dia} AND NOT EXISTS(SELECT 1 FROM ate_pausas AS pq WHERE pq.origem=k.origem AND pq.origem_id=k.origem_id AND pq.fim_em IS NULL)) AS y WHERE y.saldo IS NOT NULL AND y.base<${dia})`;
-export const recalcularPrazos=dia=>[
- `INSERT INTO ate_prazos_historico(origem,origem_id,ciclo,prazo_anterior,prazo_novo,motivo,registrado_em,execucao_id) SELECT x.origem,x.origem_id,x.numero,x.antes,x.depois,'DIA_SEM_EXPEDIENTE',${INSTANTE},$exec FROM ${AFETADOS(dia)} AS x WHERE x.depois IS NOT NULL AND x.depois<>x.antes AND ${MARCA}`,
+const AFETADOS=dias=>`(SELECT y.*,CASE WHEN y.pausas=0 THEN ${somarDiasUteis('y.base','y.saldo')} ELSE ${voltarComSaldo('y.base','y.saldo')} END AS depois FROM (SELECT k.origem AS origem,k.origem_id AS origem_id,k.numero AS numero,k.prazo_em AS antes,(SELECT count(*) FROM ate_pausas AS qp WHERE qp.origem=k.origem AND qp.origem_id=k.origem_id AND qp.ciclo=k.numero) AS pausas,coalesce(${diaDe(ULTIMA('ul.fim_em'))},${diaDe('k.inicio_em')}) AS base,CASE WHEN ${ULTIMA('ul.numero')} IS NULL THEN k.prazo_dias ELSE ${ULTIMA('ul.saldo_dias')} END AS saldo FROM ate_ciclos AS k WHERE k.encerrado_em IS NULL AND k.prazo_em IS NOT NULL AND NOT EXISTS(SELECT 1 FROM ate_pausas AS pq WHERE pq.origem=k.origem AND pq.origem_id=k.origem_id AND pq.fim_em IS NULL)) AS y WHERE y.saldo IS NOT NULL AND EXISTS(SELECT 1 FROM ${dias} AS di WHERE di.dia>y.base AND di.dia<=y.antes))`;
+// dias: relação em SQL com a coluna dia.
+export const recalcularPrazos=dias=>[
+ `INSERT INTO ate_prazos_historico(origem,origem_id,ciclo,prazo_anterior,prazo_novo,motivo,registrado_em,execucao_id) SELECT x.origem,x.origem_id,x.numero,x.antes,x.depois,'DIA_SEM_EXPEDIENTE',${INSTANTE},$exec FROM ${AFETADOS(dias)} AS x WHERE x.depois IS NOT NULL AND x.depois<>x.antes AND ${MARCA}`,
  `UPDATE ate_ciclos SET prazo_em=(SELECT h.prazo_novo FROM ate_prazos_historico AS h WHERE h.execucao_id=$exec AND h.origem=ate_ciclos.origem AND h.origem_id=ate_ciclos.origem_id AND h.ciclo=ate_ciclos.numero) WHERE encerrado_em IS NULL AND EXISTS(SELECT 1 FROM ate_prazos_historico AS h WHERE h.execucao_id=$exec AND h.origem=ate_ciclos.origem AND h.origem_id=ate_ciclos.origem_id AND h.ciclo=ate_ciclos.numero) AND ${MARCA}`,
 ];

@@ -10,6 +10,7 @@ import {atendimentoNaFila,criacaoNaFila,mudarDeAssunto,recebeNoAssunto} from '..
 import {abrirCiclo,pausar,retomar,encerrarCiclo,primeiraResposta,informarPrevisao} from '../ate/ciclos.mjs';
 import {avisar,cancelarAvisos,SEM_AVISO_RECENTE} from './avisos.mjs';
 import {arquivosDaMensagem} from './arquivos.mjs';
+import {emitirLeitura} from '../doc/doc-leitura.mjs';
 import {novoProtocolo,PROTOCOLO,eventoDeEntrada,incluido} from './pedido.mjs';
 import {FILAS,ENTRADA_LIGADA,ALCANCE,AUTORIDADE,CARGO,ITEM,O_CHAMADO,ASSUNTO_DELE,ABERTO,VISTA,VERSAO,ESTADO,estadoAtual,FUNCAO_PUBLICA,
  doChamado,naSituacao,gravarMensagem,gravarEvento,mudarChamado,marcarVisto,daEquipe,
@@ -160,3 +161,10 @@ operacoes.push({codigo:'CHA.REGISTRO.CONSULTAR',natureza:'LEITURA',exige:'PERFIL
   return {params:{busca:'%'+t+'%',numero:/^\d{3,15}$/.test(t)?t+'%':null},escritas:[],precondicao:LIGADO,leituras:[d.termo
    ?`SELECT json_object('pessoas',${lista(`json_object('id',p.id,'nome',p.nome,'numero_usp',p.numero_usp,'avisa',CASE WHEN ${emailUsp('p.id')} IS NOT NULL THEN 1 ELSE 0 END)`,"FROM pes_pessoas AS p WHERE p.incorporada_por_id IS NULL AND p.arquivada_em IS NULL AND (p.nome_normalizado LIKE $busca ESCAPE '\\' OR ($numero IS NOT NULL AND p.numero_usp LIKE $numero)) ORDER BY p.nome_normalizado,p.id LIMIT 10")}) AS dados WHERE ${MARCA}`
    :`SELECT json_object('assuntos',${ASSUNTOS_ATIVOS},'canais',${lista("json_object('codigo',cn.codigo,'nome',cn.nome)",'FROM cha_canais AS cn ORDER BY cn.ordem')}) AS dados WHERE ${MARCA}`]};},resultado:parse});
+
+// O arquivo de uma mensagem, por bilhete de uso único (8.3): quem abre alcança
+// o chamado agora, e a entrega confere de novo.
+operacoes.push(daEquipe('CHA.ANEXO.ABRIR',{natureza:'LEITURA',uuids:['id','documento_id'],validar:d=>soAsChaves(d,['id','documento_id']),
+ async montar({dados:d}){const r=await emitirLeitura('$doc','CHA.ANEXO.ABRIR');return {...r,params:{...r.params,doc:d.documento_id},
+  precondicao:[...LIGADO,['documento_do_pedido','DOCUMENTO_INDISPONIVEL',`EXISTS(SELECT 1 FROM cha_mensagem_documentos AS md JOIN cha_mensagens AS mg ON mg.id=md.mensagem_id JOIN doc_documentos AS d ON d.id=md.documento_id WHERE mg.chamado_id=$entidade AND d.id=$doc AND d.estado='NO_DRIVE')`]],
+  leituras:[`SELECT json_object('documento_id',id,'versao',versao,'sha256',sha256,'formato',formato,'nome_arquivo',nome_arquivo,'tamanho_bytes',tamanho_bytes) AS dados FROM doc_documentos WHERE id=$doc AND ${MARCA}`]};},resultado:parse}));

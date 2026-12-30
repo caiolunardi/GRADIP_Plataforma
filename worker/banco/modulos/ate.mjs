@@ -18,7 +18,9 @@ import {preparar,primeira} from '../d1.mjs';
 import {mestreDaConta} from '../portal-politica.mjs';
 import {chamados1aLigada,PESSOA_DA_CONTA,pessoaVigente,setorAtivo,vinculoNoSetor,temEdicao,editaServico,caminhoDaColuna,emVigor,aindaVale,sobrepoe,setorNoLado,SERVICOS_DO_SETOR,bloqueadaNoSetor,incompativel,impedimentoDoCargo,papelNoSetor,papelQueIndica,fatosDoDestinoSql,destinoPrevisto,MODOS_DE_DESTINO} from '../ate-regras.mjs';
 import {mover,moverSemAviso,mudarDeSetor,filaDe,recebeSql,FILAS_LIGADAS} from './ate/movimentos.mjs';
-import {chamados1bLigada} from './ate/alcance.mjs';
+import {chamados1bLigada,CHAMADOS_LIGADOS} from './ate/alcance.mjs';
+import {recalcularPrazos} from './ate/ciclos.mjs';
+import {DIAS_ALTERADOS} from './ins/dias.mjs';
 import {MODULO,invalido,exige,primeiro,lista,nomeDe,siglaDe,parse,juntar,semDados} from './ate/pecas.mjs';
 export {MODULO};
 
@@ -389,11 +391,14 @@ configuracao({codigo:'ATE.PRAZO.GRAVAR',tabela:'ate_prazos',registro:'PRAZO',cha
  padraoJson:`(SELECT json_object('modo',CASE s.segue_calendario WHEN 1 THEN 'CALENDARIO' ELSE 'SETOR' END,'dias',NULL) FROM ate_servicos AS s WHERE s.codigo=${J('servico')})`,jsonDe:a=>`json_object('modo',${a}.modo,'dias',${a}.dias_uteis)`,novoJson:`json_object('modo',${J('modo')},'dias',${J('dias')})`,
  conferir:i=>!['SETOR','PROPRIO','CALENDARIO'].includes(i.modo)?invalido('itens'):i.modo==='PROPRIO'?(Number.isInteger(i.dias)&&i.dias>=1&&i.dias<=365?null:{motivo:'PRAZO_INVALIDO',campo:'dias'}):i.dias==null?null:invalido('itens'),
  precondicoes:[servicosDoSetor,['calendario','CALENDARIO_NAO_SE_APLICA',cadaItem(`${J('modo')}<>'CALENDARIO' OR EXISTS(SELECT 1 FROM ate_servicos AS s WHERE s.codigo=${J('servico')} AND s.segue_calendario=1)`)]]});
+// Os prazos de cobrança, de reabertura e do lembrete só existem com os chamados
+// ligados (etapa 2): antes disso, a tela é a da 1A.
+const PARAMETRO_EM_USO=`(t.codigo='PRAZO_SETOR' OR ${CHAMADOS_LIGADOS})`;
 configuracao({codigo:'ATE.PARAMETRO.GRAVAR',tabela:'ate_parametros',registro:'PARAMETRO',chave:'parametro',coluna:'parametro_codigo',campos:['valor'],
  valores:{valor:J('valor')},campoDaTrilha:['valor',J('valor')],
  padraoJson:`(SELECT json_object('parametro',codigo,'valor',padrao) FROM ate_parametros_tipos WHERE codigo=${J('parametro')})`,jsonDe:a=>`json_object('parametro',${a}.parametro_codigo,'valor',${a}.valor)`,novoJson:`json_object('parametro',${J('parametro')},'valor',${J('valor')})`,
  conferir:i=>Number.isInteger(i.valor)&&i.valor>=1?null:{motivo:'PRAZO_INVALIDO',campo:'valor'},
- precondicoes:[['parametro','VALOR_FORA_DO_LIMITE',cadaItem(`EXISTS(SELECT 1 FROM ate_parametros_tipos AS t WHERE t.codigo=${J('parametro')} AND ${J('valor')} BETWEEN t.minimo AND t.maximo)`)]]});
+ precondicoes:[['parametro','VALOR_FORA_DO_LIMITE',cadaItem(`EXISTS(SELECT 1 FROM ate_parametros_tipos AS t WHERE t.codigo=${J('parametro')} AND ${PARAMETRO_EM_USO} AND ${J('valor')} BETWEEN t.minimo AND t.maximo)`)]]});
 
 // ---------------------------------------------------------------------
 // Afastamentos (DIS-R04, CAR-R07): chefia em exercício ou mestre
@@ -534,7 +539,7 @@ registrar('ATE.CONFIG.CONSULTAR',{natureza:'LEITURA',entidade:'ins_unidades',uui
  montar:({dados:d})=>({params:{setor:d.unidade_id},escritas:[],precondicao:[['setor','SETOR_INEXISTENTE',setorAtivo('$setor')]],leituras:[
   `SELECT json_object('agora',${INSTANTE},'papel',${papelNoSetor(INSTANTE)},'setor',(SELECT json_object('id',id,'sigla',sigla,'nome',nome) FROM ins_unidades WHERE id=$setor),'chefias',${lista(chefiaLinha('c'),`FROM ate_chefias AS c WHERE c.unidade_id=$setor AND ${aindaVale('c',INSTANTE)} ORDER BY c.papel DESC,c.inicio_em,c.id`)}) AS dados WHERE ${MARCA}`,
   `SELECT json_object('servicos',${lista(`json_object('codigo',s.codigo,'nome',s.nome,'menu',s.menu_id,'segue_calendario',s.segue_calendario,'destino',(SELECT json_object('modo',dd.modo_codigo,'pessoa_id',dd.pessoa_id,'pessoa',${nomeDe('dd.pessoa_id')},'versao',dd.versao,'inicio',dd.inicio_em) FROM ate_destinos AS dd WHERE dd.unidade_id=$setor AND dd.servico_codigo=s.codigo AND dd.fim_em IS NULL),'prazo',(SELECT json_object('modo',pz.modo,'dias',pz.dias_uteis,'versao',pz.versao,'inicio',pz.inicio_em) FROM ate_prazos AS pz WHERE pz.unidade_id=$setor AND pz.servico_codigo=s.codigo AND pz.fim_em IS NULL),'fatos',${fatosDoDestinoSql({t:INSTANTE})})`,`FROM ${SERVICOS_DO_SETOR('$setor')} ORDER BY s.ordem`)}) AS dados WHERE ${MARCA}`,
-  `SELECT json_object('parametros',${lista("json_object('codigo',t.codigo,'nome',t.nome,'medida',t.unidade_medida,'padrao',t.padrao,'minimo',t.minimo,'maximo',t.maximo,'valor',coalesce(pr.valor,t.padrao),'versao',coalesce(pr.versao,0),'inicio',pr.inicio_em)",'FROM ate_parametros_tipos AS t LEFT JOIN ate_parametros AS pr ON pr.parametro_codigo=t.codigo AND pr.unidade_id=$setor AND pr.fim_em IS NULL ORDER BY t.codigo')},'afastamentos',${lista(`json_object('id',a.id,'versao',a.versao,'pessoa_id',a.pessoa_id,'pessoa',${nomeDe('a.pessoa_id')},'cobertura_pessoa_id',a.cobertura_pessoa_id,'cobertura',${nomeDe('a.cobertura_pessoa_id')},'substituicao_id',a.substituicao_id,'inicio',a.inicio_em,'fim',a.fim_em,'situacao',${situacao('a',INSTANTE)})`,`FROM ate_afastamentos AS a WHERE a.unidade_id=$setor AND ${aindaVale('a',INSTANTE)} ORDER BY a.inicio_em,a.id`)}) AS dados WHERE ${MARCA}`,
+  `SELECT json_object('parametros',${lista("json_object('codigo',t.codigo,'nome',t.nome,'medida',t.unidade_medida,'padrao',t.padrao,'minimo',t.minimo,'maximo',t.maximo,'valor',coalesce(pr.valor,t.padrao),'versao',coalesce(pr.versao,0),'inicio',pr.inicio_em)",'FROM ate_parametros_tipos AS t LEFT JOIN ate_parametros AS pr ON pr.parametro_codigo=t.codigo AND pr.unidade_id=$setor AND pr.fim_em IS NULL WHERE '+PARAMETRO_EM_USO+' ORDER BY t.codigo')},'afastamentos',${lista(`json_object('id',a.id,'versao',a.versao,'pessoa_id',a.pessoa_id,'pessoa',${nomeDe('a.pessoa_id')},'cobertura_pessoa_id',a.cobertura_pessoa_id,'cobertura',${nomeDe('a.cobertura_pessoa_id')},'substituicao_id',a.substituicao_id,'inicio',a.inicio_em,'fim',a.fim_em,'situacao',${situacao('a',INSTANTE)})`,`FROM ate_afastamentos AS a WHERE a.unidade_id=$setor AND ${aindaVale('a',INSTANTE)} ORDER BY a.inicio_em,a.id`)}) AS dados WHERE ${MARCA}`,
   `SELECT json_object('pessoas',${lista(`json_object('id',p.id,'nome',p.nome,'edita',(SELECT json_group_array(s.codigo) FROM ${SERVICOS_DO_SETOR('$setor')} AND ${editaServico('p.id','s.menu_id','s.codigo')}),'bloqueio',${bloqueadaNoSetor('p.id','$setor')},'afastada_ate',(SELECT af.fim_em FROM ate_afastamentos AS af WHERE af.pessoa_id=p.id AND ${emVigor('af',INSTANTE)} LIMIT 1))`,`FROM pes_pessoas AS p WHERE ${vinculoNoSetor('p.id','$setor')} ORDER BY p.nome_normalizado,p.id LIMIT 300`)}) AS dados WHERE ${MARCA}`,
   `SELECT json_object('historico',${lista(historicoLinha,'FROM ate_historico AS h WHERE h.unidade_id=$setor ORDER BY h.id DESC LIMIT 100')}) AS dados WHERE ${MARCA}`,
  ]}),
@@ -602,6 +607,9 @@ const CARGO_AFETADO=`(cs.pessoa_id=$pessoa OR cs.unidade_id=$unidade OR ${vincul
 const VALE=(a)=>`(${a}.fim_em IS NULL OR ${a}.fim_em>${INSTANTE})`;
 const PAR=(a,b)=>`((${a}=$entidade AND ${b}=$fica) OR (${a}=$fica AND ${b}=$entidade))`;
 export const reacoes=[
+ // O calendário mudou (PRZ-R04): os prazos abertos são recalculados na mesma
+ // gravação, com o antes e o depois de cada um.
+ {fato:'ins.CALENDARIO_ALTERADO',conflitos:[],instrucoes:()=>recalcularPrazos(DIAS_ALTERADOS)},
  {fato:'ace.PORTAL_CONFIGURANDO',ligada:chamados1aLigada,instrucoes:()=>[],conflitos:[
   ['cargo_do_outro_lado','CARGO_DO_OUTRO_LADO',`NOT EXISTS(SELECT 1 FROM ate_chefias AS cs WHERE ${CARGO_AFETADO} AND ${aindaVale('cs',INSTANTE)} AND ${incompativel('cs.pessoa_id','cs.unidade_id',a=>`${a}.id<>cs.id AND ${aindaVale(a,INSTANTE)} AND ${sobrepoe(a,'cs.inicio_em','cs.fim_em')}`,{proposta:true})})`]]},
  {fato:'pes.PESSOA_INCORPORADA',conflitos:[

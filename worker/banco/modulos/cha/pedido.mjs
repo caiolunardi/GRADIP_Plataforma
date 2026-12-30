@@ -40,9 +40,9 @@ const recomecarContagem=()=>`INSERT INTO cha_verificacoes(chamado_id,verificada_
 // ---- Arquivos ----
 const ARQUIVOS={DOCUMENTO_ALUNO:{maximo:5}};
 const arquivosValidos=d=>validarAnexos(d.anexos,ARQUIVOS);
-function comArquivos(r,anexos=[],aberto){
+function comArquivos(r,anexos=[]){
  if(!anexos.length)return r;
- const a=anexosDoChamado(anexos,{aberto});
+ const a=anexosDoChamado(anexos);
  Object.assign(r.params,a.params);r.precondicao.push(...a.precondicao);r.escritas.push(...a.escritas,...ligarArquivos(anexos));
  return r;
 }
@@ -72,7 +72,7 @@ operacoes.push({codigo:'CHA.PEDIDO.ENVIAR',natureza:'ALTERACAO',exige:'CONTA_INS
     `INSERT INTO cha_chamados(id,protocolo,chave_envio,envio_impressao,origem_codigo,solicitante_pessoa_id,identidade_id,assunto_codigo,resumo,situacao,ultima_mensagem,relacionado_origem,relacionado_id,recebido_em,situacao_alterada_em) SELECT $entidade,${PROTOCOLO},$chave,(SELECT impressao FROM sis_execucoes_em_curso WHERE execucao_id=$exec),'PORTAL_INTERNO',${ATOR},$conta,$assunto,$resumo,'ABERTO',1,$rel_origem,$rel_id,${INSTANTE},${INSTANTE} WHERE ${MARCA}`,
     incluido(),
     `INSERT INTO cha_mensagens(id,chamado_id,numero,ciclo,autor_tipo,autor_pessoa_id,natureza_codigo,texto,enviada_em,execucao_id) SELECT $mensagem,$entidade,1,1,'SOLICITANTE',${ATOR},'ABERTURA',$texto,${INSTANTE},$exec WHERE ${MARCA}`],
-  },d.anexos,true);
+  },d.anexos);
   r.escritas.push(eventoDeEntrada('ABERTO',{autoridade:"'SOLICITANTE'"}),...abrirCiclo(CHA,'$entidade','$assunto'),...recibo.escritas);
   return {...r,detalheSucesso:"json_object('assunto',$assunto)"};
  },
@@ -103,11 +103,11 @@ operacoes.push({codigo:'CHA.PEDIDO.CONSULTAR',natureza:'LEITURA',exige:'CONTA_IN
 // ---- Responder a uma pergunta ou reabrir (CMP-R06, PRZ-R07, PRZ-R15) ----
 const ESPERAS={
  PERGUNTA:{estado:['pergunta_aberta','PERGUNTA_JA_RESPONDIDA',naSituacao('AGUARDANDO_SOLICITANTE')],natureza:'RESPOSTA',evento:'RESPOSTA_RECEBIDA',ciclo:'c.ciclo',prazo:()=>retomar(CHA,'$entidade'),mais:''},
- REABERTURA:{estado:['reabertura','REABERTURA_ENCERRADA',`EXISTS(SELECT 1 FROM ${O_CHAMADO} AND ${REABRE})`],natureza:'REABERTURA',evento:'REABERTO',ciclo:'c.ciclo+1',prazo:()=>abrirCiclo(CHA,'$entidade',ASSUNTO_DELE),mais:'ciclo=ciclo+1'},
+ REABERTURA:{estado:['reabertura','REABERTURA_ENCERRADA',`EXISTS(SELECT 1 FROM ${O_CHAMADO} AND ${REABRE})`],natureza:'REABERTURA',evento:'REABERTO',ciclo:'c.ciclo+1',prazo:()=>abrirCiclo(CHA,'$entidade',ASSUNTO_DELE),mais:'ciclo=ciclo+1,principal_id=NULL'},
 };
 const escrever=(d,x)=>{
  const r=comArquivos({params:{mensagem:crypto.randomUUID(),texto:d.texto.trim(),bytes:(d.anexos??[]).reduce((n,a)=>n+a.tamanho_bytes,0)},precondicao:[ENTRADA_LIGADA,...x.estados,NO_RITMO],
-  escritas:[recomecarContagem(),...gravarMensagem({autor:'SOLICITANTE',natureza:x.natureza,ciclo:x.ciclo==='c.ciclo+1'?`${doChamado('ciclo')}+1`:undefined})]},d.anexos,false);
+  escritas:[recomecarContagem(),...gravarMensagem({autor:'SOLICITANTE',natureza:x.natureza,ciclo:x.ciclo==='c.ciclo+1'?`${doChamado('ciclo')}+1`:undefined})]},d.anexos);
  r.escritas.push(gravarEvento({tipo:x.evento,nova:x.nova??'c.situacao',mensagem:'$mensagem',ciclo:x.ciclo,...PELO_TITULAR}),...(x.prazo?.()??[]),...mudarChamado({situacao:x.situacao??null,mensagem:true,mais:x.mais??''}));
  return {...r,leituras:[ESTADO]};
 };

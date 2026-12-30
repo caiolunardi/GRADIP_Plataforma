@@ -115,12 +115,12 @@ test('calendário: um dia sem expediente recalcula só quem está aberto, andand
  await pedido(E,dia('2027-03-08'),15);await lote(dia('2027-03-10'),f('pausar'),{id:E});await lote(dia('2027-03-15'),f('retomar'),{id:E}); // saldo 13: 01/04
  const datas=async()=>Promise.all([A,B,C,D,E].map(async x=>(await ciclo(x)).prazo_em));
  assert.deepEqual(await datas(),['2027-03-29','2027-03-15','2027-03-29','2027-03-29','2027-04-01']);
- await fora('2027-03-26');await lote(dia('2027-03-16'),ciclos.recalcularPrazos('$dia'),{dia:'2027-03-26'});
+ await fora('2027-03-26');await lote(dia('2027-03-16'),ciclos.recalcularPrazos('(SELECT $dia AS dia)'),{dia:'2027-03-26'});
  assert.deepEqual(await datas(),['2027-03-30','2027-03-15','2027-03-29','2027-03-29','2027-04-02']);
  assert.equal((await um("SELECT count(*) AS n FROM ate_prazos_historico WHERE motivo='DIA_SEM_EXPEDIENTE'")).n,2);
  // Repetir não muda nada; retirar o dia volta às datas de antes, com registro.
- await lote(dia('2027-03-16'),ciclos.recalcularPrazos('$dia'),{dia:'2027-03-26'});assert.equal((await um("SELECT count(*) AS n FROM ate_prazos_historico WHERE motivo='DIA_SEM_EXPEDIENTE'")).n,2);
- await fora('2027-03-26',true);await lote(dia('2027-03-17'),ciclos.recalcularPrazos('$dia'),{dia:'2027-03-26'});
+ await lote(dia('2027-03-16'),ciclos.recalcularPrazos('(SELECT $dia AS dia)'),{dia:'2027-03-26'});assert.equal((await um("SELECT count(*) AS n FROM ate_prazos_historico WHERE motivo='DIA_SEM_EXPEDIENTE'")).n,2);
+ await fora('2027-03-26',true);await lote(dia('2027-03-17'),ciclos.recalcularPrazos('(SELECT $dia AS dia)'),{dia:'2027-03-26'});
  assert.deepEqual(await datas(),['2027-03-29','2027-03-15','2027-03-29','2027-03-29','2027-04-01']);
  assert.equal((await db.prepare('SELECT count(*) AS n FROM ate_ciclos WHERE prazo_original<>prazo_em').first()).n,1);
 });

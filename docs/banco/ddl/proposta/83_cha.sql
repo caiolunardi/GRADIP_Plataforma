@@ -199,6 +199,7 @@ CREATE TABLE ate_prazos_historico (
   FOREIGN KEY (origem, origem_id, ciclo) REFERENCES ate_ciclos (origem, origem_id, numero)
 );
 CREATE INDEX ate_prazos_historico_ciclo ON ate_prazos_historico (origem, origem_id, ciclo, id); -- Chave estrangeira; mudanças de um pedido na ordem.
+CREATE INDEX ate_movimentos_recentes ON ate_movimentos (ocorrido_em) WHERE para_pessoa_id IS NOT NULL; -- Pedidos que passaram a alguém há pouco, para a rotina que prepara os avisos.
 CREATE TRIGGER ate_prazos_historico_sem_alteracao BEFORE UPDATE ON ate_prazos_historico
 BEGIN SELECT RAISE(ABORT, 'ate_prazos_historico aceita só inclusão'); END;
 CREATE TRIGGER ate_prazos_historico_sem_exclusao BEFORE DELETE ON ate_prazos_historico
@@ -1022,7 +1023,6 @@ INSERT INTO cha_eventos_tipos (codigo, nome, nome_publico) VALUES
   ('PREVISAO', 'A equipe informou nova data', 'A equipe informou uma nova data'),
   ('ANOTADO', 'Nota interna', NULL),
   ('ASSUNTO', 'Mudou de assunto', NULL),
-  ('TRANSFERIDO', 'Passou para outra pessoa da equipe', 'Seu pedido passou para outra pessoa da equipe'),
   ('CONCLUIDO', 'A equipe concluiu', 'O pedido foi concluído'),
   ('CANCELADO', 'Quem pediu cancelou', 'Você cancelou o pedido'),
   ('REABERTO', 'Quem pediu reabriu', 'Você reabriu o pedido'),
@@ -1074,7 +1074,7 @@ INSERT INTO ace_operacoes (codigo, modulo_codigo, natureza, exige, criticidade, 
   ('CHA.CHAMADO.ENCERRAR', 'cha', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Conclui sem mensagem nova, com o desfecho. Retida se chegou mensagem que a pessoa não viu.', '0.1.0', 1),
   ('CHA.CHAMADO.REABRIR', 'cha', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Reabre um chamado concluído pela equipe; começa outro ciclo, e o anterior não muda.', '0.1.0', 1),
   ('CHA.CHAMADO.MUDAR_ASSUNTO', 'cha', 'ALTERACAO', 'PERFIL', 'MEDIA', 0, 'Muda o assunto e, se for pedido, o responsável, numa gravação só. Não altera protocolo, conversa, data nem prazo.', '0.1.0', 1),
-  ('CHA.ANEXO.ABRIR', 'cha', 'ALTERACAO', 'PERFIL', 'MEDIA', 1, 'Emite o bilhete de leitura de um arquivo da conversa; quem alcança o chamado, conferido de novo na entrega.', '0.1.0', 1),
+  ('CHA.ANEXO.ABRIR', 'cha', 'LEITURA', 'PERFIL', 'MEDIA', 1, 'Emite o bilhete de leitura de um arquivo da conversa; quem alcança o chamado, conferido de novo na entrega.', '0.1.0', 1),
   ('CHA.ROTINA.LEMBRAR', 'cha', 'ALTERACAO', 'SISTEMA', 'MEDIA', 0, 'Rotina: devolve a "Para fazer" o chamado que esperava outra área, no dia do lembrete ou depois que o prazo vence.', '0.1.0', 1),
   ('ATE.AVISO.GRAVAR', 'ate', 'ALTERACAO', 'PERFIL', 'MEDIA', 0, 'Define o que quem pediu fica sabendo na transferência e liga ou desliga o resumo diário do setor; chefia em exercício ou mestre.', '0.3.0', 1),
   ('ATE.NOTIFICACAO.REENVIAR', 'ate', 'ALTERACAO', 'PERFIL', 'MEDIA', 0, 'Põe de novo na fila o e-mail que não saiu, de um pedido que a pessoa alcança. Envio incerto pede confirmação; e-mail enviado nunca volta.', '0.3.0', 1),

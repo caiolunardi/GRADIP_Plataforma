@@ -80,8 +80,9 @@ export const comMenusDoCargo=(conta,menus)=>{if(conta?.menus)for(const menu of m
 // pedido pode ter mudado de mãos: a decisão é refeita no instante do banco,
 // para a conta que recebeu o bilhete.
 export function alcanceNoUso(operacao,{conta,pedido}){
- const d=ALCANCE.get(operacao);if(d?.tipo!=='PEDIDO')throw new Error(operacao+': bilhete sem pedido declarado');
- const grupos=d.servicos.map(s=>({servicos:[s],modo:'PEDIDO',objeto:{origem:ORIGEM[d.localizar.objeto],id:pedido}}));
+ const d=ALCANCE.get(operacao);if(d?.tipo!=='PEDIDO'&&operacao!=='CHA.ANEXO.ABRIR')throw new Error(operacao+': bilhete sem pedido declarado');
+ // No chamado, o serviço é o assunto que ele tem agora.
+ const grupos=operacao==='CHA.ANEXO.ABRIR'?[{servicoSql:`(SELECT assunto_codigo FROM cha_chamados WHERE id=${pedido})`,modo:'PEDIDO',objeto:{origem:'CHA',id:pedido}}]:d.servicos.map(s=>({servicos:[s],modo:'PEDIDO',objeto:{origem:ORIGEM[d.localizar.objeto],id:pedido}}));
  const alcance={grupos,leitura:true},trocar=x=>x.replaceAll('$conta',conta);
  // Só os pedidos do arquivo e a conta do bilhete: não há sessão nesta chamada.
  return {previa:t=>`(SELECT count(*) FROM (${trocar(decisaoSql(alcance,t))}) AS d WHERE d.autoridade IS NOT NULL)=${grupos.length}`,

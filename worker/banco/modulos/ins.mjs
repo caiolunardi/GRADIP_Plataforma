@@ -15,6 +15,7 @@ import {servicoAberto,janelaVigente,servicoAbertoPorCodigo,janelaVigentePorCodig
 import {validarConfiguracao,consultaConfiguracao,MODULOS_CONFIGURAVEIS_SQL} from '../ins-formularios.mjs';
 import {emEnsaio} from '../trt-modo.mjs';
 import {normalizarJanela} from '../../../shared/formularios-periodos.mjs';
+import {operacoesDias} from './ins/dias.mjs';
 export {servicoAberto,janelaVigente,servicoAbertoPorCodigo,janelaVigentePorCodigo};
 
 export const MODULO = 'ins';
@@ -77,6 +78,7 @@ export function montarConfiguracaoServico({dados:d,env},{servicoSql='$entidade'}
 
 export const operacoes = [
   ...operacoesFormularios,
+  ...operacoesDias,
   {
     codigo: 'INS.HABILITACAO.SALVAR', natureza: 'ALTERACAO', exige: 'PERFIL', entidade: 'ins_habilitacoes',
     uuids: ['id', 'curso_id'], entidadeId: (d) => d.id,

@@ -5,7 +5,7 @@ import {cenario,ENV_TESTE,AGORA,INICIO,P,I,S,uuid,sql,um} from './cenario.mjs';
 import {criarServico} from '../../../worker/banco/servico.mjs';
 import {identidadeDeTeste} from '../../../worker/banco/identidade.mjs';
 
-export const MODULOS_1A=ENV_TESTE.MODULOS_HABILITADOS+',trt,hab,ec,exc,trp,rc,col,dip,busp,mix,gh,ate';
+export const MODULOS_1A=ENV_TESTE.MODULOS_HABILITADOS+',trt,hab,ec,exc,trp,rc,col,dip,busp,mix,gh,ate,cha';
 export const ENV_1A=Object.freeze({...ENV_TESTE,PORTAL_REAL:'1',MODULOS_HABILITADOS:MODULOS_1A,CHAMADOS_1A:'observacao'});
 export const ENV_DESLIGADA=Object.freeze({...ENV_1A,CHAMADOS_1A:undefined});
 export const SETOR={GRAD:uuid(2001),CONT:uuid(2002),SEC:uuid(2003)};

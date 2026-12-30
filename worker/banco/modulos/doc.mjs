@@ -17,6 +17,7 @@ import {podeAlterarColacao,anexoDoAlunoColacaoSql,historicoDaEquipeSql} from '..
 import {operacaoLeitura,emitirLeitura,ANEXO_PROPRIO,ANEXO_DO_PEDIDO_PENDENTE} from './doc/doc-leitura.mjs';
 import {operacaoAusencia} from './doc/doc-leitura.mjs';
 import {instrucoesDeTarefa,UUID_SQL,cancelarTarefas} from './int.mjs';
+import {CHAMADO_DO_DOCUMENTO,PASTA_DO_CHAMADO,NOME_DA_PASTA as PASTA_DE_CHAMADO,DO_SOLICITANTE,ENVIADO_POR_ELE,guardarPasta} from './cha/arquivos.mjs';
 
 export const MODULO = 'doc';
 // Após a identificação, só os anexos já concluídos recebem titularidade.
@@ -148,7 +149,14 @@ const PASTA_DO_ATOR = `SELECT 1 FROM doc_pastas WHERE finalidade = 'PESSOA' AND 
 const NOME_DA_PASTA = (p) => `substr(trim(${p}.nome), 1, 180) || coalesce(' ' || ${p}.numero_usp, '')`;
 const PEDIDO_DO_DOCUMENTO="(SELECT solicitacao_id FROM doc_solicitacao_documentos WHERE documento_id=d.id)";
 const PASTA_PROVISORIA="(SELECT pasta_id FROM doc_pastas_solicitacoes WHERE solicitacao_id="+PEDIDO_DO_DOCUMENTO+")";
+// O chamado tem pasta própria, fora das pastas dos alunos, mesmo quando quem
+// pede tem cadastro (Chamados, etapa 2; 8.3). O adaptador recebe o mesmo
+// contrato do pedido sem cadastro confirmado: a pasta pronta, ou o nome dela.
+const DESTINO_DO_CHAMADO = `(SELECT CASE WHEN ${PASTA_DO_CHAMADO('d.id')} IS NOT NULL
+   THEN json_object('pasta_drive_id',(SELECT drive_pasta_id FROM doc_pastas WHERE id=${PASTA_DO_CHAMADO('d.id')} AND estado='NO_DRIVE'))
+   ELSE json_object('pasta_superior_drive_id',(SELECT drive_pasta_id FROM doc_pastas WHERE finalidade='RAIZ_ALUNOS' AND estado='NO_DRIVE'),'pedido_id',c.id,'pasta_nome',${PASTA_DE_CHAMADO('c')}) END FROM cha_chamados AS c WHERE c.id=${CHAMADO_DO_DOCUMENTO('d.id')})`;
 const DESTINO = `CASE WHEN NOT ${RAIZ_ALUNOS} THEN NULL
+ WHEN ${CHAMADO_DO_DOCUMENTO('d.id')} IS NOT NULL THEN ${DESTINO_DO_CHAMADO}
  WHEN d.pessoa_id IS NULL THEN (SELECT CASE WHEN ${PASTA_PROVISORIA} IS NOT NULL
    THEN json_object('pasta_drive_id',(SELECT drive_pasta_id FROM doc_pastas WHERE id=${PASTA_PROVISORIA} AND estado='NO_DRIVE'))
    ELSE json_object('pasta_superior_drive_id',(SELECT drive_pasta_id FROM doc_pastas WHERE finalidade='RAIZ_ALUNOS' AND estado='NO_DRIVE'),'pedido_id',s.id,'pasta_nome',s.protocolo||' · '||substr(s.id,1,8)) END FROM sol_solicitacoes s WHERE s.id=${PEDIDO_DO_DOCUMENTO})
@@ -158,9 +166,10 @@ const DESTINO = `CASE WHEN NOT ${RAIZ_ALUNOS} THEN NULL
           ELSE json_object('pasta_superior_drive_id', (SELECT drive_pasta_id FROM doc_pastas WHERE finalidade = 'RAIZ_ALUNOS' AND estado = 'NO_DRIVE'),
             'numero_usp', p.numero_usp, 'pasta_nome', ${NOME_DA_PASTA('p')}, 'pessoa_id', p.id) END
         FROM pes_pessoas AS p WHERE p.id = d.pessoa_id) END`;
+const PASTA_PRONTA = ['pasta_dos_alunos_pronta', 'PASTA_DOS_ALUNOS_INDISPONIVEL', `(NOT ${RAIZ_ALUNOS} OR EXISTS (SELECT 1 FROM doc_pastas WHERE finalidade = 'RAIZ_ALUNOS' AND estado = 'NO_DRIVE'))`];
 function precondicoesDaPasta() {
   return [
-    ['pasta_dos_alunos_pronta', 'PASTA_DOS_ALUNOS_INDISPONIVEL', `(NOT ${RAIZ_ALUNOS} OR EXISTS (SELECT 1 FROM doc_pastas WHERE finalidade = 'RAIZ_ALUNOS' AND estado = 'NO_DRIVE'))`],
+    PASTA_PRONTA,
     ['pasta_do_aluno_disponivel', 'PASTA_DO_ALUNO_INDISPONIVEL', `(NOT ${RAIZ_ALUNOS} OR NOT EXISTS (${PASTA_DO_ATOR} AND estado <> 'NO_DRIVE'))`],
     ['pasta_do_aluno_definida', 'PASTA_DO_ALUNO_A_ESCOLHER', `(NOT ${RAIZ_ALUNOS} OR EXISTS (${PASTA_DO_ATOR}) OR (SELECT count(*) FROM doc_pastas_importadas WHERE pessoa_id = ${ATOR}) <= 1)`],
     ['aluno_com_numero_usp', 'NUMERO_USP_AUSENTE', `(NOT ${RAIZ_ALUNOS} OR EXISTS (${PASTA_DO_ATOR}) OR EXISTS (SELECT 1 FROM pes_pessoas WHERE id = ${ATOR} AND numero_usp IS NOT NULL))`],
@@ -260,12 +269,14 @@ operacoes.push(
       const confere = '(sha256 = $sha AND $drive IS NOT NULL)';
       const aberta = "EXISTS (SELECT 1 FROM doc_bilhetes WHERE documento_id = $entidade AND transferencia_id = $transf AND concluido_em IS NULL)";
       const pedidoDoDocumento="(SELECT solicitacao_id FROM doc_solicitacao_documentos WHERE documento_id=$entidade)";
-      const pastaDoTitular = `(CASE WHEN (SELECT pessoa_id FROM doc_documentos WHERE id=$entidade) IS NULL THEN (SELECT pasta_id FROM doc_pastas_solicitacoes WHERE solicitacao_id=${pedidoDoDocumento}) ELSE (SELECT id FROM doc_pastas WHERE finalidade = 'PESSOA' AND pessoa_id = (SELECT pessoa_id FROM doc_documentos WHERE id = $entidade)) END)`;
+      const doChamado=`${CHAMADO_DO_DOCUMENTO('$entidade')} IS NOT NULL`;
+      const pastaDoTitular = `(CASE WHEN ${doChamado} THEN ${PASTA_DO_CHAMADO('$entidade')} WHEN (SELECT pessoa_id FROM doc_documentos WHERE id=$entidade) IS NULL THEN (SELECT pasta_id FROM doc_pastas_solicitacoes WHERE solicitacao_id=${pedidoDoDocumento}) ELSE (SELECT id FROM doc_pastas WHERE finalidade = 'PESSOA' AND pessoa_id = (SELECT pessoa_id FROM doc_documentos WHERE id = $entidade)) END)`;
       // Pasta nova do aluno: só na conclusão que vale (arquivo conferido),
       // sem pasta já registrada e com a pasta dos alunos configurada.
       const criaPasta = `$pdrive IS NOT NULL AND $pnova IS NOT NULL AND ${RAIZ_ALUNOS} AND ${aberta} AND ${pastaDoTitular} IS NULL
         AND EXISTS (SELECT 1 FROM doc_documentos WHERE id = $entidade AND estado = 'AGUARDANDO_TRANSFERENCIA' AND pessoa_id IS NOT NULL AND ${confere})`;
       const criaProvisoria=`$pdrive IS NOT NULL AND $pnova IS NOT NULL AND ${RAIZ_ALUNOS} AND ${aberta} AND ${pastaDoTitular} IS NULL AND ${pedidoDoDocumento} IS NOT NULL AND EXISTS(SELECT 1 FROM doc_documentos WHERE id=$entidade AND pessoa_id IS NULL AND estado='AGUARDANDO_TRANSFERENCIA' AND ${confere})`;
+      const criaDoChamado=criaProvisoria.replace(`${pedidoDoDocumento} IS NOT NULL`,doChamado);
       return {
         params: { sha: dados.sha256, drive: dados.drive_arquivo_id, transf: dados.transferencia_id, pdrive: dados.drive_pasta_id ?? null, pnova: dados.pasta_nova ?? null },
         precondicao: [
@@ -286,6 +297,9 @@ operacoes.push(
           `INSERT INTO doc_pastas(id,finalidade,pasta_superior_id,nome,drive_pasta_id,estado,criada_em)
            SELECT $pnova,'PROVISORIA_PEDIDO',(SELECT id FROM doc_pastas WHERE finalidade='RAIZ_ALUNOS'),s.protocolo||' · '||substr(s.id,1,8),$pdrive,'NO_DRIVE',${INSTANTE} FROM sol_solicitacoes s WHERE s.id=${pedidoDoDocumento} AND ${criaProvisoria} AND ${MARCA}`,
           `INSERT INTO doc_pastas_solicitacoes(solicitacao_id,pasta_id) SELECT ${pedidoDoDocumento},$pnova WHERE ${criaProvisoria} AND ${MARCA}`,
+          `INSERT INTO doc_pastas(id,finalidade,pasta_superior_id,nome,drive_pasta_id,estado,criada_em)
+           SELECT $pnova,'CHAMADO',(SELECT id FROM doc_pastas WHERE finalidade='RAIZ_ALUNOS'),${PASTA_DE_CHAMADO('c')},$pdrive,'NO_DRIVE',${INSTANTE} FROM cha_chamados AS c WHERE c.id=${CHAMADO_DO_DOCUMENTO('$entidade')} AND ${criaDoChamado} AND ${MARCA}`,
+          guardarPasta({pasta:'$pnova',doc:'$entidade',condicao:criaDoChamado}),
           alteracao({ tabela: 'doc_documentos', registro: '$entidade', campo: 'pasta_id', anterior: 'pasta_id', novo: pastaDoTitular, de: 'doc_documentos', condicao: `id = $entidade AND estado = 'AGUARDANDO_TRANSFERENCIA' AND ${aberta} AND ${confere} AND $pdrive IS NOT NULL AND pasta_id IS NOT ${pastaDoTitular}` }),
           alteracao({ tabela: 'doc_documentos', registro: '$entidade', campo: 'estado', anterior: 'estado', novo: `CASE WHEN ${confere} THEN 'NO_DRIVE' ELSE 'FALHA_TRANSFERENCIA' END`, de: 'doc_documentos', condicao: `id = $entidade AND estado = 'AGUARDANDO_TRANSFERENCIA' AND ${aberta}` }),
           `UPDATE doc_documentos SET estado = CASE WHEN ${confere} THEN 'NO_DRIVE' ELSE 'FALHA_TRANSFERENCIA' END,
@@ -311,7 +325,7 @@ operacoes.push(
     montar: () => {
       // Anexo de pedido (DOC-R11) que nunca pediu bilhete: encerra no fim do prazo do anexo.
       const vencidos = `SELECT b.documento_id FROM doc_bilhetes AS b WHERE b.concluido_em IS NULL AND b.expira_em <= ${INSTANTE}
-        UNION SELECT l.documento_id FROM doc_solicitacao_documentos AS l JOIN doc_documentos AS d ON d.id = l.documento_id
+        UNION SELECT l.documento_id FROM (SELECT documento_id FROM doc_solicitacao_documentos UNION ALL SELECT documento_id FROM cha_mensagem_documentos) AS l JOIN doc_documentos AS d ON d.id = l.documento_id
         WHERE NOT EXISTS (SELECT 1 FROM doc_bilhetes WHERE documento_id = d.id) AND strftime('%Y-%m-%dT%H:%M:%fZ', d.recebido_em, '+${PRAZO_DO_ANEXO_HORAS} hours') <= ${INSTANTE}`;
       return {
         params: {},
@@ -379,6 +393,11 @@ export function anexoDaEquipe({prefixo,rotulo,ordem}){
   `INSERT INTO doc_solicitacao_documentos (solicitacao_id, documento_id, ordem, ligado_em) SELECT $entidade, ${id}, ${ordem}, ${INSTANTE} WHERE ${MARCA}`,
  ];
 }
+const ANEXO_ACEITO = (i) => [
+  [`anexo_novo_${i}`, 'DOCUMENTO_EXISTENTE', `NOT EXISTS (SELECT 1 FROM doc_documentos WHERE id = $anexo${i})`],
+  [`anexo_formato_${i}`, 'FORMATO_NAO_ACEITO_PELO_TIPO', `EXISTS (SELECT 1 FROM doc_tipos AS t JOIN doc_tipo_formatos AS tf ON tf.tipo_codigo = t.codigo JOIN doc_formatos AS f ON f.codigo = tf.formato_codigo AND f.ativo = 1 AND f.nativo_google = 0 WHERE t.codigo = $anexo_tipo${i} AND t.ativo = 1 AND tf.formato_codigo = $anexo_formato${i})`],
+  [`anexo_tamanho_${i}`, 'ARQUIVO_GRANDE_DEMAIS', `EXISTS (SELECT 1 FROM doc_tipos WHERE codigo = $anexo_tipo${i} AND (tamanho_maximo_bytes IS NULL OR $anexo_tamanho${i} <= tamanho_maximo_bytes))`],
+];
 export function anexosNoEnvio(r, anexos = [], {pessoaSql=ATOR,exigirPasta=true}={}) {
   if (!anexos.length) return r;
   const vistos = {};
@@ -387,11 +406,7 @@ export function anexosNoEnvio(r, anexos = [], {pessoaSql=ATOR,exigirPasta=true}=
   anexos.forEach((a, i) => {
     Object.assign(r.params, { [`anexo${i}`]: a.id, [`anexo_tipo${i}`]: a.tipo_codigo, [`anexo_formato${i}`]: a.formato, [`anexo_tamanho${i}`]: a.tamanho_bytes, [`anexo_sha${i}`]: a.sha256,
       [`anexo_ext${i}`]: EXTENSAO[a.formato], [`anexo_sufixo${i}`]: repetidos.has(a.tipo_codigo) ? ` (${ordem[i]})` : '' });
-    r.precondicao.push(
-      [`anexo_novo_${i}`, 'DOCUMENTO_EXISTENTE', `NOT EXISTS (SELECT 1 FROM doc_documentos WHERE id = $anexo${i})`],
-      [`anexo_formato_${i}`, 'FORMATO_NAO_ACEITO_PELO_TIPO', `EXISTS (SELECT 1 FROM doc_tipos AS t JOIN doc_tipo_formatos AS tf ON tf.tipo_codigo = t.codigo JOIN doc_formatos AS f ON f.codigo = tf.formato_codigo AND f.ativo = 1 AND f.nativo_google = 0 WHERE t.codigo = $anexo_tipo${i} AND t.ativo = 1 AND tf.formato_codigo = $anexo_formato${i})`],
-      [`anexo_tamanho_${i}`, 'ARQUIVO_GRANDE_DEMAIS', `EXISTS (SELECT 1 FROM doc_tipos WHERE codigo = $anexo_tipo${i} AND (tamanho_maximo_bytes IS NULL OR $anexo_tamanho${i} <= tamanho_maximo_bytes))`],
-    );
+    r.precondicao.push(...ANEXO_ACEITO(i));
     r.escritas.push(
       `INSERT INTO doc_documentos (id, tipo_codigo, pessoa_id, origem, nome_arquivo, formato, tamanho_bytes, sha256, estado, armazenamento_temporario_ref, recebido_em)
       SELECT $anexo${i}, t.codigo, ${pessoaSql}, 'ENVIO_TITULAR', ${NOME_DO_ANEXO(i)}, $anexo_formato${i}, $anexo_tamanho${i}, $anexo_sha${i}, 'AGUARDANDO_TRANSFERENCIA', 'pedido:' || $entidade, ${INSTANTE}
@@ -402,6 +417,26 @@ export function anexosNoEnvio(r, anexos = [], {pessoaSql=ATOR,exigirPasta=true}=
   });
   if(exigirPasta)r.precondicao.push(...precondicoesDaPasta());
   return r;
+}
+
+// Arquivos de uma mensagem de chamado (Chamados, etapa 2; CMP-R08): o mesmo
+// registro e o mesmo envio do anexo de formulário, sem pessoa no documento.
+// Quem o alcança é quem alcança o chamado, e a ligação à mensagem é de cha. A
+// mensagem ($mensagem) já entrou no batch: o número dela faz parte do nome.
+export function anexosDoChamado(anexos) {
+  const params = {}, precondicao = [], escritas = [];
+  anexos.forEach((a, i) => {
+    Object.assign(params, { [`anexo${i}`]: a.id, [`anexo_tipo${i}`]: a.tipo_codigo, [`anexo_formato${i}`]: a.formato, [`anexo_tamanho${i}`]: a.tamanho_bytes, [`anexo_sha${i}`]: a.sha256, [`anexo_nome${i}`]: `Arquivo ${i + 1} - `, [`anexo_ext${i}`]: EXTENSAO[a.formato] });
+    precondicao.push(...ANEXO_ACEITO(i));
+    escritas.push(
+      `INSERT INTO doc_documentos (id, tipo_codigo, pessoa_id, origem, nome_arquivo, formato, tamanho_bytes, sha256, estado, armazenamento_temporario_ref, recebido_em)
+      SELECT $anexo${i}, $anexo_tipo${i}, NULL, 'ENVIO_TITULAR', $anexo_nome${i} || substr(coalesce(nullif(${LIMPAR('coalesce((SELECT nome FROM pes_pessoas WHERE id = c.solicitante_pessoa_id), c.nome_informado)')}, ''), 'Sem nome'), 1, 120) || ' - ' || c.protocolo || ' - mensagem ' || m.numero || '.' || $anexo_ext${i}, $anexo_formato${i}, $anexo_tamanho${i}, $anexo_sha${i}, 'AGUARDANDO_TRANSFERENCIA', 'pedido:' || $entidade, ${INSTANTE}
+      FROM cha_mensagens AS m JOIN cha_chamados AS c ON c.id = m.chamado_id WHERE m.id = $mensagem AND ${MARCA}`,
+      alteracao({ tabela: 'doc_documentos', registro: `$anexo${i}`, campo: 'sha256', operacao: 'INCLUSAO', novo: `$anexo_sha${i}` }),
+    );
+  });
+  precondicao.push(PASTA_PRONTA);
+  return { params, precondicao, escritas };
 }
 
 // Troca do anexo pelo aluno (decisão de 08/12/2026): enquanto o pedido está
@@ -477,11 +512,11 @@ operacoes.push({
   // nova chamada troca o bilhete (o anterior deixa de valer), salvo durante
   // uma transferência em curso. O documento, o nome e o SHA-256 não mudam.
   codigo: 'DOC.ANEXO.LIBERAR', natureza: 'ALTERACAO', exige: 'CONTA_INSTITUCIONAL', entidade: 'doc_documentos', uuids: ['documento_id'], entidadeId: (d) => d.documento_id,
-  titular: `EXISTS(SELECT 1 FROM doc_documentos d WHERE d.id=$entidade AND NOT (${historicoDaEquipeSql()}) AND (
+  titular: `(${ENVIADO_POR_ELE('$entidade')} OR EXISTS(SELECT 1 FROM doc_documentos d WHERE d.id=$entidade AND NOT (${historicoDaEquipeSql()}) AND (
     (d.pessoa_id=${ATOR} AND NOT EXISTS(SELECT 1 FROM doc_solicitacao_documentos l JOIN sol_solicitacoes s ON s.id=l.solicitacao_id WHERE l.documento_id=d.id AND s.tipo_codigo='COL'))
     OR EXISTS(SELECT 1 FROM doc_solicitacao_documentos l JOIN sol_solicitacoes s ON s.id=l.solicitacao_id WHERE l.documento_id=d.id AND (
       (s.tipo_codigo='COL' AND ${anexoDoAlunoColacaoSql()} AND ${podeAlterarColacao('s.id')} AND s.estado_codigo NOT IN ('CANCELADO','CONCLUIDO') AND (d.pessoa_id IS NULL OR d.pessoa_id=${ATOR}))
-      OR (s.tipo_codigo<>'COL' AND (d.pessoa_id=${ATOR} OR (s.identidade_id=$conta AND s.identificacao_estado<>'REJEITADA' AND (d.pessoa_id IS NULL OR d.pessoa_id=s.solicitante_pessoa_id))))))))`,
+      OR (s.tipo_codigo<>'COL' AND (d.pessoa_id=${ATOR} OR (s.identidade_id=$conta AND s.identificacao_estado<>'REJEITADA' AND (d.pessoa_id IS NULL OR d.pessoa_id=s.solicitante_pessoa_id)))))))))`,
   validar: (d) => (Object.keys(d).some((k) => k !== 'documento_id') ? { motivo: 'CAMPO_INVALIDO', campo: Object.keys(d).find((k) => k !== 'documento_id') } : null),
   montar: async ({ env }) => {
     const bilhete = novoBilhete();
@@ -491,12 +526,12 @@ operacoes.push({
     return {
       params: { bilhete_id: crypto.randomUUID(), token_hash: await resumoDoBilhete(bilhete), minutos, prazo: PRAZO_DO_ANEXO_HORAS, limite: LIMITE_TENTATIVAS_BILHETE },
       precondicao: [
-        ['anexo_de_pedido', 'DOCUMENTO_INEXISTENTE', 'EXISTS (SELECT 1 FROM doc_solicitacao_documentos WHERE documento_id = $entidade)'],
+        ['anexo_de_pedido', 'DOCUMENTO_INEXISTENTE', '(EXISTS (SELECT 1 FROM doc_solicitacao_documentos WHERE documento_id = $entidade) OR EXISTS (SELECT 1 FROM cha_mensagem_documentos WHERE documento_id = $entidade))'],
         ['documento_aguardando', 'DOCUMENTO_NAO_AGUARDA', "EXISTS (SELECT 1 FROM doc_documentos WHERE id = $entidade AND estado = 'AGUARDANDO_TRANSFERENCIA')"],
         ['dentro_do_prazo', 'PRAZO_DO_ANEXO_ENCERRADO', `EXISTS (SELECT 1 FROM doc_documentos WHERE id = $entidade AND ${INSTANTE} < strftime('%Y-%m-%dT%H:%M:%fZ', recebido_em, '+' || $prazo || ' hours'))`],
         ['sem_transferencia_em_curso', 'TRANSFERENCIA_EM_CURSO', `NOT EXISTS (SELECT 1 FROM ${B} AND concluido_em IS NULL AND transferencia_ate IS NOT NULL AND ${INSTANTE} < transferencia_ate)`],
         ['dentro_do_limite', 'BILHETE_TENTATIVAS_ESGOTADAS', `NOT EXISTS (SELECT 1 FROM ${B} AND tentativas >= $limite)`],
-        ...precondicoesDaPasta().map(([n,e,s])=>[n,e,`(${s.replaceAll(ATOR,'(SELECT pessoa_id FROM doc_documentos WHERE id=$entidade)')} OR EXISTS(SELECT 1 FROM doc_documentos WHERE id=$entidade AND pessoa_id IS NULL AND EXISTS(SELECT 1 FROM doc_solicitacao_documentos WHERE documento_id=$entidade)))`]),
+        ...precondicoesDaPasta().map(([n,e,s])=>[n,e,`(${s.replaceAll(ATOR,'(SELECT pessoa_id FROM doc_documentos WHERE id=$entidade)')} OR EXISTS(SELECT 1 FROM doc_documentos WHERE id=$entidade AND pessoa_id IS NULL AND (EXISTS(SELECT 1 FROM doc_solicitacao_documentos WHERE documento_id=$entidade) OR EXISTS(SELECT 1 FROM cha_mensagem_documentos WHERE documento_id=$entidade))))`]),
       ],
       escritas: [
         `UPDATE doc_bilhetes SET token_hash = $token_hash, emitido_em = ${INSTANTE}, expira_em = ${expira} WHERE documento_id = $entidade AND concluido_em IS NULL AND ${MARCA}`,
@@ -518,7 +553,7 @@ operacoes.push(operacaoAusencia);
 // página confere tamanho e SHA-256 antes de mostrar. Nada passa pelo Worker.
 operacoes.push({
   codigo: 'DOC.DOCUMENTO.ABRIR', natureza: 'LEITURA', exige: 'CONTA_INSTITUCIONAL', entidade: 'doc_documentos', uuids: ['documento_id'], entidadeId: (d) => d.documento_id,
-  titular: `EXISTS(SELECT 1 FROM doc_documentos d WHERE d.id=$entidade AND ((${ATOR} IS NOT NULL AND d.pessoa_id=${ATOR} AND ${ANEXO_PROPRIO('d')}) OR (${ANEXO_DO_PEDIDO_PENDENTE('d','$conta')})))`,
+  titular: `EXISTS(SELECT 1 FROM doc_documentos d WHERE d.id=$entidade AND ((${ATOR} IS NOT NULL AND d.pessoa_id=${ATOR} AND ${ANEXO_PROPRIO('d')}) OR (${ANEXO_DO_PEDIDO_PENDENTE('d','$conta')}) OR ${DO_SOLICITANTE('d.id')}))`,
   validar: (d) => (!ehUuid(d.documento_id) || Object.keys(d).some((k) => k !== 'documento_id') ? { motivo: 'CAMPO_INVALIDO' } : null),
   montar: async () => {
     const r = await emitirLeitura('$entidade', 'DOC.DOCUMENTO.ABRIR');

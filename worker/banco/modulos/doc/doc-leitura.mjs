@@ -4,9 +4,10 @@ import {todas,primeira} from '../../d1.mjs';
 import {alteracao} from '../aud.mjs';
 import {nivelMenuSql,DONO_DA_ATRIBUICAO,mestreDaConta} from '../../portal-politica.mjs';
 
-import {chamados1bLigada} from '../ate/alcance.mjs';
+import {chamados1bLigada,VIRADA_EM_VIGOR} from '../ate/alcance.mjs';
 import {alcanceNoUso} from '../ate/aplicacao.mjs';
 import {anexoDoAlunoColacaoSql,historicoDaEquipeSql} from '../../col-titularidade.mjs';
+import {DO_SOLICITANTE} from '../cha/arquivos.mjs';
 // Anexo que o aluno mandou num pedido: ligado a um pedido, fora do histórico
 // da equipe e, na Colação, só os campos do aluno. Também os documentos que o
 // formulário da Colação oferece para reutilizar (campos do aluno, mesmo sem
@@ -45,8 +46,11 @@ const DO_ARQUIVO={
  'BUSP.DOCUMENTO.ABRIR':'SELECT b.solicitacao_id AS id FROM doc_solicitacao_documentos lb JOIN busp_pedidos b ON b.solicitacao_id=lb.solicitacao_id WHERE lb.documento_id=$documento_da_leitura',
 };
 DO_ARQUIVO['BUSP.FINANCEIRO.DOCUMENTO_ABRIR']=DO_ARQUIVO['BUSP.DOCUMENTO.ABRIR'];
+// Chamados, etapa 2: o arquivo de uma mensagem pública. Não há menu nem perfil
+// que o abra: só o alcance do chamado, pelo assunto que ele tem agora.
+DO_ARQUIVO['CHA.ANEXO.ABRIR']='SELECT mg.chamado_id AS id FROM cha_mensagem_documentos AS md JOIN cha_mensagens AS mg ON mg.id=md.mensagem_id WHERE md.documento_id=$documento_da_leitura';
 async function alcanceDoBilhete(db,env,id,agora){
- const nada={params:{},pedido:'1',cargo:'',unidade:{}};
+ const nada={params:{},pedido:'1',cargo:'',chamado:'0',unidade:{}};
  if(!chamados1bLigada(env))return nada;
  const l=(await primeira(db,'SELECT operacao_codigo AS operacao,identidade_id AS conta,documento_id AS documento FROM doc_leituras WHERE id=$id',{id})).linha;
  if(!l||l.operacao==='DOC.DOCUMENTO.ABRIR')return nada;
@@ -57,19 +61,20 @@ async function alcanceDoBilhete(db,env,id,agora){
   params.pedido_da_leitura=pedido;
   if((await primeira(db,`SELECT ${uso.previa('$agora')} AS ok`,{...params,agora})).linha?.ok===1)break;
  }
- return {params,pedido:`(${uso.alcanca} AND ($pedido_da_leitura IS NULL OR $pedido_da_leitura IN (${pedidos})))`,cargo:` OR ${uso.cargo}`,unidade:{alcance:{abrir:uso.abrir,fechar:uso.fechar}}};
+ return {params,pedido:`(${uso.alcanca} AND ($pedido_da_leitura IS NULL OR $pedido_da_leitura IN (${pedidos})))`,cargo:` OR ${uso.cargo}`,chamado:l.operacao==='CHA.ANEXO.ABRIR'?VIRADA_EM_VIGOR:'0',unidade:{alcance:{abrir:uso.abrir,fechar:uso.fechar}}};
 }
 export const operacaoLeitura={
  codigo:'DOC.LEITURA.USAR',natureza:'INTEGRACAO',exige:'SISTEMA',chamador:'adaptador',entidade:'doc_leituras',uuids:['leitura_id'],entidadeId:d=>d.leitura_id,
  validar:d=>!d.leitura_id||Object.keys(d).some(k=>!['leitura_id'].includes(k))?{motivo:'CAMPO_INVALIDO'}:null,
  montar:async({env,db,dados,agora})=>{const filas=await alcanceDoBilhete(db,env,dados.leitura_id,agora),menu=(id,nivel)=>env.PORTAL_REAL==='1'?`AND (${nivelMenuSql(id).replaceAll('$conta','l.identidade_id')}>=${nivel}${filas.cargo})`:'';return {...filas.unidade,params:filas.params,precondicao:[['alcance_do_pedido','LEITURA_INDISPONIVEL',filas.pedido],['leitura_autorizada','LEITURA_INDISPONIVEL',`EXISTS(SELECT 1 FROM doc_leituras l JOIN doc_documentos d ON d.id=l.documento_id JOIN ace_identidades i ON i.id=l.identidade_id JOIN ace_sessoes s ON s.id=l.sessao_id AND s.identidade_id=i.id
  WHERE l.id=$entidade AND l.usado_em IS NULL AND ${INSTANTE}<l.expira_em AND d.estado='NO_DRIVE' AND d.sha256 IS NOT NULL AND length(d.sha256)=64 AND d.sha256 NOT GLOB '*[^0-9a-f]*' AND typeof(d.tamanho_bytes)='integer' AND d.tamanho_bytes BETWEEN 1 AND 10485760 AND d.versao=l.documento_versao AND i.bloqueada_em IS NULL AND s.encerrada_em IS NULL AND ${INSTANTE}<s.expira_em
- AND ((l.operacao_codigo='DOC.DOCUMENTO.ABRIR' AND s.portal='ALUNO' AND ((i.pessoa_id IS NOT NULL AND d.pessoa_id=i.pessoa_id AND ${ANEXO_PROPRIO('d')}) OR (${ANEXO_DO_PEDIDO_PENDENTE('d','l.identidade_id')})))
- OR (i.vinculacao='MANUAL' AND s.portal='EQUIPE' AND (${permissao} OR ${mestreDaConta.replaceAll('$conta','l.identidade_id')}${filas.cargo})
+ AND ((l.operacao_codigo='DOC.DOCUMENTO.ABRIR' AND s.portal='ALUNO' AND ((i.pessoa_id IS NOT NULL AND d.pessoa_id=i.pessoa_id AND ${ANEXO_PROPRIO('d')}) OR (${ANEXO_DO_PEDIDO_PENDENTE('d','l.identidade_id')}) OR ${DO_SOLICITANTE('d.id',{conta:'l.identidade_id',pessoa:'i.pessoa_id'})}))
+ OR (i.vinculacao='MANUAL' AND s.portal='EQUIPE' AND (${permissao} OR ${mestreDaConta.replaceAll('$conta','l.identidade_id')}${filas.cargo} OR ${filas.chamado})
  AND ((l.operacao_codigo='DIP.DOCUMENTO.ABRIR' AND EXISTS(SELECT 1 FROM dip_processo_documentos v JOIN dip_processos p ON p.id=v.processo_id WHERE v.documento_id=d.id AND v.retirado_em IS NULL AND p.cancelado_em IS NULL AND p.pessoa_id=d.pessoa_id)
  ${menu('diplomas',1)})
  OR (l.operacao_codigo='BUSP.DOCUMENTO.ABRIR' AND EXISTS(SELECT 1 FROM doc_solicitacao_documentos lb JOIN busp_pedidos b ON b.solicitacao_id=lb.solicitacao_id WHERE lb.documento_id=d.id) ${menu('gerenciador-busp',1)})
  OR (l.operacao_codigo='BUSP.FINANCEIRO.DOCUMENTO_ABRIR' AND EXISTS(SELECT 1 FROM doc_solicitacao_documentos lb JOIN busp_pedidos b ON b.solicitacao_id=lb.solicitacao_id WHERE lb.documento_id=d.id AND b.caso='PERDA_EXTRAVIO') ${menu('painel-financeiro',1)})
+ OR (l.operacao_codigo='CHA.ANEXO.ABRIR' AND ${filas.chamado} AND EXISTS(SELECT 1 FROM cha_mensagem_documentos AS mc WHERE mc.documento_id=d.id))
  OR (l.operacao_codigo='COL.DOCUMENTO.ABRIR' AND EXISTS(SELECT 1 FROM col_documentos c WHERE c.documento_id=d.id) ${menu('diplomas',1)})
  OR (l.operacao_codigo='SOL.IDENTIFICACAO.ANEXO_ABRIR' AND EXISTS(SELECT 1 FROM col_documentos c JOIN col_pedidos p ON p.solicitacao_id=c.solicitacao_id JOIN sol_solicitacoes z ON z.id=p.solicitacao_id WHERE c.documento_id=d.id AND c.versao=p.versao_conteudo_atual AND z.identificacao_estado='PENDENTE')
  ${menu('pessoas',2)})))))`]],

@@ -29,9 +29,13 @@ import * as ate from './modulos/ate.mjs';
 import * as ateFilas from './modulos/ate/filas.mjs';
 import * as atePainel from './modulos/ate/painel.mjs';
 import * as ateAnteriores from './modulos/ate/anteriores.mjs';
+import * as ateAvaliacoes from './modulos/ate/avaliacoes.mjs';
+import * as ateAvisosSetor from './modulos/ate/avisos-setor.mjs';
+import * as ateAvisosRotina from './modulos/ate/avisos-rotina.mjs';
+import * as cha from './modulos/cha.mjs';
 
 export const MODULOS_DO_NUCLEO = [sis, ins, pes, ace, int, aud, doc, sol];
-export const MODULOS_DE_DOMINIO = [trt, hab, ec, exc, trp, rc, col, dip, busp, mix, gh, ate, ateFilas, atePainel, ateAnteriores];
+export const MODULOS_DE_DOMINIO = [trt, hab, ec, exc, trp, rc, col, dip, busp, mix, gh, ate, ateFilas, atePainel, ateAnteriores, ...[ateAvaliacoes, ateAvisosSetor, ateAvisosRotina].map((m) => ({ MODULO: ate.MODULO, operacoes: m.operacoes })), cha];
 
 export function montarCatalogo(extras = []) {
   const m = new Map();

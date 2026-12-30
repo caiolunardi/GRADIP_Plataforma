@@ -17,6 +17,7 @@ export const AVISOS={
  PERGUNTA:{...base,assunto:'Precisamos de você no pedido {protocolo}',linhas:['O Serviço de Graduação fez uma pergunta no seu pedido. O prazo fica parado até a sua resposta.'],botao:'Responder no portal'},
  RESPOSTA:{...base,assunto:'Há uma resposta no pedido {protocolo}',linhas:['O Serviço de Graduação respondeu ao seu pedido.'],botao:'Ler a resposta'},
  PREVISAO:{...base,assunto:'Nova data para o pedido {protocolo}',linhas:['O seu pedido vai precisar de mais tempo. A nova data é {data}. O motivo está no próprio pedido.'],botao:'Abrir o meu pedido'},
+ TRANSFERIDO:{...base,assunto:'O seu pedido {protocolo} passou para outra pessoa da equipe',linhas:['Outra pessoa do Serviço de Graduação vai cuidar do seu pedido. A data da resposta continua a mesma: até {data}.'],botao:'Abrir o meu pedido'},
  CONCLUIDO:{...base,assunto:'O seu pedido {protocolo} foi concluído',linhas:['O Serviço de Graduação concluiu o seu pedido.','Se faltou algo, responda no próprio pedido até {reabrir} e ele volta a abrir.'],botao:'Ver o resultado'},
 };
 // Para onde vai (AVI-R06): o e-mail da conta que abriu no portal ou, no pedido

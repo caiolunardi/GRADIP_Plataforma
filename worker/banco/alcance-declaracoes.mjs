@@ -101,6 +101,13 @@ dispensa('Regras curriculares e contagem de créditos.',['RC.CONJUNTOS.CONSULTAR
 dispensa('Grade horária: turmas e ciclos, com escopo próprio por docente e departamento.',['GH.DOCENTE.CONSULTAR','GH.DEPARTAMENTO.CONSULTAR','GH.GRADUACAO.CONSULTAR','GH.PARTICIPACAO.SALVAR','GH.FICHA.SALVAR','GH.CONFERENCIA.SALVAR','GH.MINISTRANTE.SALVAR','GH.ENTREGA.ENVIAR','GH.CICLO.CRIAR','GH.TURMA.INCLUIR','GH.CICLO.LIBERAR','GH.GRADE.PUBLICAR','GH.GRADE.RETIRAR','GH.TURMA.FECHAR','GH.TURMA.REABRIR','GH.GRADE.CARREGAR','GH.TURMA.SALVAR']);
 dispensa('Cadastro do adaptador e conferência dos selos da auditoria.',['INT.CLIENTE.SALVAR','AUD.SELO.CONFERIR']);
 
+// ---- Chamados (etapa 2) ----
+titular(['CHA.FORMULARIO.CONSULTAR','CHA.PEDIDO.ENVIAR','CHA.PEDIDO.CONSULTAR','CHA.PEDIDO.RESPONDER','CHA.PEDIDO.COMPLEMENTAR','CHA.PEDIDO.COBRAR','CHA.PEDIDO.CANCELAR'],'Chamados de quem pede: a própria operação confere que o pedido é da pessoa.');
+titular(['ATE.AVALIACAO.ENVIAR'],'Avaliação de quem pediu, sobre um pedido próprio já concluído.');
+declarar(['CHA.CHAMADO.CONSULTAR','CHA.CHAMADO.REGISTRAR','CHA.CHAMADO.RESPONDER','CHA.CHAMADO.PREVISAO','CHA.CHAMADO.ANOTAR','CHA.CHAMADO.AGUARDAR_AREA','CHA.CHAMADO.RETOMAR','CHA.CHAMADO.ENCERRAR','CHA.CHAMADO.REABRIR','CHA.CHAMADO.MUDAR_ASSUNTO','CHA.REGISTRO.CONSULTAR','CHA.ANEXO.ABRIR','ATE.NOTIFICACAO.REENVIAR','ATE.AVALIACAO.LISTAR','ATE.AVALIACAO.EXPORTAR','ATE.AVALIACAO.RESUMIR'],{tipo:'FILAS',porque:'Chamados (etapa 2): a própria operação declara o assunto e o pedido, e a guarda recusa quem não alcança.'});
+declarar(['CHA.ENTRADA.CONSULTAR','CHA.ENTRADA.GRAVAR','CHA.CONFIG.CONSULTAR','CHA.ASSUNTO.GRAVAR','CHA.PRONTA.GRAVAR','ATE.AVISO.GRAVAR','INS.DIAS.CONSULTAR','INS.DIAS.GRAVAR'],{tipo:'CARGO',porque:'Configuração dos chamados e calendário: exige o cargo no setor ou o mestre, conferido no banco, e não abre pedido.'});
+sistema(['CHA.ROTINA.LEMBRAR','ATE.ROTINA.AVISAR','ATE.ROTINA.RESUMIR'],'Rotinas dos chamados: lembrete, avisos e resumo diário, sem pessoa.');
+
 export const ALCANCE=mapa;
 // Os tipos medidos pela observação: os que alcançam pedido por uma conta da equipe.
 export const OBSERVADOS=new Set(['PEDIDO','CONJUNTO','CONFIGURACAO','MESTRE']);

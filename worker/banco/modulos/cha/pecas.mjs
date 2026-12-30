@@ -8,7 +8,7 @@ import {INSTANTE,MARCA,ATOR,SEQ_DO_EVENTO} from '../../unidade.mjs';
 import {ehUuid} from '../../uuid.mjs';
 import {CONTAS_DA_PESSOA} from '../../pessoas-regras.mjs';
 import {alteracao} from '../aud.mjs';
-import {chamados1bLigada,daDecisao,VIRADA_EM_VIGOR} from '../ate/alcance.mjs';
+import {chamados1bLigada,daDecisao,VIRADA_EM_VIGOR,POSICAO_DOS_CHAMADOS} from '../ate/alcance.mjs';
 import {itemDoChamado} from '../ate/movimentos.mjs';
 import {invalido,exige} from '../ate/pecas.mjs';
 
@@ -21,7 +21,7 @@ export {primeiro,semDados,lista,nomeDe,siglaDe,parse,juntar} from '../ate/pecas.
 // ninguém. EQUIPE: a equipe configura, registra e atende. ABERTA: quem tem
 // cadastro também abre.
 export const POSICOES=['DESLIGADA','EQUIPE','ABERTA'];
-export const POSICAO="coalesce((SELECT posicao FROM cha_entradas ORDER BY versao DESC LIMIT 1),'DESLIGADA')";
+export const POSICAO=POSICAO_DOS_CHAMADOS;
 export const ENTRADA_LIGADA=['entrada_ligada','CHAMADOS_DESLIGADOS',`${POSICAO}<>'DESLIGADA'`];
 export const ENTRADA_ABERTA=['entrada_aberta','CHAMADOS_FECHADOS',`${POSICAO}='ABERTA'`];
 

@@ -17,6 +17,10 @@ import {mestreDaConta} from '../../portal-politica.mjs';
 
 export const chamados1bLigada=(env={})=>chamados1aLigada(env)&&env?.CHAMADOS_1B==='ligada';
 export const VIRADA_EM_VIGOR='coalesce((SELECT ligada FROM ate_viradas ORDER BY versao DESC LIMIT 1),0)=1';
+// A chave dos chamados (etapa 2), gravada pelo mestre: DESLIGADA, EQUIPE ou
+// ABERTA. Sem linha, desligada: vale o portal da 1B.
+export const POSICAO_DOS_CHAMADOS="coalesce((SELECT posicao FROM cha_entradas ORDER BY versao DESC LIMIT 1),'DESLIGADA')";
+export const CHAMADOS_LIGADOS=`${POSICAO_DOS_CHAMADOS}<>'DESLIGADA'`;
 
 // ---- Pessoa e serviço ----
 // Cargo em exercício no setor u que abre o serviço do menu (coluna). A regra

@@ -2,14 +2,17 @@
 // Só este arquivo emite a identidade de rotina (teste de arquitetura). Cada
 // rotina passa pelo serviço como qualquer operação: a guarda do batch, o
 // evento e o canal ROTINA_AGENDADA.
-//   frequente (a cada 5 minutos): sela os eventos novos (aud-selo/1) e
-//     encerra as sessões vencidas com o motivo EXPIRACAO;
+//   frequente (a cada 5 minutos): sela os eventos novos (aud-selo/1), encerra
+//     as sessões vencidas com o motivo EXPIRACAO e, com os chamados ligados,
+//     traz de volta o que esperava outra área e prepara os avisos por e-mail;
 //   diária: cria a âncora do último selo (tarefa AUD.ANCORA.EXPORTAR para a
 //     planilha externa), roda a reconciliação e apaga a navegação vencida.
 import { identidadeDeRotina } from './identidade.mjs';
 import { loteParaSelar } from './modulos/aud.mjs';
 import { haSessoesVencidas } from './modulos/ace.mjs';
 import { haPerdasDeAcesso } from './modulos/ate/filas.mjs';
+import { haAvisosAPreparar, haResumos } from './modulos/ate/avisos-rotina.mjs';
+import { haLembretes } from './modulos/cha/rotinas.mjs';
 import { primeira } from './d1.mjs';
 
 export const CRON_FREQUENTE = '*/5 * * * *';
@@ -61,16 +64,24 @@ export async function devolverSemAcesso(servico, db) {
   return [resumo('ATE.ROTINA.ACESSOS', await servico.alterar('ATE.ROTINA.ACESSOS', { identidade: identidadeDeRotina(), execucao_id: servico.novoUuid(), dados: {} }))];
 }
 
+// Chamados, etapa 2: o que volta de "Outra área", os avisos que esperam dez
+// minutos e o resumo diário da chefia. Cada um só vira operação quando há o que
+// fazer; com os chamados desligados, nunca.
+const seHouver = (ha, codigo) => async (servico, db) => (await ha(db, servico.agora()) ? [resumo(codigo, await servico.alterar(codigo, { identidade: identidadeDeRotina(), execucao_id: servico.novoUuid(), dados: {} }))] : []);
+export const lembrarChamados = seHouver(haLembretes, 'CHA.ROTINA.LEMBRAR');
+export const prepararAvisos = seHouver(haAvisosAPreparar, 'ATE.ROTINA.AVISAR');
+export const resumirParaChefia = seHouver(haResumos, 'ATE.ROTINA.RESUMIR');
+
 export async function expurgarNavegacao(servico) {
   return [resumo('AUD.NAVEGACAO.EXPURGAR', await servico.alterar('AUD.NAVEGACAO.EXPURGAR', { identidade: identidadeDeRotina(), execucao_id: servico.novoUuid(), dados: {} }))];
 }
 
 export async function rotinaFrequente(servico, db) {
-  return [...(await selar(servico, db)), ...(await expirarSessoes(servico, db))];
+  return [...(await selar(servico, db)), ...(await expirarSessoes(servico, db)), ...(await lembrarChamados(servico, db)), ...(await prepararAvisos(servico, db))];
 }
 // A âncora vem depois do selo do dia, para ancorar o último evento selado.
 export async function rotinaDiaria(servico, db) {
-  return [...(await selar(servico, db)), ...(await ancorar(servico, db)), ...(await encerrarBilhetes(servico)), ...(await reconciliar(servico)), ...(await expurgarNavegacao(servico)), ...(await devolverSemAcesso(servico, db))];
+  return [...(await selar(servico, db)), ...(await ancorar(servico, db)), ...(await encerrarBilhetes(servico)), ...(await reconciliar(servico)), ...(await expurgarNavegacao(servico)), ...(await devolverSemAcesso(servico, db)), ...(await resumirParaChefia(servico, db))];
 }
 
 export async function rodarAgendada(servico, db, cron) {

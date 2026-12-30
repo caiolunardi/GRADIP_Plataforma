@@ -75,6 +75,18 @@ export function mensagensDe({ modulo, finalidade, de, disponivel = INSTANTE, lig
 // uma coluna endereco (ou nenhuma linha).
 export const responderParaDaMensagem = () => [`UPDATE int_mensagens SET responder_para = $responder WHERE id = $mensagem AND $responder IS NOT NULL AND ${MARCA}`];
 export const copiaDaMensagemPor = (enderecoSql) => [`INSERT INTO int_mensagem_destinatarios (mensagem_id, endereco, papel, pessoa_id) SELECT $mensagem, c.endereco, 'CC', NULL FROM (${enderecoSql}) AS c WHERE ${MARCA}`];
+// O que falhou volta para a fila por decisão de uma pessoa. Envio incerto pode
+// ter saído: só com confirmação ($confirmar). tarefa: SQL da tarefa, conferida
+// na guarda de quem chama; tarefa concluída nunca volta.
+export const REENVIO_CONFIRMADO = (tarefa) => ['reenvio_confirmado', 'REENVIO_NAO_CONFIRMADO', `($confirmar = 1 OR NOT EXISTS (SELECT 1 FROM int_tarefas WHERE id = ${tarefa} AND erro_codigo = 'ENVIO_INCERTO'))`];
+export const porDeNovoNaFila = (tarefa) => [
+  alteracao({ tabela: 'int_tarefas', registro: 'id', campo: 'estado', anterior: 'estado', novo: "'PENDENTE'", de: 'int_tarefas', condicao: `id = ${tarefa}` }),
+  `UPDATE int_mensagens SET estado = 'PRONTA', versao = versao + 1 WHERE tarefa_id = ${tarefa} AND estado IN ('ENVIO_INCERTO', 'FALHOU') AND ${MARCA}`,
+  `UPDATE int_tarefas SET estado = 'PENDENTE', disponivel_em = ${INSTANTE}, concluida_em = NULL, tentativas = 0,
+        payload_json = CASE WHEN erro_codigo = 'ENVIO_INCERTO' THEN json_set(coalesce(payload_json, '{}'), '$.reenvio_autorizado', json('true')) ELSE ${semReenvio} END,
+        erro_codigo = NULL, erro_mensagem = NULL, versao = versao + 1
+      WHERE id = ${tarefa} AND ${MARCA}`,
+];
 // Cancelamento motivado pelo domínio antes de o adaptador reservar a tarefa.
 // Tarefa em execução precisa ser concluída antes (guarda no domínio).
 export function cancelarTarefas(tarefas,codigo='PROCESSO_CANCELADO'){return [
@@ -364,16 +376,9 @@ export const operacoes = [
       params: { versao: dados.versao, confirmar: dados.confirmar_reenvio ? 1 : 0 },
       precondicao: [
         ['tarefa_em_falha_na_versao', 'VERSAO_SUPERADA', "EXISTS (SELECT 1 FROM int_tarefas WHERE id = $entidade AND versao = $versao AND estado IN ('FALHA_DEFINITIVA', 'FALHA_REPROCESSAVEL'))"],
-        ['reenvio_confirmado', 'REENVIO_NAO_CONFIRMADO', "($confirmar = 1 OR NOT EXISTS (SELECT 1 FROM int_tarefas WHERE id = $entidade AND erro_codigo = 'ENVIO_INCERTO'))"],
+        REENVIO_CONFIRMADO('$entidade'),
       ],
-      escritas: [
-        alteracao({ tabela: 'int_tarefas', registro: '$entidade', campo: 'estado', anterior: 'estado', novo: "'PENDENTE'", de: 'int_tarefas', condicao: 'id = $entidade' }),
-        `UPDATE int_mensagens SET estado = 'PRONTA', versao = versao + 1 WHERE tarefa_id = $entidade AND estado IN ('ENVIO_INCERTO', 'FALHOU') AND ${MARCA}`,
-        `UPDATE int_tarefas SET estado = 'PENDENTE', disponivel_em = ${INSTANTE}, concluida_em = NULL, tentativas = 0,
-        payload_json = CASE WHEN erro_codigo = 'ENVIO_INCERTO' THEN json_set(coalesce(payload_json, '{}'), '$.reenvio_autorizado', json('true')) ELSE ${semReenvio} END,
-        erro_codigo = NULL, erro_mensagem = NULL, versao = versao + 1
-      WHERE id = $entidade AND ${MARCA}`,
-      ],
+      escritas: porDeNovoNaFila('$entidade'),
     }),
     resultado: async (db, id) => (await todas(db, 'SELECT id, estado, tentativas, payload_json, versao FROM int_tarefas WHERE id = $id', { id })).linhas[0] ?? null,
   },
