@@ -60,6 +60,29 @@ As etapas 2B, 3 e 4 podem trocar de ordem ou correr em paralelo. A Frente D pode
 
 **Sobre janeiro.** A 1A pede uma semana de observação, e a 1B, uma semana de uso, antes da etapa 2. A avaliação depende da etapa 2. Encurtar essas semanas é decisão do responsável.
 
+## Ressalvas na fila de implementação
+
+Em 29/12/2026, o responsável encaminhou a avaliação para a fila dos chamados. Os oito pontos abaixo ficam para a implementação e a verificação de cada etapa, mantendo as decisões D-59 a D-69. A integração futura com o Hermes segue em mandato próprio.
+
+### Frente D · Histórico de lotação (PR #156)
+
+- [ ] **07 · Mudanças no mesmo dia.** Distinguir a correção de um engano de duas mudanças efetivas de setor ou cargo no mesmo dia. Conferir o que se consegue reconstruir se houver atendimento entre as mudanças, preservando a proteção do texto livre.
+- [ ] **08 · Acesso ao histórico.** Definir quais períodos um leitor do setor atual pode consultar. Conferir a resposta de `PES.PESSOA.ABRIR` e de `PES.FICHA.ABRIR` depois de uma mudança de setor, inclusive para quem só tem acesso à unidade nova.
+
+### Etapa 1B · Movimentações e atribuições
+
+- [ ] **03 · Autoridade exercida.** Garantir que a execução permita identificar o papel que autorizou cada ato. Conferir o caso do mestre que também substitui a chefia e pratica um ato exclusivo de mestre.
+- [ ] **06 · Responsável na conclusão.** Preservar a ordem dos movimentos em relação ao encerramento, mesmo com horários iguais. Na etapa 2, conferir que reabrir e transferir mantém a primeira avaliação ligada ao responsável e ao setor da primeira conclusão, inclusive se não havia responsável individual.
+
+### Etapa 2 · Avaliação dos chamados
+
+- [ ] **01 · Oferta e participação (SAT-R09 e SAT-R10).** Definir como contar a oferta pelo portal quando o e-mail falha e a pessoa consegue avaliar. Conferir que a resposta pertence ao conjunto usado como denominador, sem contar a oferta duas vezes nem presumir visualização.
+- [ ] **02 · Convite por ciclo.** Conseguir ligar aviso, falha e reenvio à conclusão correta. Conferir um aviso do primeiro ciclo enviado depois da reabertura e uma segunda conclusão com convite próprio.
+- [ ] **04 · Origens distintas (§§3.4 e 3.6).** Distinguir o canal de entrada do chamado, como `PORTAL_INTERNO` ou `EQUIPE`, da origem administrativa do registro avaliado, como `CHA` ou `SOL`. Conferir a unicidade por origem administrativa, identificador e ciclo.
+- [ ] **05 · Sigilo do resumo individual (§6).** Verificar se a diferença entre dois resumos permite deduzir uma nota isolada, inclusive na passagem de cinco para seis respostas. Refinar a forma de atualização preservando a D-63.
+
+Na etapa 4, aplicar os casos pertinentes aos formulários, inclusive ao convite único de colação e diploma. Nas etapas 5 e 6, conferir a oferta e o sigilo também com contas externas.
+
 ## Conferência final: o portal pronto para ser consultado
 
 Ao fim da etapa 6, a entrega é definitiva quando, além dos critérios de cada etapa:
