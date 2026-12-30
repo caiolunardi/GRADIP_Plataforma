@@ -40,3 +40,10 @@ O pacote CHAMADOS-REV-02 foi preservado byte a byte nos arquivos textuais/maquet
 - **Não é um segundo portal.** O aluno acompanha o chamado na mesma lista dos outros pedidos, e a equipe recebe na mesma Central de notificações.
 
 O sistema antigo em Apps Script não tinha chamados. A [premissa de paridade](../portal/PREMISSA_DE_PARIDADE_COM_LEGADO.md) vale para o que esta frente tocar dos serviços existentes; as regras novas vêm do mandato.
+
+## Avaliação do atendimento e cronograma vigente (29/12/2026)
+
+| Documento | Uso |
+| --- | --- |
+| [CHAMADOS-ARQ-02](avaliacao/CHAMADOS-ARQ-02_AVALIACAO_E_REGISTROS.md) | Avaliação por estrelas e os registros que não podem se perder. Complementa a REV-02 e prevalece onde divergir |
+| [Cronograma vigente](CRONOGRAMA.md) | Ordem das etapas com a avaliação, sem a etapa 7 e com a conferência final. Os critérios detalhados continuam no cronograma da REV-02 |
