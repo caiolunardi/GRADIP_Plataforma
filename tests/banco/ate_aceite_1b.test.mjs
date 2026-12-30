@@ -1,5 +1,5 @@
 // Etapa 1B: critérios de aceite do cronograma que pedem uma prova de ponta a
-// ponta, com as operações reais em sequência (P-05, C-08, G-12, G-19, G-21,
+// ponta, com as operações reais em sequência (P-01, P-05, C-08, G-12, G-19, G-21,
 // G-22, G-25, S-16, S-21, S-22). Os demais estão nos outros arquivos ate_*, e
 // a lista completa em docs/chamados/etapa-1b/MATRIZ_DE_ACEITE.md. Tudo sintético.
 import {test} from 'node:test';
@@ -12,6 +12,24 @@ const tem=(r,id)=>r.pedidos.some(p=>p.id===id);
 const anexo=(c,tipo)=>({id:c.novo(),tipo_codigo:tipo,formato:'PDF',tamanho_bytes:100,sha256:'e'.repeat(64)});
 const chefiaDe=(c,quem)=>um(c.db,"SELECT id,versao FROM ate_chefias WHERE pessoa_id=?1 AND papel='TITULAR' AND encerrada_em IS NULL",PESSOA[quem]).catch(()=>um(c.db,"SELECT id,versao FROM ate_chefias WHERE pessoa_id=?1 AND papel='TITULAR'",PESSOA[quem]));
 const encerrar=async(c,quem)=>{const {id,versao}=await chefiaDe(c,quem);return c.op('ATE.CHEFIA.GRAVAR',M,{acao:'ENCERRAR',id,versao});};
+
+test('P-01: pedido a pedido, em todas as páginas, cada gerenciador mostra à chefia o mesmo que a soma das filas do setor',async t=>{
+ const c=await cenario1B(t);await c.comBusp();ok(await c.regras({pessoa:PESSOA[T]},{'gerenciador-trancamento':2,'gerenciador-trancamento-parcial':2,'gerenciador-exclusao':2,'gerenciador-habilitacoes':2,'gerenciador-intercambio':2,diplomas:2,'gerenciador-busp':2,pessoas:2}));
+ const muitos=await c.semearTrt(63),outros=[];
+ for(const s of ['TRP','EXC','HAB','MIX_INC','MIX_EXC','COL','DIP','BUSP'])for(let i=0;i<4;i++)outros.push([s,await c.semear(s)]);
+ for(const e of ['PENDENTE_ANALISE','AGUARDANDO_FINANCEIRO'])outros.push(['BUSP',await c.semear('BUSP',{estado:e})]);
+ for(const s of ['TRT','TRP','EXC','HAB','MIX_INC','DIP'])await c.semear(s,{estado:'CONCLUIDO'});
+ // Uma parte com cada pessoa, outra sem responsável.
+ ok(await c.op('ATE.LOTE.MOVER',T,{itens:muitos.slice(0,40).map(id=>({origem:'SOL',id,servico:'TRT',versao:0})),pessoa_id:PESSOA[A]}));
+ for(const [i,[servico,p]] of outros.entries())if(i%4)ok(await c.atribuir(p.id,[A,B,T][i%4-1],T,{servico,origem:servico==='DIP'?'DIP':'SOL'}));
+ const filas={};
+ for(const quem of [null,A,B,T])for(let pagina=0,total=1;pagina*30<total;pagina++){const r=ok(await c.op('ATE.FILA.CONSULTAR',T,{setor:SETOR.GRAD,pessoa_id:quem&&PESSOA[quem],situacao:'ABERTOS',pagina}));total=r.total;for(const p of r.pedidos)(filas[p.servico]??=[]).push(p.id);}
+ const nele=async(op,listas,campo='pedidos')=>{const ids=[];for(const d of listas)for(let pagina=0;;pagina++){const r=ok(await c.op(op,T,{...d,...(pagina?{pagina}:{})}));ids.push(...r[campo].map(p=>p.id));if(r[campo].length<50)break;}return ids.sort();};
+ const aberto={estado:'PENDENTE'},busp=['PENDENTE_ANALISE','AGUARDANDO_FINANCEIRO','PENDENTE_EMISSAO'].map(lista=>({lista}));
+ const gerenciador={TRT:await nele('TRT.PEDIDOS.LISTAR',[aberto]),TRP:await nele('TRP.PEDIDOS.LISTAR',[aberto]),EXC:await nele('EXC.PEDIDOS.LISTAR',[aberto]),HAB:await nele('HAB.PEDIDOS.LISTAR',[aberto]),MIX_INC:await nele('MIX.PEDIDOS.LISTAR',[{aba:'INCLUSAO'}]),MIX_EXC:await nele('MIX.PEDIDOS.LISTAR',[{aba:'EXCLUSAO'}]),COL:await nele('COL.PEDIDOS.LISTAR',[{estado:'RECEBIDO'}]),DIP:await nele('DIP.PROCESSOS.LISTAR',['DADOS_PESSOAIS'].map(etapa=>({etapa})),'processos'),BUSP:await nele('BUSP.PEDIDOS.LISTAR',busp)};
+ for(const s of Object.keys(gerenciador))assert.deepEqual((filas[s]??[]).sort(),gerenciador[s],s);
+ assert.deepEqual([Object.keys(filas).sort(),gerenciador.TRT.length,gerenciador.BUSP.length],[Object.keys(gerenciador).sort(),63,6]);
+});
 
 test('P-05: a 2ª via do BUSP vai à Contabilidade e volta para a mesma pessoa, sem ninguém transferir',async t=>{
  const c=await cenario1B(t);await c.comBusp();const id=await c.busp();

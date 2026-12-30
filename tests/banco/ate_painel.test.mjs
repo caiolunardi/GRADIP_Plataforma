@@ -21,7 +21,7 @@ test('minha fila: só o que está com a pessoa, com nome, resumo, recado e data;
  const r=await minha(c,A);assert.deepEqual(ids(r),de(meu));assert.deepEqual([r.total,r.fazer,r.espera,r.consulta,r.chefia],[1,1,1,0,0]);
  const {versao,recado,...l}=r.pedidos[0];
  assert.deepEqual([versao,recado],[1,'Falta o parecer da docente.']);
- assert.deepEqual(l,{origem:'SOL',id:meu.id,servico:'EXC',nome:meu.nome,numero_usp:meu.usp,resumo:'1 disciplina',situacao:'FAZER',estado:'Pendente',recebido_em:'2027-02-01T12:00:00.000Z',encerrado_em:null,importado:0,desde:AGORA,tipo:null,consulta_ate:null,sem_responsavel:0});
+ assert.deepEqual(l,{origem:'SOL',id:meu.id,servico:'EXC',nome:meu.nome,numero_usp:meu.usp,resumo:'1 disciplina',situacao:'FAZER',estado:'Pendente',recebido_em:'2027-02-01T12:00:00.000Z',encerrado_em:null,importado:0,desde:AGORA,em_atendimento:0,tipo:null,consulta_ate:null,sem_responsavel:0});
  assert.deepEqual(r.por_servico,[{servico:'EXC',fazer:1,mais_antigo:'2027-02-01T12:00:00.000Z'}],'números do menu: só o que falta fazer');
  assert.deepEqual(ids(await minha(c,A,'ESPERA')),de(busp));assert.deepEqual(ids(await minha(c,A,'CONCLUIDO')),[]);assert.deepEqual(ids(await minha(c,A,'CONSULTA')),[]);
  // Nenhum rastro dos outros em tudo que a pessoa recebe.
@@ -36,6 +36,23 @@ test('minha fila: só o que está com a pessoa, com nome, resumo, recado e data;
  const s=await c.op('ATE.FILA.MINHA','SETOR',{situacao:'FAZER'});assert.ok(s.resposta!=='SUCESSO'||s.resultado.total===0,JSON.stringify(recusa(s)));
  // A chefia tem a própria fila: o que está sem responsável fica no painel.
  assert.deepEqual([(await minha(c,T)).total,(await minha(c,T)).chefia],[0,1]);
+});
+
+// Atribuir não é atender (D-01; arquitetura, 4.2): a marca sai do que já
+// aconteceu com o pedido, e transferir não muda nada nela.
+test('"Só atribuído" vira "Em atendimento" com a primeira nota, decisão ou etapa; atribuir e transferir não contam',async t=>{
+ const c=await cenario1B(t);await c.comBusp();
+ const hab=await c.semear('HAB'),trp=await c.semear('TRP'),dip=await c.semear('DIP'),exc=await c.semear('EXC'),fin=await c.semear('BUSP.FINANCEIRO');
+ for(const [p,servico,origem] of [[hab,'HAB'],[trp,'TRP'],[dip,'DIP','DIP'],[exc,'EXC']])ok(await c.atribuir(p.id,A,T,{servico,origem}));ok(await c.atribuir(fin.id,'FINANCEIRO','CONTADORA',{servico:'BUSP.FINANCEIRO'}));
+ const marcas=async(quem=A)=>Object.fromEntries((await minha(c,quem)).pedidos.map(p=>[p.servico,p.em_atendimento]));
+ assert.deepEqual(await marcas(),{HAB:0,TRP:0,DIP:0,EXC:0});assert.deepEqual(await marcas('FINANCEIRO'),{'BUSP.FINANCEIRO':0});
+ ok(await c.op('HAB.NOTA.ACRESCENTAR',A,{id:hab.id,texto:'Conferido no Júpiter.'}));
+ ok(await c.op('TRP.ITEM.DECIDIR',A,{id:trp.id,versao:1,decisoes:[{ordem:1,decisao:'TRANCADA'}],avisar:false}));ok(await c.op('TRP.ITEM.REABRIR',A,{id:trp.id,versao:2,ordem:1}));
+ ok(await c.op('DIP.NOTA.ACRESCENTAR',A,{id:dip.id,texto:'Pasta aberta.'}));
+ assert.deepEqual(await marcas(),{HAB:1,TRP:1,DIP:1,EXC:0});
+ // A chefia vê a mesma marca na fila da pessoa; passar adiante não a muda.
+ const dela=ok(await fila(c,T,A)).pedidos;assert.deepEqual(Object.fromEntries(dela.map(p=>[p.servico,p.em_atendimento])),{HAB:1,TRP:1,DIP:1,EXC:0});
+ ok(await c.op('ATE.ITEM.TRANSFERIR',T,{origem:'SOL',id:exc.id,servico:'EXC',versao:1,pessoa_id:PESSOA[B]}));assert.deepEqual(await marcas(B),{EXC:0});
 });
 
 test('fila aberta ao setor: aparece para a equipe enquanto ninguém pegou; consulta liberada aparece à parte, até a data',async t=>{
