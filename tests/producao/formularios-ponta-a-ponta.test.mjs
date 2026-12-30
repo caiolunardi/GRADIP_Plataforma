@@ -129,7 +129,8 @@ test('BUSP: perda ou extravio passa pela Contabilidade, com o link do painel no 
  const c=await portal(t),d={id:novo(),chave_envio:novo(),...identidade,caso:'PERDA_EXTRAVIO',cpf:'529.982.247-25',observacoes:''};
  await c.aluno('BUSP.PEDIDO.ENVIAR',d);
  const m=await c.correio();assert.deepEqual(m.map(x=>x.para).sort(),[ALUNA,FINANCEIRO].sort());
- assert.ok(m.find(x=>x.para===FINANCEIRO).corpo.includes(URLS.EQUIPE+'/#/servidor/painel-financeiro'),'link do painel');
+ const financeiro=m.find(x=>x.para===FINANCEIRO);
+ assert.ok(financeiro.corpo.includes(URLS.EQUIPE+'/#/servidor/painel-financeiro'),'link do painel');assert.ok(!financeiro.corpo.includes('529'),'sem CPF');
  const r=await c.equipe('BUSP.FINANCEIRO.CONFIRMAR',{id:d.id,versao:1,recibo:arquivo('BUSP_RECIBO'),recolhimento:arquivo('BUSP_RECOLHIMENTO')});await c.umaParaAluna(/Recolhimento confirmado/);
  await c.equipe('BUSP.PEDIDO.EMITIR',{id:d.id,versao:r.versao,avisar:true});await c.umaParaAluna(/Emissão concluída/);
 });

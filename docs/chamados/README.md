@@ -1,6 +1,6 @@
 # Sistema de chamados
 
-**29/12/2026.** [Fechamento da 1A](../../Contexto/rodadas/2026-12-29-241-fechamento-1a.md). PR #154 integrado e publicado, chave desligada e observação pendente. Frente A publicada apenas no Worker. Frente D publicada. [Proposta de mandato da 1B](PROPOSTA_MANDATO_1B.md) para avaliação, sem autorização de execução.
+**29/12/2026.** [Fechamento da 1A](../../Contexto/rodadas/2026-12-29-241-fechamento-1a.md). PR #154 integrado e publicado. A chave foi ligada em observação às 23h06, e a semana ainda não começou a contar. A [Frente B](../../Contexto/rodadas/2026-12-29-242-frente-b-aviso-busp.md) está em PR próprio, não publicada. Frente A publicada apenas no Worker. Frente D publicada. [Proposta de mandato da 1B](PROPOSTA_MANDATO_1B.md) para avaliação, sem autorização de execução.
 
 | Documento | Para quê |
 | --- | --- |

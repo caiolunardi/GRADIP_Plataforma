@@ -42,10 +42,10 @@ flowchart LR
 | Etapa | Entrega, em uma linha | O que a avaliação acrescenta | Depende de | Situação em 29/12/2026 |
 | --- | --- | --- | --- | --- |
 | Frente A | Limpeza e travas do adaptador de e-mail | Nada | Nada | Worker publicado (#153). Apps Script pendente |
-| Frente B | CPF fora do e-mail do BUSP | Nada | Contabilidade no Painel Financeiro | Não autorizada |
+| Frente B | CPF fora do e-mail do BUSP | Nada | Contabilidade no Painel Financeiro | Autorizada e implementada em 29/12, em PR próprio. Não publicada |
 | Frente C | Remetente noreply | Nada | Frente A em produção | Não autorizada |
 | **Frente D** | **Mudança de setor ou cargo na ficha deixa histórico** | É a própria frente. `SA-13` | Nada | Integrada e publicada (#156) |
-| 1A | Cargos, configuração e alcance em observação | **Nada. O PR #154 não muda** | Portal estável | Publicada (#154), chave desligada. Observação pendente |
+| 1A | Cargos, configuração e alcance em observação | **Nada. O PR #154 não muda** | Portal estável | Publicada (#154). Chave ligada em observação em 29/12, às 23h06. Semana ainda não contada |
 | 1B | Filas, painel, transferência e recusa no servidor | Setor de origem e de destino na movimentação. `SA-01` | 1A e uma semana de observação | Não autorizada |
 | 2 | Outros assuntos, com prazo | Desfecho em cada ciclo, área aguardada no evento, avaliação, lista da chefia com planilha e página de leitura. Resposta pronta usada, entradas que podem crescer e endereço de cada assunto. `SA-02` a `SA-10`, `SA-14` a `SA-17` e `T-07` | 1B, uma semana de uso e Frente A em produção | Não autorizada |
 | 2B | Pareceres | Nada | 2 | Não autorizada |

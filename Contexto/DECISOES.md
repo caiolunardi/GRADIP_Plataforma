@@ -536,3 +536,13 @@ O [PR #155](https://github.com/caiolunardi/GRADIP_Plataforma/pull/155) incorporo
 Mudar o setor ou o cargo de servidor ou docente na ficha encerra o vínculo naquele dia e abre outro, com início no mesmo dia (data de São Paulo). O anterior não é apagado. Completar campo vazio, ou corrigir no mesmo dia o que foi registrado no dia, não abre período; a correção do setor fica na trilha com antes e depois, e a do cargo só com a marca, porque é texto livre (DP-21). Acesso e alcance leem só o vínculo ativo, e os períodos encerrados só são devolvidos a quem alcança todos os setores. [Regra e rastreabilidade](../docs/banco/REGRAS_DE_NEGOCIO.md) · [rodada 240](rodadas/2026-12-29-240-historico-de-setor.md).
 
 A mudança não recupera períodos perdidos. A distinção entre correção e duas mudanças reais no mesmo dia continua em aberto. A proteção do histórico da ressalva 08 foi aplicada no #156.
+
+## Chamados · Frente B, avisos do BUSP ao Apoio Financeiro (29/12/2026)
+
+Às 23h35 de Brasília, o responsável autorizou implementar a Frente B em rascunho:
+
+1. O CPF sai dos e-mails ao Serviço Técnico de Apoio Financeiro e fica só no painel. **Substitui a confirmação de 05/12/2026**, que mantinha o CPF no aviso.
+2. O link do painel continua no aviso e passa a ir também no cancelamento.
+3. O aviso sai também para aluno sem e-mail da USP, com a resposta para `gradip@usp.br` (AVI-R14).
+
+Integração e publicação continuam com o responsável. Ver [rodada 242](rodadas/2026-12-29-242-frente-b-aviso-busp.md).
