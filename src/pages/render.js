@@ -1,5 +1,6 @@
 import {estruturaHost} from '../modules/estrutura.js';
-import { modulos, byId, pessoasDemo, processosDemo, disciplinasDemo, perfisDemo, rotaModulo } from "../modules/catalog.js";
+import { modulos, byId, pessoasDemo, processosDemo, disciplinasDemo, perfisDemo, rotaModulo, itemDoMenu, ehTelaChamados1a } from "../modules/catalog.js";
+import {SUBSISTEMAS_GRADE} from '../../shared/portal-acessos.mjs';
 import { renderAuditPreview } from "../modules/auditoria-preview.js";
 import { icon } from "../ui/icons.js";
 import { renderGradePreview, renderGradeModal } from "../modules/grade-preview.js";
@@ -20,19 +21,21 @@ import { ghHost, PAPEL_DA_ROTA } from '../modules/grade-horaria.js';
 import {colacaoHost} from '../modules/colacao.js';
 import {diplomasHost} from '../modules/diplomas.js';
 import { trpHost } from '../modules/trancamento-parcial.js';
-import {buspHost,renderAreaContabilidade} from '../modules/busp.js';
+import {buspHost} from '../modules/busp.js';
 import {meusPedidosHost} from '../modules/meus-pedidos.js';
 import {documentosHost} from '../modules/anexos.js';
 import {formulariosHost} from '../modules/formularios.js';
 import {setoresHost} from '../modules/setores.js';
-import {disciplinasHost} from '../modules/disciplinas.js';
 import {regrasHost} from '../modules/regras-curriculares.js';
 import {contagemHost} from '../modules/contagem-creditos.js';
 import {pessoasAtivo,pessoasHost,podeAbrirEquipe} from '../modules/pessoas.js';
 import {identificacaoHost} from '../modules/identificacao.js';
 import {centralHost} from '../modules/central-notificacoes.js';
-import {secoesAluno,secaoDoAluno,itemAtivoAluno} from '../modules/aluno-secoes.js';
+import {VIEW_PEDIDOS,tiposDePedido,ehTipoDePedido,itemAtivoAluno} from '../modules/aluno-pedidos.js';
+import {renderAtendimento} from '../modules/atendimento.js';
 import {contaHost} from '../ui/account.js';
+import {cargosHost} from '../modules/cargos.js';
+import {servicosDestinosHost} from '../modules/servicos-destinos.js';
 export { esc };
 
 const link=rotaModulo;
@@ -50,21 +53,22 @@ const table=renderTable;
 
 export function renderNavigation(state,groupName="gradip-servidor-menu"){
  const perfil=perfisDemo[state.audience];
- // Alunos navegam por seção. Nos servidores, cada
+ // Alunos têm poucas entradas, sempre à vista. Nos servidores, cada
  // categoria é um accordion nativo, com a rota atual aberta por padrão.
- // No portal conectado a conferência e o aval ficam na tela da secretaria
- // (decisão de 07/12/2026): a rota separada sai do menu.
- const ocultas=trtAtivo()?['fluxo-grade-revisao']:[];
- return (perfil?.menus||[]).map(g=>({...g,ids:g.ids.filter(id=>!ocultas.includes(id))})).map(group=>{
+ // Rotas internas (subsistemas da Grade horária) acendem o item do menu.
+ const itemAtual=state.audience==='servidor'?itemDoMenu('servidor',state.view):state.view;
+ // Chamados, etapa 1A: as telas de cargo entram em Configurações só com a
+ // chave ligada no servidor e para quem tem cargo (state.chamados1a).
+ const grupos=(perfil?.menus||[]).map(g=>g.id==='configuracoes'&&state.chamados1a?.telas?.length?{...g,ids:[...g.ids,...state.chamados1a.telas]}:g);
+ return grupos.map(group=>{
   const entries=group.ids.map(id=>{
    const item=byId[id];if(!item)return "";
-   const active=(state.audience==='aluno'?itemAtivoAluno(state.view):state.view)===id;
-   const secao=state.audience==='aluno'?secoesAluno.find(s=>s.view===id):null;
-   return '<a class="nav-item '+(active?"active":"")+'" href="'+link(id)+'" '+(active?'aria-current="page"':"")+'><span class="nav-icon">'+icon(secao?.icon||item.icon,19)+'</span><span>'+esc(secao?.titulo||item.short)+'</span></a>';
+   const active=(state.audience==='aluno'?itemAtivoAluno(state.view):itemAtual)===id;
+   return '<a class="nav-item '+(active?"active":"")+'" href="'+link(id)+'" '+(active?'aria-current="page"':"")+'><span class="nav-icon">'+icon(item.icon,19)+'</span><span>'+esc(item.short)+'</span></a>';
   }).join("");
   if(state.audience!=="servidor")
-   return '<div class="nav-group"><p class="nav-group-label">'+esc(group.title)+'</p>'+entries+'</div>';
-  const current=group.ids.includes(state.view);
+   return group.title?'<div class="nav-group" role="group" aria-label="'+esc(group.title)+'"><p class="nav-group-label">'+esc(group.title)+'</p>'+entries+'</div>':'<div class="nav-group">'+entries+'</div>';
+  const current=group.ids.includes(itemAtual);
   return '<details class="nav-section'+(current?' nav-section--active':'')+'" name="'+esc(groupName)+'" data-nav-section="'+esc(group.id)+'"'+(current?' open':'')+'>'+
    '<summary class="nav-section-trigger"><span class="nav-section-symbol">'+icon(group.icon||"layers",19)+'</span>'+
    '<span class="nav-section-label">'+esc(group.title)+'</span>'+
@@ -74,52 +78,64 @@ export function renderNavigation(state,groupName="gradip-servidor-menu"){
  }).join("");
 }
 
+// A grade final e a contagem de créditos ocupam a janela inteira e trazem o próprio título e a volta ao portal.
+export const telaDaGrade=view=>['grade','grade-aluno'].includes(view);
+export const telaCheia=view=>telaDaGrade(view)||(view==='contagem-creditos'&&trtAtivo());
+// Telas ligadas ao banco: uma lista só para a moldura montada aqui e para a
+// troca de tela sem recarregar (main.js).
+const TELAS_CONECTADAS=new Set(['trancamento-total','gerenciador-trancamento','abertura-form','gerenciador-habilitacoes','exclusao-form','gerenciador-exclusao','trancamento-parcial','gerenciador-trancamento-parcial','busp-form','gerenciador-busp','painel-financeiro','colacao-form','diplomas','central-notificacoes','grade-horaria','intercambio-form','gerenciador-intercambio','pessoas','pedidos','painel-servidores','formularios','setores','estrutura','regras-curriculares','contagem-creditos','fluxo-grade','fluxo-grade-docente','fluxo-grade-consolidacao','cargos','servicos-destinos']);
+export const telaConectada=view=>trtAtivo()&&TELAS_CONECTADAS.has(view);
+export const rodapeCatalogo=()=>trtAtivo()?'GRADIP · Serviço de Graduação · Portal do aluno':'GRADIP · Serviço de Graduação · Prévia · Nenhuma alteração acadêmica';
 export function renderShell(state,body){
  const m=byId[state.view]||byId.inicio;
  const perfil=perfisDemo[state.audience];
- const conectado=trtAtivo()&&['trancamento-total','gerenciador-trancamento','abertura-form','gerenciador-habilitacoes','exclusao-form','gerenciador-exclusao','trancamento-parcial','gerenciador-trancamento-parcial','busp-form','gerenciador-busp','area-contabilidade','painel-financeiro','intercambio-form','gerenciador-intercambio','pessoas','meus-pedidos','painel-servidores','formularios','setores','disciplinas','estrutura','regras-curriculares','contagem-creditos'].includes(state.view);
- const catalogoAluno=state.audience==='aluno'&&['requests','service-preview'].includes(m.type);
+ const conectado=telaConectada(state.view);
+ const catalogoAluno=state.audience==='aluno'&&['pedidos','atendimento','service-preview'].includes(m.type);
+ // O aluno não precisa saber se a tela está ligada ao banco: no portal
+ // conectado os selos técnicos saem e o rodapé é um só (24/12/2026).
+ const semSelos=state.audience==='aluno'&&trtAtivo();
  const side=renderNavigation(state);
  return '<button type="button" class="skip-link" data-action="skip-main">Pular para o conteúdo</button>'+
- '<div class="app-shell" data-design-system="v3" data-page-kind="'+esc(pageKindFor(state.view,byId))+'" data-nav-mode="sidebar" data-audience="'+esc(state.audience||"escolha")+'">'+
- '<aside class="sidebar" aria-label="Navegação principal"><a href="'+(perfil?link(perfil.inicial):"#/inicio")+'" class="platform-brand"><span class="platform-mark">'+icon("layout-grid",21)+'</span><span><strong>GRADIP</strong><small>Serviço de Graduação</small></span></a><nav class="sidebar-nav">'+side+'</nav><div class="side-foot"><span class="status-dot"></span> '+(conectado?'Serviço conectado<br><small>Cadastros e serviços acadêmicos</small>':catalogoAluno?'Portal do aluno<br><small>Serviços em versão beta</small>':'Protótipo visual<br><small>Sem conexão com a produção</small>')+'</div></aside>'+
+ '<div class="app-shell" data-design-system="v3" data-page-kind="'+esc(pageKindFor(state.view,byId))+'" data-nav-mode="sidebar"'+(telaCheia(state.view)?' data-tela-cheia':'')+' data-audience="'+esc(state.audience||"escolha")+'">'+
+ '<aside class="sidebar" aria-label="Navegação principal"><a href="'+(perfil?link(perfil.inicial):"#/inicio")+'" class="platform-brand"><span class="platform-mark">'+icon("layout-grid",21)+'</span><span><strong>GRADIP</strong><small>Serviço de Graduação</small></span></a><nav class="sidebar-nav">'+side+'</nav>'+(semSelos?'':'<div class="side-foot"><span class="status-dot"></span> '+(conectado?'Serviço conectado<br><small>Cadastros e serviços acadêmicos</small>':catalogoAluno?'Portal do aluno<br><small>Formulários e consultas</small>':'Protótipo visual<br><small>Sem conexão com a produção</small>')+'</div>')+'</aside>'+
  '<div class="app-main"><header class="topbar"><div class="institution">'+
  '<span class="institution-logo"><img class="logo-light" src="/assets/ipusp-azul.svg" alt="Instituto de Psicologia da USP"><img class="logo-dark" src="/assets/ipusp-branco.svg" alt="Instituto de Psicologia da USP"></span>'+
  '<div class="institution-title"><strong>'+(perfil?esc(perfil.titulo):"GRADIP · Plataforma integrada")+'</strong><small>Serviço de Graduação — Instituto de Psicologia</small></div></div>'+
- '<div class="top-actions"><span class="chip chip-test">'+esc(conectado?'Serviço conectado':catalogoAluno?'Serviços acadêmicos':sourceLabel(state))+'</span>'+(perfil&&!state.fixedAudience?'<a class="role-switch" href="#/inicio">Trocar visualização beta</a>':"")+''+
+ '<div class="top-actions">'+(semSelos?'':'<span class="chip chip-test">'+esc(conectado?'Serviço conectado':catalogoAluno?'Serviços acadêmicos':sourceLabel(state))+'</span>')+(perfil&&!state.fixedAudience?'<a class="role-switch" href="#/inicio">Trocar visualização beta</a>':"")+''+
  (perfil?'<button type="button" class="btn btn-outline btn-compact portal-menu-button" data-action="open-navigation" aria-haspopup="dialog" aria-label="Abrir menu de navegação">'+icon('menu',18)+'</button>':'')+
  '<button type="button" class="btn btn-outline btn-compact" data-action="open-help" aria-label="Ajuda">'+icon("circle-help",17)+' <span class="hide-small">Ajuda</span></button>'+
  '<span class="usp-brand"><img class="logo-light" src="/assets/usp-preto.svg" alt="Universidade de São Paulo"><img class="logo-dark" src="/assets/usp-branco.svg" alt="Universidade de São Paulo"></span>'+contaHost()+'</div></header>'+
  '<div class="institution-bar" aria-hidden="true"></div>'+
  '<main id="main-content" class="content" tabindex="-1">'+
- '<div class="page-heading"><div><div class="eyebrow">SERVIÇO DE GRADUAÇÃO / '+(state.audience==="aluno"?"ÁREA DO ALUNO":state.audience==="servidor"?"ÁREA DOS SERVIDORES":"LABORATÓRIO VISUAL")+'</div><h1>'+(perfil&&state.view===perfil.inicial?esc(perfil.titulo):esc(m.title))+'</h1><p>'+esc(m.subtitle)+'</p></div><span class="beta-label">'+(conectado?'SERVIÇO CONECTADO':catalogoAluno?'CATÁLOGO DE SERVIÇOS':'PRÉVIA VISUAL')+'</span></div>'+
+ '<div class="page-heading"><div><div class="eyebrow">SERVIÇO DE GRADUAÇÃO / '+(state.audience==="aluno"?"ÁREA DO ALUNO":state.audience==="servidor"?"ÁREA DOS SERVIDORES":"LABORATÓRIO VISUAL")+'</div><h1>'+(state.audience==='servidor'&&state.view===perfil.inicial?esc(perfil.titulo):esc(m.title))+'</h1><p>'+esc(m.subtitle)+'</p></div>'+(semSelos?'':'<span class="beta-label">'+(conectado?'SERVIÇO CONECTADO':catalogoAluno?'CATÁLOGO DE SERVIÇOS':'PRÉVIA VISUAL')+'</span>')+'</div>'+
  '<div class="content-body">'+body+'</div></main>'+
- '<footer class="footer">'+(conectado?'GRADIP · Serviço de Graduação · Cadastros e serviços acadêmicos':catalogoAluno?'GRADIP · Serviço de Graduação · Serviços em versão beta · Nenhuma alteração acadêmica':'GRADIP · Laboratório V2.0 · Navegação simulada · Nenhuma alteração acadêmica')+'</footer></div></div>'+
+ '<footer class="footer">'+(semSelos?rodapeCatalogo():conectado?'GRADIP · Serviço de Graduação · Cadastros e serviços acadêmicos':catalogoAluno?rodapeCatalogo():'GRADIP · Laboratório V2.0 · Navegação simulada · Nenhuma alteração acadêmica')+'</footer></div></div>'+
  (state.modal?renderModal(state.modal):"")+
  '<div id="toast" role="status" aria-live="polite" aria-atomic="true" class="toast" data-empty="true"></div>';
 }
 function modulesGrid(ids){
  return '<div class="module-grid">'+ids.map(id=>{
  const m=byId[id];
- return '<a class="module-tile" href="'+link(id)+'"><span class="tile-icon">'+icon(m.icon,22)+'</span><strong>'+esc(m.short)+'</strong><small>'+esc(m.subtitle)+'</small><span class="go">'+(id==='intercambio-form'?(trtAtivo()?'Abrir formulário / Open form':'Abrir prévia / Open preview'):(['trancamento-total','abertura-form','exclusao-form','trancamento-parcial'].includes(id)&&trtAtivo()?'Abrir formulário':'Abrir prévia'))+' '+icon("arrow-right",16)+'</span></a>';
+ return '<a class="module-tile" href="'+link(id)+'"><span class="tile-icon">'+icon(m.icon,22)+'</span><strong>'+esc(m.short)+'</strong><small>'+esc(m.subtitle)+'</small><span class="go">'+(id==='intercambio-form'?(trtAtivo()?'Abrir formulário / Open form':'Abrir prévia / Open preview'):(telaConectada(id)?'Abrir formulário':'Abrir prévia'))+' '+icon("arrow-right",16)+'</span></a>';
  }).join("")+'</div>';
 }
 function renderHome(){
  return '<section class="audience-intro"><h2>Qual painel você quer experimentar?</h2><p>Os formulários de alunos e os gerenciadores dos servidores são áreas separadas, como nos aplicativos atuais.</p></section>'+
  '<div class="audience-grid">'+
- '<a class="audience-card" href="'+link("painel-solicitacoes")+'"><span class="audience-icon">'+icon("graduation-cap",30)+'</span><span class="audience-name">Painel do Aluno</span><span>Solicitações acadêmicas e formulários de estudantes.</span><strong>Visualizar como aluno '+icon("arrow-right",18)+'</strong></a>'+
+ '<a class="audience-card" href="'+link(VIEW_PEDIDOS)+'"><span class="audience-icon">'+icon("graduation-cap",30)+'</span><span class="audience-name">Painel do Aluno</span><span>Solicitações acadêmicas e formulários de estudantes.</span><strong>Visualizar como aluno '+icon("arrow-right",18)+'</strong></a>'+
  '<a class="audience-card" href="'+link("painel-servidores")+'"><span class="audience-icon">'+icon("briefcase-business",30)+'</span><span class="audience-name">Painel dos Servidores</span><span>Gerenciadores, pessoas, diplomas, estrutura e grade horária.</span><strong>Visualizar como servidor '+icon("arrow-right",18)+'</strong></a>'+
  '</div>'+note("<strong>Perfis simulados.</strong> A escolha não é login nem controle de acesso. Na versão funcional, as permissões serão conferidas no backend.");
 }
-function alunoBack(id){const secao=secaoDoAluno(id);return secao?`<a class="aluno-back" href="${link(secao.view)}">${icon('chevron-right',16)}Voltar a ${esc(secao.titulo)}</a>`:'';}
-function renderRequests(state){
- const selected=secaoDoAluno(state.view)??secoesAluno[0],inicial=state.view==='painel-solicitacoes';
- const card=(m,secao)=>{const teste=['trancamento-total','abertura-form','exclusao-form','trancamento-parcial','busp-form','colacao-form','intercambio-form'].includes(m.id)&&trtAtivo(),consulta=m.id==='grade-aluno'||(m.id==='contagem-creditos'&&trtAtivo());const estado=teste?'Consultando prazo…':consulta?'Consulta':'Em preparação';
-  return `<a class="aluno-service" data-aluno-servico data-id="${esc(m.id)}" ${teste?'aria-disabled="true"':''} data-searchable="${esc([m.id,m.title,m.short,m.subtitle,secao.titulo].join(' '))}" href="${link(m.id)}"><span class="aluno-service-icon">${icon(m.icon,21)}</span><span class="aluno-service-main"><strong>${esc(m.title)}</strong><small>${esc(m.subtitle)}</small>${teste?'<small data-servico-periodo></small>':''}</span><span class="aluno-service-status${teste?' aluno-service-status--teste':consulta?' aluno-service-status--consulta':''}">${estado}</span><span class="aluno-service-arrow">${icon('arrow-right',17)}</span></a>`;
- };
- const grupos=secoesAluno.map(secao=>`<section class="aluno-group" data-aluno-grupo="${esc(secao.view)}" aria-label="${esc(secao.titulo)}" ${secao.view===selected.view?'':'hidden'}><header class="aluno-group-header" data-aluno-titulo ${inicial?'':'hidden'}><span class="aluno-section-icon">${icon(secao.icon,23)}</span><div><h2>${esc(secao.titulo)}</h2><p>${esc(secao.descricao)}</p></div></header>${secao.ids.length?secao.ids.map(id=>card(byId[id],secao)).join(''):`<article class="aluno-service aluno-contact" data-aluno-servico data-id="atendimento-online" data-searchable="atendimento online whatsapp contato falar conversar mensagem duvidas secretaria serviço de graduação"><h2>Fale com o Serviço de Graduação</h2><p>Um espaço para orientações e dúvidas, sem substituir os pedidos formais dos formulários.</p><ul><li>O atendimento por WhatsApp será integrado nesta seção.</li><li>Pedidos acadêmicos continuam separados por serviço.</li></ul><span class="aluno-service-status">Em preparação</span></article>`}</section>`).join('');
- const total=selected.ids.length||1;
- return `<div class="aluno-portal" data-aluno-portal data-secao="${esc(selected.view)}" data-titulo-inicial="${inicial}" data-buscando="false"><div class="notice notice-info"><strong>Portal em versão beta.</strong> ${trtAtivo()?'O trancamento total está em teste. Os demais formulários estão em preparação.':'Esta é uma prévia dos serviços. Os formulários ainda não recebem pedidos.'}</div>${trtAtivo()?'<div class="aluno-calendario"><p data-catalogo-status role="status">Consultando os períodos de recebimento…</p><button type="button" class="btn btn-secondary" data-catalogo-atualizar>Atualizar situação</button></div>':''}<label class="field aluno-search"><span>Buscar formulário ou serviço em todas as seções</span><input type="search" maxlength="100" data-aluno-search placeholder="Ex.: trancamento, BUSP, créditos…" aria-describedby="aluno-count"></label><p id="aluno-count" class="aluno-count" data-aluno-contador role="status" aria-live="polite" aria-atomic="true">${total} serviço(s) nesta seção.</p>${grupos}<div class="notice notice-info" data-aluno-vazio hidden>Nenhum serviço encontrado. Tente outro termo ou escolha uma seção no menu.</div></div>`;
+function alunoBack(id){return ehTipoDePedido(id)?`<a class="aluno-back" href="${link(VIEW_PEDIDOS)}">${icon('chevron-right',16)}Voltar aos pedidos</a>`:'';}
+// Entrada única do aluno (24/12/2026): o que a pessoa já pediu, em cima; os
+// formulários para um pedido novo, embaixo. O período de cada um vem do
+// catálogo público (catalogo-formularios.js), que distribui os cartões.
+function renderPedidos(){
+ const conectado=trtAtivo();
+ const cartao=(t,ordem)=>`<li data-ordem="${ordem}"><a class="aluno-service" data-aluno-servico data-id="${esc(t.id)}" data-href="${link(t.id)}" ${conectado?'role="link" aria-disabled="true"':`href="${link(t.id)}"`}><span class="aluno-service-icon">${icon(byId[t.id].icon,21)}</span><span class="aluno-service-main"><strong>${esc(t.titulo)}${t.tituloEn?` / <span lang="en">${esc(t.tituloEn)}</span>`:''}</strong><small>${esc(t.descricao)}${t.descricaoEn?` <span lang="en">${esc(t.descricaoEn)}</span>`:''}</small></span><span class="aluno-service-prazo"><span class="aluno-service-status">${conectado?'Consultando…':'Prévia'}</span><span data-servico-periodo></span></span></a></li>`;
+ const grupo=(id,titulo,tipos)=>`<section class="aluno-group" data-aluno-grupo="${id}" ${titulo?`aria-labelledby="novo-pedido-${id}"`:'aria-label="Formulários"'} ${tipos.length?'':'hidden'}>${titulo?`<h3 id="novo-pedido-${id}">${titulo}</h3>`:''}<ul class="aluno-servicos" data-aluno-lista>${tipos.map(t=>cartao(t,tiposDePedido.indexOf(t))).join('')}</ul></section>`;
+ const meus=conectado?meusPedidosHost():'<section class="panel"><h2>Meus pedidos</h2><p>O acompanhamento dos próprios pedidos fica disponível na versão conectada do portal.</p></section>';
+ return `<div class="pedidos-pagina" data-pedidos-pagina>${meus}<section class="aluno-portal" data-aluno-portal aria-labelledby="novo-pedido-titulo"><header class="aluno-portal-titulo"><h2 id="novo-pedido-titulo">Novo pedido</h2><p>${conectado?'Escolha o tipo para abrir o formulário. Depois de enviar, o andamento aparece em Meus pedidos e o resultado chega por e-mail.':'Esta é uma prévia dos serviços. Os formulários ainda não recebem pedidos.'}</p></header><p class="aluno-catalogo-status" data-catalogo-status role="status"></p><p data-catalogo-falha hidden><button type="button" class="btn btn-secondary" data-catalogo-atualizar>Tentar novamente</button></p>${grupo('consultando','',tiposDePedido.filter(t=>!t.intercambio))}${grupo('abertos','Disponíveis agora',[])}${grupo('fechados','Fora do período',[])}${grupo('intercambistas','Intercambistas / <span lang="en">Exchange students</span>',tiposDePedido.filter(t=>t.intercambio))}<p class="aluno-atendimento">Não achou o que precisa? <a href="${link('atendimento-online')}">Fale com o atendimento</a>.</p></section>${conectado?documentosHost():''}</div>`;
 }
 function renderServicePreview(m){
  return alunoBack(m.id)+note('<strong>Serviço em preparação.</strong> Esta prévia apresenta a organização do serviço e ainda não recebe solicitações.','info')+panel('Como o serviço será organizado','',`<ol class="aluno-preview-steps">${m.previewSteps.map(([title,text])=>`<li><h3>${esc(title)}</h3><p>${esc(text)}</p></li>`).join('')}</ol>`);
@@ -218,6 +234,24 @@ function renderCurriculum(state){
  return renderTabs(tabs,tab,"estrutura",panel("Consulta e preparação curricular","Consultas e etapas compartilhando o mesmo layout da plataforma.",body));
 }
 function renderGrade(state){return renderGradePreview(state);}
+// Grade horária (10/12/2026): uma entrada no menu e um card por subsistema.
+// Cada pessoa vê só os cards que tem liberados; o administrador vê os quatro
+// e usa o "ver como" dentro de Docentes e de Departamento.
+const CARDS_GRADE={
+ 'fluxo-grade-docente':['Docentes','Participação como ministrante, ficha das optativas, horário e vagas.','book-user'],
+ 'fluxo-grade':['Departamento','Conferência das teóricas do departamento e encaminhamento ao Serviço de Graduação.','building-2'],
+ 'fluxo-grade-consolidacao':['Serviço de Graduação','Preparação e liberação da grade, prazos, correções e consolidação.','layers-3'],
+ 'grade':['Alunos','A grade horária final, como os alunos a veem.','calendar-days'],
+};
+function voltarGrade(){return `<a class="aluno-back" href="${link('grade-horaria')}">${icon('chevron-right',16)}Voltar à Grade horária</a>`;}
+export function cardsDaGrade(acesso,conectado){return SUBSISTEMAS_GRADE.filter(id=>!conectado||podeAbrirEquipe(acesso,id));}
+function renderGradeHub(state){
+ const conectado=pessoasAtivo()&&Boolean(state.equipeAcesso?.confirmada),ids=cardsDaGrade(state.equipeAcesso,conectado);
+ const mestre=Boolean(state.equipeAcesso?.mestre);
+ const cards=ids.map(id=>{const [t,d,ic]=CARDS_GRADE[id];return '<a class="module-tile" href="'+link(id)+'" data-grade-card="'+esc(id)+'"><span class="tile-icon">'+icon(ic,22)+'</span><strong>'+esc(t)+'</strong><small>'+esc(d)+'</small><span class="go">Abrir '+icon('arrow-right',16)+'</span></a>';}).join('');
+ return panel('Escolha a etapa','Do preparo à grade final.'+(mestre?' Em Docentes e em Departamento, use o “ver como” para seguir o fluxo no lugar de uma pessoa.':''),
+  ids.length?'<div class="module-grid" data-grade-hub>'+cards+'</div>':note('Nenhuma etapa da grade horária foi liberada para o seu perfil. Procure o Serviço de Graduação.'));
+}
 function renderServers(){
  const ids=["pessoas","gerenciador-habilitacoes","gerenciador-trancamento","diplomas","estrutura","grade","auditoria"];
  const cards=ids.map(id=>{
@@ -234,33 +268,40 @@ function renderServers(){
   '<div class="action-grid">'+["Formulários","Regras Curriculares"].map(v=>button(esc(v),"demo","secondary")).join("")+'<a class="btn btn-primary" href="'+link("auditoria")+'">Central de Auditoria</a></div>')+
   panel("Visão de futuro · Elaboração colaborativa da Grade Horária",
   "Quatro telas conceituais para demonstrar como docentes, secretarias e Graduação poderiam compartilhar o mesmo processo. Nenhuma operação real.",
-  modulesGrid(["fluxo-grade","fluxo-grade-docente",...(trtAtivo()?[]:["fluxo-grade-revisao"]),"fluxo-grade-consolidacao"]));
+  modulesGrid(["fluxo-grade-docente","fluxo-grade","fluxo-grade-consolidacao"]));
 }
 export function renderPage(state){
  if(pessoasAtivo()&&state.audience==='servidor'){
   if(state.view==='painel-servidores'||!state.equipeAcesso?.confirmada)return pessoasHost('portal');
-  if(!podeAbrirEquipe(state.equipeAcesso,state.view))return '<section class="panel"><h2>Acesso não liberado</h2><p>Este serviço não foi concedido ao seu perfil. Procure a administração do GRADIP.</p><a class="btn btn-secondary" href="#/servidor/painel-servidores">Voltar aos meus serviços</a></section>';
+  // Telas de cargo: o acesso vem do cargo, não da matriz de menus.
+  if(ehTelaChamados1a(state.view)){
+   const c=state.chamados1a;
+   if(c?.telas?.includes(state.view))return state.view==='cargos'?cargosHost():servicosDestinosHost();
+   if(!c||c.estado==='NAO_VERIFICADO')return '<p role="status">Conferindo o seu cargo…</p>';
+   return '<section class="panel"><h2>'+(c.estado==='ERRO'?'Não foi possível conferir o seu cargo':'Acesso não liberado')+'</h2><p>'+(c.estado==='ERRO'?'Confira sua conexão e recarregue a página.':state.view==='cargos'?'Esta tela é só da administração do portal.':'Esta tela é da chefia de cada setor e de quem a substitui.')+'</p><a class="btn btn-secondary" href="#/servidor/central-notificacoes">Voltar ao início</a></section>';
+  }
+  if(!podeAbrirEquipe(state.equipeAcesso,state.view))return '<section class="panel"><h2>Acesso não liberado</h2><p>Este serviço não foi concedido ao seu perfil. Procure a administração do GRADIP.</p><a class="btn btn-secondary" href="#/servidor/central-notificacoes">Voltar ao início</a></section>';
  }
  const m=byId[state.view]||byId.inicio;
  switch(m.type){
   case "home":return renderHome();
   case 'notifications':return trtAtivo()?centralHost():'<section class="panel"><h2>Central de notificações</h2><p>A central fica disponível na versão conectada do portal dos servidores.</p></section>';
-  case "requests":return renderRequests(state);
-  case 'own-requests':return trtAtivo()?meusPedidosHost()+documentosHost():'<section class="panel"><h2>Acompanhe suas solicitações</h2><p>O acompanhamento dos próprios pedidos fica disponível ao entrar na versão conectada do portal.</p></section>';
+  case 'pedidos':return renderPedidos();
+  case 'atendimento':return renderAtendimento();
   case 'regras':return trtAtivo()?regrasHost():'<section class="panel"><h2>Regras curriculares</h2><p>As regras ficam disponíveis na versão conectada do portal dos servidores.</p></section>';
-  case 'contagem':return trtAtivo()?alunoBack(m.id)+contagemHost():renderServicePreview(m);
-  case 'disciplinas':return trtAtivo()?disciplinasHost():'<section class="panel"><h2>Catálogo de disciplinas</h2><p>O catálogo fica disponível na versão conectada do portal dos servidores.</p></section>';
+  case 'contagem':return trtAtivo()?contagemHost():renderServicePreview(m);
   case 'forms-config':return trtAtivo()?formulariosHost():'<section class="panel"><h2>Formulários e períodos</h2><p>A configuração fica disponível na versão conectada do portal dos servidores.</p></section>';
   case 'setores':return pessoasAtivo()?setoresHost():'<section class="panel"><h2>Setores</h2><p>O cadastro de setores fica com o administrador, na versão conectada do portal.</p></section>';
-  case 'busp':return m.id==='area-contabilidade'?renderAreaContabilidade(state.equipeAcesso):trtAtivo()?buspHost(m.id==='painel-financeiro'?'financeiro':'graduacao'):'<section class="panel"><h2>'+esc(m.title)+'</h2><p>Disponível na versão conectada do portal dos servidores.</p></section>';
+  case 'busp':return trtAtivo()?buspHost(m.id==='painel-financeiro'?'financeiro':'graduacao'):'<section class="panel"><h2>'+esc(m.title)+'</h2><p>Disponível na versão conectada do portal dos servidores.</p></section>';
   case "service-preview":return m.id==='busp-form'&&trtAtivo()?alunoBack(m.id)+buspHost('aluno'):renderServicePreview(m);
   case "form":return renderForm(m);
   case "people":return pessoasAtivo()?pessoasHost():renderPeople();
   case "manager":return renderManager(m,state);
   case "diplomas":return renderDiplomas(state);
   case "curriculum":return trtAtivo()?estruturaHost():renderCurriculum(state);
-  case "timetable":return renderGrade(state);
-  case "grade-workflow":return trtAtivo()&&PAPEL_DA_ROTA[state.view]?ghHost(PAPEL_DA_ROTA[state.view]):trtAtivo()&&state.view==='fluxo-grade-revisao'?'<section class="panel"><h2>Conferência e aval</h2><p>Na grade das teóricas, a conferência e o aval do departamento ficam na tela da secretaria: ela corrige as fichas e encaminha ao Serviço de Graduação; o envio vale como aval das 470 representadas.</p><a class="btn btn-secondary" href="#/servidor/fluxo-grade">Abrir a tela da secretaria</a></section>':renderGradeFlowPreview(state.view,state.workflow);
+  case "timetable":return (state.audience==='servidor'?voltarGrade():'')+renderGrade(state);
+  case "grade-hub":return renderGradeHub(state);
+  case "grade-workflow":return voltarGrade()+(trtAtivo()&&PAPEL_DA_ROTA[state.view]?ghHost(PAPEL_DA_ROTA[state.view]):renderGradeFlowPreview(state.view,state.workflow));
   case "audit-preview":return renderAuditPreview(state.audit);
   case "servers":return renderServers();
   default:return note("Módulo não disponível.");
@@ -276,8 +317,8 @@ export function renderModal(modal){
   return '<div class="modal-backdrop" data-dismiss="modal"><section class="modal-dialog" role="dialog" aria-modal="true" aria-label="Ficha de pessoa"><header><div><small>FICHA DEMONSTRATIVA</small><h2>'+esc(p.nome)+'</h2></div><button class="icon-btn" type="button" data-action="close-modal" aria-label="Fechar">'+icon("x",20)+'</button></header><div class="modal-body"><dl class="detail-list"><div><dt>Número USP fictício</dt><dd>'+esc(p.usp)+'</dd></div><div><dt>E-mail fictício</dt><dd>'+esc(p.email)+'</dd></div><div><dt>Vínculo</dt><dd>'+etiquetaVinculo(p.vinculo)+'</dd></div><div><dt>Situação</dt><dd>'+esc(p.situacao)+'</dd></div></dl></div><footer>'+button("Fechar","close-modal","secondary")+'</footer></section></div>';
  }
  const help=modal.kind==="help";
- const textoAjuda=trtAtivo()?'Este ambiente beta tem serviços conectados ao banco de teste, com login Google e permissões. Os demais módulos continuam como prévias.':modal.audience==="aluno"?"Esta é uma prévia do Portal do Aluno. Aqui você encontra os formulários acadêmicos, mas nenhum pedido é enviado.":modal.audience==="servidor"?"Esta é uma prévia do Portal dos Servidores, sem acesso a dados acadêmicos reais.": "Este laboratório permite experimentar os dois portais do Serviço de Graduação.";
- const ajudaOperacao=trtAtivo()?'<h3>Serviços disponíveis</h3><p>O trancamento total permite enviar e atender pedidos de teste. '+(pessoasAtivo()?'Em Pessoas, use Nova pessoa ou Abrir ficha para consultar e editar. Salvar ficha grava o cadastro; Salvar acesso configura cada módulo separadamente. ':'')+'As ações dependem das permissões da conta e não alteram o Júpiter.</p>':'<h3>Posso enviar um pedido?</h3><p>Não. Os formulários são apenas prévias, e os botões mostram feedback demonstrativo.</p>';
- const navegacaoAjuda=modal.audience?"Escolha um módulo no menu lateral ou nos cards do painel. O menu da conta permite consultar sua identificação, alterar a aparência e sair.":"Escolha um dos dois painéis para navegar no ambiente demonstrativo.";
- return '<div class="modal-backdrop" data-dismiss="modal"><section class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title"><header><div><small>'+ (help?"CENTRAL DE AJUDA":"DEMONSTRAÇÃO")+'</small><h2 id="modal-title">'+(help?"Ajuda GRADIP":"Prévia sem operação")+'</h2></div><button class="icon-btn" type="button" data-action="close-modal" aria-label="Fechar">'+icon("x",20)+'</button></header><div class="modal-body">'+(help?'<p>'+textoAjuda+'</p><div class="help-items"><h3>Como navegar?</h3><p>'+navegacaoAjuda+'</p>'+ajudaOperacao+'<h3>Os dados são reais?</h3><p>Os demais módulos utilizam dados fictícios. Na Grade Horária 2027/1, a prévia usa somente campos acadêmicos selecionados da planilha fornecida, sem conexão com a produção e sem caráter oficial.</p></div>':'<p>Este botão representa uma ação do sistema original. Esta ação ainda pertence à prévia visual e não executa alteração no banco ou no Google.</p>')+'</div><footer>'+button("Entendi","close-modal","primary")+'</footer></section></div>';
+ const textoAjuda=trtAtivo()?(modal.audience==='aluno'?'No Portal do Aluno você envia pedidos ao Serviço de Graduação e acompanha o andamento de cada um.':'No Portal dos Servidores a equipe atende os pedidos dos alunos e cuida dos cadastros da Graduação.'):modal.audience==="aluno"?"Esta é uma prévia do Portal do Aluno. Aqui você encontra os formulários acadêmicos, mas nenhum pedido é enviado.":modal.audience==="servidor"?"Esta é uma prévia do Portal dos Servidores, sem acesso a dados acadêmicos reais.": "Este laboratório permite experimentar os dois portais do Serviço de Graduação.";
+ const ajudaOperacao=trtAtivo()&&modal.audience==='aluno'?'<h3>Como envio um pedido?</h3><p>Entre com sua conta Google cadastrada, abra o formulário que estiver no prazo e confira os dados antes de enviar. O comprovante e o resultado chegam por e-mail, e a situação fica em Pedidos.</p>':trtAtivo()?'<h3>Serviços disponíveis</h3><p>'+(pessoasAtivo()?'Em Pessoas, use Nova pessoa ou Abrir ficha para consultar e editar. Salvar ficha grava o cadastro; Salvar acesso configura cada módulo separadamente. ':'')+'As ações dependem das permissões da conta e não alteram o Júpiter.</p>':'<h3>Posso enviar um pedido?</h3><p>Não. Os formulários são apenas prévias, e os botões mostram feedback demonstrativo.</p>';
+ const navegacaoAjuda=modal.audience==='aluno'?"Em Pedidos ficam o que você já pediu e os formulários para um pedido novo. Informações acadêmicas traz a grade horária e a contagem de créditos. Em Atendimento online está como falar com a equipe. O menu da conta mostra sua identificação, a aparência e a opção de sair.":modal.audience?"Escolha um módulo no menu lateral ou nos cards do painel. O menu da conta permite consultar sua identificação, alterar a aparência e sair.":"Escolha um dos dois painéis para navegar no ambiente demonstrativo.";
+ return '<div class="modal-backdrop" data-dismiss="modal"><section class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title"><header><div><small>'+ (help?"CENTRAL DE AJUDA":"DEMONSTRAÇÃO")+'</small><h2 id="modal-title">'+(help?"Ajuda GRADIP":"Prévia sem operação")+'</h2></div><button class="icon-btn" type="button" data-action="close-modal" aria-label="Fechar">'+icon("x",20)+'</button></header><div class="modal-body">'+(help?'<p>'+textoAjuda+'</p><div class="help-items"><h3>Como navegar?</h3><p>'+navegacaoAjuda+'</p>'+ajudaOperacao+(trtAtivo()?'</div>':'<h3>Os dados são reais?</h3><p>Os demais módulos utilizam dados fictícios. Na Grade Horária 2027/1, a prévia usa somente campos acadêmicos selecionados da planilha fornecida, sem conexão com a produção e sem caráter oficial.</p></div>'):'<p>Este botão representa uma ação do sistema original. Esta ação ainda pertence à prévia visual e não executa alteração no banco ou no Google.</p>')+'</div><footer>'+button("Entendi","close-modal","primary")+'</footer></section></div>';
 }

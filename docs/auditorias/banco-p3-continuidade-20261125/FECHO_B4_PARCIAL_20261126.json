@@ -1,0 +1,171 @@
+{
+  "schema": 1,
+  "data": "2026-11-26",
+  "rodada": "122",
+  "revisor": "ChatGPT",
+  "metodo": "REVISAO_DO_RELATORIO_PRIMARIO_DO_EXECUTOR_E_CONFRONTO_COM_CODIGO_E_CRITERIOS",
+  "fonte_protegida": {
+    "nome": "relatorio-final-pos-t26u-20261126.md",
+    "sha256": "cea70b2d955744eb6bf9a1f28858aa3ba676dfd44b49e743035d1f8d0c760b73",
+    "bytes": 25480,
+    "publicada_integralmente": false,
+    "motivo": "Contem referencias operacionais privadas; esta publicacao e uma sintese independente."
+  },
+  "limite_da_revisao": "Artefatos privados citados no relatorio nao foram relidos pelo revisor; aceites baseiam-se nas provas atestadas pelo executor, no relato detalhado e no confronto com o codigo. Nenhuma nova operacao remota foi executada pelo revisor.",
+  "produto_original_criterios": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+  "worker_homologacao_codigo_relatado": "06949b7beeba4d1d2211ad755722e541b3b74e52",
+  "laboratorio_revisao": "42959f8263307f89a5d973751ea2d0dbfda233b1",
+  "fechos": {
+    "H-33": {
+      "status": "ENCERRADO",
+      "recusa_sem_confirmacao": {
+        "http": 409,
+        "motivo": "REENVIO_NAO_CONFIRMADO",
+        "evento_seq": 149
+      },
+      "caixa_conferida_antes_de_confirmar": true,
+      "confirmacao": {
+        "http": 200,
+        "resultado": "SUCESSO",
+        "evento_seq": 151
+      },
+      "mensagens_H33_reais_recebidas": 1,
+      "envios_totais_B4": 2,
+      "alcance": "Decisao e guarda de reenvio com ENVIO_INCERTO sintetico. O primeiro envio da mensagem H33 nao existiu; o segundo envio total do B4 foi o unico envio real de H33. Nao comprova o cenario de conclusao perdida H32."
+    },
+    "H-34": {
+      "status": "ENCERRADO",
+      "motivo": "DESTINO_NAO_PERMITIDO",
+      "mensagem_id_nulo": true,
+      "envios": 0,
+      "sentinela": {
+        "dominio": ".invalid",
+        "papel": "CCO"
+      },
+      "fonte_papel_sentinela": "b4.mjs da revisao 42959f8, plano de m_h34"
+    },
+    "H-44": {
+      "status": "ENCERRADO",
+      "PARA_CC_visiveis_na_copia_PARA": true,
+      "CCO_ausente_na_copia_PARA": true,
+      "entrega_na_caixa_CCO": true,
+      "mesmo_Message_ID_atestado": true,
+      "recusa_CCO_fora_da_lista": "Reutilizada de H34; o sentinela e CCO no plano original.",
+      "incidente": "Copia CCO encontrada na lixeira; entrega demonstrada, causa da exclusao nao comprovada."
+    },
+    "H-47": {
+      "status": "ENCERRADO",
+      "casos": [
+        "campo DATA ausente",
+        "campos vazios"
+      ],
+      "resultado": "FALHA_DEFINITIVA",
+      "motivo": "CAMPOS_AUSENTES",
+      "Google_estado": "COPIA",
+      "marcadores_intactos": [
+        "NOME",
+        "CURSO",
+        "DATA"
+      ],
+      "PRONTO": false,
+      "metodo_Google": "Funcao temporaria de leitura no proprio projeto do adaptador; remocao relatada.",
+      "limite": "Nao comprova interrupcao e retomada da copia exigidas em H41."
+    }
+  },
+  "H31": {
+    "status": "PARCIAL",
+    "tipos_exigidos": 7,
+    "subtipos_aceitos": 5,
+    "aceitos_B4": [
+      "DRIVE.ARQUIVO.ENVIAR",
+      "DRIVE.ARQUIVO.MOVER",
+      "DOCS.DOCUMENTO.GERAR",
+      "GMAIL.MENSAGEM.ENVIAR"
+    ],
+    "aceito_historico": [
+      "DRIVE.PASTA.CRIAR"
+    ],
+    "confronto_formal_pendente": [
+      "AUD.ANCORA.EXPORTAR",
+      "DRIVE.CONFERENCIA.EXECUTAR"
+    ],
+    "acao": "Ler retornos das tarefas do ciclo anterior e ligar aos efeitos Google; nao repetir envios para isso."
+  },
+  "nao_executados": {
+    "H-30": "Fora das restricoes desta rodada; sem segunda conta/projeto autorizado para este cenario.",
+    "H-32": "Teto de dois envios esgotado; exigiria outro envio real e retomada pelo gatilho.",
+    "H-41": "Adiado por decisao relatada t33u; insercao dirigida de tarefa no D1 nao autorizada."
+  },
+  "driver_B4": {
+    "resultado_preservado": "FAIL",
+    "exit_code_final": 2,
+    "motivos": "Parciais de evidencia externa e roteiros nao executados.",
+    "veredito_desta_revisao": "QUATRO_CRITERIOS_ENCERRADOS_H31_PARCIAL_B4_ENCERRADO_OPERACIONALMENTE"
+  },
+  "limpeza": {
+    "fixture_D1": "CONFIRMADA_PELO_EXECUTOR",
+    "evento_seq": 156,
+    "tarefas_da_fixture_abertas": 0,
+    "canceladas": 0,
+    "estados_preservados": 8,
+    "Drive": "Artefatos de ensaio preservados; nao foram apagados por esta limpeza.",
+    "sessao_administrativa": "ENCERRAMENTO_NAO_COMPROVADO_NO_RELATORIO",
+    "tentativa_t3": "CONTEUDO_NAO_RELIDO"
+  },
+  "GRA_2_A1": {
+    "publicacao_homologacao": "DOCUMENTADA_NO_PR27",
+    "fonte_publicacao_commit": "68e120eab6dd33dd8c0b98de98ccf89d7db7bb3e",
+    "S0": "PASS_DOCUMENTADO",
+    "S1": "EFEITO_DO_CICLO_RELATADO_CONFRONTO_FORMAL_PENDENTE",
+    "S2": "NAO_EXECUTADO",
+    "S3": "NAO_EXECUTADO",
+    "S4": "NAO_EXECUTADO",
+    "S5": "COBERTO_LOCAL_DOCKER_CONFORME_PLANO",
+    "S6": "NAO_APLICAVEL_NO_INSTANTE_DO_DEPLOY_SEM_FIXTURE_GRA",
+    "homologacao_funcional_integral": "PENDENTE",
+    "hash_remoto": "Nao foi lido diretamente; vinculo por origem conferida do artefato, versao e tag conforme relatorio do executor."
+  },
+  "E7": {
+    "status": "PARCIAL",
+    "data_medicao": "2026-11-25",
+    "produto_medido": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+    "cron_5min_CPU_ms": [
+      2,
+      1
+    ],
+    "faltam": [
+      "rotina diaria",
+      "verificacao RS256 no login",
+      "confrontar a revisao efetiva antes da decisao operacional final"
+    ],
+    "fonte_commit": "c84ce22f3f1ca39d63f3b3bacd500c7eefa46bfc"
+  },
+  "B1_errata": {
+    "original_publicado_ref": "cf4196d4a2a60e146b485b7118d88d9bad68daf4",
+    "bytes": 2222,
+    "sha256": "4ee9c801eed7c2ba664a3d3bf0e94cf042d48bd8c271a6fcdd1f8adb8b6b0729",
+    "hash_reproduzido_pelo_revisor": true
+  },
+  "saldo": {
+    "H_total": 54,
+    "H_encerrados": 27,
+    "H_pendentes": 26,
+    "H_parciais": 1,
+    "H_abertos": 27,
+    "E_total": 7,
+    "E_encerrados": 1,
+    "E_pendentes": 4,
+    "E_parciais": 1,
+    "E_condicional_nao_acionado": 1,
+    "E_abertos": 5,
+    "abertos_nao_condicionais": 32,
+    "recorte_B4_B5_aberto": 6,
+    "fora_do_recorte_abertos": 26
+  },
+  "novos_testes_revisor": 0,
+  "operacoes_D1_Google_revisor": 0,
+  "alteracao_produto": false,
+  "merge": false,
+  "deploy_revisor": false,
+  "aceite_P3_integral": "PENDENTE"
+}

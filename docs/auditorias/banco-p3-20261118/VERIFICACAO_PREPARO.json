@@ -1,0 +1,18 @@
+{
+  "codigo": "2a904de5e6c2fe79e2bd1e6343dda56e241f8c39",
+  "powershell": "5.1.26100.9818",
+  "node": "v24.18.0",
+  "wrangler": "4.162.0",
+  "preparo_local_status": 0,
+  "exportacao_zip_bytes": 1702273,
+  "expansao_zip_status": 0,
+  "configuracao_extraida_status": 0,
+  "sem_prova_status": 1,
+  "sem_prova_nao_criou_trabalho": true,
+  "pasta_dentro_git_status": 1,
+  "pasta_dentro_git_configuracoes_criadas": 0,
+  "arvore_codigo_limpa": true,
+  "operacoes_cloudflare_google": 0,
+  "observacao": "prova ficticia; fetch autenticado no GitHub nao exercitado nesta maquina",
+  "controle_git_fixture_valida": true
+}

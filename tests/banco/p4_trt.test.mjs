@@ -89,6 +89,40 @@ test('TRT: equipe autorizada lê com auditoria e conclui/reabre com controle de 
  assert.equal((await um(c.db,"SELECT count(*) n FROM sol_eventos WHERE solicitacao_id=?1 AND tipo_evento_codigo='ESTADO_ALTERADO'",d.id)).n,2);
 });
 
+test('TRT: fechamento numa operação com aviso opcional (revisão de UX de 16/12/2026)',async t=>{
+ const c=await criar(t);
+ await c.db.prepare("UPDATE ace_sessoes SET portal='EQUIPE' WHERE id=?1").bind(S.EQUIPE).run();
+ await c.db.prepare("INSERT INTO ace_atribuicoes (id,pessoa_id,modulo_codigo,perfil_codigo,inicio_em,concedida_em,concedida_por_pessoa_id) VALUES (?1,?2,'trt','ADMINISTRADOR','2027-01-01T00:00:00.000Z','2027-01-01T00:00:00.000Z',?3)").bind(novo(),P.EQUIPE,P.GESTOR).run();
+ const operar=(codigo,dd)=>c.servico.alterar(codigo,{identidade:c.quem.equipe,execucao_id:novo(),dados:dd});
+ const avisos=async(id,f)=>(await um(c.db,'SELECT count(*) AS n FROM sol_notificacoes WHERE solicitacao_id=?1 AND finalidade=?2',id,f)).n;
+ const enviar=async()=>{const d=dados({ciente_pendente:true});assert.equal((await c.chamar('TRT.PEDIDO.ENVIAR',d)).status,200);return d;};
+ // Deferir com aviso: conclusão e e-mail no mesmo batch, com cópia ao contato cadastrado.
+ const d=await enviar();
+ assert.equal((await operar('TRT.PEDIDO.CONCLUIR',{id:d.id,versao:1,avisar:'sim'})).motivo,'CAMPO_INVALIDO');
+ assert.equal((await operar('TRT.PEDIDO.CONCLUIR',{id:d.id,versao:1,avisar:true})).resposta,'SUCESSO');
+ const s=await um(c.db,'SELECT estado_codigo,encerrado_em FROM sol_solicitacoes WHERE id=?1',d.id);assert.equal(s.estado_codigo,'CONCLUIDO');assert.ok(s.encerrado_em);
+ assert.equal(await avisos(d.id,'AVISO_CONCLUSAO'),1);
+ const m=await um(c.db,"SELECT m.id,m.corpo_texto FROM int_mensagens AS m JOIN sol_notificacoes AS n ON n.mensagem_id=m.id WHERE n.solicitacao_id=?1 AND n.finalidade='AVISO_CONCLUSAO'",d.id);
+ assert.match(m.corpo_texto,/foi atendido pelo Serviço de Graduação/);
+ const dest=await sql(c.db,'SELECT endereco,papel FROM int_mensagem_destinatarios WHERE mensagem_id=?1 ORDER BY papel',m.id);assert.deepEqual(dest.map(x=>[x.endereco,x.papel]),[['contato@exemplo.invalid','CC'],['um@exemplo.invalid','PARA']]);
+ const ficha=(await operar('TRT.PEDIDO.ABRIR',{id:d.id})).resultado;assert.equal(ficha.concluido_em,s.encerrado_em);
+ // Deferir sem aviso (ou sem o campo, como antes): só conclui.
+ const d2=await enviar();assert.equal((await operar('TRT.PEDIDO.CONCLUIR',{id:d2.id,versao:1,avisar:false})).resposta,'SUCESSO');assert.equal(await avisos(d2.id,'AVISO_CONCLUSAO'),0);
+ // Indeferir sem aviso: sem e-mail, mas o motivo fica para o aluno em Meus pedidos.
+ const d3=await enviar();
+ assert.equal((await operar('TRT.PEDIDO.INDEFERIR',{id:d3.id,versao:1,motivo:'MOTIVO_FICTICIO_SEM_EMAIL',avisar:1})).motivo,'CAMPO_INVALIDO');
+ assert.equal((await operar('TRT.PEDIDO.INDEFERIR',{id:d3.id,versao:1,motivo:'MOTIVO_FICTICIO_SEM_EMAIL',avisar:false})).resposta,'SUCESSO');
+ assert.equal(await avisos(d3.id,'AVISO_REJEICAO'),0);
+ const meus=(await c.chamar('TRT.FORMULARIO.CONSULTAR',{acompanhamento:true,pedido_id:d3.id})).corpo.resultado;
+ assert.equal(meus.detalhe.motivo_indeferimento,'MOTIVO_FICTICIO_SEM_EMAIL');
+ // Indeferir com aviso (padrão, também sem o campo): igual a antes.
+ const d4=await enviar();assert.equal((await operar('TRT.PEDIDO.INDEFERIR',{id:d4.id,versao:1,motivo:'MOTIVO_FICTICIO_COM_EMAIL'})).resposta,'SUCESSO');
+ assert.equal(await avisos(d4.id,'AVISO_REJEICAO'),1);
+ // A fila devolve o e-mail do pedido e a data de conclusão para os cartões.
+ const fila=(await operar('TRT.PEDIDOS.LISTAR',{estado:'CONCLUIDO'})).resultado;const p=fila.pedidos.find(x=>x.id===d.id);
+ assert.equal(p.email,'um@exemplo.invalid');assert.equal(p.concluido_em,s.encerrado_em);
+});
+
 test('TRT: falha no subtipo desfaz pedido, texto restrito, auditoria e recibo no mesmo batch',async t=>{
  const c=await criar(t);await c.db.exec("CREATE TRIGGER falha_trt BEFORE INSERT ON trt_pedidos BEGIN SELECT RAISE(ABORT, 'falha sintética'); END;");
  const r=await c.chamar('TRT.PEDIDO.ENVIAR',dados());assert.notEqual(r.status,200);assert.equal(await quantidade(c),0);

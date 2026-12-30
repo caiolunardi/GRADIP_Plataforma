@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "ficticio": true,
+  "_leia": "EXEMPLO FICTICIO. Copie para fora de qualquer repositorio Git (ex.: %LOCALAPPDATA%\\GRADIP\\P3-externo\\config.json), troque TODOS os valores pelos da prova privada e ponha ficticio=false. Este arquivo nunca executa.",
+  "produto": { "revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4", "checkout": "/ficticio/produto-5c8376c" },
+  "alvo": {
+    "conta_cloudflare": "0123456789abcdef0123456789abcdef",
+    "d1_nome": "banco-ficticio",
+    "d1_uuid": "00000000-0000-4000-8000-0000000000f1",
+    "perfil_wrangler": "perfil-ficticio",
+    "worker_url": "https://banco.exemplo.invalid",
+    "origem_equipe": "https://equipe.exemplo.invalid",
+    "origem_aluno": "https://alunos.exemplo.invalid"
+  },
+  "prova_privada": { "prova_p2": "/ficticio/privado/P2", "preparo": "/ficticio/privado/P3/preparo", "allowlist": "/ficticio/privado/allowlist.json" },
+  "ferramentas_wrangler": "/ficticio/ferramentas",
+  "saidas": "/ficticio/privado/P3-externo/saidas",
+  "identidade_teste": { "identidade_id": "00000000-0000-4000-8000-000000009012", "pessoa_id": "00000000-0000-4000-8000-000000009002", "email_login": "teste-b1@exemplo.invalid" },
+  "caixas_permitidas": ["caixa-a@exemplo.invalid", "caixa-b@exemplo.invalid", "caixa-c@exemplo.invalid"],
+  "recursos_google": {
+    "pasta_raiz_teste_id": "pasta-raiz-ficticia-0001",
+    "pasta_destino_teste_id": "pasta-destino-ficticia-0002",
+    "arquivo_mover_id": "arquivo-mover-ficticio-0003",
+    "temporario_ref": "temporario-ficticio-0004",
+    "modelo_g10_id": "modelo-g10-ficticio-0005",
+    "temporario_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "temporario_bytes": 1024,
+    "modelo_g10_campos": ["NOME", "CURSO", "DATA"]
+  },
+  "apps_script": { "script_id": "script-ficticio-000000000000", "projeto_confirmado_por_prova": false },
+  "limites": { "envios_max": 3, "b1_sessao_minutos": 5, "b1_h13_minutos": 20, "intervalo_s": 60, "espera_max_min": 15, "b5_itens_no_drive": 105 },
+  "lotes_autorizados": []
+}

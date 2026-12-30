@@ -22,7 +22,8 @@ const CAB='Carimbo de data/hora,Endereço de e-mail,Declaro ter lido as informa�
 // as três tarefas do popup não importa aqui; importa a fila e a conferência.
 const SEM_CADASTRO=['Requerente Fictícia Um','Requerente Fictício Dois','Requerente Fictícia Três','Requerente Fictício Quatro','Requerente Fictícia Cinco'];
 const CSV=[CAB,...SEM_CADASTRO.map((nome,i)=>`1${i}/03/2026 09:00:00,requerente${i}@exemplo.invalid,Sim,99000${i},${nome},,2022,Não,Licenciatura em Psicologia,,Pendente,,,,`)].join('\n');
-const PERMITIDAS=new Set(['gerenciador-habilitacoes','central-notificacoes']);
+// painel-servidores leva à Central desde a revisão de UX (15/12/2026).
+const PERMITIDAS=new Set(['gerenciador-habilitacoes','central-notificacoes','painel-servidores']);
 
 test('Pedidos só nos gerenciadores e na Central de notificações',{timeout:240000},async t=>{
  const f=await fixtureGoogle(),equipe='http://localhost:4491';
@@ -45,14 +46,14 @@ test('Pedidos só nos gerenciadores e na Central de notificações',{timeout:240
 
  // Entrar pelo Painel.
  await p.goto(equipe+'/#/servidor/pessoas');await p.locator('[data-pes-google]').getByRole('button',{name:'Entrar com Google (ensaio local)'}).click();
- await p.getByRole('button',{name:'Abrir ficha',exact:true}).first().waitFor();
+ await p.getByRole('button',{name:/^Abrir ficha de /}).first().waitFor();
 
  // 1. Pessoas: só cadastros, nem na lista nem na ficha.
- await p.goto(equipe+'/#/servidor/pessoas');await p.locator('[data-pes-resultados] tbody tr').first().waitFor();await ocioso();
+ await p.goto(equipe+'/#/servidor/pessoas');await p.locator('[data-pes-resultados] .pes-cartao').first().waitFor();await ocioso();
  assert.equal(await p.getByRole('region',{name:'Pedidos aguardando identificação'}).count(),0);
  for(const nome of SEM_CADASTRO)assert.ok(!(await conteudo()).includes(nome),'Pessoas não lista pedidos');
  await p.locator('[data-pes-indice]').waitFor();
- await p.getByRole('button',{name:'Abrir ficha',exact:true}).first().click();await p.locator('[data-pes-ficha]').waitFor();await ocioso();
+ await p.getByRole('button',{name:/^Abrir ficha de /}).first().click();await p.locator('[data-pes-ficha]').waitFor();await ocioso();
  assert.ok(!(await conteudo()).includes('aguardando identificação'));await foto('1-pessoas-ficha');
  // Nº USP copiável na ficha (só no portal dos servidores).
  await ctx.grantPermissions(['clipboard-read','clipboard-write']).catch(()=>{});
@@ -65,8 +66,10 @@ test('Pedidos só nos gerenciadores e na Central de notificações',{timeout:240
 
  // 2. Gerenciador da habilitação: a conferência fica aqui, recolhida.
  await p.goto(equipe+'/#/servidor/gerenciador-habilitacoes?estado=PENDENTE');await p.locator('[data-trt-resultados]').waitFor();
- // Na fila, o clique no Nº USP copia e não abre o pedido.
- { const n=p.locator('[data-trt-resultados] .copiavel').first();await n.click();await p.waitForFunction(()=>document.getElementById('toast')?.textContent.includes('Número USP copiado'));assert.equal((await p.locator('[data-trt-ficha]').innerText()).trim(),'','não abre o pedido'); }
+ // Fila em cartões (16/12/2026): o cartão inteiro abre o pedido; o Nº USP se copia dentro da ficha.
+ { await p.locator('[data-trt-resultados] .ger-cartao').first().click();const ficha=p.locator('[data-trt-ficha] [role=dialog]');await ficha.waitFor();
+   await ficha.locator('.copiavel').first().click();await p.waitForFunction(()=>document.getElementById('toast')?.textContent.includes('Número USP copiado'));
+   await ficha.getByRole('button',{name:'Fechar',exact:true}).click();assert.equal(await p.locator('[data-trt-ficha] [role=dialog]').count(),0); }
  const quadro=p.locator('#identificacao-pedidos');await quadro.getByRole('heading',{name:'Pedidos de abertura de habilitação aguardando identificação'}).waitFor();
  assert.ok((await quadro.innerText()).includes(SEM_CADASTRO.length+' pedidos aguardam'));assert.equal(await quadro.locator('form').count(),0,'começa recolhido');
  await quadro.getByRole('button',{name:'Conferir identificações',exact:true}).click();await quadro.locator('form[data-identificacao=decidir]').first().waitFor();
@@ -83,9 +86,10 @@ test('Pedidos só nos gerenciadores e na Central de notificações',{timeout:240
  assert.ok(await popup.locator('.notif-item').count()<=3);await popup.getByRole('link',{name:/Central de notificações/}).waitFor();await foto('3-popup');
  await popup.getByRole('link',{name:/Central de notificações/}).click();
 
- // 4. Central: fila em ordem de chegada; o clique abre a ficha no gerenciador.
- await p.getByRole('heading',{name:'Fila de pedidos',exact:true}).waitFor();await p.locator('.central-pedido').first().waitFor();
- const fila=await p.locator('.central-pedido strong').allInnerTexts();assert.deepEqual(fila,SEM_CADASTRO,'do mais antigo para o mais novo');
+ // 4. Central: fila em ordem de chegada. Pedido com identificação a conferir
+ // abre no gerenciador (a conferência fica no fim da página dele).
+ await p.getByRole('heading',{name:'Pedidos pendentes',exact:true}).waitFor();await p.locator('.central-pedido').first().waitFor();
+ const fila=await p.locator('.central-pedido .ger-cartao-nome').allInnerTexts();assert.deepEqual(fila,SEM_CADASTRO,'do mais antigo para o mais novo');
  assert.equal(await p.locator('.central-pedido .central-alerta').count(),SEM_CADASTRO.length);await foto('4-central');
  await p.locator('.central-pedido a').nth(1).click();
  await p.locator('[data-trt-detail]').getByRole('heading',{name:'Pedido de '+SEM_CADASTRO[1]}).waitFor();
@@ -96,6 +100,8 @@ test('Pedidos só nos gerenciadores e na Central de notificações',{timeout:240
  const rotas=modulos.filter(m=>perfilDoModulo(m.id)==='servidor').map(m=>m.id);
  for(const id of rotas){
   await p.goto(equipe+'/#/servidor/'+id);await p.locator('#main-content').waitFor();await p.waitForTimeout(400);await ocioso().catch(()=>{});
+  // A Auditoria só demonstrativa não abre no portal conectado: leva à Central.
+  if(id==='auditoria'){assert.match(p.url(),/#\/servidor\/central-notificacoes$/);continue;}
   const texto=await conteudo();const achados=SEM_CADASTRO.filter(n=>texto.includes(n));
   if(PERMITIDAS.has(id))continue;assert.deepEqual(achados,[],'pedido fora do lugar em '+id);
  }

@@ -4,12 +4,17 @@ import {criarVerificador,lista} from '../../worker/banco/google.mjs';
 import {emailUsp,colaborador,pessoaDoEmailAtual} from '../../worker/banco/pessoas-regras.mjs';
 import {tokenDoCookie,resumoDoToken} from '../../worker/banco/sessao.mjs';
 import {catalogoPublico} from '../../worker/banco/ins-formularios.mjs';
+import {regrasPublicas} from '../../worker/banco/modulos/rc.mjs';
+import {gradesPublicadas} from '../../worker/banco/modulos/gh.mjs';
 import {emEnsaio} from '../../worker/banco/trt-modo.mjs';
+import {ensaios} from '../../worker/banco/modulos/ins.mjs';
 import {modoHab} from '../../worker/banco/hab-modo.mjs';
 import {modoExc} from '../../worker/banco/exc-modo.mjs';
 import {modoCol} from '../../worker/banco/col-modo.mjs';
 import {modoTrp} from '../../worker/banco/trp-modo.mjs';
 import {criarServico} from '../../worker/banco/servico.mjs';
+import {chamados1aLigada} from '../../worker/banco/ate-regras.mjs';
+import {BRIDGE_ORIGEM,BRIDGE_QUADRO,BRIDGE_ROTAS} from '../../shared/bridge.mjs';
 import {CRON_DIARIO,expirarSessoes,selar,encerrarBilhetes,expurgarNavegacao,ancorar,reconciliar} from '../../worker/banco/rotinas.mjs';
 export const MARCA='GRADIP-CONGREGACAO-20261130-ISOLADO';
 export const MARCA_REAL='GRADIP-PESSOAS-REAIS-20261129';
@@ -41,25 +46,30 @@ const OPS=new Set(['COL.FORMULARIO.ABRIR','COL.PEDIDO.ENVIAR','COL.PEDIDO.CORRIG
 const envioAberto=(env,real)=>real&&/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,120}\/exec$/.test(env.ENVIO_DIRETO_URL??'');
 // Grade horária (B11): só no portal da equipe; a autorização por pessoa e
 // por turma/departamento fica nas operações (escopo e pré-condições).
-const PESSOAS_OPS=new Set(['EC.ESTRUTURA.CONSULTAR','EC.ESTRUTURA.SALVAR','EC.IMPORTACAO.PREVIA','EC.IMPORTACAO.REVISAO','EC.IMPORTACAO.APLICAR','EC.LISTA_UNIDADE.PREVIA','EC.LISTA_UNIDADE.INCLUIR','EC.DISCIPLINAS.MARCAR','EC.DISCIPLINA.TROCAR_CODIGO','EC.PREPARACAO.PREVIA','EC.CONFIGURACAO.SALVAR','PES.PORTAL.CONSULTAR','PES.GERENCIADOR.CONSULTAR','PES.PESSOAS.LISTAR','PES.PESSOAS.EXPORTAR','EC.DISCIPLINAS.CONSULTAR','EC.DISCIPLINA.SALVAR','RC.CONJUNTOS.CONSULTAR','RC.CONJUNTO.SALVAR','RC.CONJUNTO.COPIAR','RC.CONJUNTO.ATIVAR','RC.CONJUNTO.INATIVAR','PES.FICHA.ABRIR','PES.FICHA.SALVAR','ACE.PERFIS.CONSULTAR','ACE.PERFIL.SALVAR','ACE.IDENTIDADE.VINCULAR','INS.SETOR.SALVAR','INS.SETORES.CONSULTAR','INS.SETORES.SALVAR','INS.SETORES.EXCLUIR','MIX.PEDIDOS.LISTAR','MIX.PEDIDO.ABRIR','MIX.DECISOES.SALVAR','ACE.PORTAL.CONSULTAR','ACE.PORTAL.CONFIGURAR','BUSP.PEDIDOS.LISTAR','BUSP.PEDIDO.ABRIR','BUSP.PEDIDO.EMITIR','BUSP.PEDIDO.CANCELAR','BUSP.PEDIDO.AVISAR','BUSP.PAINEL.RESUMO','BUSP.CONFIGURACAO.CONSULTAR','BUSP.CONFIGURACAO.SALVAR','BUSP.FINANCEIRO.LISTAR','BUSP.FINANCEIRO.ABRIR','BUSP.FINANCEIRO.CONFIRMAR','BUSP.DOCUMENTO.ABRIR','BUSP.FINANCEIRO.DOCUMENTO_ABRIR','GH.DOCENTE.CONSULTAR','GH.PARTICIPACAO.SALVAR','GH.FICHA.SALVAR','GH.DEPARTAMENTO.CONSULTAR','GH.CONFERENCIA.SALVAR','GH.MINISTRANTE.SALVAR','GH.ENTREGA.ENVIAR','GH.GRADUACAO.CONSULTAR','GH.CICLO.CRIAR','GH.CICLO.LIBERAR','GH.TURMA.SALVAR','GH.TURMA.INCLUIR']);
+const PESSOAS_OPS=new Set(['EC.ESTRUTURA.CONSULTAR','EC.ESTRUTURA.SALVAR','EC.IMPORTACAO.PREVIA','EC.IMPORTACAO.REVISAO','EC.IMPORTACAO.APLICAR','EC.LISTA_UNIDADE.PREVIA','EC.LISTA_UNIDADE.INCLUIR','EC.DISCIPLINAS.MARCAR','EC.DISCIPLINA.TROCAR_CODIGO','EC.PREPARACAO.PREVIA','EC.CONFIGURACAO.SALVAR','PES.PORTAL.CONSULTAR','PES.GERENCIADOR.CONSULTAR','PES.PESSOAS.LISTAR','PES.PESSOAS.EXPORTAR','EC.DISCIPLINAS.CONSULTAR','EC.DISCIPLINA.SALVAR','RC.CONJUNTOS.CONSULTAR','RC.CONJUNTO.SALVAR','RC.CONJUNTO.COPIAR','RC.CONJUNTO.ATIVAR','RC.CONJUNTO.INATIVAR','PES.FICHA.ABRIR','PES.FICHA.SALVAR','ACE.PERFIS.CONSULTAR','ACE.PERFIL.SALVAR','ACE.IDENTIDADE.VINCULAR','INS.SETOR.SALVAR','INS.SETORES.CONSULTAR','INS.SETORES.SALVAR','INS.SETORES.EXCLUIR','MIX.PEDIDOS.LISTAR','MIX.PEDIDO.ABRIR','MIX.DECISOES.SALVAR','ACE.PORTAL.CONSULTAR','ACE.PORTAL.CONFIGURAR','ACE.AREAS.CONSULTAR','ACE.AREA.SALVAR','ACE.AREA.EXCLUIR','ACE.AREAS.ORDENAR','BUSP.PEDIDOS.LISTAR','BUSP.PEDIDO.ABRIR','BUSP.PEDIDO.EMITIR','BUSP.PEDIDO.CANCELAR','BUSP.PEDIDO.AVISAR','BUSP.PAINEL.RESUMO','BUSP.CONFIGURACAO.CONSULTAR','BUSP.CONFIGURACAO.SALVAR','BUSP.FINANCEIRO.LISTAR','BUSP.FINANCEIRO.ABRIR','BUSP.FINANCEIRO.CONFIRMAR','BUSP.DOCUMENTO.ABRIR','BUSP.FINANCEIRO.DOCUMENTO_ABRIR','GH.DOCENTE.CONSULTAR','GH.PARTICIPACAO.SALVAR','GH.FICHA.SALVAR','GH.DEPARTAMENTO.CONSULTAR','GH.CONFERENCIA.SALVAR','GH.MINISTRANTE.SALVAR','GH.ENTREGA.ENVIAR','GH.GRADUACAO.CONSULTAR','GH.CICLO.CRIAR','GH.CICLO.LIBERAR','GH.TURMA.SALVAR','GH.TURMA.INCLUIR','GH.TURMA.FECHAR','GH.TURMA.REABRIR','GH.GRADE.CARREGAR','GH.GRADE.PUBLICAR','GH.GRADE.RETIRAR']);
+// Chamados, etapa 1A: cargos, destinos e observação do alcance. Só no portal
+// da equipe e só com a chave CHAMADOS_1A=observacao. Sem ela, estes códigos
+// respondem como qualquer operação que o portal não conhece.
+const CHAMADOS_1A_OPS=new Set(['ATE.CARGOS.CONSULTAR','ATE.CARGOS.MEUS','ATE.CHEFIA.GRAVAR','ATE.CHEFIA.SUBSTITUIR','ATE.SERVICO.SETOR','ATE.AUTORIZACAO.GRAVAR','ATE.PARECERISTA.GRAVAR','ATE.CONFIG.CONSULTAR','ATE.DESTINO.GRAVAR','ATE.PRAZO.GRAVAR','ATE.PARAMETRO.GRAVAR','ATE.AFASTAMENTO.GRAVAR','ATE.OBSERVACAO.CONSULTAR']);
 const FORMULARIOS_OPS=new Set(['INS.CADASTROS.CONSULTAR','INS.SERVICO.SALVAR']);
 const erro=(erro,status)=>Response.json({erro},{status,headers:{'cache-control':'no-store'}});
 // S-03, S-04 e SEG-006 (auditoria de 02/12): toda resposta do portal, inclusive
 // o fallback da demonstração encerrada e a API, sai com estes cabeçalhos. O
 // script de fora é só o login do Google (GIS); o envio de anexos vai ao Web
 // App do adaptador (script.google.com, que redireciona para
-// script.googleusercontent.com); a prévia do anexo é um iframe do Drive. O OCR
+// script.googleusercontent.com); a prévia do anexo é um iframe do Drive, e o
+// progresso no curso, um quadro da GRADIP Bridge na ficha do aluno. O OCR
 // (tesseract) e o PDF.js rodam em workers da própria origem e compilam
 // WebAssembly ('wasm-unsafe-eval'). Estilos inline ficam permitidos: as telas
 // usam style="" e o GIS injeta estilo.
-export const CSP=["default-src 'self'","script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client","style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style","img-src 'self' data: blob:","font-src 'self' data:","connect-src 'self' https://accounts.google.com/gsi/ https://script.google.com https://script.googleusercontent.com","frame-src https://accounts.google.com/gsi/ https://drive.google.com blob:","worker-src 'self' blob:","object-src 'none'","base-uri 'self'","form-action 'self'","frame-ancestors 'none'"].join('; ');
+export const CSP=["default-src 'self'","script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client","style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style","img-src 'self' data: blob:","font-src 'self' data:","connect-src 'self' https://accounts.google.com/gsi/ https://script.google.com https://script.googleusercontent.com","frame-src https://accounts.google.com/gsi/ https://drive.google.com blob: "+BRIDGE_QUADRO,"worker-src 'self' blob:","object-src 'none'","base-uri 'self'","form-action 'self'","frame-ancestors 'none'"].join('; ');
 export const CABECALHOS_DE_SEGURANCA={'content-security-policy':CSP,'x-content-type-options':'nosniff','x-frame-options':'DENY','referrer-policy':'strict-origin-when-cross-origin','cross-origin-opener-policy':'same-origin-allow-popups','permissions-policy':'camera=(), microphone=(), geolocation=(), payment=(), usb=()'};
 export function comCabecalhosDeSeguranca(r){
  const headers=new Headers(r.headers);
  for(const [k,v] of Object.entries(CABECALHOS_DE_SEGURANCA))headers.set(k,v);
  return new Response(r.body,{status:r.status,statusText:r.statusText,headers});
 }
-const ambienteDaApi=(env,u)=>({...env,MODULOS_HABILITADOS:'sis,ins,pes,ace,int,aud,doc,sol,trt,hab,ec,exc,trp,rc,col,dip,busp,mix,gh',CONTAS_GMAIL:'RECUSADAS',ORIGENS:u?u.origin+'='+env.DEMO_PORTAL:'',SESSAO_EQUIPE_MINUTOS:'480',SESSAO_ALUNO_MINUTOS:'720',SESSAO_ULTIMO_USO_MINUTOS:'5'});
+const ambienteDaApi=(env,u)=>({...env,MODULOS_HABILITADOS:'sis,ins,pes,ace,int,aud,doc,sol,trt,hab,ec,exc,trp,rc,col,dip,busp,mix,gh'+(chamados1aLigada(env)?',ate':''),CONTAS_GMAIL:'RECUSADAS',ORIGENS:u?u.origin+'='+env.DEMO_PORTAL:'',SESSAO_EQUIPE_MINUTOS:'480',SESSAO_ALUNO_MINUTOS:'720',SESSAO_ULTIMO_USO_MINUTOS:'5'});
 // SEG-001 (auditoria de 02/12): as rotinas do banco no portal publicado. Só o
 // Worker da equipe da base real roda (os dois portais usam o mesmo banco), e
 // só com a marca do banco confirmada (o operador troca a marca durante a
@@ -107,13 +117,23 @@ export function criarDemonstracao({agora=()=>new Date().toISOString(),buscarChav
   }
   if(env.AMBIENTE!==marcaEsperada||!['ALUNO','EQUIPE'].includes(env.DEMO_PORTAL)||!env.BANCO||!env.GOOGLE_CLIENTES||!env.PILOTO_CONTAS||!env.DOMINIOS_PERMITIDOS||typeof env.IMPRESSAO_CHAVE!=='string'||env.IMPRESSAO_CHAVE.length<32)return erro('CONFIGURACAO_INVALIDA',503);
   if(!real&&agora()>=ENCERRA_EM&&!equipe)return erro('DEMONSTRACAO_ENCERRADA',410);
-  if(origem&&origem!==u.origin)return erro('ORIGEM_NAO_PERMITIDA',403);
+  // GRADIP Bridge: usa a sessão que a pessoa já abriu no portal da equipe, só
+  // nas rotas de leitura da lista e só na base real.
+  const bridge=real&&env.DEMO_PORTAL==='EQUIPE'&&origem===BRIDGE_ORIGEM&&request.method==='POST'&&BRIDGE_ROTAS.includes(u.pathname);
+  if(origem&&origem!==u.origin&&!bridge)return erro('ORIGEM_NAO_PERMITIDA',403);
   let marca;try{marca=await env.BANCO.prepare('SELECT marca FROM demo_congregacao WHERE id=1').first();}catch{}
   if(marca?.marca!==marcaEsperada)return erro('BANCO_DO_PILOTO_NAO_CONFIRMADO',503);
   if(u.pathname==='/api/catalogo/formularios'&&env.FORMULARIOS_ATIVO==='1'&&env.DEMO_PORTAL==='ALUNO'){
    if(request.method!=='GET')return erro('METODO_NAO_PERMITIDO',405);
    if(u.search)return erro('PEDIDO_INVALIDO',400);
-   try{return Response.json(await catalogoPublico(env.BANCO,agora(),{ensaio:emEnsaio(env),ensaios:{trt:emEnsaio(env),hab:modoHab(env)==='ENSAIO',exc:modoExc(env)==='ENSAIO',trp:modoTrp(env)==='ENSAIO',col:modoCol(env)==='ENSAIO'}}),{headers:{'cache-control':'no-store'}});}catch{return erro('CATALOGO_INDISPONIVEL',503);}
+   try{return Response.json(await catalogoPublico(env.BANCO,agora(),{ensaio:emEnsaio(env),ensaios:ensaios(env)}),{headers:{'cache-control':'no-store'}});}catch{return erro('CATALOGO_INDISPONIVEL',503);}
+  }
+  // Contagem de créditos (RC-R13) e grade publicada (GH-R15), sem login: só leitura.
+  const publico=u.pathname==='/api/catalogo/grade'?gradesPublicadas:u.pathname==='/api/catalogo/regras'&&env.DEMO_PORTAL==='ALUNO'?regrasPublicas:null;
+  if(publico){
+   if(request.method!=='GET')return erro('METODO_NAO_PERMITIDO',405);
+   if(u.search)return erro('PEDIDO_INVALIDO',400);
+   try{return Response.json(await publico(env.BANCO),{headers:{'cache-control':'no-store'}});}catch{return erro('CATALOGO_INDISPONIVEL',503);}
   }
   // B1: o adaptador Apps Script de produção (só e-mail) busca e conclui as
   // tarefas da fila. Só na base real e com ADAPTADOR_AUDIENCIAS configurado;
@@ -125,14 +145,14 @@ export function criarDemonstracao({agora=()=>new Date().toISOString(),buscarChav
   // a pasta dos alunos).
   const leitura=u.pathname==='/api/adaptador/documentos/ler'||u.pathname==='/api/adaptador/documentos/ausente';
   const bilhetes=u.pathname==='/api/adaptador/bilhetes/usar'||u.pathname==='/api/adaptador/bilhetes/concluir';
-  if(u.pathname==='/api/adaptador/reservar'||u.pathname==='/api/adaptador/concluir'||bilhetes||leitura){
+  if(u.pathname==='/api/adaptador/reservar'||u.pathname==='/api/adaptador/concluir'||u.pathname==='/api/adaptador/marcas/conferir'||bilhetes||leitura){
    if(!real||request.method!=='POST'||!env.ADAPTADOR_AUDIENCIAS||env.DEMO_PORTAL!=='EQUIPE'||((bilhetes||leitura)&&env.ENVIO_DIRETO!=='1'))return erro('ROTA_INDISPONIVEL',404);
    return criarApi({env:ambienteDaApi(env,u),verificador:google,agora}).fetch(request);
   }
-  if(u.pathname==='/__demo/contexto')return Response.json({portal:env.DEMO_PORTAL,autenticacao:'GOOGLE_REAL',cadastro:real?'PESSOAS_REAIS':'DADOS_ACADEMICOS_DE_TESTE',encerramento_trancamento:real?null:ENCERRA_EM,trancamento:real?(emEnsaio(env)?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',habilitacoes:real?(modoHab(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',exclusao:real?(modoExc(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',trancamento_parcial:real?(modoTrp(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',colacao:real?(modoCol(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',pessoas:pessoas?'ATIVO':'INATIVO',anexos:envioAberto(env,real)?'ATIVO':'INATIVO',...(envioAberto(env,real)?{envio_url:env.ENVIO_DIRETO_URL}:{})},{headers:{'cache-control':'no-store'}});
+  if(u.pathname==='/__demo/contexto')return Response.json({portal:env.DEMO_PORTAL,autenticacao:'GOOGLE_REAL',cadastro:real?'PESSOAS_REAIS':'DADOS_ACADEMICOS_DE_TESTE',encerramento_trancamento:real?null:ENCERRA_EM,trancamento:real?(emEnsaio(env)?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',habilitacoes:real?(modoHab(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',exclusao:real?(modoExc(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',trancamento_parcial:real?(modoTrp(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',colacao:real?(modoCol(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',busp:real?(ensaios(env).busp?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',intercambio:real?(ensaios(env).mix?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',pessoas:pessoas?'ATIVO':'INATIVO',...(equipe&&chamados1aLigada(env)?{chamados_1a:'OBSERVACAO'}:{}),anexos:envioAberto(env,real)?'ATIVO':'INATIVO',...(envioAberto(env,real)?{envio_url:env.ENVIO_DIRETO_URL}:{})},{headers:{'cache-control':'no-store'}});
   const login=u.pathname==='/api/sessao'&&request.method==='POST';
   const op=u.pathname.startsWith('/api/operacoes/')?u.pathname.slice('/api/operacoes/'.length):null;
-  if(!login&&!(u.pathname==='/api/sessao/consultar'&&request.method==='POST')&&!(u.pathname==='/api/sessao'&&request.method==='DELETE')&&!(request.method==='POST'&&(OPS.has(op)||(equipe&&(PESSOAS_OPS.has(op)||/^(DIP\.|COL\.(DOCUMENTO\.ABRIR|PEDIDOS\.LISTAR|VERSAO\.ABRIR|PEDIDO\.ABRIR|CONFIGURACAO\.)|SOL\.IDENTIFICACAO\.)/.test(op??'')||(env.FORMULARIOS_ATIVO==='1'&&FORMULARIOS_OPS.has(op)))))))return erro('OPERACAO_FORA_DO_PILOTO',404);
+  if(!login&&!(u.pathname==='/api/sessao/consultar'&&request.method==='POST')&&!(u.pathname==='/api/sessao'&&request.method==='DELETE')&&!(request.method==='POST'&&(OPS.has(op)||(equipe&&(PESSOAS_OPS.has(op)||/^(DIP\.|COL\.(DOCUMENTO\.ABRIR|PEDIDOS\.LISTAR|VERSAO\.ABRIR|PEDIDO\.ABRIR|CONFIGURACAO\.)|SOL\.IDENTIFICACAO\.)/.test(op??'')||(env.FORMULARIOS_ATIVO==='1'&&FORMULARIOS_OPS.has(op))||(chamados1aLigada(env)&&CHAMADOS_1A_OPS.has(op)))))))return erro('OPERACAO_FORA_DO_PILOTO',404);
   if(OPS.has(op)&&!real&&agora()>=ENCERRA_EM)return erro('DEMONSTRACAO_ENCERRADA',410);
   if((op==='DOC.ANEXO.LIBERAR'||op==='DOC.DOCUMENTO.ABRIR'||op==='DOC.ANEXO.TROCAR')&&!envioAberto(env,real))return erro('OPERACAO_FORA_DO_PILOTO',404);
   const permitidas=lista(env.PILOTO_CONTAS),alternativo=real&&env.LOGIN_EMAIL_ALTERNATIVO==='1';
@@ -182,7 +202,9 @@ export function criarDemonstracao({agora=()=>new Date().toISOString(),buscarChav
    // A confirmação MANUAL para a equipe é uma etapa explícita do operador.
    return v;
   }};
-  return criarApi({env:{...ambienteDaApi(env,u),ADAPTADOR_AUDIENCIAS:''},verificador,agora}).fetch(request);
+  const ambiente=ambienteDaApi(env,u);
+  if(bridge)ambiente.ORIGENS+=','+BRIDGE_ORIGEM+'='+env.DEMO_PORTAL;
+  return criarApi({env:{...ambiente,ADAPTADOR_AUDIENCIAS:''},verificador,agora}).fetch(request);
  }
 }
 export default criarDemonstracao();

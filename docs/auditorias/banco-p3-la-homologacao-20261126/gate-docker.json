@@ -1,0 +1,66 @@
+{
+  "classe": "LOCAL",
+  "imagem": {
+    "tag": "gradip-p3-lab-ad812324:1",
+    "id_completo": "sha256:150469166870143eb211f7092f3ee105278f2cbb8b766363c8c8b93aca9e23af",
+    "criada_em_utc": "2026-11-25T18:03:56Z",
+    "criada_em_america_sao_paulo": "2026-11-25T15:03:56-03:00",
+    "plataforma": "linux/amd64",
+    "origem": "imagem local do laboratório; rótulos org.opencontainers.image.ref.name=ubuntu e version=24.04; compose project/service gradip-p3-lab-ad812324/ensaio",
+    "parent": null,
+    "base_digest": null,
+    "limitacao_base_digest": "nem a inspeção local nem a prova de 24/11 apresentam org.opencontainers.image.base.digest; o valor permanece null, sem inventar digest"
+  },
+  "condicoes": [
+    "--network none",
+    "raiz somente leitura",
+    "produto e laboratorio montados somente leitura",
+    "tmpfs em /work e /tmp",
+    "saida gravavel especifica",
+    "sem perfil de navegador, preparos privados, credenciais ou socket Docker"
+  ],
+  "tentativa_1": {
+    "resultado": "FAIL",
+    "preservada": true,
+    "exit_code": 2,
+    "mensagem": "/bin/sh: 1: set: Illegal option -",
+    "causa": "CRLF do checkout Windows no here-string interno; -c $script sem aspas",
+    "originais_privados": {
+      "testes.log": {
+        "bytes": 38,
+        "sha256": "db1c49e415ff84d9a2fe5d94f84e637fb889e4777cacbee4a1e6435d7a0fc5c5"
+      },
+      "Rodar-Testes.ps1.original": {
+        "bytes": 2108,
+        "sha256": "94ee294d31a6bb12d0e9aa72ccc8d40590146420bb91b2ad7b4868cf6868650e"
+      }
+    }
+  },
+  "correcao_laboratorio": {
+    "arquivo": "laboratorio/p3-externo/testes/Rodar-Testes.ps1",
+    "commit": "89b0c7d3f0076147b69c913ca59cdee4fcc597d5",
+    "descricao": "normalizar o script interno para LF e passar -c com aspas",
+    "produto_editado": false
+  },
+  "tentativa_2": {
+    "resultado": "PASS",
+    "tests": 53,
+    "pass": 53,
+    "fail": 0,
+    "skipped": 0,
+    "exit_code": 0,
+    "duration_ms_node": 197638.983131,
+    "duration_ms_cronometro": 202608.52,
+    "node": "v24.11.1",
+    "originais_privados": {
+      "junit.xml": {
+        "bytes": 11233,
+        "sha256": "f62f01e618e62edeee03223af17e447cf9231fa8fa4ff8610bc09a0d1673d343"
+      },
+      "testes.log": {
+        "bytes": 6344,
+        "sha256": "37070f6b3f228547ddb697ff5e6f9db65055aab28b02fcdf90f4b3cf55f36cef"
+      }
+    }
+  }
+}

@@ -68,6 +68,11 @@ test('Adaptador de e-mail no Worker real: reserva o recibo, conclui e marca o en
  const r=await chamar('reservar',{execucao_id:crypto.randomUUID()},cfg);assert.equal(r.status,200,JSON.stringify(r.json));assert.equal(r.json.resposta,'SUCESSO');
  const recibo=r.json.tarefas.find(x=>x.tipo_codigo==='GMAIL.MENSAGEM.ENVIAR');assert.ok(recibo,JSON.stringify(r.json.tarefas));assert.ok(recibo.mensagem.destinatarios.some(x=>x.papel==='PARA'&&x.endereco==='aluna.fixture@gmail.com'));
  const c=await chamar('concluir',{execucao_id:crypto.randomUUID(),tarefa_id:recibo.id,reserva_id:recibo.reserva_id,resultado:'SUCESSO',retorno:{gmail_mensagem_id:'gmail-ficticio-1'},erro:null},cfg);assert.equal(c.json.resposta,'SUCESSO',JSON.stringify(c.json));
+ const consulta={ambiente:'producao',execucao_id:crypto.randomUUID(),marcas:[{chave:'gradip_msg_'+recibo.mensagem.id,valor:'ENVIADA:gmail-ficticio-1'}]};
+ assert.equal((await chamar('marcas/conferir',consulta)).status,404);
+ assert.equal((await chamar('marcas/conferir',consulta,{...cfg,DEMO_PORTAL:'ALUNO'})).status,404);
+ assert.equal((await chamar('marcas/conferir',{...consulta,ambiente:'homologacao'},cfg)).status,403);
+ assert.deepEqual((await chamar('marcas/conferir',consulta,cfg)).json,{resposta:'SUCESSO',execucao_id:consulta.execucao_id,confirmadas:[]});
  const ev=await db.prepare("SELECT count(*) n FROM sol_eventos WHERE solicitacao_id=?1 AND tipo_evento_codigo='RECIBO_ENVIADO'").bind(d.id).first();assert.equal(ev.n,1);
  assert.equal((await chamar('reservar',{execucao_id:crypto.randomUUID()},cfg)).json.tarefas.length,0,'nada a repetir');
 });

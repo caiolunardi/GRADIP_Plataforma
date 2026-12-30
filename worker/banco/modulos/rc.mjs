@@ -17,6 +17,7 @@
 import {MARCA,INSTANTE,ATOR} from '../unidade.mjs';
 import {nivelMenuSql} from '../portal-politica.mjs';
 import {todas} from '../d1.mjs';
+import {PARSER_VERSION,ENGINE_VERSION} from '../../../shared/historico/config.mjs';
 import {validarConjunto,errosDoConjunto,ID,CURRICULO} from '../../../shared/regras-curriculares.mjs';
 
 export const MODULO='rc';
@@ -200,11 +201,11 @@ export function consultaFicha(real){
    (SELECT r.*,p.nome AS responsavel FROM rc_revisoes AS r LEFT JOIN pes_pessoas AS p ON p.id=r.registrada_por_pessoa_id WHERE r.conjunto_id=$entidade ORDER BY r.revisao DESC LIMIT 50))),
   'habilitacoes',${HABILITACOES},'curriculos',${CURRICULOS},'campos',${CAMPOS},'editar',${real?nivelMenuSql('regras-curriculares')+'>=2':'1'}) AS dados WHERE ${MARCA}`;
 }
-// O que o navegador do aluno recebe (RC-R01, RC-R07): só os conjuntos
+// O que a contagem de créditos recebe (RC-R01, RC-R07): só os conjuntos
 // ATIVO, sem observações internas, sem quem revisou e sem identificadores
 // de pessoa. As disciplinas obrigatórias vêm à parte; as de grupo, dentro
 // do grupo.
-export const CONSULTA_CONTAGEM=`SELECT json_object('conjuntos',json((SELECT json_group_array(json(x)) FROM (SELECT json_object('id',c.id,'habilitacao_id',h.id,'habilitacao',h.nome,'habilitacao_curta',h.nome_curto,'curriculo_codigo',c.curriculo_codigo,'versao_regras',c.versao_regras,
+const REGRAS_ATIVAS=`SELECT json_object('conjuntos',json((SELECT json_group_array(json(x)) FROM (SELECT json_object('id',c.id,'habilitacao_id',h.id,'habilitacao',h.nome,'habilitacao_curta',h.nome_curto,'curriculo_codigo',c.curriculo_codigo,'versao_regras',c.versao_regras,
   'semestres_minimos',c.semestres_minimos,'semestres_maximos',c.semestres_maximos,'excedente_eletivas_compensa_livres',c.excedente_eletivas_compensa_livres,'ultima_revisao_em',c.ultima_revisao_em,
   'requisitos',json((SELECT json_group_array(json_object('id',r.id,'criterio',r.criterio,'rotulo',r.rotulo,'campo',r.campo_parser_codigo,'tipo_credito',p.tipo_credito,'operador',r.operador,'valor',r.valor,'unidade',r.unidade,'descricao',r.descricao))
     FROM (SELECT * FROM rc_requisitos_numericos WHERE conjunto_id=c.id AND ativo=1 ORDER BY ordem,criterio) AS r LEFT JOIN rc_campos_parser AS p ON p.codigo=r.campo_parser_codigo)),
@@ -212,7 +213,27 @@ export const CONSULTA_CONTAGEM=`SELECT json_object('conjuntos',json((SELECT json
   'grupos',json((SELECT json_group_array(json_object('id',g.id,'nome',g.nome,'tipo',g.tipo_regra,'valor_minimo',g.valor_minimo,'unidade',g.unidade,
     'disciplinas',json((SELECT json_group_array(json_object('codigo',d.codigo,'nome',coalesce(e.nome,d.nome_informado))) FROM (SELECT * FROM rc_disciplinas_regra WHERE grupo_id=g.id AND conjunto_id=c.id AND ativo=1 ORDER BY ordem,codigo) AS d LEFT JOIN ec_disciplinas AS e ON e.id=d.disciplina_id))))
     FROM (SELECT * FROM rc_grupos WHERE conjunto_id=c.id AND ativo=1 ORDER BY nome,id) AS g))) AS x
-  FROM rc_conjuntos AS c JOIN ins_habilitacoes AS h ON h.id=c.habilitacao_id WHERE c.estado='ATIVO' ORDER BY coalesce(h.ordem_principal,99),h.nome,c.curriculo_codigo)))) AS dados WHERE ${MARCA}`;
+  FROM rc_conjuntos AS c JOIN ins_habilitacoes AS h ON h.id=c.habilitacao_id WHERE c.estado='ATIVO' ORDER BY coalesce(h.ordem_principal,99),h.nome,c.curriculo_codigo)))) AS dados`;
+export const CONSULTA_CONTAGEM=`${REGRAS_ATIVAS} WHERE ${MARCA}`;
+// A mesma projeção sem login (RC-R13): GET /api/catalogo/regras, no portal do
+// aluno. A pergunta não aceita dado nenhum e a resposta só tem regras.
+export async function regrasPublicas(db){const r=await db.prepare(REGRAS_ATIVAS).first();return JSON.parse(r.dados);}
+
+// Conferência do histórico pela GRADIP Bridge: os conjuntos ATIVO na forma que
+// o motor do Gerenciador de Diplomas usa, mais o tipo de cada disciplina no
+// currículo (o histórico só imprime os totais por tipo). Nada do aluno vem na
+// pergunta (RC-R07) e nenhuma observação interna vai na resposta.
+const CONSULTA_CONFERENCIA=`SELECT (SELECT json_group_array(json(x)) FROM (SELECT json_set(${conjuntoJson('c.id')},'$.curso_codigo',u.codigo_jupiter,'$.habilitacao_codigo',h.codigo_jupiter,'$.habilitacao',h.nome,'$.ultima_revisao_em',c.ultima_revisao_em,
+  '$.ofertas',json((SELECT json_group_array(json_object('codigo',codigo,'nome',nome,'tipo',tipo)) FROM (SELECT d.codigo,d.nome,o.tipo FROM ec_ofertas AS o JOIN ec_disciplinas AS d ON d.id=o.disciplina_id WHERE o.curriculo_codigo=c.curriculo_codigo ORDER BY d.codigo)))) AS x
+  FROM rc_conjuntos AS c JOIN ins_habilitacoes AS h ON h.id=c.habilitacao_id JOIN ins_cursos AS u ON u.id=h.curso_id WHERE c.estado='ATIVO' ORDER BY c.id)) AS dados WHERE ${MARCA}`;
+const so=(o,campos)=>Object.fromEntries(campos.map(k=>[k,o[k]??null]));
+export const paraConferencia=c=>({
+ ...so(c,['id','estado','curso_codigo','habilitacao_codigo','habilitacao','curriculo_codigo','versao_regras','revisao','ultima_revisao_em','semestres_minimos','semestres_maximos','excedente_eletivas_compensa_livres']),
+ requisitos:c.requisitos.map(r=>so(r,['criterio','rotulo','campo','operador','valor','unidade','obrigatorio','descricao'])),
+ disciplinas:c.disciplinas.map(d=>so(d,['codigo','nome','tipo','grupo_id','status_aceitos'])),
+ grupos:c.grupos.map(g=>so(g,['id','nome','tipo','valor_minimo','unidade','campo_soma'])),
+ ofertas:(c.ofertas??[]).map(o=>so(o,['codigo','nome','tipo'])),
+});
 
 const validarId=d=>typeof d.id!=='string'||!ID.test(d.id)?{motivo:'CAMPO_INVALIDO',campo:'id'}:null;
 const validarVersao=d=>{const extra=Object.keys(d).find(k=>!['id','versao'].includes(k));if(extra)return {motivo:'CAMPO_INVALIDO',campo:extra};return validarId(d)??(!Number.isInteger(d.versao)||d.versao<1?{motivo:'CAMPO_INVALIDO',campo:'versao'}:null);};
@@ -245,7 +266,10 @@ export const operacoes=[
  {codigo:'RC.CONJUNTO.INATIVAR',natureza:'ALTERACAO',exige:'PERFIL',entidade:'rc_conjuntos',escopo:EQUIPE,entidadeId:d=>d.id,validar:validarVersao,montar:montarInativar,resultado:resultadoConjunto},
  {
   codigo:'RC.CONTAGEM.CONSULTAR',natureza:'LEITURA',exige:'CONTA_INSTITUCIONAL',entidade:'rc_conjuntos',titular:SESSAO,entidadeId:()=>null,
-  validar:d=>Object.keys(d).length?{motivo:'CAMPO_INVALIDO',campo:Object.keys(d)[0]}:null,
-  montar:()=>({escritas:[],leituras:[CONSULTA_CONTAGEM]}),resultado:parse,
+  // {} é a contagem do aluno; {conferencia:true}, a da GRADIP Bridge.
+  validar:d=>{const extra=Object.keys(d).find(k=>k!=='conferencia');if(extra)return {motivo:'CAMPO_INVALIDO',campo:extra};return d.conferencia===undefined||d.conferencia===true?null:{motivo:'CAMPO_INVALIDO',campo:'conferencia'};},
+  montar:({dados})=>({escritas:[],leituras:[dados.conferencia?CONSULTA_CONFERENCIA:CONSULTA_CONTAGEM]}),
+  // Uma leitura vem como lista e a outra como objeto {conjuntos}.
+  resultado:(db,id,leituras)=>{const r=parse(db,id,leituras);return Array.isArray(r)?{leitor:PARSER_VERSION,motor:ENGINE_VERSION,conjuntos:r.map(paraConferencia)}:r;},
  },
 ];

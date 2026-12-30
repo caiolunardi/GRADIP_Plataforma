@@ -1,0 +1,19 @@
+{"id":"DOC-PARCIAL","ok":false,"erro":"Expected values to be strictly equal:\n+ actual - expected\n\n+ 'SUCESSO'\n- 'FALHA_DEFINITIVA'\n"}
+{"id":"DOC-VAZIO","ok":false,"erro":"Expected values to be strictly equal:\n+ actual - expected\n\n+ 'SUCESSO'\n- 'FALHA_DEFINITIVA'\n"}
+{"id":"DOC-COMPLETO-REPETIDO","ok":true,"resposta":"SUCESSO","marca":"PRONTO","copias":1,"repeticao_sem_nova_chamada":true}
+{"id":"PF-OK","ok":true,"saida":0,"situacao":"OK","motivo":null}
+{"id":"PF-JA-APLICADA","ok":true,"saida":0,"situacao":"JA_APLICADA","motivo":null}
+{"id":"PF-PARADA","ok":true,"saida":3,"situacao":"PARADA","motivo":null}
+{"id":"PF-TRATAR","ok":true,"saida":4,"situacao":"TRATAR","motivo":null}
+{"id":"PF-SUCCESS-FALSO","ok":false,"erro":"Saida CLI esperada 2; obtida 0\n\n0 !== 2\n"}
+{"id":"PF-SEM-SUCCESS","ok":false,"erro":"Saida CLI esperada 2; obtida 0\n\n0 !== 2\n"}
+{"id":"PF-LINHA-INCOMPLETA","ok":false,"erro":"Saida CLI esperada 2; obtida 0\n\n0 !== 2\n"}
+{"id":"PF-STRING-ZERO","ok":false,"erro":"Saida CLI esperada 2; obtida 0\n\n0 !== 2\n"}
+{"id":"PF-DOIS-ENVELOPES","ok":false,"erro":"Saida CLI esperada 2; obtida 0\n\n0 !== 2\n"}
+{"id":"PF-DUAS-LINHAS","ok":false,"erro":"Saida CLI esperada 2; obtida 0\n\n0 !== 2\n"}
+{"id":"PF-SEM-LINHA","ok":false,"erro":"Saida CLI esperada 2; obtida 1\n\n1 !== 2\n"}
+{"id":"PF-CONTAGEM-INCOERENTE","ok":false,"erro":"Saida CLI esperada 2; obtida 3\n\n3 !== 2\n"}
+{"id":"PF-CONTAGEM-NEGATIVA","ok":false,"erro":"Saida CLI esperada 2; obtida 0\n\n0 !== 2\n"}
+{"id":"PF-VAZIO","ok":false,"erro":"Saida CLI esperada 2; obtida 1\n\n1 !== 2\n"}
+{"id":"PF-ERRO-WRANGLER","ok":false,"erro":"Saida CLI esperada 2; obtida 1\n\n1 !== 2\n"}
+{"resumo":{"casos":18,"passam":5,"falham":13,"rotulo":"controle-anterior","somente_local":true}}

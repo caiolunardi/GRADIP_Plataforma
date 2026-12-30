@@ -50,9 +50,9 @@ test('DOC-R04 AUD-R07: nenhuma pasta, documento ou pedido é apagado; cancelamen
 
 test('DP-26: as reações à incorporação são declaradas pelos módulos (ace, doc, sol), cada uma com as próprias escritas presas à marca', () => {
   const r = reacoesDe('pes.PESSOA_INCORPORADA');
-  assert.deepEqual(r.map((x) => x.modulo), ['ace', 'doc', 'sol', 'dip']);
+  assert.deepEqual(r.map((x) => x.modulo), ['ace', 'doc', 'sol', 'dip', 'ate']);
   for (const x of r) for (const sql of x.instrucoes()) { assert.ok(sql.includes(MARCA)); for (const e of escritas(sql)) assert.ok(e.tabela.startsWith(`${x.modulo}_`) || e.tabela === 'aud_alteracoes', `${x.modulo}: ${e.tabela}`); }
-  assert.deepEqual(r.flatMap((x) => x.conflitos.map((c) => c[1])), ['ATRIBUICAO_VIGENTE_DUPLICADA', 'PASTA_DA_PESSOA_DUPLICADA', 'PROCESSO_COLACAO_DUPLICADO']);
+  assert.deepEqual(r.flatMap((x) => x.conflitos.map((c) => c[1])), ['ATRIBUICAO_VIGENTE_DUPLICADA', 'PASTA_DA_PESSOA_DUPLICADA', 'PROCESSO_COLACAO_DUPLICADO', 'CARGO_DUPLICADO', 'FUNCOES_INCOMPATIVEIS']);
   assert.ok(readFileSync(join(WORKER, 'modulos', 'pes.mjs'), 'utf8').includes("reacoesDe(FATO_INCORPORACAO"), 'pes publica o fato sem nomear quem reage');
 });
 

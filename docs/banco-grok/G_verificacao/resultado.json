@@ -1,0 +1,416 @@
+{
+ "sqlite": "3.46.1",
+ "python": "3.13.5",
+ "total": 51,
+ "pass": 51,
+ "casos": [
+  {
+   "id": "V-INT-01",
+   "categoria": "integridade",
+   "descricao": "DDL completo carrega e PRAGMA foreign_key_check/integrity_check limpos",
+   "ok": true,
+   "detalhe": "objetos={'table': 76, 'trigger': 156, 'view': 5, 'index': 27}",
+   "ms": 23.7
+  },
+  {
+   "id": "V-INT-02",
+   "categoria": "integridade",
+   "descricao": "nº USP não numérico é recusado (CHECK)",
+   "ok": true,
+   "detalhe": "CHECK",
+   "ms": 19.5
+  },
+  {
+   "id": "V-INT-03",
+   "categoria": "integridade",
+   "descricao": "e-mail com maiúsculas é recusado (normalização obrigatória)",
+   "ok": true,
+   "detalhe": "CHECK",
+   "ms": 15.3
+  },
+  {
+   "id": "V-INT-04",
+   "categoria": "integridade",
+   "descricao": "identificador vigente duplicado (mesmo nº USP em 2 pessoas) é recusado — corrige PES-02",
+   "ok": true,
+   "detalhe": "UNIQUE",
+   "ms": 16.9
+  },
+  {
+   "id": "V-INT-05",
+   "categoria": "integridade",
+   "descricao": "identificador encerrado libera o valor para nova vigência (troca de e-mail com histórico)",
+   "ok": true,
+   "detalhe": "2 linhas (1 encerrada + 1 vigente)",
+   "ms": 18.0
+  },
+  {
+   "id": "V-INT-06",
+   "categoria": "integridade",
+   "descricao": "janela com fecha_em <= abre_em é recusada; janelas sobrepostas do mesmo tipo são recusadas",
+   "ok": true,
+   "detalhe": "CHECK, JANELA_SOBREPOSTA",
+   "ms": 17.5
+  },
+  {
+   "id": "V-INT-07",
+   "categoria": "integridade",
+   "descricao": "código de disciplina único entre não substituídas; substituída libera o código",
+   "ok": true,
+   "detalhe": "UNIQUE; reuso após substituição OK",
+   "ms": 17.4
+  },
+  {
+   "id": "V-INT-08",
+   "categoria": "integridade",
+   "descricao": "semestre com formato inválido e protocolo fora do padrão são recusados",
+   "ok": true,
+   "detalhe": "CHECK, CHECK",
+   "ms": 18.6
+  },
+  {
+   "id": "V-INT-09",
+   "categoria": "integridade",
+   "descricao": "todos os padrões GLOB/LIKE do DDL cabem no limite de 50 bytes do D1 (o limite é emulado em lib.conectar)",
+   "ok": true,
+   "detalhe": "padrões > 50 bytes: 0; padrão antigo do protocolo (57 bytes) reproduz o erro do D1: 'LIKE or GLOB pattern too complex'",
+   "ms": 1.2
+  },
+  {
+   "id": "V-REL-01",
+   "categoria": "relacionamentos",
+   "descricao": "estado de outro tipo é recusado (FK composta tipo×estado, INV-02)",
+   "ok": true,
+   "detalhe": "FOREIGN",
+   "ms": 17.8
+  },
+  {
+   "id": "V-REL-02",
+   "categoria": "relacionamentos",
+   "descricao": "solicitante inexistente é recusado (FK)",
+   "ok": true,
+   "detalhe": "FOREIGN",
+   "ms": 17.8
+  },
+  {
+   "id": "V-REL-03",
+   "categoria": "relacionamentos",
+   "descricao": "fluxo completo: pedido com 3 disciplinas, histórico automático, visão de pendências",
+   "ok": true,
+   "detalhe": "protocolo=EXC-20271-00001 itens=3 historico=1 pendentes=1",
+   "ms": 19.3
+  },
+  {
+   "id": "V-REL-04",
+   "categoria": "relacionamentos",
+   "descricao": "grade: visão pública filtra prática/não oferecida; visão de conflitos detecta eletiva × obrigatória",
+   "ok": true,
+   "detalhe": "conflitos=1 linhas_publicas=2",
+   "ms": 22.8
+  },
+  {
+   "id": "V-NEG-01",
+   "categoria": "negativos",
+   "descricao": "transição não cadastrada (CONCLUIDO→CANCELADO) é recusada pelo gatilho",
+   "ok": true,
+   "detalhe": "TRANSICAO_INVALIDA",
+   "ms": 16.6
+  },
+  {
+   "id": "V-NEG-02",
+   "categoria": "negativos",
+   "descricao": "indeferir sem motivo é recusado (exige_motivo)",
+   "ok": true,
+   "detalhe": "MOTIVO_OBRIGATORIO",
+   "ms": 15.7
+  },
+  {
+   "id": "V-NEG-03",
+   "categoria": "negativos",
+   "descricao": "pedido criado fora do estado inicial do tipo é recusado",
+   "ok": true,
+   "detalhe": "ESTADO_INICIAL_INVALIDO",
+   "ms": 15.2
+  },
+  {
+   "id": "V-NEG-04",
+   "categoria": "negativos",
+   "descricao": "7ª disciplina num tipo com limite 6 é recusada; disciplina repetida é recusada",
+   "ok": true,
+   "detalhe": "LIMITE_ITENS, UNIQUE; 0 solicitações gravadas",
+   "ms": 16.0
+  },
+  {
+   "id": "V-NEG-05",
+   "categoria": "negativos",
+   "descricao": "UPDATE/DELETE em histórico, versão e auditoria são recusados (append-only)",
+   "ok": true,
+   "detalhe": "APPEND_ONLY, APPEND_ONLY, APPEND_ONLY, APPEND_ONLY",
+   "ms": 16.0
+  },
+  {
+   "id": "V-NEG-06",
+   "categoria": "negativos",
+   "descricao": "DELETE físico de solicitação e de pessoa é recusado (corrige COL-04/REG-03)",
+   "ok": true,
+   "detalhe": "EXCLUSAO_FISICA_PROIBIDA, EXCLUSAO_FISICA_PROIBIDA",
+   "ms": 15.6
+  },
+  {
+   "id": "V-NEG-07",
+   "categoria": "negativos",
+   "descricao": "UPDATE sem incrementar versao é recusado",
+   "ok": true,
+   "detalhe": "VERSAO_NAO_INCREMENTADA",
+   "ms": 15.4
+  },
+  {
+   "id": "V-NEG-08",
+   "categoria": "negativos",
+   "descricao": "ruleset: dois ATIVOS no mesmo currículo recusado; ATIVO imutável; ATIVO→RASCUNHO recusado",
+   "ok": true,
+   "detalhe": "UNIQUE, RULESET_IMUTAVEL, TRANSICAO_INVALIDA; troca atômica INATIVO/ATIVO OK",
+   "ms": 15.4
+  },
+  {
+   "id": "V-NEG-09",
+   "categoria": "negativos",
+   "descricao": "grade publicada é imutável; prática com horário fixo recusada; submissão ratificada imutável",
+   "ok": true,
+   "detalhe": "PRATICA_SEM_HORARIO_FIXO, GRADE_IMUTAVEL, SUBMISSAO_RATIFICADA_IMUTAVEL, TRANSICAO_INVALIDA",
+   "ms": 20.8
+  },
+  {
+   "id": "V-NEG-10",
+   "categoria": "negativos",
+   "descricao": "documento com mime não permitido ou acima do limite é recusado",
+   "ok": true,
+   "detalhe": "DOCUMENTO_INVALIDO, DOCUMENTO_INVALIDO; 10 MB exatos aceito",
+   "ms": 15.0
+  },
+  {
+   "id": "V-NEG-11",
+   "categoria": "negativos",
+   "descricao": "colação: HISTORICO→COLACAO sem decisão humana recusado; devolução sem motivo recusada",
+   "ok": true,
+   "detalhe": "DECISAO_HISTORICO_AUSENTE, MOTIVO_OBRIGATORIO; histórico de etapas=3",
+   "ms": 15.6
+  },
+  {
+   "id": "V-NEG-12",
+   "categoria": "negativos",
+   "descricao": "selo fora de ordem / encadeamento quebrado é recusado",
+   "ok": true,
+   "detalhe": "SELO_FORA_DE_ORDEM, SELO_FORA_DE_ORDEM",
+   "ms": 15.5
+  },
+  {
+   "id": "V-NEG-13",
+   "categoria": "negativos",
+   "descricao": "aluno não pode publicar comentário INTERNO; atribuição GLOBAL com escopo é recusada; papel inexistente é recusado",
+   "ok": true,
+   "detalhe": "CHECK, CHECK, FOREIGN",
+   "ms": 15.6
+  },
+  {
+   "id": "V-NEG-14",
+   "categoria": "negativos",
+   "descricao": "campos de identidade do pedido e do identificador são imutáveis",
+   "ok": true,
+   "detalhe": "CAMPO_IMUTAVEL, CAMPO_IMUTAVEL",
+   "ms": 15.6
+  },
+  {
+   "id": "V-NEG-15",
+   "categoria": "negativos",
+   "descricao": "transição inválida de job (CONCLUIDO→EM_EXECUCAO) é recusada",
+   "ok": true,
+   "detalhe": "TRANSICAO_INVALIDA",
+   "ms": 16.2
+  },
+  {
+   "id": "V-ATO-01",
+   "categoria": "rollback",
+   "descricao": "falha na auditoria (código inexistente) desfaz a transição inteira — corrige AUD-02",
+   "ok": true,
+   "detalhe": "FOREIGN; estado=('PENDENTE', 1); contagem de linhas idêntica em 76 tabelas",
+   "ms": 16.9
+  },
+  {
+   "id": "V-ATO-02",
+   "categoria": "rollback",
+   "descricao": "asserção de janela fechada aborta submissão sem resíduo (nem seq de protocolo, nem job, nem idempotência)",
+   "ok": true,
+   "detalhe": "JANELA_FECHADA; zero linhas novas",
+   "ms": 16.1
+  },
+  {
+   "id": "V-ATO-03",
+   "categoria": "rollback",
+   "descricao": "falha no último comando (detalhe inválido) desfaz pedido, versão, itens, evento e job",
+   "ok": true,
+   "detalhe": "CHECK; zero linhas novas",
+   "ms": 23.0
+  },
+  {
+   "id": "V-ATO-04",
+   "categoria": "rollback",
+   "descricao": "sys_assercao nunca persiste linha (visão + INSTEAD OF) e assegura ok=1 sem efeito",
+   "ok": true,
+   "detalhe": "linhas=0; códigos propagados: ['CONFLITO_VERSAO', 'JANELA_FECHADA', 'NAO_AUTORIZADO', 'DUPLICIDADE', 'ASSERCAO_FALHOU']",
+   "ms": 14.9
+  },
+  {
+   "id": "V-IDEM-01",
+   "categoria": "idempotencia",
+   "descricao": "repetir submissão com a mesma chave devolve a mesma resposta e não cria 2º pedido",
+   "ok": true,
+   "detalhe": "protocolo=EXC-20271-00001 repetida=True pedidos=1",
+   "ms": 16.4
+  },
+  {
+   "id": "V-IDEM-02",
+   "categoria": "idempotencia",
+   "descricao": "mesma chave com corpo diferente é recusada",
+   "ok": true,
+   "detalhe": "IDEMPOTENCIA_CORPO_DIFERENTE",
+   "ms": 16.3
+  },
+  {
+   "id": "V-IDEM-03",
+   "categoria": "idempotencia",
+   "descricao": "job duplicado (tipo, chave) é recusado; concluir job 2x é idempotente",
+   "ok": true,
+   "detalhe": "UNIQUE; 2ª conclusão repetida=True; eventos=1",
+   "ms": 16.8
+  },
+  {
+   "id": "V-IDEM-04",
+   "categoria": "idempotencia",
+   "descricao": "repetir transição com a mesma chave não altera versão de novo",
+   "ok": true,
+   "detalhe": "versao=2 repetida=True",
+   "ms": 16.3
+  },
+  {
+   "id": "V-SEG-01",
+   "categoria": "seguranca",
+   "descricao": "sem atribuição = sem acesso (negação por padrão); leitor não trata; operador trata",
+   "ok": true,
+   "detalhe": "sem_papel: pode()=False; leitor: NAO_AUTORIZADO; sem_papel: NAO_AUTORIZADO; operador: OK",
+   "ms": 16.4
+  },
+  {
+   "id": "V-SEG-02",
+   "categoria": "seguranca",
+   "descricao": "escopo por tipo: operador de EXCLUSAO não trata TRANCAMENTO_TOTAL",
+   "ok": true,
+   "detalhe": "NAO_AUTORIZADO",
+   "ms": 17.1
+  },
+  {
+   "id": "V-SEG-03",
+   "categoria": "seguranca",
+   "descricao": "revogação tem efeito imediato na próxima requisição (autorização dentro do batch)",
+   "ok": true,
+   "detalhe": "NAO_AUTORIZADO",
+   "ms": 17.2
+  },
+  {
+   "id": "V-SEG-04",
+   "categoria": "seguranca",
+   "descricao": "aluno só cancela o próprio pedido (permissão *_propria exige titularidade)",
+   "ok": true,
+   "detalhe": "outro aluno: NAO_AUTORIZADO; titular: OK",
+   "ms": 27.1
+  },
+  {
+   "id": "V-SEG-05",
+   "categoria": "seguranca",
+   "descricao": "atribuição expirada não concede acesso",
+   "ok": true,
+   "detalhe": "fora da vigência=False; dentro=True",
+   "ms": 15.9
+  },
+  {
+   "id": "V-SEG-06",
+   "categoria": "seguranca",
+   "descricao": "política CONFIRMAR: 2º pedido pendente exige confirmação explícita",
+   "ok": true,
+   "detalhe": "sem confirmação: DUPLICIDADE; com confirmação: OK",
+   "ms": 16.2
+  },
+  {
+   "id": "V-AUD-01",
+   "categoria": "auditoria",
+   "descricao": "toda mudança de negócio do serviço gera evento no mesmo batch (INV-09)",
+   "ok": true,
+   "detalhe": "históricos=15 eventos=15 órfãos=0",
+   "ms": 17.7
+  },
+  {
+   "id": "V-AUD-02",
+   "categoria": "auditoria",
+   "descricao": "selagem assíncrona encadeia todos os eventos; verificação recalcula sem divergência",
+   "ok": true,
+   "detalhe": "selados=7+13 pendentes=0 divergências=[]",
+   "ms": 19.8
+  },
+  {
+   "id": "V-AUD-03",
+   "categoria": "auditoria",
+   "descricao": "adulteração fora do banco (gatilho removido numa cópia) é detectada pela verificação da cadeia",
+   "ok": true,
+   "detalhe": "selos divergentes=[3]",
+   "ms": 16.8
+  },
+  {
+   "id": "V-CONC-01",
+   "categoria": "concorrencia",
+   "descricao": "duas sessões com a mesma versão: exatamente uma vence, a outra recebe CONFLITO_VERSAO",
+   "ok": true,
+   "detalhe": "resultados=['CONFLITO_VERSAO', 'OK'] versao_final=2",
+   "ms": 109.9
+  },
+  {
+   "id": "V-CONC-02",
+   "categoria": "concorrencia",
+   "descricao": "8 threads × 50 submissões: protocolos únicos e contíguos 1..400",
+   "ok": true,
+   "detalhe": "pedidos=400 contíguos=1..400 seq=400 erros=0 tempo=0.29s",
+   "ms": 380.0
+  },
+  {
+   "id": "V-CONC-03",
+   "categoria": "concorrencia",
+   "descricao": "4 executores disputando 200 jobs: cada job reservado exatamente uma vez",
+   "ok": true,
+   "detalhe": "reservas=200 duplicadas=0 tentativas_max_por_job=1 concluidos=200",
+   "ms": 295.4
+  },
+  {
+   "id": "V-EXT-01",
+   "categoria": "extensibilidade",
+   "descricao": "módulo fictício 'Reserva de Sala de Estudo' entra sem alterar nenhum objeto do núcleo",
+   "ok": true,
+   "detalhe": "hash_núcleo_antes=645589f3f8717fc9 depois=645589f3f8717fc9 (iguais); objetos novos=['sol_det_reserva_sala_estudo', 'trg_sol_det_reserva_sala_estudo_sem_delete']; protocolo=RSE-20271-00001; BLOQUEAR→DUPLICIDADE; operador→NAO_AUTORIZADO; gestor→APROVADA",
+   "ms": 18.6
+  },
+  {
+   "id": "V-MIG-01",
+   "categoria": "migracao",
+   "descricao": "importação simulada do CSV FICTÍCIO de Abertura de Habilitações: linhagem por linha, mapa de valores, divergência bloqueante",
+   "ok": true,
+   "detalhe": "linhas=12 importáveis=11 divergentes=1 {'VALOR_DESCONHECIDO': 1} aplicar=bloqueado: DIVERGENCIA_BLOQUEANTE_ABERTA",
+   "ms": 17.1
+  },
+  {
+   "id": "V-PERF-01",
+   "categoria": "desempenho",
+   "descricao": "custo por submissão e por transição: tempo local e linhas gravadas (insumo para cotas D1)",
+   "ok": true,
+   "detalhe": "submissão: média=0.48ms p95=0.66ms; linhas inseridas/submissão={'sys_idempotencia': 1.0, 'sol_protocolo_seq': 0.001, 'sol_solicitacao': 1.0, 'sol_historico_estado': 1.0, 'sol_versao': 1.0, 'sol_item_disciplina': 1.0, 'sol_det_exclusao': 1.0, 'aud_evento': 1.0, 'int_job': 1.0}; transição: média=0.35ms p95=0.45ms; linhas inseridas/transição={'sys_idempotencia': 1.0, 'sol_historico_estado': 1.0, 'aud_evento': 1.0, 'aud_alteracao': 1.0, 'int_job': 1.0}; pendências=0.34ms; plano_fila='SEARCH sol_solicitacao USING INDEX ix_sol_solicitacao_fila (tipo_codigo=? AND estado_codigo=?)'; arquivo com 1000 pedidos+500 transições=6436 KiB",
+   "ms": 788.1
+  }
+ ]
+}

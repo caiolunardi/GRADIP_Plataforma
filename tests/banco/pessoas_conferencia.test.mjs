@@ -49,7 +49,7 @@ test('Conferência: pendências reais, opcionais separados, vínculos ativos e c
  for(const [filtro,id] of [['EMAIL_USP_AUSENTE',ausente.id],['EMAIL_USP_ESCOLHER',ambiguo.id],['PASTA_ESCOLHER',pastas.id],['CARGO_SETOR_AUSENTE',funcional.id]])assert.deepEqual(passou(await c.chamar({pendencia:filtro})).pessoas.map(p=>p.id),[id]);
  // Salvar a escolha pelo serviço existente retira a pendência sem apagar as candidatas.
  const ficha=passou(await c.servico.alterar('PES.FICHA.ABRIR',{identidade:c.quem.gestor,execucao_id:novo(),dados:{id:pastas.id}}));
- const {mestre,pastas_importadas,emails_cadastrados,...d}=ficha;
+ const {mestre,pastas_importadas,emails_cadastrados,selo_psi,...d}=ficha;
  passou(await c.servico.alterar('PES.FICHA.SALVAR',{identidade:c.quem.gestor,execucao_id:novo(),dados:{...d,pasta_nova_id:novo(),drive_pasta_id:pastas_importadas[0]}}));
  assert.equal(passou(await c.chamar({pendencia:'PASTA_ESCOLHER'})).total,0);assert.equal((await um(c.db,'SELECT count(*) n FROM doc_pastas_importadas WHERE pessoa_id=?1',pastas.id)).n,2);
  assert.equal((await um(c.db,'SELECT count(*) n FROM int_tarefas')).n,0);assert.deepEqual(await sql(c.db,'PRAGMA foreign_key_check'),[]);

@@ -1,0 +1,12 @@
+{
+  "controles": 16,
+  "ok": 16,
+  "falhos": 0,
+  "ambiente": "Linux, Node v24.22.3",
+  "DOM_GSI_HTTP": "simulados",
+  "google_real": false,
+  "operacoes_remotas": 0,
+  "powershell_5_1": "inspecionado, nao executado no Linux",
+  "base_operacao": "INT.CLIENTE.SALVAR de 5c8376c e receita p3_cliente_adaptador.json",
+  "fonte_teste": "testes_cliente_adaptador_console.mjs"
+}

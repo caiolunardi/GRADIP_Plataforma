@@ -1,0 +1,139 @@
+{
+  "schema": 1,
+  "data": "2026-11-25",
+  "rodada": "121",
+  "revisor": "ChatGPT",
+  "produto_original": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+  "pr27_candidato": "06949b7beeba4d1d2211ad755722e541b3b74e52",
+  "pr25_revisado": "fd1a872df0932017103ec79a2cb865e209d473aa",
+  "pr29_revisado": "a6cbc37084491ed6e721b90c95abba85935f8b8a",
+  "metodo": "REVISAO_DE_CODIGO_E_PROVAS_PUBLICADAS_MAIS_REEXECUCAO_LOCAL_INDEPENDENTE",
+  "ambiente_reexecucao": {
+    "plataforma": "Linux x64",
+    "node": "24.22.3",
+    "wrangler": "4.162.0",
+    "dados": "FICTICIOS",
+    "D1": "LOCAL_WORKERD"
+  },
+  "testes": {
+    "gra_regressoes": {
+      "arquivo": "pr27-regressoes.log",
+      "sha256": "7ce37c20b996b3687929a00d1eb096389bcc92486612a896a3d2285851798254",
+      "tests": 6,
+      "pass": 6,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "banco": {
+      "arquivo": "pr27-banco-completo.log",
+      "sha256": "d130f954a0d66dc47c871cb190fd91eabbac637a723f261cee1cd110db90f812",
+      "tests": 184,
+      "pass": 184,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "frontend": {
+      "arquivo": "pr27-frontend.log",
+      "sha256": "257da499c28fc0a408c52f17301bdbf7823035c3108d2e59391f10dad425d2be",
+      "tests": 86,
+      "pass": 86,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "executores": {
+      "arquivo": "pr25-drivers40.log",
+      "sha256": "7d7801a77c10e057917c51c23c4de33700f7ce1f6f52c4f8d036823dc281dc15",
+      "tests": 40,
+      "pass": 40,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "docker_executores": {
+    "resultado": "PASS_DOCUMENTADO_PELO_EXECUTOR",
+    "testes": 40,
+    "reexecutado_pelo_revisor": false,
+    "imagem": "sha256:150469166870143eb211f7092f3ee105278f2cbb8b766363c8c8b93aca9e23af",
+    "limite": "Nao equivale a Docker da correcao GRA-2-A1 nem a prova Google."
+  },
+  "fechos": {
+    "H-11": {
+      "status": "ENCERRADO",
+      "prova": "API_HOSPEDADA_D1_REMOTO_CRON_REAL_RELATADOS",
+      "prazo_sessao_fixture_min": 5,
+      "global_equipe_min": 480,
+      "antes_http": 202,
+      "depois_http": 403,
+      "motivo": "SESSAO_INVALIDA",
+      "cron": "EXPIRACAO",
+      "limpeza": "CONFIRMADA_PELO_EXECUTOR",
+      "limitacao": "Sessao sintetica auditada; nao e novo login Google nem alteracao da configuracao global."
+    },
+    "H-13": {
+      "status": "ENCERRADO",
+      "sondas": 18,
+      "duracao_min": 18.1,
+      "mudancas_observadas": 3,
+      "intervalos_min": [
+        5.45,
+        5.33,
+        5.33
+      ],
+      "taxa_observada_linhas_hora": 9.9,
+      "metrica_fisica": {
+        "janela_horas": 1,
+        "execucoes_update": 27,
+        "linhas_gravadas_banco_inteiro": 4,
+        "escopo": "AGREGADA_POR_FORMA_DE_CONSULTA"
+      },
+      "limitacao": "A quarta linha nao e atribuivel a fixture; nao apresentar a agregacao como contador fisico exato da sessao."
+    },
+    "H-43": {
+      "status": "ENCERRADO",
+      "documento_estado": "FALHA_TRANSFERENCIA",
+      "mudanca_auditada_rotina": 1,
+      "divergencia_transferencia": 1,
+      "divergencia_por_rotina": 1,
+      "drive_ausente": "PROVA_HISTORICA_24_11",
+      "nova_operacao_google": false,
+      "sha256_linha_d1_reproduzido": true,
+      "limitacao": "Ausencia Drive conferida antes da rotina; o fecho nao a apresenta como nova leitura posterior."
+    }
+  },
+  "pr27": {
+    "parecer": "APROVADO_TECNICAMENTE_NO_ESCOPO_LOCAL_REVISADO",
+    "bloqueantes_encontrados": 0,
+    "docker_do_patch": "PENDENTE",
+    "homologacao_do_patch": "NAO_PUBLICADO",
+    "merge_deploy_autorizados_por_este_parecer": false
+  },
+  "ressalvas_documentais": [
+    "B1_RESULTADO_T1_20261125.json publica extrato/reformatacao; nao demonstra bytes do arquivo privado indicado pelo hash. Corrigir a declaracao sem alteracao ou publicar o original sanitizado em arquivo separado.",
+    "Os 10 criterios B4/B5 nao sao o saldo integral P3."
+  ],
+  "saldo_integral": {
+    "H_encerrados": 23,
+    "H_pendentes": 30,
+    "H_parciais": 1,
+    "H_abertos": 31,
+    "E_encerrados": 1,
+    "E_pendentes": 5,
+    "E_condicional_nao_acionado": 1,
+    "abertos_nao_condicionais": 36,
+    "recorte_B4_B5": 10,
+    "fora_do_recorte_B4_B5": 26
+  },
+  "operacoes_remotas_revisor": 0,
+  "produto_alterado_pelo_revisor": false,
+  "merge": false,
+  "deploy": false,
+  "aceite_p3_integral": "PENDENTE"
+}

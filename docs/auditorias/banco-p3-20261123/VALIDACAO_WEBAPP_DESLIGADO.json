@@ -1,0 +1,12 @@
+{
+  "controles": 10,
+  "ok": 10,
+  "falhos": 0,
+  "ambiente": "Linux, Node v24.22.3",
+  "DOM_e_HTTP": "simulados",
+  "operacoes_remotas": 0,
+  "Google_real": false,
+  "PowerShell_5_1": "inspecionado, nao executado no Linux",
+  "implantacao_WebApp": "PENDENTE_DO_RESPONSAVEL",
+  "transporte_anonimo": "PENDENTE_REAL"
+}

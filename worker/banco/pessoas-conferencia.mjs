@@ -1,3 +1,4 @@
+import {seloPsiSql} from './selo-psi.mjs';
 import {CONFERENCIAS_PESSOAS} from '../../shared/pessoas-conferencia.mjs';
 import {MARCA} from './unidade.mjs';
 import {MESTRE_ATOR,noSetor,emailUsp,emailAlternativo} from './pessoas-regras.mjs';
@@ -32,7 +33,7 @@ export function consultaConferenciaPessoas(){
    AND ($termo='' OR p.nome_normalizado LIKE $padrao ESCAPE '\\' OR p.numero_usp=$termo OR EXISTS(SELECT 1 FROM pes_emails WHERE pessoa_id=p.id AND endereco=$termo))
  ), filtradas AS (SELECT * FROM base WHERE ${filtro})
  SELECT json_object('total',(SELECT count(*) FROM filtradas),
-  'pessoas',(SELECT json_group_array(json_object('id',p.id,'nome',p.nome,'numero_usp',p.numero_usp,'email_usp',p.email_usp,
+  'pessoas',(SELECT json_group_array(json_object('id',p.id,'nome',p.nome,'numero_usp',p.numero_usp,'email_usp',p.email_usp,'selo_psi',${seloPsiSql('p.id')},
    'vinculos',(SELECT json_group_array(tipo_codigo) FROM pes_vinculos WHERE pessoa_id=p.id AND encerrado_em IS NULL),
    'conferencias',json('[' || substr(${marcas},2) || ']')))
    FROM (SELECT * FROM filtradas ORDER BY nome_normalizado,id LIMIT 50 OFFSET $offset) AS p),

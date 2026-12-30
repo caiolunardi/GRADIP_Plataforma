@@ -9,10 +9,11 @@ import {captureFocus,restoreFocus} from '../ui/focus.js';
 import {criarClienteTrt,trtConfig} from './trancamento-total.js';
 import {renderGerenciadorHab,renderFilaHab,renderFichaHab,renderGuiaHab,PROGRAMAS_HAB,ROTA_HAB} from '../ui/hab-gerenciador.js';
 import {renderAvisosTrt} from '../ui/trt-gerenciador.js';
+import {emJanelaSeparada,urlJanelaPedido,abrirJanelaSeparada,janelaSeparadaAberta,focarJanelaSeparada,avisarOutrasJanelas,aoMensagemAtendimento} from '../ui/ficha-modal.js';
 import {validarPeriodoTrt} from '../../shared/trt-filtros.mjs';
 
 // Versão do texto da declaração exibida neste build (HAB.PEDIDO.ENVIAR confere).
-export const DECLARACAO_HAB_EXIBIDA='HAB-CIENCIA-20261201-v1';
+export const DECLARACAO_HAB_EXIBIDA='HAB-CIENCIA-20261224-v2';
 export const habHost=()=>'<section data-hab-host aria-label="Abertura de habilitação"><p role="status">Carregando o serviço…</p></section>';
 const GRADE='https://uspdigital.usp.br/jupiterweb/listarGradeCurricular?codcg=47&codcur=47012&tipo=N&codhab=';
 const data=v=>v?new Date(v).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}):'';
@@ -61,7 +62,7 @@ export function renderHab(s,modo='aluno'){
         <p>A abertura da Licenciatura em Psicologia pode ser solicitada a partir do 2º semestre do curso, e a do Bacharelado, a partir do 7º semestre.</p>
         <p><strong>Importante:</strong> verifique a grade curricular e as informações específicas para cada habilitação: <a href="${GRADE}100" target="_blank" rel="noopener noreferrer">grade do Bacharelado em Psicologia</a> e <a href="${GRADE}200" target="_blank" rel="noopener noreferrer">grade da Licenciatura em Psicologia</a> (Júpiter).</p>
         <p class="trt-guidance">Todas as disciplinas do Bacharelado em Psicologia fazem parte da estrutura curricular da Formação de Psicólogo.</p>
-        <p class="trt-guidance">Prazo máximo para a conclusão da Formação de Psicólogo, do Bacharelado e da Licenciatura em Psicologia: 15 semestres. Portanto, após a conclusão da Formação de Psicólogo, não existe um prazo adicional para cursar o Bacharelado e/ou a Licenciatura. O prazo máximo de 15 semestres é para a conclusão dos três cursos, contados a partir do ingresso na formação principal (Psicólogo).</p>
+        <p class="trt-guidance">Prazo máximo para a conclusão, conforme o Júpiter: 15 semestres para a Formação de Psicólogo, 15 semestres para a Licenciatura em Psicologia e 12 semestres para o Bacharelado em Psicologia. Os prazos são contados a partir do ingresso na formação principal (Psicólogo). Portanto, após a conclusão da Formação de Psicólogo, não existe um prazo adicional para cursar o Bacharelado e/ou a Licenciatura.</p>
         <p class="trt-guidance">A abertura poderá ser solicitada antes das interações de matrícula, de modo que as disciplinas específicas estejam disponíveis para matrícula durante as interações. O pedido de abertura deverá ocorrer antes da conclusão do curso e encerramento do(s) programa(s) da Formação de Psicólogo e/ou Bacharelado. A Licenciatura em Psicologia (habilitação complementar) só poderá ser concluída juntamente com ou após a conclusão da Formação de Psicólogo e/ou Bacharelado em Psicologia.</p>
         <p class="trt-guidance">O Serviço de Graduação atenderá o seu pedido no prazo de até 10 dias úteis e enviará mensagem de confirmação para o seu e-mail USP.</p>
         <p class="trt-guidance">Caso tenha alguma dúvida sobre o Bacharelado e/ou a Licenciatura em Psicologia, entre em contato com o Serviço de Graduação antes de solicitar a abertura do(s) programa(s).</p></section>
@@ -74,7 +75,7 @@ export function renderHab(s,modo='aluno'){
       <section class="panel trt-confirmation">${pend.length?`<div class="notice notice-warning" data-hab-pendente><p><strong>Você já tem um pedido pendente para ${pend.length===1?'este programa':'estes programas'}: ${esc(listaProgramas(pend,c))}.</strong> Seu pedido anterior ainda não foi atendido. Enviar outro não agiliza o atendimento.</p><label class="trt-check"><input type="checkbox" name="ciente_pendente" ${d.ciente_pendente?'checked':''}> Sei que já tenho um pedido pendente e quero enviar um novo mesmo assim.</label>${erroDe(e,'ciente_pendente')}</div>`:''}<div class="trt-submit"><p>Após o envio, você recebe um comprovante na tela e pode acompanhar o pedido em Meus pedidos.</p><button class="btn btn-primary" type="submit">${s.busy?'Enviando pedido…':'Enviar pedido'}</button></div></section>
     </fieldset></form>
     ${s.incerto?`<section class="notice notice-warning"><p>A resposta do envio não foi confirmada. O pedido pode ter sido recebido. A tentativa abaixo usa a mesma referência para evitar duplicação.</p>${btn('Confirmar o mesmo envio','repetir',s.busy?'disabled':'')}</section>`:''}
-    <section class="panel"><h2>Meus pedidos de abertura de habilitação</h2>${own?`<ul class="trt-history">${own}</ul>`:'<p>Você ainda não tem pedidos de abertura de habilitação registrados.</p>'}${btn('Atualizar meus pedidos','carregar',locked?'disabled':'')} <a class="btn btn-secondary" href="#/aluno/meus-pedidos">Acompanhar todos os meus pedidos</a></section>`;
+    <section class="panel trt-meus"><div class="trt-linha-titulo"><h2>Meus pedidos de abertura de habilitação</h2><div class="trt-actions">${btn('Atualizar meus pedidos','carregar',locked?'disabled':'')} <a class="btn btn-secondary" href="#/aluno/meus-pedidos">Acompanhar todos os meus pedidos</a></div></div>${own?`<ul class="trt-history">${own}</ul>`:'<p>Você ainda não tem pedidos de abertura de habilitação registrados.</p>'}</section>`;
 }
 
 export function criarControleHab({config=trtConfig,onDirty=()=>{}}={}){
@@ -86,8 +87,14 @@ export function criarControleHab({config=trtConfig,onDirty=()=>{}}={}){
   globalThis.addEventListener?.('gradip-sessao-encerrada',()=>{geracao++;consultaFicha++;cancelarBusca();s={...estadoInicial(),carregando:false};onDirty(false);paint();});
   // Decisão de identificação no quadro desta página: a fila e a ficha mostram o novo estado.
   globalThis.addEventListener?.('gradip-identificacao-decidida',()=>{if(modo!=='equipe'||!host?.isConnected||!s.context||s.busy)return;void listarEquipe();if(s.ficha)void abrirPedido(acao,s.ficha.id);});
+  // Janela separada (revisão de UX de 16/12/2026): a principal atualiza a
+  // fila quando a separada registra um atendimento; a separada abre o pedido
+  // escolhido na fila da principal.
+  aoMensagemAtendimento(m=>{if(m?.servico!=='HAB'||modo!=='equipe'||!host?.isConnected||!s.context||s.busy)return;
+    if(m.tipo==='atualizado'&&!emJanelaSeparada())void listarEquipe();
+    if(m.tipo==='abrir'&&emJanelaSeparada()&&m.id)void abrirPedido(acao,m.id);});
   function paint(){if(host?.isConnected){const foco=captureFocus(host);host.innerHTML=renderHab(s,modo);restoreFocus(host,foco);if(!s.context&&!s.carregando&&!s.autenticada)void loginButton();}}
-  function atualizarFila(){const el=host?.querySelector('[data-trt-resultados]');if(el){el.setAttribute('aria-busy',String(Boolean(s.buscando)));el.innerHTML=renderFilaHab(s);const guia=host.querySelector('[data-trt-guia]');if(guia)guia.innerHTML=renderGuiaHab(s);}const aviso=host?.querySelector('[data-trt-queue-message]');if(aviso)aviso.innerHTML=renderAvisosTrt(s);}
+  function atualizarFila(){const el=host?.querySelector('[data-trt-resultados]');if(el){el.setAttribute('aria-busy',String(Boolean(s.buscando)));el.innerHTML=renderFilaHab(s);const guia=host.querySelector('[data-trt-guia]');if(guia)guia.innerHTML=renderGuiaHab(s);}const aviso=host?.querySelector('[data-trt-queue-message]');if(aviso)aviso.innerHTML=s.ficha||s.abrindo?'':renderAvisosTrt(s);}
   function atualizarFicha(){const el=host?.querySelector('[data-trt-ficha]');if(el)el.innerHTML=renderFichaHab(s);}
   const acessoNegado=e=>['SESSAO_AUSENTE','SESSAO_INVALIDA','PORTAL_DIVERGENTE','CONTA_NAO_ADMITIDA','PERFIL_SEM_OPERACAO','VINCULO_NAO_CONFIRMADO','ACESSO_NAO_LIBERADO','FORA_DO_ESCOPO'].includes(e.codigo);
   function retirarDados(e){s.context=null;s.ficha=null;s.abrindo=null;s.busy=false;consultaFicha++;s.erro=e.message;s.ok='';s.autenticada=!['SESSAO_AUSENTE','SESSAO_INVALIDA'].includes(e.codigo);paint();}
@@ -135,13 +142,18 @@ export function criarControleHab({config=trtConfig,onDirty=()=>{}}={}){
       if(['SESSAO_AUSENTE','SESSAO_INVALIDA'].includes(e.codigo)){s.context=null;s.autenticada=false;}
     }finally{if(stamp===geracao){s.busy=false;paint();host.querySelector('[data-trt-receipt], [data-trt-error]')?.focus();}}
   }
-  const avisar=()=>globalThis.dispatchEvent?.(new Event('gradip-atendimento-alterado'));
+  const avisar=()=>{globalThis.dispatchEvent?.(new Event('gradip-atendimento-alterado'));avisarOutrasJanelas({tipo:'atualizado',servico:'HAB'});};
   async function reabrirFicha(id,stamp,fichaAtual){const r=await api.operacao('HAB.PEDIDO.ABRIR',{id});if(stamp!==geracao||fichaAtual!==consultaFicha)return;s.ficha=r.resultado;}
   async function acao(event){const b=event.target.closest('[data-hab],[data-trt]');if(!b||b.disabled||s.busy)return;const a=b.dataset.hab??b.dataset.trt;
     if(a==='carregar'){await carregar();return;}if(a==='repetir'){await enviar(true);return;}
     if(a==='pedidos'){globalThis.location.hash='#/aluno/meus-pedidos';return;}
     if(a==='imprimir'){globalThis.print();return;}
     if(a==='limpar'){s.termo='';s.recebido_de='';s.recebido_ate='';s.programa='';buscar(true);paint();return;}
+    if(a==='aba'){s.abaFicha=b.dataset.fichaAba;atualizarFicha();host.querySelector(`[data-ficha-aba="${s.abaFicha}"]`)?.focus();return;}
+    if(a==='janela'&&s.ficha){const id=s.ficha.id;if(abrirJanelaSeparada(urlJanelaPedido(ROTA_HAB,s.filtro,id))){consultaFicha++;s.ficha=null;s.abrindo=null;atualizarFicha();host.querySelector(`[data-trt="abrir"][data-id="${id}"]`)?.focus();}else{s.erro='O navegador bloqueou a janela separada. Permita janelas deste portal e tente de novo.';paint();}return;}
+    if(a==='voltar'&&emJanelaSeparada()){globalThis.close?.();return;}
+    // Com a janela separada aberta, os pedidos escolhidos na fila abrem lá.
+    if(a==='abrir'&&!emJanelaSeparada()&&janelaSeparadaAberta()&&!b.closest?.('[data-ficha-modal]')&&b.dataset.id){avisarOutrasJanelas({tipo:'abrir',servico:'HAB',id:b.dataset.id});focarJanelaSeparada();return;}
     if(a==='voltar'){consultaFicha++;s.ficha=null;s.abrindo=null;atualizarFicha();host.querySelector(`[data-trt="abrir"][data-id="${s.ultimoPedido}"]`)?.focus();if(!host.contains(document.activeElement))host.querySelector('#trt-termo')?.focus();return;}
     if(a==='relatorio'){if(s.gerandoRelatorio)return;const stamp=geracao;s.gerandoRelatorio=true;s.erro='';s.ok='';paint();
       try{const r=await api.operacao('HAB.RELATORIO.GERAR',{});if(stamp!==geracao)return;s.relatorio=r.resultado?.relatorio??null;if(!s.relatorio)s.erro='O serviço não devolveu os relatórios.';}
@@ -149,7 +161,7 @@ export function criarControleHab({config=trtConfig,onDirty=()=>{}}={}){
     if(a==='anterior'||a==='proxima'){consultaFicha++;s.ficha=null;s.abrindo=null;atualizarFicha();s.pagina=Math.max(0,s.pagina+(a==='anterior'?-1:1));await carregar();return;}
     const stamp=geracao,fichaAtual=++consultaFicha;
     try{
-      if(a==='abrir'){if(s.ficha?.id!==b.dataset.id){s.reenvio=null;s.avisoTexto='';s.notaTexto='';s.motivoIndeferimento='';s.confirmarIndeferir=false;}s.ultimoPedido=b.dataset.id;s.abrindo=b.dataset.id;s.erro='';s.ok='';atualizarFicha();await reabrirFicha(b.dataset.id,stamp,fichaAtual);}
+      if(a==='abrir'){if(s.ficha?.id!==b.dataset.id){s.abaFicha=null;s.reenvio=null;s.avisoTexto='';s.notaTexto='';s.motivoIndeferimento='';s.decisao=null;s.avisarAluno=true;s.confirmarReabrir=false;}s.ultimoPedido=b.dataset.id;s.abrindo=b.dataset.id;s.erro='';s.ok='';atualizarFicha();await reabrirFicha(b.dataset.id,stamp,fichaAtual);}
       if(a==='nota'&&s.ficha){const f=s.ficha,texto=(s.notaTexto??'').trim();if(!texto){s.erro='Escreva a nota antes de acrescentar.';return;}
         s.busy=true;s.erro='';s.ok='';paint();await api.operacao('HAB.NOTA.ACRESCENTAR',{id:f.id,texto});if(stamp!==geracao)return;s.notaTexto='';s.ok='Nota acrescentada.';await reabrirFicha(f.id,stamp,fichaAtual);}
       if(a==='avisar'&&s.ficha){const f=s.ficha,modelo=b.dataset.modelo==='LIVRE'?'LIVRE':'ATENDIDO',texto=(s.avisoTexto??'').trim();
@@ -158,12 +170,18 @@ export function criarControleHab({config=trtConfig,onDirty=()=>{}}={}){
         try{await api.operacao('HAB.ALUNO.AVISAR',{id:f.id,versao:f.versao,modelo,...(modelo==='LIVRE'?{texto}:{}),...(s.reenvio===modelo?{reenviar:true}:{})});s.reenvio=null;if(modelo==='LIVRE')s.avisoTexto='';s.ok='Aviso colocado na fila de envio.';avisar();}
         catch(e){if(e.codigo!=='AVISO_JA_ENVIADO')throw e;s.reenvio=modelo;s.erro=e.message;}
         if(stamp!==geracao)return;await reabrirFicha(f.id,stamp,fichaAtual);}
-      if(a==='indeferir'&&s.ficha){const f=s.ficha,motivo=(s.motivoIndeferimento??'').trim();
-        if(motivo.length<10){s.erro='Escreva o motivo do indeferimento, com pelo menos 10 caracteres.';s.confirmarIndeferir=false;return;}
-        if(!s.confirmarIndeferir){s.confirmarIndeferir=true;s.erro='';s.ok=f.ensaio?'Confira o motivo e clique de novo para indeferir.':'Confira o motivo e clique de novo: o aluno recebe este texto por e-mail.';return;}
+      // Fechamento numa operação (revisão de UX de 16/12/2026): Deferir conclui
+      // e Indeferir registra o motivo; o e-mail vai só se "Avisar o aluno"
+      // estiver marcado, no mesmo batch da decisão.
+      if(a==='salvar'&&s.ficha){const f=s.ficha,decisao=s.decisao,motivo=(s.motivoIndeferimento??'').trim(),avisarAluno=s.avisarAluno!==false&&!f.ensaio;
+        if(!['DEFERIR','INDEFERIR'].includes(decisao)){s.erro='Escolha Deferir ou Indeferir antes de salvar.';return;}
+        if(decisao==='INDEFERIR'&&motivo.length<10){s.erro='Escreva o motivo do indeferimento, com pelo menos 10 caracteres.';return;}
         cancelarBusca();s.busy=true;s.erro='';s.ok='';paint();
-        try{await api.operacao('HAB.PEDIDO.INDEFERIR',{id:f.id,versao:f.versao,motivo});}finally{s.confirmarIndeferir=false;}
-        if(stamp!==geracao)return;s.motivoIndeferimento='';avisar();s.ok=f.ensaio?'Pedido indeferido.':'Pedido indeferido. O aviso ao aluno está na fila de envio.';await carregar();if(stamp!==geracao||!s.context)return;await reabrirFicha(f.id,stamp,fichaAtual);}
+        await api.operacao(decisao==='DEFERIR'?'HAB.PEDIDO.CONCLUIR':'HAB.PEDIDO.INDEFERIR',{id:f.id,versao:f.versao,...(decisao==='INDEFERIR'?{motivo}:{}),avisar:avisarAluno});
+        if(stamp!==geracao)return;
+        s.decisao=null;s.motivoIndeferimento='';s.avisarAluno=true;avisar();
+        s.ok=(decisao==='DEFERIR'?'Pedido deferido.':'Pedido indeferido.')+(f.ensaio?'':avisarAluno?' O e-mail ao aluno está na fila de envio.':' O aluno não foi avisado por e-mail.');
+        await carregar();if(stamp!==geracao||!s.context)return;await reabrirFicha(f.id,stamp,fichaAtual);}
       if(a==='mudar'&&s.ficha){const f=s.ficha;
         if(f.estado!=='PENDENTE'&&!s.confirmarReabrir){s.confirmarReabrir=true;s.ok='Reabra só para corrigir um engano. Clique de novo para reabrir; a próxima conclusão passa a valer como data de conclusão.';return;}
         cancelarBusca();s.busy=true;s.erro='';s.ok='';s.confirmarReabrir=false;paint();
@@ -185,7 +203,7 @@ export function criarControleHab({config=trtConfig,onDirty=()=>{}}={}){
       host.addEventListener('click',event=>{void acao(event);},options);
       host.addEventListener('submit',event=>{if(event.target.id==='trt-busca'){event.preventDefault();if(!s.busy)buscar(true);return;}if(event.target.id==='hab-form'){event.preventDefault();void enviar();}},options);
       host.addEventListener('input',event=>{const t=event.target;
-        if(modo==='equipe'){if(t.name==='aviso_texto'){s.avisoTexto=t.value;return;}if(t.name==='nota_texto'){s.notaTexto=t.value;return;}if(t.name==='indeferir_motivo'){s.motivoIndeferimento=t.value;s.confirmarIndeferir=false;return;}if(t.name==='termo'&&!s.busy){s.termo=t.value;if(!event.isComposing)buscar();else cancelarBusca();}return;}
+        if(modo==='equipe'){if(t.name==='aviso_texto'){s.avisoTexto=t.value;return;}if(t.name==='nota_texto'){s.notaTexto=t.value;return;}if(t.name==='indeferir_motivo'){s.motivoIndeferimento=t.value;return;}if(t.name==='termo'&&!s.busy){s.termo=t.value;if(!event.isComposing)buscar();else cancelarBusca();}return;}
         if(!t.name)return;
         if(t.name==='programa'){const atual=new Set(s.draft.programas??[]);t.checked?atual.add(t.value):atual.delete(t.value);s.draft.programas=[...atual];onDirty(true);paint();return;}
         if(t.name==='realizou_trancamento'){s.draft.realizou_trancamento=t.value==='sim';onDirty(true);return;}
@@ -195,6 +213,8 @@ export function criarControleHab({config=trtConfig,onDirty=()=>{}}={}){
       host.addEventListener('change',event=>{const t=event.target;if(modo==='equipe'){if(s.busy)return;
           if(t.matches('[data-trt-filter]')){s.filtro=t.value;globalThis.history?.replaceState(null,'',ROTA_HAB+'?estado='+s.filtro);buscar(true);}
           else if(t.name==='programa'){s.programa=t.value;buscar(true);}
+          else if(t.name==='decisao'||t.name==='avisar_aluno'){if(t.name==='decisao')s.decisao=t.value;else s.avisarAluno=t.checked;s.erro='';atualizarFicha();
+            host.querySelector(t.name==='decisao'?`[name="decisao"][value="${s.decisao}"]`:'[name="avisar_aluno"]')?.focus();}
           else if(['recebido_de','recebido_ate'].includes(t.name)){s[t.name]=t.value;buscar(true);}return;}
         if(t.name==='divergencia')for(const [name,chave] of [['nome_informado','nome'],['numero_usp_informado','numero_usp'],['ingresso_ano','ingresso_ano']]){const el=host.querySelector(`[name="${name}"]`);if(el)el.readOnly=!t.checked&&Boolean(s.context[chave]);}
       },options);

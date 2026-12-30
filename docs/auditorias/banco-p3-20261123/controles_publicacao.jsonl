@@ -1,0 +1,23 @@
+{"caso":"primeiro-deploy","ok":true,"publicacoes_simuladas":1,"dry_runs_reais":0,"SQL_de_gravacao":0}
+{"caso":"repetir-preserva-chave","ok":true,"publicacoes_simuladas":2,"dry_runs_reais":0,"SQL_de_gravacao":0}
+{"caso":"fontes-CRLF","ok":true,"publicacoes_simuladas":1,"dry_runs_reais":0,"SQL_de_gravacao":0}
+{"caso":"worker-existente-sem-pacote-original","ok":true,"publicacoes_simuladas":0,"dry_runs_reais":0,"SQL_de_gravacao":0}
+{"caso":"retomar-upload-incerto-com-mesma-chave","ok":true,"publicacoes_simuladas":1,"dry_runs_reais":0,"SQL_de_gravacao":0}
+{"caso":"ids-iguais","ok":true,"publicacoes_simuladas":0,"dry_runs_reais":0,"SQL_de_gravacao":0}
+{"caso":"token-no-lugar-do-id","ok":true,"publicacoes_simuladas":0,"dry_runs_reais":0,"SQL_de_gravacao":0}
+{"caso":"gmail-em-dominios","ok":true,"publicacoes_simuladas":0,"dry_runs_reais":0,"SQL_de_gravacao":0}
+{"caso":"worker-fonte-alterada","ok":true,"publicacoes_simuladas":0,"dry_runs_reais":0,"SQL_de_gravacao":0}
+{"caso":"endereco-do-preparo-alterado","ok":true,"publicacoes_simuladas":0,"dry_runs_reais":0,"SQL_de_gravacao":0}
+{"caso":"conta-divergente","ok":true,"publicacoes_simuladas":0,"dry_runs_reais":0,"SQL_de_gravacao":0}
+{"caso":"D1-ainda-com-13","ok":true,"publicacoes_simuladas":0,"dry_runs_reais":0,"SQL_de_gravacao":0}
+{"caso":"FK-success-falso","ok":true,"publicacoes_simuladas":0,"dry_runs_reais":0,"SQL_de_gravacao":0}
+{"caso":"falha-de-rede-na-lista-nao-e-worker-ausente","ok":true,"publicacoes_simuladas":0,"dry_runs_reais":0,"SQL_de_gravacao":0}
+{"caso":"dry-run-falha","ok":true,"publicacoes_simuladas":0,"dry_runs_reais":0,"SQL_de_gravacao":0}
+{"caso":"chave-remota-aparece-antes-do-upload","ok":true,"publicacoes_simuladas":0,"dry_runs_reais":0,"SQL_de_gravacao":0}
+{"caso":"arquivo-de-segredos-muda","ok":true,"publicacoes_simuladas":0,"dry_runs_reais":0,"SQL_de_gravacao":0}
+{"caso":"deploy-falha","ok":true,"publicacoes_simuladas":1,"dry_runs_reais":0,"SQL_de_gravacao":0}
+{"caso":"lista-final-incompleta","ok":true,"publicacoes_simuladas":1,"dry_runs_reais":0,"SQL_de_gravacao":0}
+{"caso":"cors-final-falha","ok":true,"publicacoes_simuladas":1,"dry_runs_reais":0,"SQL_de_gravacao":0}
+{"caso":"arquivo-de-chave-perdido-nao-recria","ok":true,"publicacoes_simuladas":0,"dry_runs_reais":0,"SQL_de_gravacao":0}
+{"caso":"Wrangler-real-dry-run-com-segredos","ok":true,"publicacoes_simuladas":1,"dry_runs_reais":1,"SQL_de_gravacao":0}
+{"testes":22,"ok":22,"google_e_cloudflare_reais":false,"SQL_de_gravacao":0,"HTTP":"API real com credencial malformada; sem rede","Wrangler":"dry-run real em um caso"}

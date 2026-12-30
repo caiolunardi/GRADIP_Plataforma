@@ -1,0 +1,15 @@
+{"caso":"admissao-normal","ok":true,"admissao":"OK","requisicoes":["POST","PESSOA","ADMISSAO","DELETE"]}
+{"caso":"retomada-repeticao","ok":true,"admissao":"OK","requisicoes":["POST","PESSOA","ADMISSAO","DELETE"]}
+{"caso":"pessoa-negada","ok":true,"admissao":"INTERROMPIDO","requisicoes":["POST","PESSOA","DELETE"]}
+{"caso":"pessoa-id-divergente","ok":true,"admissao":"INTERROMPIDO","requisicoes":["POST","PESSOA","DELETE"]}
+{"caso":"admissao-negada","ok":true,"admissao":"INTERROMPIDO","requisicoes":["POST","PESSOA","ADMISSAO","DELETE"]}
+{"caso":"admissao-revogada","ok":true,"admissao":"INTERROMPIDO","requisicoes":["POST","PESSOA","ADMISSAO","DELETE"]}
+{"caso":"admissao-outro-destino","ok":true,"admissao":"INTERROMPIDO","requisicoes":["POST","PESSOA","ADMISSAO","DELETE"]}
+{"caso":"pessoa-html","ok":true,"admissao":"INTERROMPIDO","requisicoes":["POST","PESSOA","DELETE"]}
+{"caso":"admissao-rede","ok":true,"admissao":"INTERROMPIDO","requisicoes":["POST","PESSOA","ADMISSAO","DELETE"]}
+{"caso":"login-recusado","ok":true,"admissao":"INTERROMPIDO","requisicoes":["POST","DELETE"]}
+{"caso":"saida-falha","ok":true,"admissao":"OK","requisicoes":["POST","PESSOA","ADMISSAO","DELETE"]}
+{"caso":"email-institucional","ok":true,"admissao":"INTERROMPIDO","requisicoes":[]}
+{"caso":"plano-uuid-invalido","ok":true,"admissao":"INTERROMPIDO","requisicoes":[]}
+{"caso":"erro-privado-omitido","ok":true,"admissao":"INTERROMPIDO","requisicoes":["POST","PESSOA","ADMISSAO","DELETE"]}
+{"controles":14,"ok":14,"falhos":0,"DOM_GSI_HTTP":"simulados","operacoes_remotas":0}

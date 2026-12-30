@@ -1,0 +1,15 @@
+{
+  "produto_revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+  "controles_runner": {"total": 20, "aprovados": 20, "Wrangler": "SIMULADO"},
+  "consulta_contra_api_nucleo_originais_sqlite_real_em_memoria": "APROVADA",
+  "identidade_google_drive_local": "SIMULADOS",
+  "campos_adulterados_recusados": 18,
+  "alteracoes_ao_executar_consulta_local": 0,
+  "CRLF_windows": "APROVADO_NO_ENSAIO_LOCAL",
+  "powershell": "INSPECIONADO_NAO_EXECUTADO_NO_LINUX",
+  "segredos_worker_json": "NAO_LIDO",
+  "operacoes_remotas_pelo_auditor": 0,
+  "envio_e_fechamento_reais": "OK_INFORMADO_PELO_RESPONSAVEL",
+  "conferencia_d1_real": "PENDENTE",
+  "conferencia_drive_visual": "PENDENTE"
+}

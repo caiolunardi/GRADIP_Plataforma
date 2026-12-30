@@ -1,0 +1,33 @@
+{
+  "metodo": "autorizacao LEITURA + conferirCatalogo + consultaPreservacao + consultaEstado; pasta de saidas distinta; escrita=false; HTTP nao repetido",
+  "catalogo": {
+    "catalogo": "5/5",
+    "migrations": 14,
+    "violacoes_fk": 0
+  },
+  "estado": {
+    "avaliado": "ENCERRADA",
+    "limpeza_ok": true,
+    "presentes": 24,
+    "corretos": 24,
+    "divergentes": 0,
+    "ocupacoes": 47,
+    "carga": 1,
+    "limpeza": 1,
+    "identidades_ativas": 0,
+    "perfis_ativos": 0,
+    "sessoes_abertas": 0,
+    "admissoes_ativas": 0,
+    "recursos_ativos": 0
+  },
+  "preservacao_digest_agregado": {
+    "algoritmo": "sha256 de JSON.stringify({perfis, identidades, admissoes}) da consulta oficial, excluindo a fixture LA e ignorando sessoes externas",
+    "backup_antes_da_carga": "eac44b30d7635f3459746dfb6734010186f797b75935413a0e96d873d27a6ef7",
+    "antes_do_http": "eac44b30d7635f3459746dfb6734010186f797b75935413a0e96d873d27a6ef7",
+    "depois_do_http": "eac44b30d7635f3459746dfb6734010186f797b75935413a0e96d873d27a6ef7",
+    "depois_da_limpeza": "eac44b30d7635f3459746dfb6734010186f797b75935413a0e96d873d27a6ef7",
+    "iguais": true
+  },
+  "retrato_publico": null,
+  "nota": "Nenhum dado do retrato externo entra neste extrato; somente o digest agregado e os contadores da fixture."
+}

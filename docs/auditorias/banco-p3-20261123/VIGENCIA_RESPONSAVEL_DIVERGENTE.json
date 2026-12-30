@@ -1,0 +1,74 @@
+{
+  "vigencia_p3": "DIVERGENTE",
+  "revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+  "banco": "gradip-homologacao",
+  "H22": "DIVERGENTE",
+  "H25": "DIVERGENTE",
+  "H26": "DIVERGENTE",
+  "alcance": "NUCLEO_ORIGINAL_NODE_SQL_ORIGINAL_D1_REMOTO; SEM_NOVO_HTTP_OAUTH_BROWSER",
+  "fixture": "QUATRO_IDENTIDADES_SINTETICAS_SEM_CREDENCIAL_UTILIZAVEL",
+  "etapas": [],
+  "provas_d1": {
+    "H22": {
+      "negativa_correta": 0,
+      "negativa_previa": 0,
+      "negativa_no_batch": 0,
+      "alvos_criados": 0,
+      "alteracoes_negocio": 0,
+      "marcas_pendentes": 0,
+      "checkpoint_antes_da_recusa": 0,
+      "revogacao_entre_checkpoint_e_recusa": 0,
+      "decisao_apos_prazo": 0,
+      "perfil_retirado": 1,
+      "sessao_encerrada": 1,
+      "identidade_sintetica_bloqueada": 1
+    },
+    "H25": {
+      "negativa_correta": 0,
+      "negativa_previa": 0,
+      "negativa_no_batch": 0,
+      "alvos_criados": 0,
+      "alteracoes_negocio": 0,
+      "marcas_pendentes": 0,
+      "checkpoint_antes_da_recusa": 0,
+      "revogacao_entre_checkpoint_e_recusa": 0,
+      "decisao_apos_prazo": 0,
+      "perfil_retirado": 1,
+      "sessao_encerrada": 1,
+      "identidade_sintetica_bloqueada": 1
+    },
+    "H26": {
+      "negativa_correta": 0,
+      "negativa_previa": 0,
+      "negativa_no_batch": 0,
+      "alvos_criados": 0,
+      "alteracoes_negocio": 0,
+      "marcas_pendentes": 0,
+      "checkpoint_antes_da_recusa": 0,
+      "revogacao_entre_checkpoint_e_recusa": 0,
+      "decisao_apos_prazo": 0,
+      "perfil_retirado": 1,
+      "sessao_encerrada": 1,
+      "identidade_sintetica_bloqueada": 1
+    }
+  },
+  "limpeza": {
+    "perfis_ativos": 0,
+    "sessoes_abertas": 0,
+    "identidades_ativas": 0,
+    "auditada": 1
+  },
+  "perfis_externos_preservados": true,
+  "preservacao": {
+    "atribuicoes_externas": 4,
+    "atribuicoes_externas_ativas": 3
+  },
+  "backup_e_marcador": "SALVOS_PRIVADAMENTE",
+  "catalogo": "5/5",
+  "migrations": 14,
+  "violacoes_fk": 0,
+  "novo_login_google": false,
+  "credenciais_reais_lidas": false,
+  "operacoes_google": 0,
+  "motivo": "LIMPEZA_PENDENTE_PRESERVE_PREPARO"
+}

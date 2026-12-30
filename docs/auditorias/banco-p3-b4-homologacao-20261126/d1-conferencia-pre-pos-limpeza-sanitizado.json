@@ -1,0 +1,32 @@
+{
+  "pre_limpeza": {
+    "estado_fixture": "CARREGADA",
+    "abertas_n": 0,
+    "envios_com_id": 2
+  },
+  "pos_limpeza": {
+    "estado_fixture": "ENCERRADA",
+    "limpeza_confirmada": true,
+    "abertas_n": 0,
+    "canceladas_n": 0,
+    "envios_com_id": 2,
+    "evento": {
+      "seq": 156,
+      "ocorrido_em": "2026-11-26T16:26:23.960Z",
+      "ocorrido_em_america_sao_paulo": "2026-11-26T13:26:23-03:00",
+      "operacao": "AUD.MANUTENCAO.REGISTRAR",
+      "resultado": "SUCESSO",
+      "pendentes_no_detalhe": 0
+    }
+  },
+  "proveniencia": {
+    "pre": {
+      "original": "d1-pre-limpeza-20261126.privado.json",
+      "sha256": "4647fea3b623456264fa6f9164f603dc740882f04529c3f622499915d411b705"
+    },
+    "pos": {
+      "original": "d1-pos-limpeza-20261126.privado.json",
+      "sha256": "227abb014f922885656115eda3bfb91a5de2ab9363dab74ffd791e8e641af170"
+    }
+  }
+}

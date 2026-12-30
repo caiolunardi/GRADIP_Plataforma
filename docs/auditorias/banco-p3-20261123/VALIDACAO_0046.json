@@ -1,0 +1,47 @@
+{
+  "data": "2026-11-23",
+  "codigo_alvo": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+  "fonte_remota": "PR #22",
+  "controles_aplicacao": {
+    "testes": 26,
+    "ok": 26,
+    "falhos": 0,
+    "wrangler": "simulado",
+    "sqlite": "real em memoria",
+    "dados": "ficticios"
+  },
+  "controles_preflight": {
+    "testes": 17,
+    "ok": 17,
+    "falhos": 0,
+    "wrangler_real_executado": false,
+    "dados": "ficticios"
+  },
+  "ensaio_wrangler_local": {
+    "ensaio": "Wrangler 4.162.0 real somente local",
+    "ok": true,
+    "migrations": "13->14->14",
+    "catalogo": "5/5",
+    "pasta": "77/77",
+    "violacoes_fk": 0,
+    "segunda_aplicacao": "SEM_PENDENTES",
+    "pessoas_ficticias_preservadas": 2,
+    "exportacoes_locais": 2,
+    "chamadas_cli_locais": 29,
+    "identidade_e_bookmark": "simulados",
+    "cloudflare_google": false
+  },
+  "saida_ensaio_local": 0,
+  "ambiente": {
+    "plataforma": "linux-x64",
+    "node": "v24.22.3",
+    "wrangler": "4.162.0"
+  },
+  "identidade_e_bookmark_no_ensaio": "SIMULADOS",
+  "operacoes_remotas_do_auditor": 0,
+  "fontes_fixadas": 31,
+  "migrations_anteriores_alteradas": false,
+  "proximo_passo": "RESPONSAVEL_APLICAR_SOMENTE_0046_EM_HOMOLOGACAO",
+  "execucao_remota": "NAO_EXECUTADA_NESTA_RODADA",
+  "p3_integral": "HOMOLOGACAO_PENDENTE"
+}

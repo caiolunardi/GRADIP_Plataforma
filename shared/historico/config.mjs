@@ -139,6 +139,6 @@ const HISTORICO_STATUS_DISCIPLINA_CONHECIDOS = [
   "I", "IR", "IT", "IP", "P", "IL"
 ];
 
-export const PARSER_VERSION = "HistoricoParser-v1.0.0";
+export const PARSER_VERSION = "HistoricoParser-v1.1.0";
 export const ENGINE_VERSION = "HistoricoEngine-v2.0.1-d1.1";
 export { HISTORICO_HABILITACOES, historicoConfigHabilitacao_, HISTORICO_RESULTADO, HISTORICO_STATUS_RECONCILIACAO };

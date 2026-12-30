@@ -5,8 +5,9 @@ import {cenario,ENV_TESTE,P,I,S,UNIDADE,AGORA,sql,um} from './apoio/cenario.mjs'
 import {uuid} from './apoio/cenario.mjs';
 import {identidadeDoAdaptador} from '../../worker/banco/identidade.mjs';
 import {leituraPeloToken} from '../../worker/banco/modulos/doc/doc-leitura.mjs';
+import {servicosGoogle,carregarAdaptador,simples} from './apoio/google_apps.mjs';
 
-const env={...ENV_TESTE,MODULOS_HABILITADOS:ENV_TESTE.MODULOS_HABILITADOS+',busp',ORIGENS:'https://equipe.exemplo.invalid=EQUIPE'};
+const env={...ENV_TESTE,MODULOS_HABILITADOS:ENV_TESTE.MODULOS_HABILITADOS+',busp,trt',ORIGENS:'https://equipe.exemplo.invalid=EQUIPE'};
 let n=880000;const id=()=>uuid(++n);
 const sha='ab'.repeat(32);
 const anexo=(tipo,i)=> ({id:id(),tipo_codigo:tipo,formato:'PDF',tamanho_bytes:1200+i,sha256:sha});
@@ -47,8 +48,12 @@ test('BUSP: roubo segue análise, emissão e retirada; perda passa pela Contabil
  assert.equal((await c.op('gestor','BUSP.PEDIDO.EMITIR',{id:roubo.id,versao:1,avisar:true})).motivo,'PERFIL_SEM_OPERACAO');
  const emitido=ok(await c.op('equipe','BUSP.PEDIDO.EMITIR',{id:roubo.id,versao:1,avisar:true}));
  assert.equal(emitido.estado_codigo,'EMITIDO');
+ // Entrada única "Pedidos" (24/12/2026): só o aviso de retirada tira o emitido de "em andamento".
+ const andamento=async estado=>ok(await c.op('aluno','TRT.FORMULARIO.CONSULTAR',{acompanhamento:true,estado}));
+ assert.equal((await andamento('ABERTA')).total,1);assert.equal((await andamento('ENCERRADA')).total,0);
  const aviso=ok(await c.op('equipe','BUSP.PEDIDO.AVISAR',{id:roubo.id,versao:emitido.versao,reenviar:false}));
  assert.ok(aviso.versao>emitido.versao);
+ assert.equal((await andamento('ABERTA')).total,0);const retirada=await andamento('ENCERRADA');assert.equal(retirada.pedidos[0].situacao,'Disponível para retirada');assert.deepEqual([retirada.resumo.abertos,retirada.resumo.encerrados],[0,1]);
  const deNovo=await c.op('equipe','BUSP.PEDIDO.AVISAR',{id:roubo.id,versao:aviso.versao,reenviar:false});
  assert.equal(deNovo.motivo,'REENVIO_NECESSARIO');
  ok(await c.op('equipe','BUSP.PEDIDO.AVISAR',{id:roubo.id,versao:aviso.versao,reenviar:true}));
@@ -73,10 +78,10 @@ test('BUSP: roubo segue análise, emissão e retirada; perda passa pela Contabil
  assert.ok(msgs.some(m=>m.assunto.includes('Disponível para retirada')));
  assert.ok(msgs.some(m=>m.assunto.includes('Recolhimento confirmado')&&m.corpo_texto.includes('Serviço Técnico de Apoio Financeiro')));
  const avisoFin=msgs.find(m=>m.assunto.includes('Recolhimento e Recibo'));
- assert.match(avisoFin.corpo_texto,/529\.982\.247-25/);
  assert.match(avisoFin.corpo_texto,/N\.USP: 1000001/);
  assert.match(avisoFin.corpo_texto,/https:\/\/equipe\.exemplo\.invalid\/#\/servidor\/painel-financeiro/);
- assert.ok(msgs.filter(m=>!m.assunto.includes('Recolhimento e Recibo')).every(m=>!m.corpo_texto.includes('529')));
+ assert.ok(msgs.every(m=>!/529\.?982/.test(m.assunto+m.corpo_texto)),'nenhum e-mail leva o CPF');
+ assert.equal(ok(await c.op('gestor','BUSP.FINANCEIRO.ABRIR',{id:perda.id})).cpf,'529.982.247-25','o CPF continua na ficha');
  assert.match(msgs.find(m=>m.corpo_texto.includes('QR Code')).corpo_texto,/Serviço Técnico de Apoio Financeiro/);
  const resumo=ok(await c.op('equipe','BUSP.PAINEL.RESUMO',{}));
  assert.equal(resumo.analise,0);assert.equal(resumo.sem_aviso,0);
@@ -121,12 +126,12 @@ test('BUSP: o administrador opera os dois lados; usuário comum não recebe os d
  assert.equal(conf.resultado.estado_codigo,'PENDENTE_EMISSAO');
  await c.db.prepare("INSERT INTO pes_vinculos(id,pessoa_id,tipo_codigo,unidade_id,origem,registrado_em) VALUES(?1,?2,'SERVIDOR',?3,'EQUIPE',?4)").bind(id(),P.LEITOR,UNIDADE,AGORA).run();
  await c.db.prepare('DELETE FROM ace_atribuicoes WHERE modulo_codigo=?1 AND pessoa_id=?2').bind('busp',P.LEITOR).run();
- const umPerfil=await c.op('gestor','ACE.PORTAL.CONFIGURAR',{id:P.LEITOR,tipo:'PESSOA',config_nova_id:id(),versao:0,regras:{'gerenciador-busp':2,'secao:atendimento':2}});
+ const umPerfil=await c.op('gestor','ACE.PORTAL.CONFIGURAR',{id:P.LEITOR,tipo:'PESSOA',config_nova_id:id(),versao:0,regras:{'gerenciador-busp':2}});
  assert.equal(umPerfil.resposta,'SUCESSO',JSON.stringify(umPerfil));
  assert.equal((await um(c.db,"SELECT perfil_codigo FROM ace_atribuicoes WHERE pessoa_id=?1 AND modulo_codigo='busp' AND revogada_em IS NULL",P.LEITOR)).perfil_codigo,'GRADUACAO');
- const ambos=await c.op('gestor','ACE.PORTAL.CONFIGURAR',{id:P.LEITOR,tipo:'PESSOA',config_nova_id:id(),versao:1,regras:{'gerenciador-busp':2,'painel-financeiro':2,'secao:atendimento':2,'secao:contabilidade':2}});
+ const ambos=await c.op('gestor','ACE.PORTAL.CONFIGURAR',{id:P.LEITOR,tipo:'PESSOA',config_nova_id:id(),versao:1,regras:{'gerenciador-busp':2,'painel-financeiro':2}});
  assert.equal(ambos.motivo,'PERFIL_JA_VIGENTE');
- const soFinanceiro=await c.op('gestor','ACE.PORTAL.CONFIGURAR',{id:P.LEITOR,tipo:'PESSOA',config_nova_id:id(),versao:1,regras:{'painel-financeiro':2,'secao:contabilidade':2}});
+ const soFinanceiro=await c.op('gestor','ACE.PORTAL.CONFIGURAR',{id:P.LEITOR,tipo:'PESSOA',config_nova_id:id(),versao:1,regras:{'painel-financeiro':2}});
  assert.equal(soFinanceiro.resposta,'SUCESSO',JSON.stringify(soFinanceiro));
  assert.equal((await um(c.db,"SELECT perfil_codigo FROM ace_atribuicoes WHERE pessoa_id=?1 AND modulo_codigo='busp' AND revogada_em IS NULL",P.LEITOR)).perfil_codigo,'CONTABILIDADE');
  assert.equal((await um(c.db,"SELECT count(*) n FROM ace_atribuicoes WHERE pessoa_id=?1 AND modulo_codigo='busp' AND perfil_codigo='GRADUACAO' AND revogada_em IS NULL",P.LEITOR)).n,0);
@@ -148,7 +153,7 @@ test('BUSP: cancelamento do aluno, aviso, reativação e cancelamento da equipe'
  assert.equal(cancelada.estado_codigo,'CANCELADO');
  const aviso=await um(c.db,"SELECT corpo_texto FROM int_mensagens WHERE assunto LIKE '%pedido cancelado pelo aluno%'");
  assert.match(aviso.corpo_texto,/não gerar \/ desconsiderar o QR Code/);
- assert.match(aviso.corpo_texto,/529\.982\.247-25/);
+ assert.ok(!/CPF|529/.test(aviso.corpo_texto),'o cancelamento não leva o CPF');
  assert.match(aviso.corpo_texto,/N\.USP: 1000001/);
  assert.match(aviso.corpo_texto,/Protocolo: /);
  const fila=ok(await c.op('gestor','BUSP.FINANCEIRO.LISTAR',{aba:'pendentes'}));
@@ -165,6 +170,37 @@ test('BUSP: cancelamento do aluno, aviso, reativação e cancelamento da equipe'
  const pronto=ok(await c.op('equipe','BUSP.PEDIDO.EMITIR',{id:emitido.id,versao:1,avisar:false}));
  assert.equal((await c.op('equipe','BUSP.PEDIDO.CANCELAR',{id:emitido.id,versao:pronto.versao,motivo:'Tarde demais.'})).motivo,'ESTADO_NAO_PERMITE');
  assert.equal((await c.op('aluno','BUSP.ALUNO.CANCELAR',{id:emitido.id,versao:pronto.versao})).motivo,'ESTADO_NAO_PERMITE');
+});
+
+// AT-07 (AVI-R14, Frente B): os dois avisos ao Apoio Financeiro, conferidos
+// também pelo adaptador real em modo de produção, com o Google simulado.
+const PAINEL='https://equipe.exemplo.invalid/#/servidor/painel-financeiro',GRADUACAO='gradip@usp.br';
+for(const [nome,email,responder] of [
+ ['e-mail da USP','pessoa.ficticia@usp.br','pessoa.ficticia@usp.br'],
+ ['subdomínio da USP','pessoa.ficticia@ip.usp.br','pessoa.ficticia@ip.usp.br'],
+ ['Gmail','teste.ficticio@gmail.com',GRADUACAO],
+ ['domínio parecido com o da USP','x@fakeusp.br',GRADUACAO],
+ ['USP no começo de outro domínio','x@usp.br.evil.com',GRADUACAO],
+])test(`BUSP AT-07: pedido e cancelamento chegam ao Apoio Financeiro sem CPF e com o link, aluno com ${nome}`,async t=>{
+ const c=await criar(t);
+ await c.db.prepare('UPDATE ace_identidades SET email_login=?1 WHERE id=?2').bind(email,I.ALUNO).run();
+ const pedido=ok(await c.op('aluno','BUSP.PEDIDO.ENVIAR',base({caso:'PERDA_EXTRAVIO'})));
+ ok(await c.op('aluno','BUSP.ALUNO.CANCELAR',{id:pedido.id,versao:1,declaracao:true}));
+ const avisos=await sql(c.db,`SELECT m.id,m.assunto,m.corpo_texto,m.responder_para,d.endereco,d.papel FROM int_mensagens m JOIN int_mensagem_destinatarios d ON d.mensagem_id=m.id WHERE d.endereco='contabilidade@exemplo.invalid' ORDER BY m.assunto LIKE '%cancelado%'`);
+ assert.equal(avisos.length,2);assert.match(avisos[0].assunto,/Recolhimento e Recibo/);assert.match(avisos[1].assunto,/cancelado pelo aluno/);
+ const google=servicosGoogle({props:{AMBIENTE:'producao'}}),ad=carregarAdaptador(google);
+ for(const a of avisos){
+  assert.ok(!/529\.?982|CPF:/.test(a.assunto+a.corpo_texto),'sem CPF');
+  assert.ok(a.corpo_texto.includes('Painel: '+PAINEL),'com o link do painel');
+  assert.ok(a.corpo_texto.includes('Protocolo: '+pedido.id.slice(0,8)));assert.match(a.corpo_texto,/N\.USP: 1000001/);
+  assert.equal(a.responder_para,responder);
+  const r=simples(ad.N.executar(ad.g,{id:'tarefa-'+a.id,tipo_codigo:'GMAIL.MENSAGEM.ENVIAR',payload:{},mensagem:{id:a.id,assunto:a.assunto,corpo_texto:a.corpo_texto,responder_para:a.responder_para,destinatarios:[{endereco:a.endereco,papel:a.papel}]}}));
+  assert.equal(r.resultado,'SUCESSO',JSON.stringify(r));
+ }
+ assert.deepEqual(google.rascunhos.map(r=>[r.para,r.opcoes.replyTo]),Array(2).fill(['contabilidade@exemplo.invalid',responder]));
+ // O endereço do aluno segue no pedido novo, e só fora da USP a mensagem diz para onde vai a resposta.
+ assert.ok(avisos[0].corpo_texto.includes('E-mail: '+email));
+ assert.equal(avisos[0].corpo_texto.includes('A resposta a esta mensagem vai para o Serviço de Graduação.'),responder===GRADUACAO);
 });
 
 test('BUSP: serviço sazonal sem janela não recebe pedido',async t=>{

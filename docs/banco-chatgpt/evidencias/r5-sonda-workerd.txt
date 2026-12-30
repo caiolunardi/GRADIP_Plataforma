@@ -1,0 +1,9 @@
+Ambiente Windows da estação. Node 24.18.0, Miniflare 5.20261113.0-beta, workerd 2026-11-13 (pacote 1.20261113.1).
+Sonda anterior à suíte da arquitetura. Configuração mínima montada com módulos D1 Miniflare e binding cloudflare-internal:d1-api. Não abriu socket.
+Comando no ambiente de execução: workerd test --experimental --binary d1-offline.bin
+Código de saída: 0
+workerd/server/server\run.rs:642: debug: [ TEST ] gradip-test
+[{"success":true,"meta":{"served_by":"miniflare.db","served_by_primary":true,"total_attempts":1,"timings":{"sql_duration_ms":1},"duration":1,"changes":0,"last_row_id":0,"changed_db":true,"size_after":8192,"rows_read":1,"rows_written":2},"results":[]},{"success":true,"meta":{"served_by":"miniflare.db","served_by_primary":true,"total_attempts":1,"timings":{"sql_duration_ms":0},"duration":0,"changes":1,"last_row_id":1,"changed_db":true,"size_after":8192,"rows_read":1,"rows_written":1},"results":[]},{"success":true,"meta":{"served_by":"miniflare.db","served_by_primary":true,"total_attempts":1,"timings":{"sql_duration_ms":0},"duration":0,"changes":0,"last_row_id":1,"changed_db":false,"size_after":8192,"rows_read":1,"rows_written":0},"results":[{"n":1}]}]
+workerd/server/server\run.rs:649: debug: [ PASS ] gradip-test (73.1141ms)
+
+O banco usado pela sonda tinha apenas a tabela t. A suíte completa da proposta continua BLOQUEADA_POR_AMBIENTE.

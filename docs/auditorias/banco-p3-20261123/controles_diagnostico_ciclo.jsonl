@@ -1,0 +1,14 @@
+{"caso":"fila-vazia","ok":true,"diagnostico":"CONEXAO_OK_FILA_VAZIA","chamadas":1,"efeitos_ficticios":0}
+{"caso":"uma-tarefa","ok":true,"diagnostico":"CICLO_OK_COM_TAREFA","chamadas":2,"efeitos_ficticios":1}
+{"caso":"token-recusado","ok":true,"diagnostico":"INTERROMPIDO","chamadas":1,"efeitos_ficticios":0}
+{"caso":"conta-recusada","ok":true,"diagnostico":"INTERROMPIDO","chamadas":1,"efeitos_ficticios":0}
+{"caso":"html","ok":true,"diagnostico":"INTERROMPIDO","chamadas":1,"efeitos_ficticios":0}
+{"caso":"rede","ok":true,"diagnostico":"INTERROMPIDO","chamadas":1,"efeitos_ficticios":0}
+{"caso":"configuracao-local","ok":true,"diagnostico":"INTERROMPIDO","chamadas":0,"efeitos_ficticios":0}
+{"caso":"trava-ocupada","ok":true,"diagnostico":"INTERROMPIDO","chamadas":0,"efeitos_ficticios":0}
+{"caso":"conclusao-recusada","ok":true,"diagnostico":"INTERROMPIDO","chamadas":2,"efeitos_ficticios":1}
+{"caso":"efeito-google-falha","ok":true,"diagnostico":"CICLO_COM_FALHA_DE_TAREFA","chamadas":2,"efeitos_ficticios":0}
+{"caso":"lista-ausente","ok":true,"diagnostico":"INTERROMPIDO","chamadas":1,"efeitos_ficticios":0}
+{"caso":"lista-excessiva","ok":true,"diagnostico":"INTERROMPIDO","chamadas":1,"efeitos_ficticios":0}
+{"caso":"erro-privado-omitido","ok":true,"diagnostico":"INTERROMPIDO","chamadas":1,"efeitos_ficticios":0}
+{"controles":13,"ok":13,"falhos":0,"nucleo":"original 5c8376c","Google_e_HTTP":"simulados","operacoes_remotas":0}

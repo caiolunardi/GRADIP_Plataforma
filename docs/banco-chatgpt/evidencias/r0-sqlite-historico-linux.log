@@ -1,0 +1,14 @@
+{"passed": 36, "failed": 0}
+PASS P01 duplicate same target rejected even with NULL sibling 
+PASS P02 cross-person folder rejected 
+PASS P03 cross-person request attachment rejected 
+PASS P04 degree case on HABILITATION denied 
+PASS P05 habilitation child on DEGREE denied 
+PASS P06 mismatch window kind rejected 
+PASS P07 aligned window permits insertion 
+PASS P08 cannot update history 
+PASS P09 cannot delete history 
+PASS P10 FK health after all negative tests 
+{"passed": 10, "failed": 0}
+{"archive_entries_verified": 36, "freeze_entries_verified": 28, "freeze_sha256": "88939999cf6686b435404f5401ba4caf210fceeb030b896889c6d21459ede302"}
+{"python": "3.12.14", "sqlite": "3.53.1", "temporary_cleanup_adapter": "close SQLite connection before cleanup"}

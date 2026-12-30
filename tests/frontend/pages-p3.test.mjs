@@ -49,6 +49,7 @@ test("P3: pesquisa aplica filtro somente ao escopo, com contagem e vazio",()=>{
 test("P3: origem de dados depende da Grade e da referência atual",()=>{
  const s=state("grade");
  assert.equal(sourceLabel(s),"Prévia 2027/1 — não oficial");
+ assert.equal(sourceLabel({...s,grade:{...s.grade,publicada:true}}),"Grade publicada");
  s.grade.ref="2026/2";
  assert.equal(sourceLabel(s),"Dados fictícios");
  s.view="pessoas";
@@ -62,13 +63,13 @@ test("P3: viewport respeita seleção explícita de visão da Grade",()=>{
 test("P3: URL inválida dá fallback identificável e rota canônica",()=>{
  const invalid=resolveRoute("#/servidor/inexistente","servidor");
  assert.equal(invalid.invalid,true);
- assert.equal(invalid.view,"painel-servidores");
- assert.equal(invalid.canonical,rotaModulo("painel-servidores"));
+ assert.equal(invalid.view,"central-notificacoes");
+ assert.equal(invalid.canonical,rotaModulo("central-notificacoes"));
  assert.equal(resolveRoute("#/aluno/abertura-form","aluno").invalid,undefined);
  assert.equal(resolveRoute("#/%E0%A4%A","aluno").invalid,true);
 });
-test("P3: catálogo com 39 rotas renderiza todas sem exceção",()=>{
- assert.equal(modulos.length,39);
+test("P3: catálogo com 33 rotas renderiza todas sem exceção",()=>{
+ assert.equal(modulos.length,33);
  for(const m of modulos){
   const s=state(m.id);
   assert.ok(renderPage(s).length>0,m.id);
@@ -106,9 +107,9 @@ test("P3: Painel dos Servidores inclui 7 tiles pesquisáveis",()=>{
 });
 test("P3: título da Grade é neutro e aviso 2027/1 permanece",()=>{
  const html=renderPage(state("grade"));
- assert.match(html,/Horários por dia e semestre/);
+ assert.match(html,/<h1>Grade horária<\/h1>/);
  assert.ok(!html.includes("<h2>Minha grade horária</h2>"));
- assert.match(html,/Prévia da planilha 2027\/1 — não oficial/);
+ assert.match(html,/Prévia da planilha 2027\/1, não oficial/);
 });
 test("P3: Auditoria e Fluxo evitam duplicação de títulos",()=>{
  assert.match(renderPage(state("auditoria")),/Eventos demonstrativos e rastreabilidade/);
@@ -128,11 +129,10 @@ test("P3: quatro ícones institucionais funcionais não são o fallback info",()
 test("P3: favicon e regra de leitura de cartões estão versionados",()=>{
  const html=readFileSync("index.html","utf8");
  const favicon=readFileSync("public/favicon.svg","utf8");
- const css=readFileSync("src/design/pages-p3.css","utf8");
+ const css=readFileSync("src/design/grade-tela.css","utf8");
  assert.match(html,/rel="icon" href="\/favicon.svg"/);
  assert.match(favicon,/<title>GRADIP<\/title>/);
- assert.match(css,/\.gp-preview \.gp-agenda-dia \.gp-aula strong/);
- assert.match(css,/text-overflow:clip/);
+ assert.match(css,/\.gt-agenda \.gt-nome\{display:block;overflow:visible/);
 });
 test("P3: o shell identifica prévia e dados fictícios após alterar período",()=>{
  const s=state("grade-aluno");

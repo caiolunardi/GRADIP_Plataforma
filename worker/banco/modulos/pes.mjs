@@ -7,7 +7,8 @@
 // módulos, e é recusada inteira se o reapontamento violar uma unicidade
 // (DP-26, PES-R04). Nome e Nº USP entram em aud_alteracoes com valor omitido;
 // o e-mail também fica omitido (AUD-R04).
-import { MARCA, INSTANTE, ATOR } from '../unidade.mjs';
+import {seloPsiSql} from '../selo-psi.mjs';
+import { MARCA, INSTANTE, ATOR, SEQ_DO_EVENTO } from '../unidade.mjs';
 import { alteracao } from './aud.mjs';
 import { todas } from '../d1.mjs';
 import { reacoesDe } from '../catalogo.mjs';
@@ -215,6 +216,8 @@ operacoes.push(
     },
     resultado: async (_db, _id, leituras) => (leituras?.[0] ? { pessoas: JSON.parse(leituras[0].pessoas), total: leituras[0].total, limite: LIMITE_BUSCA } : null),
   },
+  // Quem só alcança um setor recebe os vínculos ativos. Os encerrados dizem
+  // onde a pessoa trabalhou antes (PES-R10) e ficam para quem alcança todos.
   {
     codigo: 'PES.PESSOA.ABRIR', natureza: 'LEITURA', exige: 'PERFIL', entidade: 'pes_pessoas', uuids: ['id'], entidadeId: (d) => d.id,
     escopo: noEscopoDaUnidade('$entidade'),
@@ -223,7 +226,7 @@ operacoes.push(
       escritas: [],
       leituras: [`SELECT json_object('id', p.id, 'nome', p.nome, 'numero_usp', p.numero_usp, 'genero_gramatical', p.genero_gramatical, 'incorporada_por_id', p.incorporada_por_id, 'versao', p.versao,
             'emails', (SELECT json_group_array(json_object('endereco', endereco, 'tipo', tipo, 'principal', principal)) FROM pes_emails WHERE pessoa_id = p.id),
-            'vinculos', (SELECT json_group_array(json_object('id', id, 'tipo_codigo', tipo_codigo, 'unidade_id', unidade_id, 'inicio', inicio, 'encerrado_em', encerrado_em, 'versao', versao)) FROM pes_vinculos WHERE pessoa_id = p.id)) AS ficha
+            'vinculos', (SELECT json_group_array(json_object('id', id, 'tipo_codigo', tipo_codigo, 'unidade_id', unidade_id, 'inicio', inicio, 'encerrado_em', encerrado_em, 'versao', versao)) FROM pes_vinculos WHERE pessoa_id = p.id AND (encerrado_em IS NULL OR ${UNIDADE_DA_ATRIBUICAO} IS NULL))) AS ficha
           FROM pes_pessoas AS p WHERE p.id = $entidade AND ${MARCA}`],
     }),
     resultado: async (_db, _id, leituras) => (leituras?.[0] ? JSON.parse(leituras[0].ficha) : null),
@@ -255,7 +258,7 @@ const EMAIL_FICHA=/^[^\s@<>\u0000-\u001f\u007f]+@[^\s@<>\u0000-\u001f\u007f]+\.[
 const ATIVA=p=>`EXISTS(SELECT 1 FROM pes_pessoas WHERE id=${p} AND incorporada_por_id IS NULL)`;
 const ESCOPO=`${EQUIPE_SQL} AND (${colaborador(ATOR)} OR EXISTS(SELECT 1 FROM ace_identidades AS i JOIN ins_unidades AS u ON u.id=i.unidade_id WHERE i.id=$conta AND u.encerrada_em IS NULL))`;
 const CAMPOS=new Set(['id','versao','nome','numero_usp','email_usp','email_alternativo','telefone','telefone_secundario','drive_pasta_id','pasta_nova_id','vinculos','genero_gramatical']);
-export const fichaSql=p=>`SELECT json_object('id',p.id,'nome',p.nome,'numero_usp',p.numero_usp,'genero_gramatical',p.genero_gramatical,'versao',p.versao,
+export const fichaSql=p=>`SELECT json_object('id',p.id,'nome',p.nome,'numero_usp',p.numero_usp,'genero_gramatical',p.genero_gramatical,'versao',p.versao,'selo_psi',${seloPsiSql('p.id')},
  'email_usp',${emailUsp('p.id')},'email_alternativo',${emailAlternativo('p.id')},
  'telefone',(SELECT telefone FROM pes_contatos WHERE pessoa_id=p.id),'telefone_secundario',(SELECT telefone_secundario FROM pes_contatos WHERE pessoa_id=p.id),
  'drive_pasta_id',(SELECT drive_pasta_id FROM doc_pastas WHERE pessoa_id=p.id AND finalidade='PESSOA'),
@@ -284,7 +287,26 @@ const DA_LISTA=`SELECT p.id,p.nome,p.nome_normalizado,p.numero_usp,${emailUsp('p
 // Acima do limite da exportação, devolve completo:false e a tela volta a
 // buscar no banco.
 const indicePessoas=d=>({params:parametrosLista({}),escritas:[],detalheSucesso:`json_object('indice',1,'total',(SELECT count(*) FROM (${DA_LISTA})))`,
- leituras:[`SELECT json_object('total',(SELECT count(*) FROM (${DA_LISTA})),'completo',(SELECT count(*) FROM (${DA_LISTA}))<=${LIMITE_EXPORTACAO},'gerado_em',${INSTANTE},'pessoas',(SELECT json_group_array(json_object('id',p.id,'nome',p.nome,'nome_normalizado',p.nome_normalizado,'numero_usp',p.numero_usp,'email_usp',p.email_usp,'vinculos',(SELECT json_group_array(tipo_codigo) FROM pes_vinculos WHERE pessoa_id=p.id AND encerrado_em IS NULL),'ingresso',${INGRESSO('p.id')})) FROM (${DA_LISTA} ORDER BY p.nome_normalizado,p.id LIMIT ${LIMITE_EXPORTACAO}) AS p)) AS dados WHERE ${MARCA}`]});
+ leituras:[`SELECT json_object('total',(SELECT count(*) FROM (${DA_LISTA})),'completo',(SELECT count(*) FROM (${DA_LISTA}))<=${LIMITE_EXPORTACAO},'gerado_em',${INSTANTE},'pessoas',(SELECT json_group_array(json_object('id',p.id,'nome',p.nome,'nome_normalizado',p.nome_normalizado,'numero_usp',p.numero_usp,'email_usp',p.email_usp,'vinculos',(SELECT json_group_array(tipo_codigo) FROM pes_vinculos WHERE pessoa_id=p.id AND encerrado_em IS NULL),'ingresso',${INGRESSO('p.id')},'selo_psi',${seloPsiSql('p.id')})) FROM (${DA_LISTA} ORDER BY p.nome_normalizado,p.id LIMIT ${LIMITE_EXPORTACAO}) AS p)) AS dados WHERE ${MARCA}`]});
+// PES-R10 (D-65): onde a pessoa trabalhou não se perde. Mudar o setor ou o
+// cargo de servidor ou docente encerra o período e abre outro; o acesso lê só
+// o vínculo ativo, então nada muda nele. Não é mudança: completar um campo
+// vazio e corrigir no mesmo dia o que foi registrado no dia. As datas são as
+// de São Paulo, e o dia da mudança já é do período novo.
+const HOJE=`strftime('%Y-%m-%d',${INSTANTE},'-3 hours')`;
+const FIM_DO_PERIODO=`max(${HOJE},coalesce(inicio,${HOJE}))`;
+const DA_EQUIPE="pessoa_id=$entidade AND encerrado_em IS NULL AND tipo_codigo IN ('SERVIDOR','DOCENTE')";
+const NA_FICHA=campo=>`(SELECT json_extract(value,'$.${campo}') FROM json_each($vinculos) WHERE json_extract(value,'$.tipo_codigo')=pes_vinculos.tipo_codigo)`;
+const PERIODO_NOVO=`((unidade_id IS NOT NULL AND unidade_id IS NOT ${NA_FICHA('unidade_id')}) OR (cargo IS NOT NULL AND cargo IS NOT ${NA_FICHA('cargo')})) AND strftime('%Y-%m-%d',registrado_em,'-3 hours')<>${HOJE}`;
+// O vínculo que esta mesma gravação encerrou por mudança está na trilha dela.
+const INICIO_DO_NOVO=`(SELECT v.encerrado_em FROM aud_alteracoes AS a JOIN pes_vinculos AS v ON v.id=a.registro_id WHERE a.evento_seq=${SEQ_DO_EVENTO} AND a.tabela='pes_vinculos' AND a.campo='encerrado_em' AND v.tipo_codigo=json_extract(value,'$.tipo_codigo'))`;
+const ID_DO_NOVO="CASE WHEN EXISTS(SELECT 1 FROM pes_vinculos WHERE id=json_extract(value,'$.id')) THEN json_extract(value,'$.novo_id') ELSE json_extract(value,'$.id') END";
+const instrucoesDeMudanca=()=>[
+ ...['unidade_id','cargo'].map(campo=>alteracao({tabela:'pes_vinculos',registro:'id',campo,anterior:campo,novo:NA_FICHA(campo),de:'pes_vinculos',condicao:`${DA_EQUIPE} AND ${campo} IS NOT ${NA_FICHA(campo)} AND NOT (${PERIODO_NOVO})`})),
+ alteracao({tabela:'pes_vinculos',registro:'id',campo:'encerrado_em',de:'pes_vinculos',condicao:`${DA_EQUIPE} AND ${PERIODO_NOVO}`}),
+ `UPDATE pes_vinculos SET encerrado_em=${FIM_DO_PERIODO},motivo_encerramento='Mudança de setor ou cargo na ficha.',versao=versao+1 WHERE ${DA_EQUIPE} AND ${PERIODO_NOVO} AND ${MARCA}`,
+ alteracao({tabela:'pes_vinculos',registro:ID_DO_NOVO,campo:'unidade_id',operacao:'INCLUSAO',novo:"json_extract(value,'$.unidade_id')",de:'json_each($vinculos)',condicao:`${INICIO_DO_NOVO} IS NOT NULL`}),
+];
 const operacoesFicha=[
  {codigo:'PES.PORTAL.CONSULTAR',natureza:'LEITURA',exige:'CONTA_INSTITUCIONAL',entidade:'pes_pessoas',entidadeId:()=>null,titular:EQUIPE_SQL,
   montar:({env})=>({escritas:[],leituras:[`SELECT json_object('pessoa_id',i.pessoa_id,'unidade_id',i.unidade_id,'nome',coalesce(p.nome,u.nome),'email',i.email_login,'confirmada',i.vinculacao='MANUAL','mestre',${MESTRE_ATOR},'portal_acl',${env.PORTAL_REAL==='1'?1:0},'menus',${env.PORTAL_REAL==='1'?menusDaContaSql():"json('{}')"},'acessos',(SELECT json_group_array(json_object('modulo',modulo_codigo,'perfil',perfil_codigo,'setor_id',escopo_unidade_id)) FROM (${PERFIS_ATOR}))) AS dados FROM ace_identidades AS i LEFT JOIN pes_pessoas AS p ON p.id=i.pessoa_id LEFT JOIN ins_unidades AS u ON u.id=i.unidade_id WHERE i.id=$conta AND ${MARCA}`]}),resultado:parse},
@@ -293,7 +315,7 @@ const operacoesFicha=[
  {codigo:'PES.PESSOAS.LISTAR',natureza:'LEITURA',exige:'PERFIL',entidade:'pes_pessoas',entidadeId:()=>null,escopo:ESCOPO,conteudo:d=>({pagina:d.pagina??0,tipo:d.tipo??'',pendencia:d.pendencia??'',resumo:d.resumo??false,ingresso_ano:d.ingresso_ano??null,ingresso_semestre:d.ingresso_semestre??null,...(d.indice?{indice:true}:{})}),
   validar(d){if(d.indice!==undefined&&(d.indice!==true||Object.keys(d).some(k=>k!=='indice')))return{motivo:'CAMPO_INVALIDO'};if(typeof(d.termo??'')!=='string'||(d.termo?.length??0)>100||!Number.isInteger(d.pagina??0)||(d.pagina??0)<0||(d.pagina??0)>1000000||!['','ALUNO','SERVIDOR','DOCENTE'].includes(d.tipo??'')||!FILTROS_CONFERENCIA.includes(d.pendencia??'')||(d.resumo!==undefined&&typeof d.resumo!=='boolean'))return{motivo:'CAMPO_INVALIDO'};return validarIngresso(d);},
   montar:({dados:d})=>{if(d.indice)return indicePessoas(d);if(d.resumo||d.pendencia)return {params:{...parametrosLista(d),pendencia:d.pendencia??''},precondicao:d.pendencia==='CONTA_CONFIRMAR'?[['confirmacao_so_mestre','SOMENTE_MESTRE',MESTRE_ATOR]]:[],escritas:[],detalheSucesso:"json_object('pagina',$offset/50,'limite',50,'conferencia',1,'filtro',$pendencia,'ingresso',$ingano IS NOT NULL)",leituras:[consultaConferenciaPessoas()]};
-   return{params:parametrosLista(d),escritas:[],detalheSucesso:"json_object('pagina',$offset/50,'limite',50,'ingresso',$ingano IS NOT NULL)",leituras:[`SELECT json_object('total',(SELECT count(*) FROM (${DA_LISTA})),'pessoas',(SELECT json_group_array(json_object('id',p.id,'nome',p.nome,'numero_usp',p.numero_usp,'email_usp',p.email_usp,'vinculos',(SELECT json_group_array(tipo_codigo) FROM pes_vinculos WHERE pessoa_id=p.id AND encerrado_em IS NULL),'ingresso',${INGRESSO('p.id')})) FROM (${DA_LISTA} ORDER BY p.nome_normalizado,p.id LIMIT 50 OFFSET $offset) AS p)) AS dados WHERE ${MARCA}`]};},resultado:resultadoConferencia},
+   return{params:parametrosLista(d),escritas:[],detalheSucesso:"json_object('pagina',$offset/50,'limite',50,'ingresso',$ingano IS NOT NULL)",leituras:[`SELECT json_object('total',(SELECT count(*) FROM (${DA_LISTA})),'pessoas',(SELECT json_group_array(json_object('id',p.id,'nome',p.nome,'numero_usp',p.numero_usp,'email_usp',p.email_usp,'vinculos',(SELECT json_group_array(tipo_codigo) FROM pes_vinculos WHERE pessoa_id=p.id AND encerrado_em IS NULL),'ingresso',${INGRESSO('p.id')},'selo_psi',${seloPsiSql('p.id')})) FROM (${DA_LISTA} ORDER BY p.nome_normalizado,p.id LIMIT 50 OFFSET $offset) AS p)) AS dados WHERE ${MARCA}`]};},resultado:resultadoConferencia},
  // PES-R09: a lista inteira dos mesmos filtros, consultada de novo aqui com
  // o acesso atual (nunca a lista que o navegador mostra). Acima do limite,
  // recusa: o filtro deve ser reduzido. O termo não entra na trilha.
@@ -326,7 +348,7 @@ const operacoesFicha=[
   },
   montar:({dados:d})=>{
    const email=d.email_usp?.trim().toLowerCase()||null,alt=d.email_alternativo?.trim().toLowerCase()||null,telefone=d.telefone?.trim()||null,telefone2=d.telefone_secundario?.trim()||null;
-   const vinculos=d.vinculos.map(v=>({...v,cargo:v.tipo_codigo==='ALUNO'?null:(v.cargo?.trim()||null),unidade_id:v.tipo_codigo==='ALUNO'?null:(v.unidade_id||null)}));
+   const vinculos=d.vinculos.map(v=>({...v,novo_id:crypto.randomUUID(),cargo:v.tipo_codigo==='ALUNO'?null:(v.cargo?.trim()||null),unidade_id:v.tipo_codigo==='ALUNO'?null:(v.unidade_id||null)}));
    const j="json_each($vinculos)";
    const params={genero:d.genero_gramatical||null,genero_informado:d.genero_gramatical!==undefined?1:0,nome:d.nome.trim(),normalizado:NOME(d.nome),nusp:d.numero_usp,email,alt,telefone,telefone2,drive:d.drive_pasta_id||null,pasta_nova:d.pasta_nova_id,versao:d.versao,vinculos:JSON.stringify(vinculos)};
    const precondicao=[portalEquipe,...precondicoesPastaInformada(),
@@ -352,8 +374,9 @@ const operacoesFicha=[
     `UPDATE pes_emails SET tipo='INSTITUCIONAL',principal=1 WHERE endereco=$email AND pessoa_id=$entidade AND ${MARCA}`,
     `INSERT INTO pes_emails(endereco,pessoa_id,tipo,principal,origem,registrado_em) SELECT $alt,$entidade,'OUTRO',0,'EQUIPE',${INSTANTE} WHERE $alt IS NOT NULL AND ${MARCA} AND NOT EXISTS(SELECT 1 FROM pes_emails WHERE endereco=$alt)`,
     `INSERT INTO pes_contatos(pessoa_id,email_usp,email_alternativo,telefone,telefone_secundario) SELECT $entidade,$email,$alt,$telefone,$telefone2 WHERE $email IS NOT NULL AND ${MARCA} ON CONFLICT(pessoa_id) DO UPDATE SET email_usp=excluded.email_usp,email_alternativo=excluded.email_alternativo,telefone=excluded.telefone,telefone_secundario=excluded.telefone_secundario`,
-    `UPDATE pes_vinculos SET encerrado_em=substr(${INSTANTE},1,10),motivo_encerramento='Atualização da ficha pela administração.',versao=versao+1 WHERE pessoa_id=$entidade AND encerrado_em IS NULL AND tipo_codigo IN ('ALUNO','SERVIDOR','DOCENTE') AND tipo_codigo NOT IN(SELECT json_extract(value,'$.tipo_codigo') FROM ${j}) AND ${MARCA}`,
-    `INSERT INTO pes_vinculos(id,pessoa_id,tipo_codigo,unidade_id,cargo,origem,registrado_em) SELECT json_extract(value,'$.id'),$entidade,json_extract(value,'$.tipo_codigo'),json_extract(value,'$.unidade_id'),json_extract(value,'$.cargo'),'EQUIPE',${INSTANTE} FROM ${j} WHERE ${MARCA} AND NOT EXISTS(SELECT 1 FROM pes_vinculos WHERE pessoa_id=$entidade AND tipo_codigo=json_extract(value,'$.tipo_codigo') AND encerrado_em IS NULL)`,
+    `UPDATE pes_vinculos SET encerrado_em=${FIM_DO_PERIODO},motivo_encerramento='Atualização da ficha pela administração.',versao=versao+1 WHERE pessoa_id=$entidade AND encerrado_em IS NULL AND tipo_codigo IN ('ALUNO','SERVIDOR','DOCENTE') AND tipo_codigo NOT IN(SELECT json_extract(value,'$.tipo_codigo') FROM ${j}) AND ${MARCA}`,
+    ...instrucoesDeMudanca(),
+    `INSERT INTO pes_vinculos(id,pessoa_id,tipo_codigo,unidade_id,cargo,inicio,origem,registrado_em) SELECT ${ID_DO_NOVO},$entidade,json_extract(value,'$.tipo_codigo'),json_extract(value,'$.unidade_id'),json_extract(value,'$.cargo'),${INICIO_DO_NOVO},'EQUIPE',${INSTANTE} FROM ${j} WHERE ${MARCA} AND NOT EXISTS(SELECT 1 FROM pes_vinculos WHERE pessoa_id=$entidade AND tipo_codigo=json_extract(value,'$.tipo_codigo') AND encerrado_em IS NULL)`,
     `UPDATE pes_vinculos SET unidade_id=CASE WHEN tipo_codigo='ALUNO' THEN unidade_id ELSE (SELECT json_extract(value,'$.unidade_id') FROM ${j} WHERE json_extract(value,'$.tipo_codigo')=pes_vinculos.tipo_codigo) END,cargo=(SELECT json_extract(value,'$.cargo') FROM ${j} WHERE json_extract(value,'$.tipo_codigo')=pes_vinculos.tipo_codigo),versao=versao+1 WHERE pessoa_id=$entidade AND encerrado_em IS NULL AND tipo_codigo IN ('ALUNO','SERVIDOR','DOCENTE') AND ${MARCA}`,
     `INSERT INTO pes_vinculos_aluno(vinculo_id,ingresso_ano,ingresso_semestre) SELECT v.id,json_extract(x.value,'$.ingresso_ano'),json_extract(x.value,'$.ingresso_semestre') FROM pes_vinculos AS v JOIN ${j} AS x ON json_extract(x.value,'$.tipo_codigo')='ALUNO' WHERE v.pessoa_id=$entidade AND v.tipo_codigo='ALUNO' AND v.encerrado_em IS NULL AND ${MARCA} ON CONFLICT(vinculo_id) DO UPDATE SET ingresso_ano=excluded.ingresso_ano,ingresso_semestre=excluded.ingresso_semestre`,
     ...pastaDaPessoaInformada(),

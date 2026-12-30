@@ -1,0 +1,251 @@
+{
+  "schema": 1,
+  "resultado": "PASS",
+  "google": "SIMULADO_JWKS_E_CLAIMS",
+  "transporte": "TLS_LOCAL",
+  "worker": "ORIGINAL_EM_WORKERD",
+  "d1": "LOCAL_MINIFLARE",
+  "navegador_solicitado": true,
+  "etapas": [
+    {
+      "id": "W01-migrations",
+      "criterios": [],
+      "resultado": "PASS",
+      "tempo_ms": 402,
+      "evidencias": {
+        "migrations": 14,
+        "violacoes_fk": 0,
+        "integridade": "FK_E_CATALOGO",
+        "carga": "SINTETICA"
+      }
+    },
+    {
+      "id": "W02-assinatura",
+      "criterios": [
+        "H-07"
+      ],
+      "resultado": "PASS",
+      "tempo_ms": 78,
+      "evidencias": {
+        "http": 401,
+        "registros_inalterados": true,
+        "rs256": "VERIFICADOR_ORIGINAL_CHAVE_FICTICIA"
+      }
+    },
+    {
+      "id": "W03-token-aud-exp",
+      "criterios": [
+        "H-05",
+        "H-06"
+      ],
+      "resultado": "PASS",
+      "tempo_ms": 56,
+      "evidencias": {
+        "recusas_assinadas": 2,
+        "contas_novas": 0,
+        "sessoes_novas": 0,
+        "token_google_real": false
+      }
+    },
+    {
+      "id": "W04-origem-cabecalho-tipo",
+      "criterios": [
+        "H-08"
+      ],
+      "resultado": "PASS",
+      "tempo_ms": 11,
+      "evidencias": {
+        "guardas": 3,
+        "preflight_permitido": 204,
+        "preflight_negado": 403
+      }
+    },
+    {
+      "id": "W05-gmail-sem-admissao",
+      "criterios": [
+        "H-04a",
+        "H-04g"
+      ],
+      "resultado": "PASS",
+      "tempo_ms": 54,
+      "evidencias": {
+        "http": 403,
+        "conta_sessao_evento_criados": false
+      }
+    },
+    {
+      "id": "W06-login-admin",
+      "criterios": [
+        "H-04c"
+      ],
+      "resultado": "PASS",
+      "tempo_ms": 18,
+      "evidencias": {
+        "cookie_atributos": true,
+        "somente_hash_no_d1": true,
+        "identidade": "SINTETICA"
+      }
+    },
+    {
+      "id": "W07-admissao-primeiro-login",
+      "criterios": [
+        "H-04b",
+        "H-04c"
+      ],
+      "resultado": "PASS",
+      "tempo_ms": 38,
+      "evidencias": {
+        "admissao_consumida": true,
+        "vinculacao": "MANUAL"
+      }
+    },
+    {
+      "id": "W08-perfil-conceder-ler",
+      "criterios": [
+        "H-04d",
+        "H-20"
+      ],
+      "resultado": "PASS",
+      "tempo_ms": 27,
+      "evidencias": {
+        "mesma_sessao": true,
+        "le_com_perfil": true,
+        "escrita_recusada": true
+      }
+    },
+    {
+      "id": "W09-revogar-sessao",
+      "criterios": [
+        "H-21"
+      ],
+      "resultado": "PASS",
+      "tempo_ms": 23,
+      "evidencias": {
+        "revogacao": "API_ORIGINAL",
+        "sessao_antiga_recusada": true
+      }
+    },
+    {
+      "id": "W10-c12-gmail",
+      "criterios": [
+        "H-48",
+        "H-04e",
+        "H-04f"
+      ],
+      "resultado": "PASS",
+      "tempo_ms": 57,
+      "evidencias": {
+        "plano_original_preparado": true,
+        "revogacao_por_api": true,
+        "batch_recusado": true,
+        "negocio_preservado": true,
+        "novo_login_recusado": true
+      }
+    },
+    {
+      "id": "W11-workspace",
+      "criterios": [
+        "H-01",
+        "H-02",
+        "H-03",
+        "H-04h"
+      ],
+      "resultado": "PASS",
+      "tempo_ms": 18,
+      "evidencias": {
+        "entrada_workspace_sintetica": true,
+        "hd_real_conferido": false,
+        "dominio_externo_recusado": true
+      }
+    },
+    {
+      "id": "W12-ultimo-uso-expiracao",
+      "criterios": [
+        "H-11",
+        "H-13"
+      ],
+      "resultado": "PASS",
+      "tempo_ms": 81,
+      "evidencias": {
+        "escritas_repetidas_evitadas": true,
+        "expiracao": "FIXTURE_LOCAL",
+        "scheduled": "CHAMADA_LOCAL_ORIGINAL",
+        "cron_hospedado": false
+      }
+    },
+    {
+      "id": "W13-navegacao-minima",
+      "criterios": [
+        "H-38"
+      ],
+      "resultado": "PASS",
+      "tempo_ms": 21,
+      "evidencias": {
+        "termo_busca_omitido": true,
+        "senha_omitida": true,
+        "portal_real": false
+      }
+    },
+    {
+      "id": "W14-adaptador-guardas",
+      "criterios": [
+        "H-30"
+      ],
+      "resultado": "PASS",
+      "tempo_ms": 9,
+      "evidencias": {
+        "publico_errado": "RECUSADO",
+        "conta_errada": "COBERTA_NA_SUITE_ORIGINAL_COM_TAREFA",
+        "google_real": false
+      }
+    },
+    {
+      "id": "W15-rotinas-auditoria",
+      "criterios": [
+        "H-35",
+        "H-40"
+      ],
+      "resultado": "PASS",
+      "tempo_ms": 62,
+      "evidencias": {
+        "selos_gerados": true,
+        "reconciliacao_diaria_nao_duplicada": true,
+        "ancora_planilha_real": false,
+        "fixture_h43_remota": false
+      }
+    },
+    {
+      "id": "W16-chromium-cookie-cors-portais",
+      "criterios": [
+        "H-01",
+        "H-08",
+        "H-09",
+        "H-10"
+      ],
+      "resultado": "PASS",
+      "tempo_ms": 534,
+      "evidencias": {
+        "chromium": "143.0.7499.4",
+        "cookie_httpOnly_secure_strict": true,
+        "cookie_invisivel_js": true,
+        "portal_trocado": 403,
+        "cookie_antigo_recusado": true,
+        "cors_intruso_bloqueado": true,
+        "chamadas_externas": 0,
+        "pagina": "HARNESS_DE_TRANSPORTE_NAO_FORMULARIO"
+      }
+    },
+    {
+      "id": "W17-integridade-final",
+      "criterios": [],
+      "resultado": "PASS",
+      "tempo_ms": 14,
+      "evidencias": {
+        "violacoes_fk": 0,
+        "migrations_registradas": 14
+      }
+    }
+  ],
+  "nao_executadas": 0,
+  "encerra_homologacao_remota": false
+}

@@ -16,7 +16,8 @@ O quadro original utiliza 08:00–12:00 e 13:30–18:00, cores Obrigatória/Elet
 - `#/aluno/grade-aluno` no Portal do Aluno, em **Consultas acadêmicas**.
 - `#/servidor/grade` no Portal dos Servidores, preservando a rota anterior.
 - `src/modules/grade-preview.js`: dados e renderização, sem chamadas de rede ou banco.
-- `src/design/grade-preview.css`: estilos isolados usando tema GRADIP.
+- `src/design/grade-preview.css`: ficha da disciplina e mapa de calor.
+- `src/design/grade-tela.css`: tela cheia, quadro, agenda e cards (rodada 201).
 - Cenários fictícios de 2027/1 e 2026/2, com códigos `*-DEMO-*`, docentes inventados e salas ilustrativas.
 - Semestres ideais: paridade do período (1/3/5/7/9 ou 2/4/6/8/10) mais semestres extras presentes, segundo a documentação do legado.
 - Filtros por semestre ideal, natureza e dia.

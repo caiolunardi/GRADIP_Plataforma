@@ -1,0 +1,26 @@
+{"caso":"admissao-e-repeticao","ok":true,"sucesso":true,"chamadas_apply":1,"gravacoes":1}
+{"caso":"fontes-CRLF","ok":true,"sucesso":true,"chamadas_apply":1,"gravacoes":1}
+{"caso":"nome-com-apostrofo","ok":true,"sucesso":true,"chamadas_apply":1,"gravacoes":1}
+{"caso":"gmail-invalido","ok":true,"sucesso":false,"chamadas_apply":0,"gravacoes":0}
+{"caso":"fonte-alterada","ok":true,"sucesso":false,"chamadas_apply":0,"gravacoes":0}
+{"caso":"diagnostico-ausente","ok":true,"sucesso":false,"chamadas_apply":0,"gravacoes":0}
+{"caso":"diagnostico-divergente","ok":true,"sucesso":false,"chamadas_apply":0,"gravacoes":0}
+{"caso":"worker-nao-publicado","ok":true,"sucesso":false,"chamadas_apply":0,"gravacoes":0}
+{"caso":"13-migrations","ok":true,"sucesso":false,"chamadas_apply":0,"gravacoes":0}
+{"caso":"whoami-divergente","ok":true,"sucesso":false,"chamadas_apply":0,"gravacoes":0}
+{"caso":"uuid-divergente","ok":true,"sucesso":false,"chamadas_apply":0,"gravacoes":0}
+{"caso":"catalogo-divergente","ok":true,"sucesso":false,"chamadas_apply":0,"gravacoes":0}
+{"caso":"fk-envelope-invalido","ok":true,"sucesso":false,"chamadas_apply":0,"gravacoes":0}
+{"caso":"fk-violada","ok":true,"sucesso":false,"chamadas_apply":0,"gravacoes":0}
+{"caso":"bookmark-invalido","ok":true,"sucesso":false,"chamadas_apply":0,"gravacoes":0}
+{"caso":"backup-vazio","ok":true,"sucesso":false,"chamadas_apply":0,"gravacoes":0}
+{"caso":"conta-muda-apos-backup","ok":true,"sucesso":false,"chamadas_apply":0,"gravacoes":0}
+{"caso":"admissao-preexistente","ok":true,"sucesso":false,"chamadas_apply":0,"gravacoes":0}
+{"caso":"estado-tipo-invalido","ok":true,"sucesso":false,"chamadas_apply":0,"gravacoes":0}
+{"caso":"aplicacao-sem-efeito","ok":true,"sucesso":false,"chamadas_apply":1,"gravacoes":0}
+{"caso":"resposta-perdida-e-retomada","ok":true,"sucesso":true,"chamadas_apply":1,"gravacoes":1}
+{"caso":"trava-concorrente","ok":true,"sucesso":false,"chamadas_apply":0,"gravacoes":0}
+{"caso":"sql-privado-adulterado","ok":true,"sucesso":false,"chamadas_apply":0,"gravacoes":0}
+{"caso":"guarda-concorrencia-no-batch","ok":true,"sucesso":false,"chamadas_apply":1,"gravacoes":0}
+{"caso":"rollback-falha-ultima-instrucao","ok":true,"sucesso":false,"chamadas_apply":1,"gravacoes":0}
+{"testes":25,"ok":25,"falhos":0,"sqlite":"real em memoria","wrangler":"simulado","dados":"ficticios","operacoes_remotas":0}

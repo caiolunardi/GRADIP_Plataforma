@@ -21,7 +21,7 @@ O Gerenciador de Pessoas já utiliza a base real autorizada pelo responsável: *
 | Acessos | Configuração por pessoa e setor, com níveis por seção/menu conferidos no servidor. Cadastro e cargo não concedem direitos. |
 | Trancamento total | Formulário e gerenciador conectados, no ensaio exclusivo da administração, sem ato acadêmico ou e-mail. |
 | Login e menu da conta | Login institucional existente. Nesta branch, novo botão Google no menu e acesso pelo contato alternativo atual preparados, ainda aguardando publicação/conferência. |
-| Portal do aluno por seções | Cinco seções, busca global e links antigos preservados; preparado junto com o login. |
+| Portal do aluno | [Pedidos numa página só](docs/portal/ALUNO_PEDIDOS.md), Informações acadêmicas e Atendimento online (rodada 226, substitui as cinco seções). Links antigos preservados. |
 | Conferência de Pessoas | Visão de pendências e informações opcionais, preparada nesta branch e ainda não publicada. |
 | Acompanhamento | Meus pedidos no aluno e resumo de atendimento na equipe, preparados nesta branch para o trancamento total. |
 | Fila de trancamento | Busca automática, período de recebimento e histórico com responsáveis, preparados para a publicação conjunta. |
@@ -45,11 +45,13 @@ O catálogo desta branch tem 29 rotas: 15 do aluno, 13 da equipe e uma entrada d
 
 ## Publicação da instância com dados reais
 
+**Para publicar uma mudança já mesclada, de qualquer computador: `publicar.ps1`.** Ver [PUBLICAR.md](docs/portal/PUBLICAR.md). O operador abaixo continua para cargas de planilhas e para o que depende da pasta privada.
+
 Usar o operador fixado na revisão entregue no chat: [laboratorio/pessoas-reais/README.md](laboratorio/pessoas-reais/README.md). Ele confere o alvo, reutiliza a custódia privada e publica os dois Workers com o binding existente.
 
 **Para instalar o controle de formulários pela primeira vez, usar `ImportarPessoas.ps1 -AtualizarFormularios`**: backup novo, apenas a migration 0050 de metadados e publicação dos dois portais, sem reimportar pessoas. O total passa de 17 para 18 migrations. Ver [operação e contrato](docs/portal/FORMULARIOS_E_PERIODOS.md).
 
-**Para atualizar a interface e o código dos portais após a importação, usar `ImportarPessoas.ps1 -AtualizarPortais`.** Este modo não repete a carga nem aplica migrations; nesta revisão, exige as 18 migrations antes de publicar. O deploy genérico da raiz monta apenas a distribuição estática e não substitui esse operador da instância real. Não trocar de branch com `git pull origin main` por inferência: usar a revisão fixada do pacote vigente.
+**Para atualizar a interface e o código dos portais após a importação, usar `ImportarPessoas.ps1 -AtualizarPortais`.** Este modo não repete a carga nem aplica migrations; nesta revisão, exige as 18 migrations antes de publicar. O `wrangler deploy` direto na raiz não publica nada: para com erro, de propósito. Não trocar de branch com `git pull origin main` por inferência: usar a revisão fixada do pacote vigente.
 
 A execução ocorre no PC autenticado do responsável. Wrangler usa o perfil padrão: `wrangler login` e `wrangler whoami`, sem `--profile`. Os preparos, fontes reais e segredos ficam fora do Git. A homologação P3/B5 é outro alvo e permanece preservada.
 
@@ -77,6 +79,8 @@ Calibrar o esforço antes da implementação: interface N2-C2; autenticação, a
 O responsável pediu a auditoria do Claude depois da conferência funcional. As autochecagens do executor ficam disponíveis para essa revisão e não a substituem.
 
 ## Próximas evoluções
+
+**Chamados.** Arquitetura ratificada. A [Frente A](docs/chamados/README.md) traz a limpeza de marcas e as travas do adaptador em candidato para revisão. A publicação e as demais etapas continuam pendentes.
 
 **Frente futura, após concluir e validar o portal atual:** [roadmap Laravel e integrações USPdev](docs/portal/ROADMAP_LARAVEL_USPDEV.md), acompanhado do [levantamento de projetos e pacotes](docs/portal/USPDEV_LEVANTAMENTO_2026-12-04.md). Registra etapas, paridade funcional, reaproveitamento, dados, infraestrutura e virada gradual; não inicia migração nem altera a prioridade dos pacotes atuais.
 

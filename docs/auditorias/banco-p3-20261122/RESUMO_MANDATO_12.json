@@ -1,0 +1,305 @@
+{
+  "objeto": {
+    "pr": 22,
+    "base": "2a904de5e6c2fe79e2bd1e6343dda56e241f8c39",
+    "codigo_testado_pelo_autor": "803dc8b0e3cc8ba654b46f162f34fa9ba6a03d14",
+    "head_auditado": "5a21edc48f6466786d4473184ea81d8c04a4d5dd",
+    "arvore": "be40e806bde0e93cb2d42dc19ac5047ac25f85d4",
+    "arquivos": 582,
+    "delta": 73
+  },
+  "versoes": {
+    "node": "v24.18.0",
+    "npm": "11.16.0",
+    "wrangler": "4.162.0",
+    "miniflare": "5.20261113.0-beta",
+    "workerd": "1.20261113.1",
+    "commit": "5a21edc48f6466786d4473184ea81d8c04a4d5dd",
+    "arvore_limpa": true,
+    "plataforma": "win32-x64",
+    "roteiro": "transcricao Node/Windows do reproduzir.sh, fora do checkout",
+    "sqlite_node": "3.53.1"
+  },
+  "execucao_integral": {
+    "testes": 171,
+    "passam": 169,
+    "falham": 2,
+    "casos": 125,
+    "arquivos": [
+      {
+        "arquivo": "arquitetura.tap",
+        "testes": 11,
+        "passam": 11,
+        "falham": 0
+      },
+      {
+        "arquivo": "migracoes.tap",
+        "testes": 9,
+        "passam": 9,
+        "falham": 0
+      },
+      {
+        "arquivo": "p3_adaptador.tap",
+        "testes": 5,
+        "passam": 5,
+        "falham": 0
+      },
+      {
+        "arquivo": "p3_auditoria.tap",
+        "testes": 9,
+        "passam": 9,
+        "falham": 0
+      },
+      {
+        "arquivo": "p3_autorizacao.tap",
+        "testes": 7,
+        "passam": 7,
+        "falham": 0
+      },
+      {
+        "arquivo": "p3_correcoes_adaptador.tap",
+        "testes": 7,
+        "passam": 7,
+        "falham": 0
+      },
+      {
+        "arquivo": "p3_correcoes_bilhete.tap",
+        "testes": 7,
+        "passam": 7,
+        "falham": 0
+      },
+      {
+        "arquivo": "p3_correcoes_reconciliacao.tap",
+        "testes": 1,
+        "passam": 1,
+        "falham": 0
+      },
+      {
+        "arquivo": "p3_ensaio_homologacao.tap",
+        "testes": 4,
+        "passam": 4,
+        "falham": 0
+      },
+      {
+        "arquivo": "p3_fila.tap",
+        "testes": 8,
+        "passam": 8,
+        "falham": 0
+      },
+      {
+        "arquivo": "p3_gmail.tap",
+        "testes": 11,
+        "passam": 11,
+        "falham": 0
+      },
+      {
+        "arquivo": "p3_gmail_0046.tap",
+        "testes": 1,
+        "passam": 0,
+        "falham": 1
+      },
+      {
+        "arquivo": "p3_login.tap",
+        "testes": 11,
+        "passam": 11,
+        "falham": 0
+      },
+      {
+        "arquivo": "p3_residuos.tap",
+        "testes": 9,
+        "passam": 9,
+        "falham": 0
+      },
+      {
+        "arquivo": "p3_transicao_0042.tap",
+        "testes": 2,
+        "passam": 1,
+        "falham": 1
+      },
+      {
+        "arquivo": "regras.tap",
+        "testes": 30,
+        "passam": 30,
+        "falham": 0
+      },
+      {
+        "arquivo": "unidade.tap",
+        "testes": 39,
+        "passam": 39,
+        "falham": 0
+      }
+    ]
+  },
+  "retestes_portabilidade": [
+    {
+      "arquivo": "p3_gmail_0046",
+      "status": 0,
+      "signal": null,
+      "erro": null,
+      "testes": 1,
+      "passam": 1,
+      "falham": 0
+    },
+    {
+      "arquivo": "p3_transicao_0042",
+      "status": 0,
+      "signal": null,
+      "erro": null,
+      "testes": 2,
+      "passam": 2,
+      "falham": 0
+    }
+  ],
+  "consolidado": {
+    "testes": 171,
+    "passam": 171,
+    "falham": 0,
+    "casos_registrados": 134,
+    "arquivos": [
+      {
+        "arquivo": "arquitetura.tap",
+        "testes": 11,
+        "passam": 11,
+        "falham": 0,
+        "fonte": "execucao integral"
+      },
+      {
+        "arquivo": "migracoes.tap",
+        "testes": 9,
+        "passam": 9,
+        "falham": 0,
+        "fonte": "execucao integral"
+      },
+      {
+        "arquivo": "p3_adaptador.tap",
+        "testes": 5,
+        "passam": 5,
+        "falham": 0,
+        "fonte": "execucao integral"
+      },
+      {
+        "arquivo": "p3_auditoria.tap",
+        "testes": 9,
+        "passam": 9,
+        "falham": 0,
+        "fonte": "execucao integral"
+      },
+      {
+        "arquivo": "p3_autorizacao.tap",
+        "testes": 7,
+        "passam": 7,
+        "falham": 0,
+        "fonte": "execucao integral"
+      },
+      {
+        "arquivo": "p3_correcoes_adaptador.tap",
+        "testes": 7,
+        "passam": 7,
+        "falham": 0,
+        "fonte": "execucao integral"
+      },
+      {
+        "arquivo": "p3_correcoes_bilhete.tap",
+        "testes": 7,
+        "passam": 7,
+        "falham": 0,
+        "fonte": "execucao integral"
+      },
+      {
+        "arquivo": "p3_correcoes_reconciliacao.tap",
+        "testes": 1,
+        "passam": 1,
+        "falham": 0,
+        "fonte": "execucao integral"
+      },
+      {
+        "arquivo": "p3_ensaio_homologacao.tap",
+        "testes": 4,
+        "passam": 4,
+        "falham": 0,
+        "fonte": "execucao integral"
+      },
+      {
+        "arquivo": "p3_fila.tap",
+        "testes": 8,
+        "passam": 8,
+        "falham": 0,
+        "fonte": "execucao integral"
+      },
+      {
+        "arquivo": "p3_gmail.tap",
+        "testes": 11,
+        "passam": 11,
+        "falham": 0,
+        "fonte": "execucao integral"
+      },
+      {
+        "arquivo": "p3_gmail_0046.tap",
+        "testes": 1,
+        "passam": 1,
+        "falham": 0,
+        "fonte": "reteste com temporarios isolados"
+      },
+      {
+        "arquivo": "p3_login.tap",
+        "testes": 11,
+        "passam": 11,
+        "falham": 0,
+        "fonte": "execucao integral"
+      },
+      {
+        "arquivo": "p3_residuos.tap",
+        "testes": 9,
+        "passam": 9,
+        "falham": 0,
+        "fonte": "execucao integral"
+      },
+      {
+        "arquivo": "p3_transicao_0042.tap",
+        "testes": 2,
+        "passam": 2,
+        "falham": 0,
+        "fonte": "reteste com temporarios isolados"
+      },
+      {
+        "arquivo": "regras.tap",
+        "testes": 30,
+        "passam": 30,
+        "falham": 0,
+        "fonte": "execucao integral"
+      },
+      {
+        "arquivo": "unidade.tap",
+        "testes": 39,
+        "passam": 39,
+        "falham": 0,
+        "fonte": "execucao integral"
+      }
+    ],
+    "casos_reteste_ja_registrados": 1,
+    "criterio": "Preservar todos os casos originais; nao duplicar o caso exato de imutabilidade registrado de novo pelo reteste."
+  },
+  "ddl_original_windows": {
+    "status": 1,
+    "falha": "C13g",
+    "observacao": "Comparacao de relogio JavaScript com SQLite; divergencia 1-2 ms reproduzida no SHA-base e no HEAD. Nao e declarada saida global 0."
+  },
+  "migrations": {
+    "itens": 77,
+    "ok": 77,
+    "aplicadas_anteriores_inalteradas": 13,
+    "total_final": 14
+  },
+  "catalogos": {
+    "vazio": "5/5",
+    "expansao": "5/5"
+  },
+  "provas_adicionais": {
+    "casos": 6,
+    "ok": 6,
+    "falhos": [],
+    "somente_local": true
+  },
+  "checkout_limpo_depois": true,
+  "somente_local": true
+}

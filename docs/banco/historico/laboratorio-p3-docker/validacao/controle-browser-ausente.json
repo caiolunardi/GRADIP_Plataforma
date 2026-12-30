@@ -1,0 +1,178 @@
+{
+  "schema": 1,
+  "laboratorio_p3": "FAIL",
+  "execucao": "COMPONENTES_DIRETOS_SEM_DOCKER",
+  "inicio": "2026-11-25T01:49:07.130Z",
+  "fim": "2026-11-25T01:53:41.817Z",
+  "produto": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+  "gates": [
+    {
+      "id": "fontes",
+      "resultado": "PASS",
+      "tempo_ms": 290,
+      "prova": {
+        "produto": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+        "arquivos": 601,
+        "arvore": "68bf66a5f550bad730e0e764c7e18d8c8c72cbc7",
+        "limpa": true
+      }
+    },
+    {
+      "id": "ferramentas",
+      "resultado": "PASS",
+      "tempo_ms": 5,
+      "prova": {
+        "node": "24.22.3",
+        "wrangler": "4.162.0",
+        "miniflare": "5.20261113.0-beta",
+        "esbuild": "0.28.2",
+        "playwright": "1.57.0",
+        "modo": "COMPONENTES_DIRETOS"
+      }
+    },
+    {
+      "id": "contrato",
+      "resultado": "PASS",
+      "tempo_ms": 227,
+      "prova": {}
+    },
+    {
+      "id": "base",
+      "resultado": "PASS",
+      "tempo_ms": 271989,
+      "prova": {
+        "testes": 178,
+        "passam": 178,
+        "falham": 0,
+        "casos_registrados": 140,
+        "etapas": 11,
+        "suites": [
+          {
+            "suite": "arquitetura",
+            "resultado": "PASS",
+            "testes": 11
+          },
+          {
+            "suite": "migracoes",
+            "resultado": "PASS",
+            "testes": 9
+          },
+          {
+            "suite": "p3_adaptador",
+            "resultado": "PASS",
+            "testes": 5
+          },
+          {
+            "suite": "p3_auditoria",
+            "resultado": "PASS",
+            "testes": 9
+          },
+          {
+            "suite": "p3_autorizacao",
+            "resultado": "PASS",
+            "testes": 7
+          },
+          {
+            "suite": "p3_correcoes_adaptador",
+            "resultado": "PASS",
+            "testes": 7
+          },
+          {
+            "suite": "p3_correcoes_bilhete",
+            "resultado": "PASS",
+            "testes": 7
+          },
+          {
+            "suite": "p3_correcoes_reconciliacao",
+            "resultado": "PASS",
+            "testes": 1
+          },
+          {
+            "suite": "p3_ensaio_homologacao",
+            "resultado": "PASS",
+            "testes": 4
+          },
+          {
+            "suite": "p3_envio_gmail",
+            "resultado": "PASS",
+            "testes": 7
+          },
+          {
+            "suite": "p3_fila",
+            "resultado": "PASS",
+            "testes": 8
+          },
+          {
+            "suite": "p3_gmail",
+            "resultado": "PASS",
+            "testes": 11
+          },
+          {
+            "suite": "p3_gmail_0046",
+            "resultado": "PASS",
+            "testes": 1
+          },
+          {
+            "suite": "p3_login",
+            "resultado": "PASS",
+            "testes": 11
+          },
+          {
+            "suite": "p3_residuos",
+            "resultado": "PASS",
+            "testes": 9
+          },
+          {
+            "suite": "p3_transicao_0042",
+            "resultado": "PASS",
+            "testes": 2
+          },
+          {
+            "suite": "regras",
+            "resultado": "PASS",
+            "testes": 30
+          },
+          {
+            "suite": "unidade",
+            "resultado": "PASS",
+            "testes": 39
+          }
+        ],
+        "catalogo": "5/5",
+        "violacoes_fk": 0
+      }
+    },
+    {
+      "id": "integracao",
+      "resultado": "FAIL",
+      "tempo_ms": 2171,
+      "motivo": "ERR_ASSERTION"
+    }
+  ],
+  "testes_originais": {
+    "passam": 178,
+    "total": 178,
+    "casos": 140
+  },
+  "integracao": {
+    "resultado": "FAIL",
+    "passam": 15,
+    "total_obrigatorio": 17,
+    "nao_executadas": 1
+  },
+  "remoto": {
+    "h_encerrados_antes": 20,
+    "h_encerrados_depois": 20,
+    "h_abertos": 34,
+    "e_abertos": 5,
+    "e_condicional": 1,
+    "p3_integral": "PENDENTE",
+    "alterado_por_este_executor": false
+  },
+  "docker_validado_nesta_execucao": false,
+  "credenciais_reais": "NAO_CARREGADAS",
+  "google": "SIMULADO",
+  "d1": "LOCAL",
+  "deploy": false,
+  "proxima_acao": "CORRIGIR_HARNESS_OU_REPORTAR_DEFEITO_SEM_MUDAR_PRODUTO"
+}

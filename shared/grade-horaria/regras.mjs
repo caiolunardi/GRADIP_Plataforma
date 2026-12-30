@@ -30,6 +30,8 @@ export const CAPACIDADE_CONFORTAVEL = 75;
 export const avisoCapacidade = (v) => (vagasTotal(v) > CAPACIDADE_CONFORTAVEL
   ? `Total de ${vagasTotal(v)} vagas. Turmas acima de 75–80 alunos ficam desconfortáveis e a reserva de sala com a Assistência Acadêmica fica difícil. O sistema não impede; confirme com a Assistência Acadêmica.` : '');
 export const LIMITE_JUSTIFICATIVA = 2000;
+export const LIMITE_MOTIVO = 300; // fechamento de turma
+
 export const GRUPOS = Object.freeze(['PSA', 'PSC', 'PSE', 'PST', 'INTER', 'OUTRAS']);
 export const ROTULO_GRUPO = Object.freeze({ PSA: 'PSA', PSC: 'PSC', PSE: 'PSE', PST: 'PST', INTER: 'Interdepartamentais (470)', OUTRAS: 'Outras unidades' });
 export const TIPOS = Object.freeze({ OBRIGATORIA: 'Obrigatória', ELETIVA: 'Optativa eletiva', LIVRE: 'Optativa livre' });
@@ -37,6 +39,9 @@ export const TIPOS = Object.freeze({ OBRIGATORIA: 'Obrigatória', ELETIVA: 'Opta
 export const ehOptativa = (t) => t?.tipo === 'ELETIVA' || t?.tipo === 'LIVRE';
 export const ehObrigatoria = (t) => t?.tipo === 'OBRIGATORIA';
 export const ehTeorica = (t) => t?.modalidade === 'TEORICA';
+// Fechada pela Graduação depois de oferecida (GH-R16): sai da grade, dos
+// conflitos e das pendências; a ficha fica guardada para reabrir.
+export const ehFechada = (t) => Boolean(t?.fechada_em);
 export const ehInter = (t) => t?.grupo === 'INTER';
 
 export function minutos(hhmm) {
@@ -56,12 +61,12 @@ export const fimAutomatico = (t, inicio) => (Number.isInteger(inicio) && duracao
 // Obrigatórias que bloqueiam (§9.1, decisão de 06/12): só as da Formação de
 // Psicólogo, pelo semestre ideal do Psicólogo, teóricas e com horário.
 export function bloqueantes(turmas) {
-  return turmas.filter((t) => t.tipo_psicologo === 'OBRIGATORIA' && Number.isInteger(t.periodo_psicologo) && ehTeorica(t) && (t.encontros ?? []).length);
+  return turmas.filter((t) => !ehFechada(t) && t.tipo_psicologo === 'OBRIGATORIA' && Number.isInteger(t.periodo_psicologo) && ehTeorica(t) && (t.encontros ?? []).length);
 }
 // Optativas com horário visível (oferta provisória, §9.5); a não oferta
 // sai do quadro (§9.6).
 export function optativasComHorario(turmas) {
-  return turmas.filter((t) => ehOptativa(t) && ehTeorica(t) && t.oferta !== 'NAO_OFERECIDA' && (t.encontros ?? []).length);
+  return turmas.filter((t) => !ehFechada(t) && ehOptativa(t) && ehTeorica(t) && t.oferta !== 'NAO_OFERECIDA' && (t.encontros ?? []).length);
 }
 
 const encontroBemFormado = (e) => e && Number.isInteger(e.dia) && e.dia >= 1 && e.dia <= 5 && Number.isInteger(e.inicio) && Number.isInteger(e.fim) && e.inicio >= 0 && e.fim <= 1440 && e.fim > e.inicio;
@@ -107,7 +112,7 @@ export const vagasTotal = (v) => PUBLICOS.reduce((n, [k]) => n + (Number.isInteg
 // Devolve mensagens legíveis, no formato pedido ("Falta informar o
 // ministrante", "Faltam vagas para 60+", "Falta justificar a não oferta").
 export function pendenciasDaTurma(t, todas = []) {
-  if (!ehTeorica(t)) return [];
+  if (!ehTeorica(t) || ehFechada(t)) return [];
   const sem = !(t.ministrantes ?? []).length;
   if (ehInter(t) && sem && !(ehOptativa(t) && t.oferta === 'NAO_OFERECIDA')) return []; // §9.10: pendência da Graduação.
   const p = [];
@@ -136,7 +141,7 @@ export function pendenciasDaTurma(t, todas = []) {
 // Optativas gravadas que passaram a cruzar uma obrigatória (a obrigatória
 // mudou depois): aviso, não pendência.
 export function conflitosPosteriores(t, todas = []) {
-  if (!ehOptativa(t) || !ehTeorica(t) || t.oferta === 'NAO_OFERECIDA' || !(t.encontros ?? []).length) return [];
+  if (ehFechada(t) || !ehOptativa(t) || !ehTeorica(t) || t.oferta === 'NAO_OFERECIDA' || !(t.encontros ?? []).length) return [];
   return problemasDoHorario(t, t.encontros, todas, { excecaoCg: true, exigirDuracao: false }).filter((x) => x.codigo === 'CONFLITO_OBRIGATORIA');
 }
 

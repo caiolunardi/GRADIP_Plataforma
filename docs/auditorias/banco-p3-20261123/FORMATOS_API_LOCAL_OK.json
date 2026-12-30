@@ -1,0 +1,52 @@
+{
+  "produto_revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+  "api": "ORIGINAL",
+  "nucleo": "ORIGINAL",
+  "doPost": "ORIGINAL",
+  "sqlite": "REAL_EM_MEMORIA",
+  "Google": "SIMULADO",
+  "casos": [
+    {
+      "caso": "PNG",
+      "tamanho_bytes": 79,
+      "resultado": "NO_DRIVE"
+    },
+    {
+      "caso": "JPEG",
+      "tamanho_bytes": 633,
+      "resultado": "NO_DRIVE"
+    },
+    {
+      "caso": "HTML_PDF",
+      "tamanho_bytes": 93,
+      "resultado": "FORMATO_NAO_ACEITO"
+    },
+    {
+      "caso": "PDF_1M",
+      "tamanho_bytes": 1048576,
+      "resultado": "NO_DRIVE"
+    },
+    {
+      "caso": "PDF_5M",
+      "tamanho_bytes": 5242880,
+      "resultado": "NO_DRIVE"
+    },
+    {
+      "caso": "PDF_99M",
+      "tamanho_bytes": 10380902,
+      "resultado": "NO_DRIVE"
+    },
+    {
+      "caso": "EXCESSO_101M",
+      "tamanho_bytes": 10590618,
+      "resultado": "ARQUIVO_GRANDE_DEMAIS"
+    }
+  ],
+  "arquivos_criados": 5,
+  "campos_adulterados_recusados": 140,
+  "consulta_sem_escritas": true,
+  "FK": 0,
+  "operacoes_remotas": 0,
+  "consultas_separadas": 7,
+  "maior_sql_caracteres": 4014
+}

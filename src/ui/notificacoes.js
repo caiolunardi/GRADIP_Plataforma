@@ -3,6 +3,7 @@
 // nomes): cada uma diz o que aconteceu, o que fazer e leva ao lugar certo.
 import {esc} from './escape.js';
 
+const ROTA_PEDIDOS='#/aluno/pedidos';
 const ROTA_TRT='#/servidor/gerenciador-trancamento';
 export const rotaTrt=estado=>ROTA_TRT+'?estado='+(['CONCLUIDO','INDEFERIDO'].includes(estado)?estado:'PENDENTE');
 const ROTA_HAB='#/servidor/gerenciador-habilitacoes';
@@ -37,27 +38,34 @@ export const dataCurta=iso=>{const t=Date.parse(iso??'');return Number.isFinite(
 
 // Tarefas de um serviço, da mais urgente para a informativa.
 // nivel: 'acao' (cabe à equipe agir) ou 'atencao' (algo impede o trabalho).
-export function tarefasAtendimento(r,{visto=null,agora=Date.now()}={}){
+// Cada tarefa da equipe diz quantos pedidos pendentes representa (pedidos):
+// é o que o selo do avatar, o menu e o "Para fazer" somam, iguais à fila da
+// Central (decisão de 16/12/2026). Tarefas que não são pedidos na fila
+// (e-mail não entregue, concluído sem aviso, processos em andamento) ficam
+// listadas, com pedidos:0.
+export function tarefasAtendimento(r,opcoes={}){return tarefasDoResumo(r,opcoes).map(x=>({...x,pedidos:x.pedidos??0}));}
+function tarefasDoResumo(r,{visto=null,agora=Date.now()}={}){
  if(r?.servico==='COL')return [
   [r.pendentes,'col-processos','Processos de colação aguardam conferência','Abra as fichas e prossiga pelas quatro etapas.',''],
   [r.identificacoes,'col-identificacoes','Pedidos de colação aguardam identificação','Abra o pedido em Diplomas e confira a identificação com a permissão de edição de Pessoas.','?aba=pedidos&estado=AGUARDANDO_IDENTIFICACAO'],
   [r.bloqueados,'col-bloqueados','Pedidos de colação têm encaminhamento bloqueado','Abra Pedidos recebidos para conferir o bloqueio e resolver a vinculação.','?aba=pedidos&estado=BLOQUEADO'],
   [r.falhas,'col-falhas','Tarefas de documentos ou avisos falharam','Confira a situação da tarefa na ficha antes de solicitar outra versão ou envio.',''],
- ].filter(([n])=>Number.isInteger(n)&&n>0).map(([n,id,titulo,detalhe,consulta])=>({id,modulo:'diplomas',nivel:'acao',quantidade:n,novo:false,titulo:n+' — '+titulo,detalhe,acao:'Conferir pendências',rota:'#/servidor/diplomas'+consulta}));
+ ].filter(([n])=>Number.isInteger(n)&&n>0).map(([n,id,titulo,detalhe,consulta])=>({id,modulo:'diplomas',nivel:'acao',quantidade:n,pedidos:['col-identificacoes','col-bloqueados'].includes(id)?n:0,novo:false,titulo:n+' — '+titulo,detalhe,acao:'Conferir pendências',rota:'#/servidor/diplomas'+consulta}));
  // 2ª via do BUSP (B8): o resumo traz contagens por etapa (BUSP.PEDIDOS.LISTAR com resumo).
  // Contabilidade: pedidos de perda/extravio que esperam recibo e recolhimento (BUSP.FINANCEIRO.LISTAR).
- if(r?.servico==='BUSP_FIN'){const n=inteiro(r.total);return n?[{id:'busp-financeiro',modulo:'painel-financeiro',nivel:'acao',quantidade:n,novo:false,titulo:n===1?'1 pedido de 2ª via do BUSP aguarda a Contabilidade':`${n} pedidos de 2ª via do BUSP aguardam a Contabilidade`,detalhe:'Perda ou extravio: gere o Pix, anexe o recibo e o recolhimento e confirme no Painel do BUSP.',acao:'Abrir o Painel do BUSP',rota:'#/servidor/painel-financeiro'}]:[];}
+ if(r?.servico==='BUSP_FIN'){const n=inteiro(r.total);return n?[{id:'busp-financeiro',modulo:'painel-financeiro',nivel:'acao',quantidade:n,pedidos:n,novo:false,titulo:n===1?'1 pedido de 2ª via do BUSP aguarda a Contabilidade':`${n} pedidos de 2ª via do BUSP aguardam a Contabilidade`,detalhe:'Perda ou extravio: gere o Pix, anexe o recibo e o recolhimento e confirme no Painel do BUSP.',acao:'Abrir o Painel do BUSP',rota:'#/servidor/painel-financeiro'}]:[];}
  if(r?.servico==='BUSP')return [
   [r.analise,'busp-analise','pedido de 2ª via do BUSP aguarda análise','pedidos de 2ª via do BUSP aguardam análise','Abra o pedido, confira o boletim e emita no Júpiter ou cancele com o motivo.','Analisar'],
   [r.emissao,'busp-emissao','pedido de 2ª via do BUSP aguarda emissão','pedidos de 2ª via do BUSP aguardam emissão','A Contabilidade confirmou o pagamento. Emita no Júpiter e marque como emitido.','Emitir'],
   [r.sem_aviso,'busp-sem-aviso','2ª via emitida sem aviso de retirada','2ª vias emitidas sem aviso de retirada','Abra o pedido em Aguardando aviso e avise o aluno da retirada.','Avisar'],
- ].filter(([n])=>Number.isInteger(n)&&n>0).map(([n,id,um,varios,detalhe,acao])=>({id,modulo:'gerenciador-busp',nivel:'acao',quantidade:n,novo:false,titulo:`${n} ${n===1?um:varios}`,detalhe,acao,rota:'#/servidor/gerenciador-busp'}));
+ ].filter(([n])=>Number.isInteger(n)&&n>0).map(([n,id,um,varios,detalhe,acao])=>({id,modulo:'gerenciador-busp',nivel:'acao',quantidade:n,pedidos:id==='busp-sem-aviso'?0:n,novo:false,titulo:`${n} ${n===1?um:varios}`,detalhe,acao,rota:'#/servidor/gerenciador-busp'}));
  if(!r||!Number.isInteger(r.pendentes))return [];
  const sv=SERVICOS[r.servico]??SERVICOS.TRT,id=x=>sv.prefixo+'-'+x;
  const t=[],pend=inteiro(r.pendentes),semId=Math.min(pend,inteiro(r.pendentes_sem_identificacao)),semAviso=inteiro(r.concluidos_sem_aviso),falhas=inteiro(r.avisos_nao_entregues);
  if(pend){
   const quando=r.pendente_mais_antigo_em?`O ${pend===1?'pedido chegou':'mais antigo chegou'} ${haQuanto(r.pendente_mais_antigo_em,agora)} (${dataCurta(r.pendente_mais_antigo_em)}).`:'';
-  t.push({id:id('pendentes'),modulo:sv.modulo,nivel:'acao',quantidade:pend,
+  // Intercambistas contam disciplinas no título; na fila, cada pedido é um card.
+  t.push({id:id('pendentes'),modulo:sv.modulo,nivel:'acao',quantidade:pend,pedidos:r.servico==='MIX'?inteiro(r.pedidos_pendentes):pend,
    novo:Boolean(visto&&r.pendente_mais_recente_em&&r.pendente_mais_recente_em>visto),
    titulo:pend===1?`1 ${sv.um} aguarda atendimento`:`${pend} ${sv.varios} aguardam atendimento`,
    detalhe:`${quando} ${sv.fazer}`.trim(),
@@ -77,10 +85,11 @@ export function tarefasAtendimento(r,{visto=null,agora=Date.now()}={}){
   acao:'Ver concluídos',rota:sv.rota('CONCLUIDO')});
  return t;
 }
-// A conferência de identificação é um subconjunto dos pendentes: não soma.
-const contaNoTotal=x=>!x.id.endsWith('-identificacao');
-export const totalTarefas=tarefas=>tarefas.filter(contaNoTotal).reduce((n,x)=>n+x.quantidade,0);
-export function totalPorModulo(tarefas){const m={};for(const x of tarefas.filter(contaNoTotal))m[x.modulo]=(m[x.modulo]??0)+x.quantidade;return m;}
+// Equipe: soma os pedidos pendentes (a conferência de identificação é um
+// subconjunto deles e vem com pedidos:0). Aluno: soma as novidades.
+const contagem=x=>x.pedidos??x.quantidade;
+export const totalTarefas=tarefas=>tarefas.reduce((n,x)=>n+contagem(x),0);
+export function totalPorModulo(tarefas){const m={};for(const x of tarefas){const n=contagem(x);if(n)m[x.modulo]=(m[x.modulo]??0)+n;}return m;}
 
 export const itemTarefa=(x,extra='')=>`<li class="notif-item notif-${x.nivel}"><a href="${esc(x.rota)}" ${extra}><span class="notif-marca" aria-hidden="true"></span><span class="notif-texto"><strong>${esc(x.titulo)}${x.novo?' <span class="notif-novo">Novo</span>':''}</strong><small>${esc(x.detalhe)}</small><span class="notif-acao">${esc(x.acao)} →</span></span></a></li>`;
 
@@ -94,7 +103,7 @@ export function renderCentralConta(n){
  const vazio=aluno?'<p class="notif-vazio"><strong>Nenhuma novidade</strong><small>Quando o Serviço de Graduação responder um pedido seu, o aviso aparece aqui.</small></p>':'<p class="notif-vazio notif-em-dia"><strong>Tudo em dia</strong><small>Nenhum pedido aguarda a equipe agora.</small></p>';
  const corpo=n.erro&&!n.resumo?`<p class="notif-vazio" role="alert">${esc(n.erro)}</p>`:n.carregando&&!n.resumo?`<p class="notif-vazio" role="status">${aluno?'Consultando seus pedidos…':'Consultando o que precisa de você…'}</p>`:tarefas.length?`<ul class="notif-lista">${tarefas.slice(0,LIMITE_POPUP).map(x=>itemTarefa(x,'data-notif-link')).join('')}</ul>`:vazio;
  const resto=tarefas.length-Math.min(tarefas.length,LIMITE_POPUP);
- const verTodas=aluno?(resto?`<a class="notif-ver-todas" href="${ROTA_MEUS_PEDIDOS}" data-notif-link>Ver mais ${resto} em Meus pedidos →</a>`:''):`<a class="notif-ver-todas" href="#/servidor/central-notificacoes" data-notif-link>${resto?`Ver todas (${tarefas.length}) na Central de notificações`:'Abrir a Central de notificações'} →</a>`;
+ const verTodas=aluno?(resto?`<a class="notif-ver-todas" href="${ROTA_PEDIDOS}" data-notif-link>Ver mais ${resto} em Meus pedidos →</a>`:''):`<a class="notif-ver-todas" href="#/servidor/central-notificacoes" data-notif-link>${resto?`Ver todas (${tarefas.length}) na Central de notificações`:'Abrir a Central de notificações'} →</a>`;
  const quando=n.resumo?.atualizado_em?`Atualizado às ${esc(new Date(n.resumo.atualizado_em).toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit'}))}`:'';
  return `<section class="notif-central" aria-labelledby="notif-titulo"><header class="notif-cabeca"><h2 id="notif-titulo">${aluno?'Novidades':'Para fazer'}${total?` <span class="notif-total">${total}</span>`:''}</h2><button type="button" class="notif-atualizar" data-notif="atualizar" aria-disabled="${Boolean(n.carregando)}">${n.carregando?'Atualizando…':'Atualizar'}</button></header>${corpo}${verTodas}${quando?`<p class="notif-rodape">${quando}${n.resumo?.ensaio&&!aluno?' · ensaio de apresentação':''}</p>`:''}</section>`;
 }
@@ -105,34 +114,37 @@ export function renderTarefasPainel(tarefas){
  return `<div class="notif-painel"><h3>O que precisa de você</h3><ul class="notif-lista">${tarefas.map(x=>itemTarefa(x)).join('')}</ul></div>`;
 }
 
-// Próximo passo de um pedido aberto no gerenciador.
-export function proximoPassoTrt(f,{editar=true,proximo=null}={}){
+// Próximo passo de um pedido aberto no gerenciador do Trancamento total
+// (fechamento com aviso opcional, revisão de UX de 16/12/2026).
+export function proximoPassoTrt(f,{editar=true}={}){
  if(!f)return null;
  const avisos=f.avisos??[],ultimo=avisos.at(-1),falhou=['FALHOU','ENVIO_INCERTO','FALHA_DEFINITIVA'].includes(ultimo?.estado);
  const atendido=avisos.some(a=>a.finalidade==='AVISO_CONCLUSAO');
  if(!editar)return {nivel:'info',texto:'Seu acesso permite consultar este pedido. O atendimento é feito por quem tem permissão de edição.'};
  if(f.estado==='PENDENTE'&&f.identificacao!=='CONFIRMADA')return {nivel:'atencao',texto:'A identificação deste pedido ainda não foi confirmada. Enquanto isso, não dá para concluir nem indeferir. A conferência fica no quadro “Pedidos aguardando identificação”, no fim desta página, para quem tem permissão de edição em Pessoas.'};
- if(f.estado==='PENDENTE')return {nivel:'acao',texto:'Confira os dados e a justificativa, efetive o trancamento conforme o procedimento da equipe e clique em "Registrar conclusão". Se o pedido não puder ser atendido, indefira com o motivo.'};
- if(falhou)return {nivel:'atencao',texto:'O último e-mail ao aluno não foi entregue. Confira o contato e envie de novo pelo quadro "Avisar o aluno por e-mail".',proximo};
- if(f.estado==='CONCLUIDO'&&!f.ensaio&&!atendido)return {nivel:'acao',texto:'Atendimento registrado. Falta avisar o aluno de que o pedido foi atendido.',botaoAviso:true,proximo};
- if(f.estado==='INDEFERIDO')return {nivel:'feito',texto:f.ensaio?'Pedido de ensaio indeferido. Nenhum e-mail é enviado no ensaio.':'Pedido indeferido. O motivo foi enviado ao aluno por e-mail. Reabra só se a decisão mudar.',proximo};
- return {nivel:'feito',texto:f.ensaio?'Ensaio concluído. Pedidos de ensaio não enviam e-mail.':'Atendimento concluído e aluno avisado. Nada mais a fazer neste pedido.',proximo};
+ if(f.estado==='PENDENTE')return {nivel:'acao',texto:'Efetive o trancamento conforme o procedimento da equipe. Depois escolha Deferir ou Indeferir em "Atendimento", decida se o aluno recebe e-mail e clique em Salvar.'};
+ if(falhou)return {nivel:'atencao',texto:'O último e-mail ao aluno não foi entregue. Confira o contato e envie de novo pela aba "E-mails".'};
+ if(f.estado==='CONCLUIDO'&&!f.ensaio&&!atendido)return {nivel:'feito',texto:'Pedido deferido sem aviso por e-mail. Se quiser avisar o aluno agora, use o botão abaixo.',botaoAviso:true};
+ if(f.estado==='INDEFERIDO')return {nivel:'feito',texto:f.ensaio?'Pedido de ensaio indeferido. Nenhum e-mail é enviado no ensaio.':'Pedido indeferido. Reabra só se a decisão mudar.'};
+ return {nivel:'feito',texto:f.ensaio?'Ensaio concluído. Pedidos de ensaio não enviam e-mail.':'Conclusão registrada. Reabra só para corrigir um engano: a nova conclusão passa a valer como data de conclusão.'};
 }
 
 // Portal do aluno: novidades dos próprios pedidos (atendido ou indeferido).
 // Sem visita registrada, mostra as decisões dos últimos 30 dias.
-const ROTA_MEUS_PEDIDOS='#/aluno/meus-pedidos';
 const JANELA_ALUNO=30*24*3600*1000;
 const DECISAO={CONCLUIDO:{titulo:'Seu pedido de trancamento total foi atendido',detalhe:'O Serviço de Graduação registrou o atendimento em',acao:'Ver o pedido'},INDEFERIDO:{titulo:'Seu pedido de trancamento total foi indeferido',detalhe:'O Serviço de Graduação registrou a decisão em',acao:'Ver o motivo'}};
 const DECISAO_HAB={CONCLUIDO:{...DECISAO.CONCLUIDO,titulo:'Seu pedido de abertura de habilitação foi atendido'},INDEFERIDO:{...DECISAO.INDEFERIDO,titulo:'Seu pedido de abertura de habilitação foi indeferido'}};
 const DECISAO_EXC={CONCLUIDO:{titulo:'Seu pedido de exclusão de disciplinas foi analisado',detalhe:'O Serviço de Graduação registrou o resultado em',acao:'Ver o resultado'}};
 const DECISAO_TRP={CONCLUIDO:{titulo:'Seu pedido de trancamento parcial foi analisado',detalhe:'O Serviço de Graduação registrou o resultado em',acao:'Ver o resultado'}};
-const decisao=p=>(p.servico==='HAB'?DECISAO_HAB:p.servico==='EXC'?DECISAO_EXC:p.servico==='TRP'?DECISAO_TRP:DECISAO)[p.estado];
+const DECISAO_COL={CONCLUIDO:{...DECISAO.CONCLUIDO,titulo:'Seu pedido de colação de grau foi atendido'}};
+const DECISAO_MIX={CONCLUIDO:{titulo:'Seu pedido de disciplinas foi analisado / Your course request was reviewed',detalhe:'O Serviço de Graduação registrou o resultado em',acao:'Ver o resultado'}};
+const POR_SERVICO={HAB:DECISAO_HAB,EXC:DECISAO_EXC,TRP:DECISAO_TRP,COL:DECISAO_COL,MIX:DECISAO_MIX};
+const decisao=p=>(POR_SERVICO[p.servico]??DECISAO)[p.estado]??DECISAO[p.estado];
 export function novidadesAluno(c,{visto=null,agora=Date.now()}={}){
  const desde=visto??new Date(agora-JANELA_ALUNO).toISOString();
  return (c?.pedidos??[]).filter(p=>DECISAO[p.estado]&&p.alterado_em&&p.alterado_em>desde)
   .sort((a,b)=>b.alterado_em.localeCompare(a.alterado_em))
-  .map(p=>({id:'aluno-'+p.id,modulo:'meus-pedidos',nivel:p.estado==='INDEFERIDO'?'atencao':'acao',quantidade:1,novo:false,
-   titulo:decisao(p).titulo,detalhe:`${decisao(p).detalhe} ${dataCurta(p.alterado_em)} (${haQuanto(p.alterado_em,agora)}).`,acao:decisao(p).acao,rota:ROTA_MEUS_PEDIDOS}));
+  .map(p=>({id:'aluno-'+p.id,modulo:'pedidos',nivel:p.estado==='INDEFERIDO'?'atencao':'acao',quantidade:1,novo:false,
+   titulo:decisao(p).titulo,detalhe:`${decisao(p).detalhe} ${dataCurta(p.alterado_em)} (${haQuanto(p.alterado_em,agora)}).`,acao:decisao(p).acao,rota:ROTA_PEDIDOS}));
 }
 export const ultimaDecisaoAluno=c=>(c?.pedidos??[]).filter(p=>DECISAO[p.estado]&&p.alterado_em).map(p=>p.alterado_em).sort().at(-1)??null;

@@ -925,7 +925,9 @@ function historicoAvaliarHabilitacao_(input, repositorio) {
   const chaveHabilitacao = input.chaveHabilitacao;
   const cfgHabilitacao = historicoConfigHabilitacao_(chaveHabilitacao); // lança erro se chave for inválida — isso é bug, não ambiguidade
 
-  if (!cfgHabilitacao.implementado) {
+  // A GRADIP Bridge pede a Licenciatura no piloto (EXT-14). Sem esse pedido
+  // explícito, o Gerenciador de Diplomas continua sem análise automática dela.
+  if (!cfgHabilitacao.implementado && input.incluirNaoImplementada !== true) {
     return historicoMontarResultadoNaoImplementado_(chaveHabilitacao);
   }
 

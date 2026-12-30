@@ -1,0 +1,522 @@
+[
+ {
+  "versao": "primeira",
+  "tema": "claro",
+  "tela": "1366×768",
+  "id": "M-01",
+  "achado": "REV-05",
+  "nome": "\"Descartar\" apaga o rascunho, e ele não volta ao reabrir o pedido",
+  "resultado": "passou",
+  "detalhe": ""
+ },
+ {
+  "versao": "primeira",
+  "tema": "claro",
+  "tela": "1366×768",
+  "id": "M-02",
+  "achado": "REV-05",
+  "nome": "Resposta retida em um pedido não aparece em outro, e o outro mostra a mensagem dele antes de enviar",
+  "resultado": "falhou",
+  "detalhe": "o aviso de A apareceu em B"
+ },
+ {
+  "versao": "primeira",
+  "tema": "claro",
+  "tela": "1366×768",
+  "id": "M-03",
+  "achado": "REV-05",
+  "nome": "\"Enviar mesmo assim\" retém de novo se outra mensagem chegar depois do aviso",
+  "resultado": "falhou",
+  "detalhe": "enviou sem mostrar a segunda mensagem: esperava 1, veio 2"
+ },
+ {
+  "versao": "primeira",
+  "tema": "claro",
+  "tela": "1366×768",
+  "id": "M-04",
+  "achado": "REV-05",
+  "nome": "\"Usar na resposta\" preenche, não apaga o que estava escrito e continua ao trocar de aba e de pedido",
+  "resultado": "falhou",
+  "detalhe": "o texto digitado sumiu: \"Sugiro aceitar, com registro do motivo.\""
+ },
+ {
+  "versao": "primeira",
+  "tema": "claro",
+  "tela": "1366×768",
+  "id": "M-05",
+  "achado": "REV-05",
+  "nome": "Resposta pronta continua depois de anexar e de retirar o arquivo",
+  "resultado": "passou",
+  "detalhe": ""
+ },
+ {
+  "versao": "primeira",
+  "tema": "claro",
+  "tela": "1366×768",
+  "id": "M-06",
+  "achado": "REV-05",
+  "nome": "Resposta pronta continua depois de abrir \"Nova previsão\", fechando ou salvando",
+  "resultado": "passou",
+  "detalhe": ""
+ },
+ {
+  "versao": "primeira",
+  "tema": "claro",
+  "tela": "1366×768",
+  "id": "M-07",
+  "achado": "REV-05",
+  "nome": "Resposta pronta continua quando a resposta fica retida",
+  "resultado": "passou",
+  "detalhe": ""
+ },
+ {
+  "versao": "primeira",
+  "tema": "claro",
+  "tela": "1366×768",
+  "id": "M-08",
+  "achado": "REV-05",
+  "nome": "Resposta pronta não apaga o que estava escrito e continua ao trocar de pedido",
+  "resultado": "falhou",
+  "detalhe": "o texto digitado sumiu"
+ },
+ {
+  "versao": "primeira",
+  "tema": "claro",
+  "tela": "1366×768",
+  "id": "M-09",
+  "achado": "REV-05",
+  "nome": "Arquivo e natureza ficam no pedido deles, e arquivo novo nasce protegido",
+  "resultado": "falhou",
+  "detalhe": "o arquivo de A se perdeu"
+ },
+ {
+  "versao": "primeira",
+  "tema": "claro",
+  "tela": "1366×768",
+  "id": "M-10",
+  "achado": "AUD-02",
+  "nome": "Resposta, nota, parecer e resposta do parecerista não se misturam",
+  "resultado": "falhou",
+  "detalhe": "nota: esperava \"\", veio \"Público\""
+ },
+ {
+  "versao": "primeira",
+  "tema": "claro",
+  "tela": "1366×768",
+  "id": "M-11",
+  "achado": "REV-05",
+  "nome": "O rascunho é de quem escreve: outra pessoa não vê o texto",
+  "resultado": "passou",
+  "detalhe": ""
+ },
+ {
+  "versao": "primeira",
+  "tema": "claro",
+  "tela": "1366×768",
+  "id": "M-12",
+  "achado": "REV-16",
+  "nome": "Ctrl+Enter com a conversa ao lado da fila faz só a ação da aba ativa, e não envia resposta retida",
+  "resultado": "falhou",
+  "detalhe": "resposta: esperava 2, veio 1"
+ },
+ {
+  "versao": "primeira",
+  "tema": "claro",
+  "tela": "1366×768",
+  "id": "M-13",
+  "achado": "REV-16",
+  "nome": "Ctrl+Enter do parecerista faz só a ação da aba ativa",
+  "resultado": "falhou",
+  "detalhe": "o parecer não foi enviado"
+ },
+ {
+  "versao": "primeira",
+  "tema": "claro",
+  "tela": "1366×768",
+  "id": "M-14",
+  "achado": "REV-15",
+  "nome": "Servidor transfere a quem daria o parecer: ele é cancelado, e \"Desfazer\" devolve tudo",
+  "resultado": "falhou",
+  "detalhe": "transferido: esperava \"[\\\"bruno\\\",null,1]\", veio \"[\\\"bruno\\\",\\\"bruno\\\",0]\""
+ },
+ {
+  "versao": "primeira",
+  "tema": "claro",
+  "tela": "1366×768",
+  "id": "M-15",
+  "achado": "REV-15",
+  "nome": "Chefia transfere a quem daria o parecer, e \"Desfazer\" devolve tudo",
+  "resultado": "falhou",
+  "detalhe": "transferido: esperava \"[\\\"ana\\\",null]\", veio \"[\\\"ana\\\",\\\"ana\\\"]\""
+ },
+ {
+  "versao": "primeira",
+  "tema": "claro",
+  "tela": "1366×768",
+  "id": "M-16",
+  "achado": "REV-14",
+  "nome": "Conferência gov.br começa desmarcada e só registra com os três itens",
+  "resultado": "falhou",
+  "detalhe": "itens: esperava 3, veio 0"
+ },
+ {
+  "versao": "primeira",
+  "tema": "claro",
+  "tela": "1366×768",
+  "id": "M-17",
+  "achado": "REV-14",
+  "nome": "Balcão e procuração não mostram os itens, e voltar ao gov.br trava de novo",
+  "resultado": "falhou",
+  "detalhe": "itens não voltaram"
+ },
+ {
+  "versao": "primeira",
+  "tema": "claro",
+  "tela": "1366×768",
+  "id": "M-18",
+  "achado": "REV-16",
+  "nome": "Na resposta retida, a mensagem nova está à vista na conversa, com a marca \"Complemento\"",
+  "resultado": "passou",
+  "detalhe": ""
+ },
+ {
+  "versao": "primeira",
+  "tema": "claro",
+  "tela": "1366×768",
+  "id": "M-19",
+  "achado": "REV-11",
+  "nome": "A chefia só consulta o calendário: não há campo nem botão para mudar",
+  "resultado": "falhou",
+  "detalhe": "controles: esperava 0, veio 3"
+ },
+ {
+  "versao": "primeira",
+  "tema": "claro",
+  "tela": "1366×768",
+  "id": "M-20",
+  "achado": "REV-16",
+  "nome": "Nenhuma tela mostra código interno nem etapa do projeto",
+  "resultado": "passou",
+  "detalhe": ""
+ },
+ {
+  "versao": "primeira",
+  "tema": "claro",
+  "tela": "1366×768",
+  "id": "M-21",
+  "achado": "regressão",
+  "nome": "Todas as telas abrem sem erro e sem rolagem lateral",
+  "resultado": "passou",
+  "detalhe": ""
+ },
+ {
+  "versao": "primeira",
+  "tema": "claro",
+  "tela": "390×844",
+  "id": "M-21",
+  "achado": "regressão",
+  "nome": "Todas as telas abrem sem erro e sem rolagem lateral",
+  "resultado": "passou",
+  "detalhe": ""
+ },
+ {
+  "versao": "primeira",
+  "tema": "claro",
+  "tela": "390×844",
+  "id": "M-22",
+  "achado": "regressão",
+  "nome": "No celular, a conversa abre em janela, guarda o rascunho ao fechar e Ctrl+Enter envia",
+  "resultado": "falhou",
+  "detalhe": "ao reabrir: esperava \"Do celular\", veio \"\""
+ },
+ {
+  "versao": "primeira",
+  "tema": "claro",
+  "tela": "1366×768",
+  "id": "M-23",
+  "achado": "regressão",
+  "nome": "Pedido que mudou de mãos: nada é enviado e o texto fica para copiar",
+  "resultado": "passou",
+  "detalhe": ""
+ },
+ {
+  "versao": "primeira",
+  "tema": "claro",
+  "tela": "1366×768",
+  "id": "M-24",
+  "achado": "regressão",
+  "nome": "Transferir com recado, retomar de outra área e código colado continuam funcionando",
+  "resultado": "falhou",
+  "detalhe": "page.click: Timeout 4000ms exceeded."
+ },
+ {
+  "versao": "primeira",
+  "tema": "claro",
+  "tela": "1366×768",
+  "id": "M-25",
+  "achado": "complementar",
+  "nome": "O número da Central no menu da chefia aparece inteiro",
+  "resultado": "passou",
+  "detalhe": ""
+ },
+ {
+  "versao": "primeira",
+  "tema": "escuro",
+  "tela": "1366×768",
+  "id": "M-01",
+  "achado": "REV-05",
+  "nome": "\"Descartar\" apaga o rascunho, e ele não volta ao reabrir o pedido",
+  "resultado": "passou",
+  "detalhe": ""
+ },
+ {
+  "versao": "primeira",
+  "tema": "escuro",
+  "tela": "1366×768",
+  "id": "M-02",
+  "achado": "REV-05",
+  "nome": "Resposta retida em um pedido não aparece em outro, e o outro mostra a mensagem dele antes de enviar",
+  "resultado": "falhou",
+  "detalhe": "o aviso de A apareceu em B"
+ },
+ {
+  "versao": "primeira",
+  "tema": "escuro",
+  "tela": "1366×768",
+  "id": "M-03",
+  "achado": "REV-05",
+  "nome": "\"Enviar mesmo assim\" retém de novo se outra mensagem chegar depois do aviso",
+  "resultado": "falhou",
+  "detalhe": "enviou sem mostrar a segunda mensagem: esperava 1, veio 2"
+ },
+ {
+  "versao": "primeira",
+  "tema": "escuro",
+  "tela": "1366×768",
+  "id": "M-04",
+  "achado": "REV-05",
+  "nome": "\"Usar na resposta\" preenche, não apaga o que estava escrito e continua ao trocar de aba e de pedido",
+  "resultado": "falhou",
+  "detalhe": "o texto digitado sumiu: \"Sugiro aceitar, com registro do motivo.\""
+ },
+ {
+  "versao": "primeira",
+  "tema": "escuro",
+  "tela": "1366×768",
+  "id": "M-05",
+  "achado": "REV-05",
+  "nome": "Resposta pronta continua depois de anexar e de retirar o arquivo",
+  "resultado": "passou",
+  "detalhe": ""
+ },
+ {
+  "versao": "primeira",
+  "tema": "escuro",
+  "tela": "1366×768",
+  "id": "M-06",
+  "achado": "REV-05",
+  "nome": "Resposta pronta continua depois de abrir \"Nova previsão\", fechando ou salvando",
+  "resultado": "passou",
+  "detalhe": ""
+ },
+ {
+  "versao": "primeira",
+  "tema": "escuro",
+  "tela": "1366×768",
+  "id": "M-07",
+  "achado": "REV-05",
+  "nome": "Resposta pronta continua quando a resposta fica retida",
+  "resultado": "passou",
+  "detalhe": ""
+ },
+ {
+  "versao": "primeira",
+  "tema": "escuro",
+  "tela": "1366×768",
+  "id": "M-08",
+  "achado": "REV-05",
+  "nome": "Resposta pronta não apaga o que estava escrito e continua ao trocar de pedido",
+  "resultado": "falhou",
+  "detalhe": "o texto digitado sumiu"
+ },
+ {
+  "versao": "primeira",
+  "tema": "escuro",
+  "tela": "1366×768",
+  "id": "M-09",
+  "achado": "REV-05",
+  "nome": "Arquivo e natureza ficam no pedido deles, e arquivo novo nasce protegido",
+  "resultado": "falhou",
+  "detalhe": "o arquivo de A se perdeu"
+ },
+ {
+  "versao": "primeira",
+  "tema": "escuro",
+  "tela": "1366×768",
+  "id": "M-10",
+  "achado": "AUD-02",
+  "nome": "Resposta, nota, parecer e resposta do parecerista não se misturam",
+  "resultado": "falhou",
+  "detalhe": "nota: esperava \"\", veio \"Público\""
+ },
+ {
+  "versao": "primeira",
+  "tema": "escuro",
+  "tela": "1366×768",
+  "id": "M-11",
+  "achado": "REV-05",
+  "nome": "O rascunho é de quem escreve: outra pessoa não vê o texto",
+  "resultado": "passou",
+  "detalhe": ""
+ },
+ {
+  "versao": "primeira",
+  "tema": "escuro",
+  "tela": "1366×768",
+  "id": "M-12",
+  "achado": "REV-16",
+  "nome": "Ctrl+Enter com a conversa ao lado da fila faz só a ação da aba ativa, e não envia resposta retida",
+  "resultado": "falhou",
+  "detalhe": "resposta: esperava 2, veio 1"
+ },
+ {
+  "versao": "primeira",
+  "tema": "escuro",
+  "tela": "1366×768",
+  "id": "M-13",
+  "achado": "REV-16",
+  "nome": "Ctrl+Enter do parecerista faz só a ação da aba ativa",
+  "resultado": "falhou",
+  "detalhe": "o parecer não foi enviado"
+ },
+ {
+  "versao": "primeira",
+  "tema": "escuro",
+  "tela": "1366×768",
+  "id": "M-14",
+  "achado": "REV-15",
+  "nome": "Servidor transfere a quem daria o parecer: ele é cancelado, e \"Desfazer\" devolve tudo",
+  "resultado": "falhou",
+  "detalhe": "transferido: esperava \"[\\\"bruno\\\",null,1]\", veio \"[\\\"bruno\\\",\\\"bruno\\\",0]\""
+ },
+ {
+  "versao": "primeira",
+  "tema": "escuro",
+  "tela": "1366×768",
+  "id": "M-15",
+  "achado": "REV-15",
+  "nome": "Chefia transfere a quem daria o parecer, e \"Desfazer\" devolve tudo",
+  "resultado": "falhou",
+  "detalhe": "transferido: esperava \"[\\\"ana\\\",null]\", veio \"[\\\"ana\\\",\\\"ana\\\"]\""
+ },
+ {
+  "versao": "primeira",
+  "tema": "escuro",
+  "tela": "1366×768",
+  "id": "M-16",
+  "achado": "REV-14",
+  "nome": "Conferência gov.br começa desmarcada e só registra com os três itens",
+  "resultado": "falhou",
+  "detalhe": "itens: esperava 3, veio 0"
+ },
+ {
+  "versao": "primeira",
+  "tema": "escuro",
+  "tela": "1366×768",
+  "id": "M-17",
+  "achado": "REV-14",
+  "nome": "Balcão e procuração não mostram os itens, e voltar ao gov.br trava de novo",
+  "resultado": "falhou",
+  "detalhe": "itens não voltaram"
+ },
+ {
+  "versao": "primeira",
+  "tema": "escuro",
+  "tela": "1366×768",
+  "id": "M-18",
+  "achado": "REV-16",
+  "nome": "Na resposta retida, a mensagem nova está à vista na conversa, com a marca \"Complemento\"",
+  "resultado": "passou",
+  "detalhe": ""
+ },
+ {
+  "versao": "primeira",
+  "tema": "escuro",
+  "tela": "1366×768",
+  "id": "M-19",
+  "achado": "REV-11",
+  "nome": "A chefia só consulta o calendário: não há campo nem botão para mudar",
+  "resultado": "falhou",
+  "detalhe": "controles: esperava 0, veio 3"
+ },
+ {
+  "versao": "primeira",
+  "tema": "escuro",
+  "tela": "1366×768",
+  "id": "M-20",
+  "achado": "REV-16",
+  "nome": "Nenhuma tela mostra código interno nem etapa do projeto",
+  "resultado": "passou",
+  "detalhe": ""
+ },
+ {
+  "versao": "primeira",
+  "tema": "escuro",
+  "tela": "1366×768",
+  "id": "M-21",
+  "achado": "regressão",
+  "nome": "Todas as telas abrem sem erro e sem rolagem lateral",
+  "resultado": "passou",
+  "detalhe": ""
+ },
+ {
+  "versao": "primeira",
+  "tema": "escuro",
+  "tela": "390×844",
+  "id": "M-21",
+  "achado": "regressão",
+  "nome": "Todas as telas abrem sem erro e sem rolagem lateral",
+  "resultado": "passou",
+  "detalhe": ""
+ },
+ {
+  "versao": "primeira",
+  "tema": "escuro",
+  "tela": "390×844",
+  "id": "M-22",
+  "achado": "regressão",
+  "nome": "No celular, a conversa abre em janela, guarda o rascunho ao fechar e Ctrl+Enter envia",
+  "resultado": "falhou",
+  "detalhe": "ao reabrir: esperava \"Do celular\", veio \"\""
+ },
+ {
+  "versao": "primeira",
+  "tema": "escuro",
+  "tela": "1366×768",
+  "id": "M-23",
+  "achado": "regressão",
+  "nome": "Pedido que mudou de mãos: nada é enviado e o texto fica para copiar",
+  "resultado": "passou",
+  "detalhe": ""
+ },
+ {
+  "versao": "primeira",
+  "tema": "escuro",
+  "tela": "1366×768",
+  "id": "M-24",
+  "achado": "regressão",
+  "nome": "Transferir com recado, retomar de outra área e código colado continuam funcionando",
+  "resultado": "falhou",
+  "detalhe": "page.click: Timeout 4000ms exceeded."
+ },
+ {
+  "versao": "primeira",
+  "tema": "escuro",
+  "tela": "1366×768",
+  "id": "M-25",
+  "achado": "complementar",
+  "nome": "O número da Central no menu da chefia aparece inteiro",
+  "resultado": "passou",
+  "detalhe": ""
+ }
+]

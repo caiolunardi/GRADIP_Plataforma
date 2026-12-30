@@ -1,0 +1,13 @@
+{
+  "fixture_pasta_p3.mjs": "51e40bceeab03044a783b9bd148cc855a879efb14c4c1d886b6426373da12d0a",
+  "semear_tarefa_pasta.mjs": "94d793ae6aa1e60467063cd097af5bcb1405d1ea4bedf4aeae0a119192d79c5c",
+  "conferir_tarefa_pasta.ps1": "a78ffbfe6126ed4c3f2de4dc6cfb352abc11194181d925a6c74abcc7871b5199",
+  "testes_semear_tarefa_pasta.mjs": "4ee35155efea7de3d01397409ddd7300fe81733f34080ed506f3cf9f46278bca",
+  "teste_fixture_api_pasta.mjs": "e73c1404c8800138ea8fbd29457681140f09deb4932fff6aee74869b7d64b541",
+  "controles_semear_tarefa_pasta_r2.jsonl": "9f874b451744ab189e17e0a582baa7ceed8f34324eb881b6b4c4ad1560ad2026",
+  "FECHO_PASTA_API_LOCAL.json": "abc29e8ef9f0e59399658b74aa12796cb677500cbce685581685f99ad3373ef4",
+  "VALIDACAO_FECHO_PASTA.json": "eeb0a4d0d8dcc2cb8fc86a3c308f51f6a45dc62d1b31a3e043e9d6948be55fa0",
+  "TAREFA_PASTA_RESPONSAVEL_APLICADA.json": "30809c005a44313cad384ca1380a36fb704ddbd825e270bcd0fc06536d6ee443",
+  "CICLO_PASTA_RESPONSAVEL_OK.json": "9ba370a4f97511a186cff52ff7cb1d8c0d85d547b0eee40f2c8423e3089930af",
+  "CONFERIR_PASTA_PROXIMO_PASSO.md": "84c317717f5470dee8805efea598357edb32eae1690b5e6c97c870c53967a4b4"
+}

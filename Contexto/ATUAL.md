@@ -1,5 +1,147 @@
 # Estado atual — GRADIP Plataforma
 
+## Chamados · Frente B e chave da 1A ligada, 29/12/2026 · [rodada 242](rodadas/2026-12-29-242-frente-b-aviso-busp.md)
+
+**Frente B em PR próprio, em rascunho.** O CPF sai dos avisos do BUSP ao Apoio Financeiro, os dois levam o link do painel e o aviso passa a sair também quando o aluno usa Gmail. Só Worker, sem migration e sem Apps Script. Nada publicado.
+
+**`CHAMADOS_1A` foi ligada em observação pelo responsável às 23h06**, depois do fechamento da rodada 241. A etapa financeira do BUSP está no setor de Apoio Financeiro com "Qualquer pessoa do setor", as pessoas do setor têm permissão pessoal no Painel BUSP e as chefias dos dois setores estão em exercício. Nenhum dia foi contado: é recesso, e a semana de observação começa quando houver atendimento de verdade.
+
+## Chamados · Fechamento da 1A em 29/12/2026, antes de ligar a chave · [rodada 241](rodadas/2026-12-29-241-fechamento-1a.md)
+
+**1A integrada e publicada com a chave desligada.** A revisão da rodada 239 de nomeação terminou com CHAMADOS-AUD-1A06 APTO em `8e75f2d`. AUD-1A05-01 e 02 encerrados. O responsável integrou o [PR #154](https://github.com/caiolunardi/GRADIP_Plataforma/pull/154) em `6fb05ca` e informou publicação às 22h49 com `publicar.ps1`, resultado OK e apenas a migration 0081. [CI da main](https://github.com/caiolunardi/GRADIP_Plataforma/actions/runs/52657104080) · aprovada nos cinco jobs.
+
+A publicação inclui o Worker da Frente A (#153), sem atualizar o Apps Script, e a Frente D (#156, PES-R10). As duas rodadas 239 são a de [avaliação](rodadas/2026-12-29-239-chamados-avaliacao-arquitetura.md) e a de [nomeação](rodadas/2026-12-29-239-chamados-1a-nomeacao.md). Os registros abaixo são históricos.
+
+**Próximo passo operacional** · Aguardar autorização para a semana de observação. Nenhum dia medido. A [proposta da 1B](../docs/chamados/PROPOSTA_MANDATO_1B.md) aguarda avaliação. A implementação não foi autorizada.
+
+## Chamados · [rodada 239](rodadas/2026-12-29-239-chamados-1a-nomeacao.md) (29/12/2026)
+
+Correções de AUD-1A05-01 e 02 no PR #154 em rascunho. A nomeação indicada determina a autoridade registrada e a data seleciona a chefia programada. Conferir CI, validação em contêiner e revisão do novo SHA antes do aceite. Nada publicado. A memória da rodada 238 permanece separada e está vinculada à rodada 239.
+
+## Chamados — mestre em substituição, rodada 237 (29/12/2026)
+
+Em **Serviços e destinos**, o mestre mantém os comandos de substituição mesmo quando substitui a chefia. A substituta comum continua sem poder delegar. Correção de tela no [PR #154](https://github.com/caiolunardi/GRADIP_Plataforma/pull/154), em rascunho. Conferir a validação do commit final no PR e aguardar revisão e aceite. Nada publicado. [Registro da rodada](rodadas/2026-12-29-237-chamados-1a-mestre-em-substituicao.md).
+
+## Chamados — a substituição vale como foi confirmada, rodada 236 (29/12/2026)
+
+A quarta revisão independente da 1A apontou AUD-1A04-01 no `d0381ef`: se outra pessoa mudasse a cobertura com a janela do afastamento aberta, a substituta podia receber a chefia em dias que ninguém confirmou. Corrigido no mesmo [PR #154](https://github.com/caiolunardi/GRADIP_Plataforma/pull/154), em rascunho. O pedido leva a nomeação e as datas mostradas, o banco confere na gravação e recusa tudo se mudaram, e a tela pede nova confirmação. Também foi resolvida a pendência do campo de início travado. Sem migration e sem mudança no adaptador. **Nada publicado; chave desligada.** [Registro da rodada](rodadas/2026-12-29-236-chamados-1a-confirmacao-da-substituicao.md).
+
+## Chamados — duas nomeações seguidas e troca em curso, rodada 235 (28/12/2026)
+
+A terceira revisão independente da 1A encerrou o achado do painel e apontou dois pontos no `cf4d59a`, corrigidos no mesmo [PR #154](https://github.com/caiolunardi/GRADIP_Plataforma/pull/154), em rascunho. Um afastamento que atravessa duas nomeações da mesma pessoa agora exige substituição que valha em cada uma, e a tela diz qual período falta. A troca de uma substituição já em curso vale no instante da gravação, sem intervalo. Sem migration e sem mudança no adaptador. **Nada publicado; chave desligada.** A revisão pediu as correções da rodada 236, acima. [Registro da rodada](rodadas/2026-12-28-235-chamados-1a-nomeacoes-e-troca-em-curso.md).
+
+## Chamados — cobertura do afastamento e painel de observação, rodada 234 (28/12/2026)
+
+A segunda revisão independente da 1A apontou dois achados no `8fe1f6b`, corrigidos no mesmo [PR #154](https://github.com/caiolunardi/GRADIP_Plataforma/pull/154), em rascunho. Quando a substituta da chefia perde o efeito, **Trocar pessoa** coloca outra numa gravação só e preserva o afastamento. Levar um afastamento para datas novas passa a exigir substituição que valha. O painel de observação deixa de chamar de completa uma lista que não bate com os totais. Sem migration e sem mudança no adaptador. **Nada publicado; chave desligada.** A revisão pediu as correções da rodada 235, acima. [Registro da rodada](rodadas/2026-12-28-234-chamados-1a-cobertura-e-painel.md).
+
+## Chamados — decisões do responsável na etapa 1A, rodada 233 (28/12/2026)
+
+Depois de ver as telas, o responsável tirou a resposta direta do parecerista ao aluno e abriu a etapa financeira da 2ª via do BUSP a qualquer pessoa do setor, sem depender de chefia. As duas mudanças estão no mesmo [PR #154](https://github.com/caiolunardi/GRADIP_Plataforma/pull/154), em rascunho, para a revisão independente ver uma versão só. A migration 0081, ainda não publicada, mudou. Adaptador sem mudança. **Nada publicado; chave desligada.** A revisão pediu as correções da rodada 234, acima. [Registro da rodada](rodadas/2026-12-28-233-chamados-1a-decisoes-do-responsavel.md).
+
+## Chamados — correções da etapa 1A, rodada 232 (28/12/2026)
+
+A revisão independente da 1A apontou quatro achados no `6917c32`. Os quatro foram corrigidos no [PR #154](https://github.com/caiolunardi/GRADIP_Plataforma/pull/154): vigência da substituição ao adiar a chefia, bloqueio pessoal dado depois da indicação, repetição de gravação e totais da observação. Sem migration e sem mudança no adaptador. **Nada publicado; chave desligada.** A revisão seguinte foi feita sobre a rodada 233, acima. [Registro da rodada](rodadas/2026-12-28-232-chamados-1a-correcoes.md).
+
+## Chamados — etapa 1A, rodada 231 (28/12/2026)
+
+Implementada a [etapa 1A](../docs/chamados/etapa-1a/README.md): telas **Cargos** e **Serviços e destinos** no portal da equipe, 13 operações do módulo `ate`, migration 0081 só de acréscimo, inventário das 202 operações e a regra de alcance em observação. Tudo atrás da chave `CHAMADOS_1A`, desligada por padrão. Com ela desligada, o portal segue igual. **Candidata para revisão, em PR de rascunho; nada publicado.** Adaptador sem mudança. A revisão independente pediu as correções da rodada 232, acima. Falta o aceite do responsável e, em janela autorizada, a [semana de observação](../docs/chamados/etapa-1a/OBSERVACAO.md). Não iniciar 1B, Frentes B ou C. [Registro da rodada](rodadas/2026-12-28-231-chamados-1a-cargos-observacao.md).
+
+## Chamados — Frente A, rodadas 229 e 230 (27/12/2026)
+
+[PR #153](https://github.com/caiolunardi/GRADIP_Plataforma/pull/153) aceito e **integrado** à `main` em 27/12/2026, às 22h43 de Brasília (`6f1fe83`). **Integrar não é publicar:** não há publicação dessa versão registrada, e o Apps Script não foi atualizado. A publicação segue a ordem Worker e depois Apps Script, com autorização própria e homologação no Workspace. O [parecer do Claude](../docs/chamados/frente-a/CHAMADOS-AUD-A01_PARECER.md) cobre `05ddf36`, e a [rodada 230](rodadas/2026-12-27-230-frente-a-correcoes.md) reúne as correções e as pendências.
+
+### Histórico da entrega ao revisor, rodada 229
+
+Caio ratificou a arquitetura do PR #152 e autorizou somente CHAMADOS-IMP-A01. O candidato acrescenta a conferência das marcas pelo Worker da equipe, o controle de espaço antes de reservar, o tratamento do envio incerto e a separação das travas de ciclo e arquivo. Preserva remetente, destinatários, Reply-To, escopos, permissões e formulários. Sem migration. Nenhuma publicação, alteração remota do Apps Script ou mensagem real.
+
+Consultar a [rodada 229](rodadas/2026-12-27-229-frente-a-adaptador.md), o [mandato](../docs/chamados/rev-02/MANDATO_GPT_FRENTE_A.md) e o [parecer Dot](../docs/chamados/rev-02/PARECER_DOT.md). Na data daquela entrega, permaneciam a revisão independente do delta, as verificações de integração, a homologação Workspace autorizada e o aceite. O [cronograma](../docs/chamados/rev-02/CHAMADOS-AUD-01_CRONOGRAMA_DEFINITIVO.md) continua valendo.
+
+## Pedidos do aluno numa página só — rodada 226 (24/12/2026)
+
+O portal do aluno passa a ter três entradas: Pedidos, Informações acadêmicas (grade e contagem) e Atendimento online. Pedidos reúne o que a pessoa já pediu, em andamento e concluído, e o caminho até os sete formulários, com o período de cada um. Os formulários não mudam. O Atendimento online ganha a página completa do painel antigo, com QR code. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-24-226-pedidos-entrada-unica.md).
+
+## Formulários do aluno em produção — rodada 225 (24/12/2026)
+
+A próxima publicação tira os oito formulários do ensaio. Saem os avisos de beta e de teste, a Exclusão ganha texto sem ambiguidade, a Habilitação segue os prazos do Júpiter, e BUSP e Colação passam a avisar o aluno também quando o pedido não é atendido. Um teste percorre cada formulário do envio ao e-mail do resultado. Sem migration; código do adaptador sem mudança, mas ele precisa sair de homologação antes. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-24-225-formularios-em-producao.md).
+
+## Grade horária em tela cheia — rodada 201 (21/12/2026)
+
+A grade dos alunos ocupa a janela inteira, com uma barra fina no topo e "← Voltar ao portal" (Esc também volta). Os cards em degradê ficaram maiores, brilham na própria cor com o mouse em cima e rolam com o rolinho quando o texto não cabe. O último semestre fica guardado no navegador. Os dados seguem os da prévia da planilha 2027/1. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-21-201-grade-tela-cheia.md).
+
+## Etapa 4 da UX, moldura compacta — rodada 200 (17/12/2026)
+
+O cabeçalho, o título da página, o menu lateral, o rodapé e a janela da conta ficaram mais enxutos, a partir de 791 px. Cada tela fica cerca de 130 px mais curta no computador. É só CSS. O celular fica para depois. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-17-200-ux-moldura-compacta.md).
+
+## Etapa 3 da UX: demais telas dos servidores — rodada 199 (17/12/2026)
+
+Comunidade IPUSP, Formulários e períodos, Setores, Estrutura curricular, Regras curriculares e Auditoria no padrão dos gerenciadores: filtros numa linha com o rótulo ao lado, listas em cards clicáveis com a faixa à esquerda, caixa de seleção ao lado na Estrutura. Setores passam a cadastrar e editar em janela sobreposta. Grade horária fora, a pedido. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-17-199-ux-etapa3-demais-telas.md).
+
+## Efeito de passar o mouse do legado — rodada 198 (16/12/2026)
+
+Menu lateral dos dois portais e todos os cards clicáveis (pedidos dos gerenciadores, Central, Colação, Meus pedidos, cards de módulo e "Para fazer"): ao passar o mouse, o item sobe 3 px, ganha fundo e borda de destaque, brilho azul e o texto na cor do brilho, com os mesmos valores do Painel legado. Sem animação para movimento reduzido. Só CSS; sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-16-198-hover-brilho.md).
+
+## Selo do avatar igual à fila da Central — rodada 197 (16/12/2026)
+
+A fila da Central passa a trazer todo pedido que espera a equipe (Colação, Intercambistas, emissão do BUSP e Contabilidade entram). O selo do avatar, o menu e o "Para fazer" contam só esses pedidos, iguais ao "Todos". As demais tarefas seguem listadas sem somar. `MIX.PEDIDOS.LISTAR` (resumo) devolve `pedidos_pendentes`. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-16-197-central-selo-igual-fila.md).
+
+## Etapa 2 da UX: todos os formulários do aluno compactos — rodada 196 (16/12/2026)
+
+O padrão do piloto do TT, aprovado em 16/12, foi levado a Habilitação, Exclusão, Parcial, Colação, Add & Drop, BUSP e Meus pedidos, este agora em cards clicáveis. Muda só a apresentação. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-16-196-formularios-compactos.md).
+
+## Etapa 2 da UX, piloto: formulário do TT compacto — rodada 195 (16/12/2026)
+
+O formulário do Trancamento total do aluno fica numa moldura só, com seções separadas por linha, dados em rótulo e valor e o envio logo depois da confirmação. Textos, campos e regras não mudam. A altura vai de 1.778 para 1.390 px no computador. Sem migration; adaptador sem mudança. **Prints aprovados em 16/12 (18h03); nada publicado.** [Registro da rodada](rodadas/2026-12-16-195-formulario-tt-compacto.md).
+
+## Janela separada como ícone discreto — rodada 194 (16/12/2026)
+
+O botão "Abrir em janela separada" da ficha virou um ícone discreto ao lado do ×, e Intercambistas e BUSP também ganharam a janela separada. Também foi corrigida a abertura do pedido do BUSP pelo endereço. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-16-194-janela-separada-icone.md).
+
+## Central como entrada única e cards clicáveis — rodada 193 (16/12/2026)
+
+Fecha a etapa 1 da revisão de UX. O Painel dos Servidores leva à Central; a Central mostra a linha de pendentes por serviço e a fila em cards clicáveis, e o pedido abre na própria Central, na janela do gerenciador (TT, HAB, EXC, TRP, BUSP). Identificação a conferir segue para o gerenciador. A lista da Colação também vira cards, com a caixa de seleção ao lado. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-16-193-central-entrada-unica.md).
+
+## Colação e diplomas mais enxuta — rodada 192 (16/12/2026)
+
+Etapa 1 da revisão de UX. A ficha continua página própria (decisão do responsável, 16/12), mais compacta: filtros numa linha com rótulo ao lado, tabela e operação em lote em menos espaço, etapas em trilha, campos em grade e botões na largura do texto. Só apresentação; regras e operações iguais. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-16-192-colacao-padrao-compacto.md).
+
+## 2ª via do BUSP e Painel BUSP no padrão compacto — rodada 191 (16/12/2026)
+
+Etapa 1 da revisão de UX, depois dos Intercambistas (rodada 190). Filas em cartões, "Lista" e "Situação" em seletores com o rótulo ao lado, pedido e configuração na janela sobreposta. No gerenciador, **Emitido no Júpiter** ou **Cancelar solicitação** (com motivo), aviso ao aluno e um **Salvar**; aviso de retirada à parte. No Painel BUSP, recibo e recolhimento na janela. `BUSP.PEDIDOS.LISTAR` devolve o e-mail. Regras iguais. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-16-191-busp-padrao-compacto.md).
+
+## Matrícula dos Intercambistas no padrão compacto — rodada 190 (16/12/2026)
+
+Etapa 1 da revisão de UX, depois de Exclusão e Parcial (rodada 189). A fila vira cartões, com "Fila / Queue" num seletor de rótulo ao lado. O pedido abre na janela sobreposta, sem Protocolo na ficha. Cada disciplina pendente tem Incluir/Não incluir (ou Excluir/Não excluir), com motivo, e há **Avisar o aluno por e-mail** (marcada por padrão) e um **Salvar**. `MIX.DECISOES.SALVAR` aceita `avisar` opcional; sem ele, o e-mail sai como antes. Regras iguais. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-16-190-mix-padrao-compacto.md).
+
+## Exclusão de disciplinas e Trancamento parcial no padrão compacto — rodada 189 (16/12/2026)
+
+Etapa 1 da revisão de UX, depois do TT (rodada 188). A fila vira cartões, e o pedido abre na janela sobreposta, sem Referência, Origem ou Histórico. O bloco Atendimento lista as disciplinas: cada pendente tem **Excluir**/**Trancar** ou **Indeferir** (com motivo). Há também **Avisar o aluno por e-mail**, disponível quando todas ficam decididas, e um **Salvar**. Notas e E-mails ficam em abas. `EXC.ITEM.DECIDIR` e `TRP.ITEM.DECIDIR` aceitam várias disciplinas num batch, com o aviso do resultado opcional, e a forma antiga continua valendo. Regras iguais. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-16-189-exc-trp-padrao-compacto.md).
+
+## Gerenciador do Trancamento total no padrão compacto — rodada 188 (16/12/2026)
+
+Etapa 1 da revisão de UX: o responsável aprovou o modelo da HAB e pediu o mesmo em todos os gerenciadores. O TT vem primeiro. A fila vira cartões, e o pedido abre na janela sobreposta, sem Referência nem Histórico. O fechamento é **Deferir**/**Indeferir**, **Avisar o aluno por e-mail** (opcional) e **Salvar**, e E-mails fica numa aba. `TRT.PEDIDO.CONCLUIR` e `TRT.PEDIDO.INDEFERIR` aceitam `avisar`, e o e-mail vai no mesmo batch da decisão, com a cópia ao contato. As peças comuns foram para `src/ui/gerenciador-compacto.js`, e a HAB passou a usá-las. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-16-188-trt-padrao-compacto.md).
+
+## Fechamento do pedido e fila em cartões no Gerenciador de Habilitações — rodada 187 (16/12/2026)
+
+Pedido do responsável depois de publicar a rodada 186. A ficha perde Referência, Origem e a aba Histórico. O fechamento segue o modelo do legado: **Deferir** ou **Indeferir** (com motivo), **Avisar o aluno por e-mail** (marcado, pode ser desmarcado) e um **Salvar**. No servidor, `HAB.PEDIDO.CONCLUIR` e `HAB.PEDIDO.INDEFERIR` aceitam `avisar`, e o e-mail vai no mesmo batch da decisão. A fila vira cartões clicáveis com nome, nº USP, programa, data e e-mail. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-16-187-hab-fechamento.md).
+
+## Padrão compacto no Gerenciador de Habilitações — rodada 186 (16/12/2026)
+
+Revisão de UX pedida pelo responsável em 15/12/2026 (portal disperso, muita rolagem, caixa dentro de caixa; referência: o gerenciador "enxuto" do Apps Script). Etapa 0 com piloto na HAB: o pedido abre num modal arrastável pela barra de título, com "Abrir em janela separada" (só a ficha, para o segundo monitor); dados em "rótulo: valor" em duas colunas; Histórico, Notas, E-mails ao aluno e Indeferir em abas; filtros numa linha e ajuda recolhida. Lista da HAB de 2.512 para 1.629 px a 1440 px. Componente reutilizável em `src/ui/ficha-modal.js` e estilos em `src/design/compacto.css`. Só apresentação: sem migration, adaptador sem mudança. Prints aprovados por ele em 16/12. Decidido para a etapa 1: o Painel dos Servidores sai e a Central de notificações vira a única entrada, com o modal do pedido na própria Central. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-16-186-ux-compacta-hab.md).
+
+## Menu dos servidores reorganizado e permissão por subsistema — rodada 184 (10/12/2026)
+
+A pedido do responsável, o menu lateral do portal da equipe ficou com quatro seções: **Atendimento e solicitações** (Trancamento total, Trancamento parcial, Exclusão de disciplinas, Matrícula de intercambistas, Habilitações, Colação e diplomas, 2ª via do BUSP), **Financeiro** (Painel BUSP), **Planejamento acadêmico** (Estrutura curricular, Regras curriculares, Grade horária) e **Configurações** (Comunidade IPUSP, Formulários e períodos, Setores, Auditoria). Saíram o Painel e auditoria do menu (a página segue pelo endereço), Formação e conclusão, Grade colaborativa, o item Contabilidade e o Catálogo de disciplinas (fundido na Estrutura). A entrada é a Central de notificações; quem só tem uma função vai direto a ela. Grade horária abre quatro cards (Docentes, Departamento, Serviço de Graduação, Alunos), cada um com permissão própria. **Permissão por subsistema:** o acesso deixa de ter teto por seção; a seção aparece quando a pessoa tem algum subsistema nela. A migration 0078 reescreve as regras gravadas para o mesmo acesso efetivo de antes e o operador confere conta por conta (`acessos-0078.json`). **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-10-184-menu-servidores.md).
+
+## Modalidade em lote na Estrutura e grade em preparação — rodada 183 (09/12/2026)
+
+A grade 2027/1 não liberava porque as turmas estavam sem modalidade: a grade só copiava a modalidade da Estrutura ao criar o semestre. Agora a Estrutura tem filtro, coluna e marcação em lote de teórica/prática, e a grade em preparação segue a Estrutura nas turmas que a Graduação não marcou; a liberação grava o valor. Sem migration. Detalhes em `rodadas/2026-12-09-183-modalidade-em-lote.md`.
+
+## Permissões por área e correção do cadastro com permissão — rodada 182 (09/12/2026)
+
+**Defeito corrigido:** cadastrar pessoa nova marcando qualquer permissão falhava com "Não foi possível concluir" (servidor: `CAMPO_INVALIDO`). A caixinha da permissão era lida como campo da ficha (`perm`) e ia junto para `PES.FICHA.SALVAR`, que recusa campo desconhecido. Reproduzido no laboratório com o caso real (secretária, vínculo de servidor, setor, "Secretaria de departamento"). Agora a ficha envia só os campos aceitos, as permissões concedidas aparecem na hora em "Acessos ao portal" (antes a tela mostrava a matriz lida antes da concessão), uma falha nas permissões depois da inclusão diz o que fazer, e os códigos que o cliente não traduzia ganharam mensagem (o genérico passa a mostrar o código).
+
+**Áreas de permissão:** as permissões da ficha viram pílulas em grade, agrupadas em áreas, com resumo "X de 21" e "Marcar todas" por área. O mestre cria, renomeia, reordena e exclui áreas em "Gerenciar áreas" (migration aditiva 0077, quatro áreas iniciais). As áreas só organizam a tela: não concedem nem retiram acesso. A tela "Acessos ao portal" das fichas existentes continua agrupada pelas seções do portal.
+
 ## CI completa e validação local — rodada 181 (08/12/2026)
 
 `npm run verificar` roda a suíte inteira em 7 etapas, a CI do GitHub chama o mesmo script, e `npm run validar:local` valida o commit exato num contêiner sem rede, com recibo para anexar ao PR (método Lunaris DEV). Varredura de dados sensíveis sem achados. **Achado:** 6 testes de navegador já falhavam na `main` (data de encerramento da demonstração em 02/12 e 2 mudanças de produto não refletidas nos testes); correção em PR próprio. Proteção da `main` depende de GitHub Pro ou de repositório público. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-08-181-ci-e-validacao-local.md).

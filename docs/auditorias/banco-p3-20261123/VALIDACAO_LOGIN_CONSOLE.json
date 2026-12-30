@@ -1,0 +1,11 @@
+{
+  "controles": 12,
+  "ok": 12,
+  "falhos": 0,
+  "ambiente": "Linux, Node v24.22.3",
+  "DOM_GSI_HTTP": "simulados",
+  "google_real": false,
+  "operacoes_remotas": 0,
+  "powershell_5_1": "inspecao; sem runtime neste Linux",
+  "chromium_real": "tentativa bloqueada antes de abrir; socket de processo nao permitido; sem resultado de navegador"
+}

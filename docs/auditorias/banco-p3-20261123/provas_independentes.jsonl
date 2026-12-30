@@ -1,0 +1,7 @@
+{"id":"M13-A01","descricao":"O interruptor exige ABERTO exato antes de qualquer trava ou serviço","ok":true,"evidencia":{"valores_recusados":5,"chamadas_worker":0,"arquivos_criados":0,"tentativas_trava":0}}
+{"id":"M13-A02","descricao":"Treze formatos malformados recusados antes da trava, token e escrita","ok":true,"evidencia":{"entradas_recusadas":13,"chamadas_worker":0,"arquivos_criados":0,"tentativas_trava":0}}
+{"id":"M13-A03","descricao":"Bilhete desconhecido só consulta a rota autorizada com a identidade da execução","ok":true,"evidencia":{"chamadas_worker":1,"token_da_execucao":true,"arquivos_criados":0,"trava_liberada":true}}
+{"id":"M13-A04","descricao":"Limite decodificado de 10 MiB é conferido mesmo quando o corpo cabe no limite","ok":true,"evidencia":{"bytes":10485761,"corpo_cabe_no_limite":true,"chamadas_worker":0,"arquivos_criados":0,"trava_liberada":true}}
+{"id":"M13-A05","descricao":"Resposta perdida após concluir retoma o mesmo arquivo sem revelar bilhete, token ou ID Drive","ok":true,"evidencia":{"chamadas_primeiro_envio":2,"chamadas_repeticao_concluida":1,"arquivos_criados_total":1,"conclusao_recuperada":true,"logs":0}}
+{"id":"M13-A06","descricao":"Falha do Worker libera a trava; desligamento posterior impede nova chamada","ok":true,"evidencia":{"chamadas_antes_de_desligar":1,"chamadas_adicionais":0,"arquivos_criados":0,"trava_liberada":true}}
+{"resumo":{"casos":6,"ok":6,"falhos":[],"somente_local":true,"google_simulado":true}}

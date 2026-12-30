@@ -1,0 +1,14 @@
+{
+ "produto_revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+ "controles": 18,
+ "aprovados": 18,
+ "Google_Drive_PropertiesService": "SIMULADOS",
+ "sha256": "REAL_LOCAL_COM_PDF_SINTETICO_CONHECIDO",
+ "funcoes_google_de_mutacao_expostas_no_teste": 0,
+ "powershell": "INSPECIONADO_NAO_EXECUTADO_NO_LINUX",
+ "D1_real": "OK_INFORMADO_PELO_RESPONSAVEL",
+ "imagem_drive": "ARQUIVO_CORRESPONDENTE_709_BYTES_SEM_DUPLICATA_VISIVEL",
+ "marca_e_hash_diretos_no_drive_real": "PENDENTE",
+ "ENVIO_DIRETO": "MANTER_AUSENTE",
+ "operacoes_remotas_pelo_auditor": 0
+}

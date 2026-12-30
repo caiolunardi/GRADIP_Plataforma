@@ -1,0 +1,17 @@
+{
+  "origem": "JSON e imagem enviados pelo responsavel em 23/11/2026; nao reexecutado remotamente pelo auditor",
+  "login_p3": "OK",
+  "portal": "EQUIPE",
+  "login_http": 200,
+  "vinculacao": "MANUAL",
+  "vinculada": true,
+  "saida_http": 200,
+  "sessao_encerrada": true,
+  "erro": null,
+  "identidade_google": "VALIDADA_PELO_WORKER",
+  "expira_em": "2026-11-24T00:30:50.576Z",
+  "saida_erro": null,
+  "cookie_de_sessao": "FUNCIONOU_NO_NAVEGADOR",
+  "avisos_console": "COOP/window.postMessage; nao impediram este ensaio",
+  "permissoes_de_operacoes": "NAO_ENSAIADAS_NESTE_TESTE"
+}

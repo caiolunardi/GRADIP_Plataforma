@@ -52,6 +52,7 @@ Os dois portais (aluno e servidores) são publicados em endereços separados (D-
 | Vinculação (ACE-R07) | Workspace: AUTOMATICA quando o e-mail verificado é de exatamente uma pessoa; senão PENDENTE, e o login seguinte tenta de novo. Gmail: nunca pelo e-mail; MANUAL desde o primeiro acesso, à pessoa ou à unidade da admissão. MANUAL pela equipe (`ACE.IDENTIDADE.VINCULAR`), à pessoa ou à unidade (conta de setor). Só a conta MANUAL usa operações de PERFIL (seção 3) | `modulos/ace.mjs` |
 | Cookie | `__Host-gradip_sessao`, `Path=/`, `HttpOnly`, `Secure`, `SameSite=Strict`, `Max-Age` igual ao prazo; token de 32 bytes aleatórios em base64url; o banco guarda o SHA-256 | `worker/banco/sessao.mjs` |
 | Requisição forjada | origem em `ORIGENS` (que também diz o portal), cabeçalho `X-Gradip-Requisicao: 1` e corpo `application/json`; CORS só para as origens configuradas | `sessao.mjs` |
+| Extensão GRADIP Bridge | origem com identificador fixo, aceita só no portal da equipe da base real e só nas rotas de leitura de `shared/bridge.mjs`; login, saída e qualquer outra operação são recusados | `laboratorio/trt-demo/worker.mjs` |
 | Portal | `ace_sessoes.portal` (0041); a sessão apresentada no outro portal é recusada (`PORTAL_DIVERGENTE`) | `api.mjs` |
 | Prazos | por ambiente: `SESSAO_EQUIPE_MINUTOS`, `SESSAO_ALUNO_MINUTOS`, `SESSAO_ULTIMO_USO_MINUTOS`, de 5 a 1440. Equipe 480 min e aluno 720 min, absolutos, sem prolongar a sessão (D-046); o último uso a cada 5 min continua proposta. Valem igual para as duas rotas | `wrangler.banco.jsonc` |
 | Encerramento | saída (`SAIDA`), revogação e bloqueio (`REVOGACAO`, no mesmo batch) e a rotina de 5 em 5 minutos (`ACE.SESSOES.EXPIRAR`, motivo `EXPIRACAO`); a guarda já recusa a sessão vencida pelo instante, antes da rotina | `modulos/ace.mjs`, `rotinas.mjs` |
@@ -162,7 +163,7 @@ Algumas operações dependem de qual registro está em jogo, não só do perfil.
 | Aluno vê e corrige só o que é seu | operações CONTA_INSTITUCIONAL | filtro pela conta da sessão (`sol_solicitacoes` guarda a identidade que enviou) e, quando houver, pela pessoa vinculada |
 | Secretaria preenche só as suas abas da grade | `gh_escopos_edicao` (perfil SECRETARIA) | a gravação de `gh_linhas` exige escopo da atribuição para o grupo da linha (GH-R07) |
 | Parecerista emite só o parecer designado a ele | simulação `apr_pareceres` ([EXTENSIBILIDADE.md](EXTENSIBILIDADE.md), seção 4) | o parecer só é aceito se o parecerista é a pessoa da sessão |
-| Conta de setor | `ace_atribuicoes.unidade_id` | DP-02 (D-045): perfil `LEITOR` no escopo da unidade; `PES.PESSOA.BUSCAR` e `PES.PESSOA.ABRIR` só alcançam pessoas com vínculo ativo na unidade da atribuição (`FORA_DO_ESCOPO`); escrita recusada com `CONTA_DE_SETOR` |
+| Conta de setor | `ace_atribuicoes.unidade_id` | DP-02 (D-045): perfil `LEITOR` no escopo da unidade; `PES.PESSOA.BUSCAR` e `PES.PESSOA.ABRIR` só alcançam pessoas com vínculo ativo na unidade da atribuição (`FORA_DO_ESCOPO`) e devolvem só os vínculos ativos, sem os setores anteriores (PES-R10); escrita recusada com `CONTA_DE_SETOR` |
 
 ## 5. Revogação e bloqueio
 

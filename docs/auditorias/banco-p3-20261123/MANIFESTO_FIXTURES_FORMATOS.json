@@ -1,0 +1,64 @@
+[
+  {
+    "caso": "PNG",
+    "formato": "PNG",
+    "ext": "png",
+    "aceito": true,
+    "tamanho_bytes": 79,
+    "sha256": "eb55a9be5f0aff1b89ad7272100e03c37f65d34b795321dadc4727fd6068b2db"
+  },
+  {
+    "caso": "JPEG",
+    "formato": "JPEG",
+    "ext": "jpg",
+    "aceito": true,
+    "tamanho_bytes": 633,
+    "sha256": "a8aa900168017cc4d4826315c69dd7561f9968feb6557e9993a27783d4e5c31c"
+  },
+  {
+    "caso": "HTML_PDF",
+    "formato": "PDF",
+    "ext": "pdf",
+    "aceito": false,
+    "erro": "FORMATO_NAO_ACEITO",
+    "tamanho_bytes": 93,
+    "sha256": "eccad11078757b9f6949b292776f335ba3762d8fac1519bb442d6a2383d6ee1c"
+  },
+  {
+    "caso": "PDF_1M",
+    "formato": "PDF",
+    "ext": "pdf",
+    "aceito": true,
+    "tamanho": 1048576,
+    "tamanho_bytes": 1048576,
+    "sha256": "fda1363f0d744302950b21e8c1212c28418207d17dba2eb6c3eb0d397ac57a30"
+  },
+  {
+    "caso": "PDF_5M",
+    "formato": "PDF",
+    "ext": "pdf",
+    "aceito": true,
+    "tamanho": 5242880,
+    "tamanho_bytes": 5242880,
+    "sha256": "55b1ab45291c464672e5c9aafd33dbf23eadeddf8e40e780c6ba2088fa3b1ead"
+  },
+  {
+    "caso": "PDF_99M",
+    "formato": "PDF",
+    "ext": "pdf",
+    "aceito": true,
+    "tamanho": 10380902,
+    "tamanho_bytes": 10380902,
+    "sha256": "6070761ec300040e30ee30b20be55c411d12e860972c4545fe8e3ca33dc1e203"
+  },
+  {
+    "caso": "EXCESSO_101M",
+    "formato": "PDF",
+    "ext": "pdf",
+    "aceito": false,
+    "tamanho": 10590618,
+    "erro": "ARQUIVO_GRANDE_DEMAIS",
+    "tamanho_bytes": 10590618,
+    "sha256": "f1ec4a3882406f3523bfbb90aa01c7b709a0ae0989972946e878d1eead86f2a2"
+  }
+]

@@ -1,0 +1,25 @@
+{
+  "produto_revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+  "controles_dom_gsi_http": {
+    "total": 19,
+    "aprovados": 19,
+    "ambiente": "SIMULADO"
+  },
+  "api_nucleo_originais_sqlite_real_em_memoria": "APROVADO",
+  "identidade_google_drive_urlfetch": "SIMULADOS",
+  "pdf": {
+    "bytes": 709,
+    "sha256": "068ba101abc11eb168bead895b5b6d93b8766dc389281f2485b5c79dbc814118",
+    "versao": "1.4",
+    "paginas": 1,
+    "tamanho_pagina": "A4",
+    "javascript": false,
+    "criptografado": false,
+    "verificador": "pdfinfo"
+  },
+  "powershell": "INSPECIONADO_NAO_EXECUTADO_NO_LINUX",
+  "admissao_real": "OK_INFORMADO_PELO_RESPONSAVEL",
+  "envio_positivo_real": "PENDENTE",
+  "conferencia_d1_drive_real": "PENDENTE",
+  "operacoes_remotas_pelo_auditor": 0
+}

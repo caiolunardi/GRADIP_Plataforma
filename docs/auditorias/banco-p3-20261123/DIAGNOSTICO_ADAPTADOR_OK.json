@@ -1,0 +1,14 @@
+{
+  "data": "2026-11-23",
+  "origem": "Imagem e confirmacao do responsavel no chat",
+  "funcao": "diagnosticoIdentidade",
+  "execucao": "CONCLUIDA",
+  "aud_presente": true,
+  "aud_distinta_do_cliente_web": true,
+  "iss": "https://accounts.google.com",
+  "email_verified": true,
+  "tem_hd": true,
+  "token_copiado": false,
+  "ids_copiados": false,
+  "escopo_da_prova": "Obtencao e leitura manual do token no Apps Script; validacao pelo Worker e chamada anonima do doPost ainda pendentes."
+}

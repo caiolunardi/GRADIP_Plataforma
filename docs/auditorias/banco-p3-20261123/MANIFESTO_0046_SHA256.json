@@ -1,0 +1,16 @@
+{
+  "algoritmo": "SHA-256",
+  "arquivos": {
+    "aplicar_p3.mjs": "18a84a4d9af1d9e6b963437fe33c4d92cfc5bf6b66a4bc446a2eed3a9d4ac46d",
+    "conferir_preflight.mjs": "1842e13bf1198c06a46f2771c484c2072873aa04a16ad63ba0a53a2b1ce52376",
+    "APLICAR_0046.md": "082449ab729d938dc19d816dbda992006e67134e050d31c293bbc16f2a64eb90",
+    "PREPARO_RESPONSAVEL_M13_OK.json": "19c10e99a961b95663a722609edd54b25b8590b28517f7844683b8fa8227a5ac",
+    "testes_aplicar_0046.mjs": "03c0dbf5abcee1138b5e8386a75cd5f69018ec1565a769ecd0a0fbc8e0fb194a",
+    "teste_wrangler_local_0046.mjs": "cbff2d626aa79bba55a02db7a87017b2119f32a5e0ebc5e35e1909ffa3005477",
+    "testes_conferir_preflight_0046.mjs": "c1da94b3e7d67349f26bdb45acff06a095df6588e252160d5bc555bf8867a735",
+    "controles_0046.jsonl": "6518e1f142e695fd68016bb9f2d5daa422906c124ee15bd0df2f44ad502a35ef",
+    "controles_preflight_0046.jsonl": "7f4a54bbb7b88e754199bf663b0c547b0705062a8ef71d149e52cec3128dd952",
+    "wrangler_local_0046.txt": "600c9b99f3dcb69212f71d693dba35621feafa7cadb5bb71c8ac03b004b4dc16",
+    "VALIDACAO_0046.json": "fbacdaed6ce380c67473a92d719e0bb64ff28eb311e06a85e590302cf384fceb"
+  }
+}

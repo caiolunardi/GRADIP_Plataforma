@@ -1,0 +1,3011 @@
+{
+  "produto": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+  "arvore": "68bf66a5f550bad730e0e764c7e18d8c8c72cbc7",
+  "arquivos": [
+    {
+      "path": ".gitattributes",
+      "blob": "87a0010be3070bdf1a5759c32aae2ac62bbeba81",
+      "mode": "100644"
+    },
+    {
+      "path": ".gitignore",
+      "blob": "8c34cb5d2ea462cbdedee63b16e972e61af600fd",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/ATUAL.md",
+      "blob": "3845e173e31fea03ed3ead8c6404f41d5449c4ec",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/DECISOES.md",
+      "blob": "01413adf512ceca0ab5dd72be8f252639401b45f",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/HANDOFF_2026-11-13.md",
+      "blob": "1c7f89b10b192db5547ee02e34bd1fef3ee4c868",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/MANDATOS_BANCO_CLAUDE_GROK.md",
+      "blob": "7096c9c30e63c768aa19d2bba35772606da66bd5",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/PENDENCIAS.md",
+      "blob": "fdd2539c94a3808ba4a3e5f45ee2d7cae3a9837c",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/README.md",
+      "blob": "8b5357db091fbcf055135f65f38e73dd1c3c6c22",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/rodadas/2026-11-11-002-frontends-centralizados.md",
+      "blob": "321314bb2ce56a9768f3ab3c9342f2a14d2d87f7",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/rodadas/2026-11-11-003-separacao-publicos.md",
+      "blob": "89fde812b087b77f785ae85a0dfc9c0d418ec805",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/rodadas/2026-11-11-004-fidelidade-visual.md",
+      "blob": "a1cf114a3bf641ef79104508bc7db701cbe91023",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/rodadas/2026-11-11-bootstrap.md",
+      "blob": "11cd9916cfa85c17a4e8f3ee7ce064146de81d7e",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/rodadas/2026-11-12-005-primeiro-deploy-cloudflare.md",
+      "blob": "baa38db31b6970b617dfc549c064b26212145b24",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/rodadas/2026-11-12-006-portais-separados.md",
+      "blob": "0d3f738bbcdcfc28e40b7ef6fc5bb1fe84152892",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/rodadas/2026-11-12-007-link-existente-aluno-novo-servidor.md",
+      "blob": "0d351233ee3681f9ede7e2e039bee53761a1ec4a",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/rodadas/2026-11-12-008-grade-horaria-web-previa.md",
+      "blob": "6b8011026f0f0cada57930d46f347ae06686d296",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/rodadas/2026-11-12-009-grade-calor-abas-semestres.md",
+      "blob": "9738bb2ac8610c3f1835b369067b46bddfe45c75",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/rodadas/2026-11-12-010-grade-snapshot-cards-modais.md",
+      "blob": "b01f0fa85ff546b641ce697bd13e0253c6625576",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/rodadas/2026-11-12-011-teaser-fluxo-grade-departamental.md",
+      "blob": "44a2a40f86d7361c9e2fe2dfcf3064d5f9a2dcd9",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/rodadas/2026-11-12-012-central-auditoria-previa.md",
+      "blob": "b5bef797288067839914fd3a73c46feb65de3a7b",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/rodadas/2026-11-13-013-sidebar-categorias-servidores.md",
+      "blob": "b3157e56302b8b5b434313eac7ecb230cb11199e",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/rodadas/2026-11-13-014-handoff-duas-arquiteturas-ux.md",
+      "blob": "7db0f5769bc52fde5cec6f66e281e34a55f073ae",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/rodadas/2026-11-13-015-fundacao-frontend-ux-p1.md",
+      "blob": "1cd40af9b292201ea8663f3fe97354855890d8af",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/rodadas/2026-11-13-016-componentes-frontend-ux-p2.md",
+      "blob": "bf45c674742b920271c80eb0f742de2f49588390",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/rodadas/2026-11-13-017-paginas-frontend-ux-p3.md",
+      "blob": "a5fa1941ed5e7ae0332bee1aaa7e9b9a3761ecd3",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/rodadas/2026-11-13-018-design-system-v3-p35.md",
+      "blob": "8cc8393ee0a6e4572903c6857a21aee162c9f60a",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/rodadas/2026-11-13-019-p4-homologacao-ux-a11y.md",
+      "blob": "6acf3140cdf092cf56969b0c2a7cf23eb26de9a9",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/rodadas/2026-11-13-020-remediacao-axe-p4.md",
+      "blob": "b3418bc75fa011586c38221fb230c9b7ece66c2c",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/rodadas/2026-11-13-021-f04-resolvido-qa-final-pendente.md",
+      "blob": "c90ff6d48a6e5d9b29556d0ca697d169949d275b",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/rodadas/2026-11-13-022-contraste-workflow-p4.md",
+      "blob": "c6d8e09b158e084a145a762e63b47233c18759d2",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/rodadas/2026-11-13-024-aceite-manual-snapshot-autorizacao-merge.md",
+      "blob": "003336e0e28981c81c5a53d01a6d12f80eb8773e",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/rodadas/2026-11-13-025-integracao-p4-main.md",
+      "blob": "00e3063883a745606bbb51f8e6eab7b9a7677637",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/rodadas/2026-11-14-023-gate-automatizado-p4-aprovado.md",
+      "blob": "33cb1abed36046a9dfbc0b98954961c237b753aa",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/rodadas/2026-11-15-026-arquitetura-banco-rodada-1.md",
+      "blob": "ef23978ae256478f84b73c150c1c14845e656471",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/rodadas/2026-11-15-027-banco-p0-b01-corrigido.md",
+      "blob": "07442ae6dc7df7b525bb02618b08fb700d44597c",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/rodadas/2026-11-15-028-banco-p0-vigencia-relogio.md",
+      "blob": "1f98593d96ade0449c84bf96a5aa51f110202434",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/rodadas/2026-11-16-032-banco-p0-cl4-e-decisoes.md",
+      "blob": "78e77f13f602b33c3f683ca771cd766d79c1705a",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/rodadas/2026-11-16-034-banco-p1-local-mandato-05.md",
+      "blob": "4a3f8c5fae0f44a8f6ce3dc080ab467e15040256",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/rodadas/2026-11-16-036-banco-p1-prova-remota-mandato-06.md",
+      "blob": "a4d5a8e9918587059e355631b0d622aaac449a06",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/rodadas/2026-11-16-038-banco-p1-mandato-07-roteiro-remoto-corrigido.md",
+      "blob": "73447b85fe961ad73047b7df6a5be6cf4e1c42df",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/rodadas/2026-11-17-045-banco-p1-encerramento-ensaio-remoto.md",
+      "blob": "516192a0ed5900ff6c08881af3a25c81f3736014",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/rodadas/2026-11-17-046-banco-p1-aceite-e-mandato-08.md",
+      "blob": "ae398107a3660dea283322fb5956f7ab33c1bcc9",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/rodadas/2026-11-17-047-banco-p2-local-mandato-08.md",
+      "blob": "f25fd3f00dfd3e22f4254bd4b2577816e7203b11",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/rodadas/2026-11-17-048-banco-p2-auditoria-mandato-08.md",
+      "blob": "2c26a3f0c0854e381ba41cad639fa6b836e10d4d",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/rodadas/2026-11-17-049-banco-p2-correcoes-rodada-048.md",
+      "blob": "8f9740826ae1fdf0d0640174b21395a5dd1208f0",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/rodadas/2026-11-17-056-banco-p3-local-mandato-09.md",
+      "blob": "4209cbdec3895f74d53234065993a6325fec6088",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/rodadas/2026-11-17-058-banco-p3-correcoes-mandato-10.md",
+      "blob": "cee6e9397224427da79a77c5a7915709a91def6b",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/rodadas/2026-11-17-060-banco-p3-residuos-mandato-11.md",
+      "blob": "13e049aabd6e4dc808de4c91cbb7b29910edde0d",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/rodadas/2026-11-22-073-banco-p3-gmail-mandato-12.md",
+      "blob": "715f60ab684b0d2dcc2c42b9c084d6567baef0d2",
+      "mode": "100644"
+    },
+    {
+      "path": "Contexto/rodadas/2026-11-22-075-banco-p3-envio-gmail-mandato-13.md",
+      "blob": "1c84997ab3020b834af57e78c193ce66b548c5e0",
+      "mode": "100644"
+    },
+    {
+      "path": "README.md",
+      "blob": "90f5ace8bf037a94b6f71e49ea9c4e5e0a36d029",
+      "mode": "100644"
+    },
+    {
+      "path": "adaptador/apps-script/Codigo.js",
+      "blob": "e209a71df0146a3306cb684fcf3c9beda0c68201",
+      "mode": "100644"
+    },
+    {
+      "path": "adaptador/apps-script/Nucleo.js",
+      "blob": "fba872499c47d212ef7468ffb5a77d9b9c7d9adc",
+      "mode": "100644"
+    },
+    {
+      "path": "adaptador/apps-script/appsscript.json",
+      "blob": "b6a511dd93f5d76b927e42042e68dfd8873134ec",
+      "mode": "100644"
+    },
+    {
+      "path": "apresentação/MATERIAIS_E_EVIDENCIAS.md",
+      "blob": "2a2af9065ec349f9c73e17db835a6d04d3b6cf51",
+      "mode": "100644"
+    },
+    {
+      "path": "apresentação/README.md",
+      "blob": "c5fa16dbf7aa1b26f1e3df5680ca5e76c0b2983b",
+      "mode": "100644"
+    },
+    {
+      "path": "apresentação/ROADMAP_PRELIMINAR.md",
+      "blob": "cac59542d30e5194852c656f9cc32369bb9fe4fe",
+      "mode": "100644"
+    },
+    {
+      "path": "design-lab.html",
+      "blob": "96ac48c8a77a12dfec2a551c3112b80faee89b6f",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/ARQUITETURA.md",
+      "blob": "f75340d66685cc91d3001cb0d32be14d35865cf0",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/AUDITORIA_GRADIP_PREVIA.md",
+      "blob": "42233c8048a50203f2942b3139dcf8cab2aa1446",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/FLUXO_GRADE_DEPARTAMENTAL_PREVIA.md",
+      "blob": "ff7060af75b1653f4e9aa86f53e8b6f9ac6cf696",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/GRADE_HORARIA_PREVIA.md",
+      "blob": "2204f57fadb5db7e7f56aed267747ab90aa13b89",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/INVENTARIO_FRONTENDS.md",
+      "blob": "a78a066dac3005d05b06dc029083afd5a8ff3b9c",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/LICENCA_ICONES.txt",
+      "blob": "718bb3f0e44153809972abed31839375804bf652",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/NAVEGACAO_SERVIDORES_CATEGORIAS.md",
+      "blob": "d8979a256b43845325614f62615ca7bc69fdb31a",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ARQUITETURA.md",
+      "blob": "3693edd84159a0679f11c977f5edec6c6f60bb50",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/AUTENTICACAO_E_PERMISSOES.md",
+      "blob": "2b1a31e25da52bbb5d8925a5d53edb0c31aa8234",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/DICIONARIO_DE_DADOS.md",
+      "blob": "70a9cfec4f7c76211695d4a8d5559cf71722a49f",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ESTRATEGIA_MIGRACAO_LEGADO.md",
+      "blob": "4b4ac5ba72e32a1d85ccdb2bcf69c21a0e1ce25f",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/EXTENSIBILIDADE.md",
+      "blob": "1229b3bfec36f595af730181af7f3c8bc34bc04b",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/GOVERNANCA.md",
+      "blob": "3f8c3b5da3fc30062be8c5fc7c8841d65f6c3ced",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/GUIA_NOVO_MODULO.md",
+      "blob": "7459ac7294bea49bbfa2125eeae69a78e80fb833",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/INTEGRACOES_GOOGLE.md",
+      "blob": "66d829e87986cc2798c75315eaf57208b1aca433",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/INTEGRIDADE_E_CONCORRENCIA.md",
+      "blob": "d1458a9820230b24840006ac7008356f0d34a7d7",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/INVENTARIO_LEGADO.md",
+      "blob": "8a8b8d43216997c6c61b41753cf42d10ea973620",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/MAPA_DE_DEPENDENCIAS.md",
+      "blob": "f7677cc1d26b686379db92a1b13f3ba592d5a161",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/MIGRACOES.md",
+      "blob": "291dde099bcd8c6f50079d67b1414a5203495446",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/MODELO_CONCEITUAL.md",
+      "blob": "ae4992bd72cf69b1a0c75ae211bc69b85d6e7d91",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/MODELO_LOGICO.md",
+      "blob": "8fa862ef4a132f90604b3fb28944412297cf4e5b",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/PARECER_RODADA_1.md",
+      "blob": "9a3b44b2f91ed4c01b79b7568a4ad008d4ff8034",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/PLANO_IMPLEMENTACAO.md",
+      "blob": "1e11dd0b2de7a7bc5b9d37711f436db990c6ca3c",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/PRINCIPIOS.md",
+      "blob": "c2110b8f2e593dee7bdc7e6a2a29636f01438f5f",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/README.md",
+      "blob": "3cd0b34a6d9beb45ef38ebc223d01cbcc264813b",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/REGRAS_DE_NEGOCIO.md",
+      "blob": "8f61383fc0e653a5ca865b47116de22de4d467fc",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/RISCOS_E_LACUNAS.md",
+      "blob": "5f5473160a6b8965a4541f367f07b092d65477ec",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/adr/ADR-B001-monolito-modular-escritor-unico.md",
+      "blob": "2d117cd1690ae4ad96fc08a0e6ce77c4241fce45",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/adr/ADR-B002-modelo-hibrido-de-solicitacoes.md",
+      "blob": "bafc78b962175d03b74fc8856a83776e5eec8187",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/adr/ADR-B003-chaves-e-referencias.md",
+      "blob": "2364c2c756d38a2df81fc074c1807985e666f0d3",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/adr/ADR-B004-unidade-de-trabalho-em-um-batch.md",
+      "blob": "b1c7d21f66635824a288b20128330af9307c3de8",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/adr/ADR-B005-auditoria-so-acrescimo-e-selo.md",
+      "blob": "648b9a66519741deb4a9596843587501b5c5afbf",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/adr/ADR-B006-google-por-adaptador-e-fila.md",
+      "blob": "0183093ea75384ac165f7b3b57fed476c82afe72",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/adr/ADR-B007-ddl-anotado-como-fonte.md",
+      "blob": "b896e812259c129a61dd9a32316a800862c8fc2a",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/adr/ADR-B008-governanca-por-pr-para-o-banco.md",
+      "blob": "00484cda4310a96e0ec0f1edb54d79798d5c1007",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/adr/ADR-B009-habilitacao-de-modulos-por-ambiente.md",
+      "blob": "e3230fed49bab9f69779a2a8ae8c137ad1338520",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/adr/ADR-B010-direcao-das-dependencias-em-execucao.md",
+      "blob": "f9889fc0ef6ce54be887d682c3f1a327ccb30bc0",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/adr/README.md",
+      "blob": "bbf7257c50dca5b541a6e71376a7ba1f2bb04559",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/contratos/README.md",
+      "blob": "ca8430321ba0e3db0b320765b1a8041c7e3cdaa2",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ddl/proposta/01_sis.sql",
+      "blob": "348736f7f92a846f8ce4e5e2d01b62d0be0904e2",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ddl/proposta/02_ins.sql",
+      "blob": "1a9950db6b1e5f526ff0db1be45853c9bdf193c5",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ddl/proposta/03_pes.sql",
+      "blob": "792a2ab0ae63a606903126c75c75da8eb6253a2c",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ddl/proposta/04_ace.sql",
+      "blob": "a9dae195f5546925507307d91e354fe1c9459c92",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ddl/proposta/05_int.sql",
+      "blob": "6be83f99e18aeb8815ec13493d01e913494c43cc",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ddl/proposta/06_aud.sql",
+      "blob": "30a2ba2d0136b2b4953993f1eec41b4eac6e50e2",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ddl/proposta/07_doc.sql",
+      "blob": "12ac73911b7adb04911d6b9c90553ebae83f3b7d",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ddl/proposta/08_sol.sql",
+      "blob": "8122bbbbd46a76d30305d7d34200a53bd5050d83",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ddl/proposta/10_ec.sql",
+      "blob": "7606911fef3888337405c18f328c7218c09b137b",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ddl/proposta/11_rc.sql",
+      "blob": "4387e7405936f6542575177589b0e2c54ae94b24",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ddl/proposta/20_exc.sql",
+      "blob": "6d79a16cd662a89344d50acd64f1f73a6c9c54ac",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ddl/proposta/21_trp.sql",
+      "blob": "5e7817a5bb0a180d31cb312ec6f07bf2552a281e",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ddl/proposta/22_trt.sql",
+      "blob": "fb391c92195d5dc51ca86d9ef041875b7582a529",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ddl/proposta/23_hab.sql",
+      "blob": "78cd12b5bab7a39d38fc9db98da4fdc127f6a821",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ddl/proposta/24_col.sql",
+      "blob": "a733f9c756ec454be60051ec80349d1c837940d7",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ddl/proposta/25_dip.sql",
+      "blob": "6bb77be6c20a00c92f37f0e2c4da425945071e7a",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ddl/proposta/30_gh.sql",
+      "blob": "6a2bc10dea668f421e999d11e3aa07b7a3163ce1",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ddl/proposta/40_mig.sql",
+      "blob": "44985fe8c4a5dc96f092dad16f9354eac685a636",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ddl/proposta/41_ace.sql",
+      "blob": "8f4df351bfe2107cd19a759e3279b544ecb3e682",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ddl/proposta/42_int.sql",
+      "blob": "087bc6d4f3616662a072bab9a6f5ab011ff06491",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ddl/proposta/43_aud.sql",
+      "blob": "c9bc9c2c0380396c81c1fa8bcf5932ac74a50cbd",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ddl/proposta/44_doc.sql",
+      "blob": "b7dd6bfde4218cc4d8544a44d495a75970a44097",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ddl/proposta/45_doc.sql",
+      "blob": "906a34bfd19588ff1a85b5047018f1d320bdb6fb",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ddl/proposta/46_ace.sql",
+      "blob": "79e818bfa74acf3a8ef48c046ff5f0412cd32450",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ddl/simulacao/90_apr_aproveitamento_simulacao.sql",
+      "blob": "b52ebc30bed7a46a441ea493f5aed1307af6c44a",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ddl/simulacao/91_pes_nome_social_simulacao.sql",
+      "blob": "a53ee81024ff69a396bccdbef3c8591de41a5f46",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ddl/simulacao/92_gh_reconstrucao_simulacao.sql",
+      "blob": "2301dcbd55507ebd554af31cd7ef477dc2364fd6",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/diagramas/README.md",
+      "blob": "6e2ef19695b651460e1ffaf116bb7cd6a440e605",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/diagramas/colacao-e-diplomas.md",
+      "blob": "417200cfdc1e8f31bc12b1d536d6f87089130852",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/diagramas/curriculos.md",
+      "blob": "ede33d8111f260d48c33a669d3984ffc93b0e17d",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/diagramas/grade-horaria.md",
+      "blob": "2491e863b3bce636bee59b8b9e8ec364aaa5b0f1",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/diagramas/modulos.md",
+      "blob": "1e1e491c6630225bb7cd6d9de9269633f582df53",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/diagramas/nucleo.md",
+      "blob": "6f9cc1311e29b0c2696d3a352dce431499103f1e",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/diagramas/solicitacoes.md",
+      "blob": "25f4d1b04acc638c789bacc93fca80d30e0a934e",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/diagramas/transversal.md",
+      "blob": "7611bd3fae46f07d52227dda87e906243c78ee29",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/dominios/colacoes/README.md",
+      "blob": "1fecc12223049d0e20be9a03d43bc3d87f025dc4",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/dominios/curriculos/README.md",
+      "blob": "9e42ccd2d94c69ada1242d46f93a9dd03913f175",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/dominios/diplomas/README.md",
+      "blob": "928b1dea61a5a503b3daee98d2dedfa552fe1269",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/dominios/grade-horaria/README.md",
+      "blob": "8b6bdd7ce3964e735373984ad82ccfd29d979dcd",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/dominios/habilitacoes/README.md",
+      "blob": "f14c91e2a8a22a8cf6393c7427595fb635995209",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/dominios/matriculas/README.md",
+      "blob": "b78eac7b9412282926adc86764973558352b3982",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/dominios/pessoas/README.md",
+      "blob": "68613145308f79b3b60d57f56cdcda94c314599d",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/dominios/solicitacoes/README.md",
+      "blob": "5e7f0ddb6a57a37eab89f478f172de79b2fe5531",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/P1.md",
+      "blob": "1da0f2e4aaa7ee5b00339da04a05a18b2056ca7c",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/P1_REMOTO.md",
+      "blob": "00b9876c7077da15681ae5fdda77c1bf953672fb",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/P2.md",
+      "blob": "d1c5cb0b8357150465fd485100ed01a6bf017d89",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/P3.md",
+      "blob": "5f8e02fc5b6b312189f89622f59474e10dca1eef",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/P3_HOMOLOGACAO.md",
+      "blob": "85572b401fda847d8d71c841b074e0c01948f735",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/cenarios_d1.mjs",
+      "blob": "9b97c5b0e4a55d27379ae97cfe654dad8a92b203",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/comparar.mjs",
+      "blob": "1f8776c7fe126a56cf626739ab213c4ac89b8107",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/controle_matriz.mjs",
+      "blob": "e42b3dc595d5a3466073b1cf8b6c84f307769446",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/d1_sincrono.mjs",
+      "blob": "e4fc08e28ea51b715aac45e8a497d2f630a524c9",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/gerar.mjs",
+      "blob": "f0043e471643bb5bec8846cdf87c5ff46ff5052b",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/matriz.mjs",
+      "blob": "509e1508869dbcafad40872451caa79cdde1f4e8",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/mensagens.mjs",
+      "blob": "a214ad395ee23b3ba315cb295fcca0789a9c55be",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/migracoes_cli.mjs",
+      "blob": "b58dd6ab9ae5c5edfed478ab56b92dfda124585c",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/montar_lib.mjs",
+      "blob": "faa3953f510db7052253d8b8e7d512dc33b5997b",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/ponte.mjs",
+      "blob": "c966d1780267dba13987e08027747dd63dd6d1f9",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/recusa_no_lote.mjs",
+      "blob": "658484a046aaa4b60fad5cc6c01444bf9d6e7bd4",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/relogio.mjs",
+      "blob": "09e6cf6f5483b3cec77df5208c765ce79ad493d2",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/relogio_worker.js",
+      "blob": "bd38ea841c971ba58723ce1c66db0d2a3ee28044",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/reproduzir.sh",
+      "blob": "f95905a7aaafc7510a0e322ffb71e37d7cb335e1",
+      "mode": "100755"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/retrato.mjs",
+      "blob": "3dc2d1ab3099e7af3720ed3dd2c82b10c12d5845",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/SHA256SUMS",
+      "blob": "c6c15fa303bf7b65ebfc8623095e5f78244b7eb5",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/brutos/001-rota-A-d1-migrations-list.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/brutos/001-rota-A-d1-migrations-list.stdout.txt",
+      "blob": "16c65cb92310b3dfb1c5e33573c742321effc565",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/brutos/002-rota-A-d1-migrations-apply.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/brutos/002-rota-A-d1-migrations-apply.stdout.txt",
+      "blob": "da8a05568650377fea8246709e10d7b6c9f0ce60",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/brutos/003-rota-B-d1-migrations-apply.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/brutos/003-rota-B-d1-migrations-apply.stdout.txt",
+      "blob": "9c003e8ac97c3a2cdd53c31efc7310f33c19cfbe",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/brutos/004-reconstrucao-d1-execute-DB.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/brutos/004-reconstrucao-d1-execute-DB.stdout.txt",
+      "blob": "1cdeeff7081ad36ced591fd02f9626bb1f59ee26",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/brutos/005-reconstrucao-d1-migrations-apply.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/brutos/005-reconstrucao-d1-migrations-apply.stdout.txt",
+      "blob": "0eddfec23846d45cc9ca18153ea52b61878b2ee2",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/brutos/006-reconstrucao-d1-migrations-apply.stderr.txt",
+      "blob": "c27fb8fe4b668bc451a872f8913f1167784b2e71",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/brutos/006-reconstrucao-d1-migrations-apply.stdout.txt",
+      "blob": "ab3a61dff1b1d36de35d599db8dc14fa42bbb137",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/brutos/007-reconstrucao-d1-migrations-list.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/brutos/007-reconstrucao-d1-migrations-list.stdout.txt",
+      "blob": "b456250a3c8d38daf5272d2102a21b3c0d7e6c5d",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/brutos/008-reconstrucao-d1-migrations-apply.stderr.txt",
+      "blob": "f6699126e2021a0ec41dc374542bda0de5770b2c",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/brutos/008-reconstrucao-d1-migrations-apply.stdout.txt",
+      "blob": "ab3a61dff1b1d36de35d599db8dc14fa42bbb137",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/brutos/009-reconstrucao-d1-migrations-list.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/brutos/009-reconstrucao-d1-migrations-list.stdout.txt",
+      "blob": "b456250a3c8d38daf5272d2102a21b3c0d7e6c5d",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/brutos/010-reconstrucao-d1-migrations-apply.stderr.txt",
+      "blob": "f70af7aae71004aa4baf265d6b01e9b2a409a1b7",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/brutos/010-reconstrucao-d1-migrations-apply.stdout.txt",
+      "blob": "ab3a61dff1b1d36de35d599db8dc14fa42bbb137",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/brutos/011-reconstrucao-d1-migrations-list.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/brutos/011-reconstrucao-d1-migrations-list.stdout.txt",
+      "blob": "b456250a3c8d38daf5272d2102a21b3c0d7e6c5d",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/brutos/012-reconstrucao-d1-migrations-apply.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/brutos/012-reconstrucao-d1-migrations-apply.stdout.txt",
+      "blob": "7bfd264e4c7c2c24b943db7a6cbc89582be10a6a",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/brutos/013-reconstrucao-d1-migrations-apply.stderr.txt",
+      "blob": "645bcbae54ac13b961d949a71f0a443ccf7c2590",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/brutos/013-reconstrucao-d1-migrations-apply.stdout.txt",
+      "blob": "8501449da8fe23b8fe095fea17bc6b25cd45026c",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/brutos/014-reconstrucao-d1-migrations-list.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/brutos/014-reconstrucao-d1-migrations-list.stdout.txt",
+      "blob": "1dc4234ec2a6b725b582b0f3cf97127b200be5ed",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/brutos/015-reconstrucao-d1-migrations-apply.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/brutos/015-reconstrucao-d1-migrations-apply.stdout.txt",
+      "blob": "14a643a71fb83d547eb6fe0678ab4d311c4febfe",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/brutos/016-reconstrucao-d1-migrations-apply.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/brutos/016-reconstrucao-d1-migrations-apply.stdout.txt",
+      "blob": "488d33c484a69ea00a1ea0cdb4c1d08328156d32",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/brutos/017-reconstrucao-d1-migrations-list.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/brutos/017-reconstrucao-d1-migrations-list.stdout.txt",
+      "blob": "1944911d659ac16f34f05a22581870712f7771cc",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/brutos/018-reconstrucao-d1-migrations-apply.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/brutos/018-reconstrucao-d1-migrations-apply.stdout.txt",
+      "blob": "ff03044fc4199852fb06c9636961cdcd9fd108d6",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/brutos/019-reconstrucao-d1-execute-DB.stderr.txt",
+      "blob": "a39784a7f16ef093fd0d2f01eb80779291137a10",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/brutos/019-reconstrucao-d1-execute-DB.stdout.txt",
+      "blob": "91030739da090bc38b71b901f83abbfac852a6af",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/brutos/020-reconstrucao-d1-migrations-list.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/brutos/020-reconstrucao-d1-migrations-list.stdout.txt",
+      "blob": "14a643a71fb83d547eb6fe0678ab4d311c4febfe",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/brutos/021-reconstrucao-d1-migrations-apply.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/brutos/021-reconstrucao-d1-migrations-apply.stdout.txt",
+      "blob": "14a643a71fb83d547eb6fe0678ab4d311c4febfe",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/cenarios_rota_A.jsonl",
+      "blob": "511b96eda004b55146124c4acd9eb99c46e7f0eb",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/cenarios_rota_B.jsonl",
+      "blob": "f3a3b1a8350447d80213ba6d95dd24fc5231cdc7",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/controle_matriz.jsonl",
+      "blob": "da4e9b04e701812b33e4bf3bf50398940c52269b",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/equivalencia.json",
+      "blob": "9166c26ef4ad91f80f0e659120651d76eda79440",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/gerar.json",
+      "blob": "f717382ec077893a22904adb2e70f9cd676d2472",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/manifesto.json",
+      "blob": "427ca1174fd80b5eaa949c01bf6d1e3bcf76097b",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/matriz.jsonl",
+      "blob": "aaafa244564ca9394eb3d84450919181744e3618",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/migracoes_cli.jsonl",
+      "blob": "8d7054b68a556ad21ac5878b2da8e2a9561fe5b1",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/montar_lib.json",
+      "blob": "cce1264e261e815dde95302c731166224983831b",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/recusa_no_lote.jsonl",
+      "blob": "4098a3a33d61091a200ab52cb62bcb3ec2085067",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/relogio.jsonl",
+      "blob": "f7e6249fdbca2a9d7e7768d80d38a05c7308a43a",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/saidas/versoes.json",
+      "blob": "b8d0985b1e0f91e8d79d8f5ca4d072e41b4c79df",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-local/sql.mjs",
+      "blob": "0b504d35609b15c4c62f242d8f781b87b428170a",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/amostras.mjs",
+      "blob": "8a4e39753c28e709484125fb7e24a6d22788905f",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/banco_unico.mjs",
+      "blob": "86df7c363a23cb0f128348a87ebfbbabd0a25238",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/controle/selo_falso.mjs",
+      "blob": "c80b1912e1366565fd10e2516011a2cea71bddac",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/controle/wrangler_falso.cjs",
+      "blob": "f1e315955ff497b6481312f3b674daae43df1848",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/controle_remoto.mjs",
+      "blob": "0870f8c3c5d9fb78330b5fab33f563df76be73af",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/etapa.mjs",
+      "blob": "04bf1f000833742c2b26fa2070cb9d099793fa55",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/matriz_remota.mjs",
+      "blob": "7d1c4ed1bf4dfd3ddf99ea0d8425de23d940df09",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/medicoes.mjs",
+      "blob": "fa3540f18440fda1b8fd1bc92010409622f6fab1",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/prova_remota.ps1",
+      "blob": "7a2d55939df657c8722dc6edc4b02e4d413b7dd2",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/proxy.mjs",
+      "blob": "b7f84d7d21fbc50b915a3a616b1b3db9d91f6c17",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-controle-remoto/controle_remoto.jsonl",
+      "blob": "eaffd83065806530987c1b44dd9092f6f47f8c92",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-controle-remoto/controle_remoto_com_evidencias_do_mandato_06.jsonl",
+      "blob": "0c05afad1385c5737e211046ebfd5f6a83e074eb",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/00-preparar.jsonl",
+      "blob": "e3ab624f6ff018f21e9425cf0b90a2027adeb727",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/01-preflight.jsonl",
+      "blob": "fb7cb462ce2363ea604450f4bdd9c3de0dbc576d",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/02-criar.jsonl",
+      "blob": "03446588ee9cf3c952421955e57cd85b409d5376",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/03-migracoes.jsonl",
+      "blob": "f24fab2782c5e784f56963ad595484732c87c673",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/04-binding.jsonl",
+      "blob": "459ceb229ff3908b5b158111b52bfc7e859749d1",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/04a-cenarios.jsonl",
+      "blob": "1d4b698dcdabf6ae6f9194eb214f387dfbd873a2",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/04b-recusa_no_lote.jsonl",
+      "blob": "3cd24efe1978a8002e2e6700b40efc5378008ce9",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/04c-relogio.jsonl",
+      "blob": "6a05d641f9e4a3b9dd9176cd3ad935c68311bbfa",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/05-controles.jsonl",
+      "blob": "f3962d26434abe444b8ace4d8f27910bcb3d3f2e",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/06-medicoes.jsonl",
+      "blob": "adc52c5c5ff92f488988013f4df19253cec88b2f",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/06b-volume.jsonl",
+      "blob": "c961e12d899265fe5f50c9ae8280cd6c23e380a5",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/07-recuperacao.jsonl",
+      "blob": "ade09b814392c1aef620cb095bfafd6ebd6cf3cd",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/08-limpeza.jsonl",
+      "blob": "0865f29d11435fb8df020ba7749d8dc70a9b1989",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/09-worker.jsonl",
+      "blob": "db1ab2b794bbc852af9f52b969516680e5ab9dc8",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/SHA256SUMS",
+      "blob": "034266533942bc0d75a07e0b9c041ab8058051a6",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/001-02-criar-local.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/001-02-criar-local.stdout.txt",
+      "blob": "db3e55fe186192d3962850fac77822c5dcab5b18",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/002-03-d1-migrations-list.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/002-03-d1-migrations-list.stdout.txt",
+      "blob": "16c65cb92310b3dfb1c5e33573c742321effc565",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/003-03-d1-migrations-apply.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/003-03-d1-migrations-apply.stdout.txt",
+      "blob": "6b12ece12e894852b7f7f70303f9d1cc5ad722bb",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/004-03-export-depois-das-migrations.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/004-03-export-depois-das-migrations.stdout.txt",
+      "blob": "c4b2e200ef533dffab87060f2036725e6d7e7073",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/005-04-export-depois-do-binding.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/005-04-export-depois-do-binding.stdout.txt",
+      "blob": "3dc060f30acc5d117d22319e8a723ebabf8b3f6f",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/006-05-export-antes-da-carga.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/006-05-export-antes-da-carga.stdout.txt",
+      "blob": "f001b06ffc643fdae22f89375829d2e1602366fa",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/007-05-d1-execute-gradip-ensaio-p1-descartavel.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/007-05-d1-execute-gradip-ensaio-p1-descartavel.stdout.txt",
+      "blob": "2c3b0759bdc05ff12bf667e9cfe54a0368e610d6",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/008-05-export-com-dados.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/008-05-export-com-dados.stdout.txt",
+      "blob": "7b1c2a6c3b4569f54e677a0778c61a7d0216b8e7",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/009-05-d1-migrations-apply.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/009-05-d1-migrations-apply.stdout.txt",
+      "blob": "b6560d1d79007fce40fcf00d3e7c507ab59fd105",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/010-05-export-depois-da-0041.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/010-05-export-depois-da-0041.stdout.txt",
+      "blob": "07b549c58642f43ac1b0c4e7541ea8fbfabe305e",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/011-05-d1-migrations-apply.stderr.txt",
+      "blob": "01ac7c649923fa61c8821cf35177e15bde545918",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/011-05-d1-migrations-apply.stdout.txt",
+      "blob": "bcb7664b4be053c68e285d29fb6f60cca417b44e",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/012-05-d1-migrations-list.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/012-05-d1-migrations-list.stdout.txt",
+      "blob": "b456250a3c8d38daf5272d2102a21b3c0d7e6c5d",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/013-05-export-controle-0042-com-begin.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/013-05-export-controle-0042-com-begin.stdout.txt",
+      "blob": "15a2980a200e460fad09955c41a0c7b2a41de19a",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/014-05-d1-migrations-apply.stderr.txt",
+      "blob": "8fa573790a576fa0049210e0b1d0c03fc14d393c",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/014-05-d1-migrations-apply.stdout.txt",
+      "blob": "bcb7664b4be053c68e285d29fb6f60cca417b44e",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/015-05-d1-migrations-list.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/015-05-d1-migrations-list.stdout.txt",
+      "blob": "b456250a3c8d38daf5272d2102a21b3c0d7e6c5d",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/016-05-export-controle-0042-sem-defer.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/016-05-export-controle-0042-sem-defer.stdout.txt",
+      "blob": "92d17ede97f60ec0dfcf72fcaaf1ba51d8f5890c",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/017-05-d1-migrations-apply.stderr.txt",
+      "blob": "afb76872c09e78e4c068a3e0b5b4608837228a13",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/017-05-d1-migrations-apply.stdout.txt",
+      "blob": "bcb7664b4be053c68e285d29fb6f60cca417b44e",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/018-05-d1-migrations-list.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/018-05-d1-migrations-list.stdout.txt",
+      "blob": "b456250a3c8d38daf5272d2102a21b3c0d7e6c5d",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/019-05-export-controle-0042-receita-comum.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/019-05-export-controle-0042-receita-comum.stdout.txt",
+      "blob": "f92c852a39736a051b080b3963cc84ead750c141",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/020-05-d1-migrations-apply.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/020-05-d1-migrations-apply.stdout.txt",
+      "blob": "72a3381b5ba836aa200177fc98c8fbce2cb785d4",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/021-05-export-depois-da-0042.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/021-05-export-depois-da-0042.stdout.txt",
+      "blob": "a9edf876f6ec551a40a910fa727c9cd5f0cb9e54",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/022-05-d1-migrations-apply.stderr.txt",
+      "blob": "328d3eb9b1c38ab95303fe9308df1eb123869f97",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/022-05-d1-migrations-apply.stdout.txt",
+      "blob": "2776621340116b35328e1b22020cc192a4d756cf",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/023-05-d1-migrations-list.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/023-05-d1-migrations-list.stdout.txt",
+      "blob": "1dc4234ec2a6b725b582b0f3cf97127b200be5ed",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/024-05-export-depois-da-0043.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/024-05-export-depois-da-0043.stdout.txt",
+      "blob": "310a950e71d8750ecb662484dbb9e7362ad68453",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/025-05-d1-migrations-apply.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/025-05-d1-migrations-apply.stdout.txt",
+      "blob": "14a643a71fb83d547eb6fe0678ab4d311c4febfe",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/026-05-export-reaplicacao.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/026-05-export-reaplicacao.stdout.txt",
+      "blob": "e4a980489c5ac609b8a09ebbfe0c871798e48bfb",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/027-05-d1-migrations-apply.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/027-05-d1-migrations-apply.stdout.txt",
+      "blob": "09bdedec0fdfd808d859d801a822e7a251560342",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/028-05-d1-migrations-list.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/028-05-d1-migrations-list.stdout.txt",
+      "blob": "1944911d659ac16f34f05a22581870712f7771cc",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/029-05-d1-migrations-apply.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/029-05-d1-migrations-apply.stdout.txt",
+      "blob": "c7893ba53a67ac230f1251c75e9d72d219c43cea",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/030-05-export-depois-da-0045.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/030-05-export-depois-da-0045.stdout.txt",
+      "blob": "509148e66f4bf0ce17db69779b7c36215f453c2b",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/031-05-d1-execute-gradip-ensaio-p1-descartavel.stderr.txt",
+      "blob": "fb47351c1d2e1373c9dab0076f9aee0bdd3ab77b",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/031-05-d1-execute-gradip-ensaio-p1-descartavel.stdout.txt",
+      "blob": "f4caa98479eadb604c4379e9d266907fa3390d91",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/032-05-export-execucao-manual.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/032-05-export-execucao-manual.stdout.txt",
+      "blob": "0b88db84cddfea2e1ed8ffdcce2a6c41a0751915",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/033-05-d1-migrations-list.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/033-05-d1-migrations-list.stdout.txt",
+      "blob": "14a643a71fb83d547eb6fe0678ab4d311c4febfe",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/034-05-d1-migrations-apply.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/034-05-d1-migrations-apply.stdout.txt",
+      "blob": "14a643a71fb83d547eb6fe0678ab4d311c4febfe",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/035-05-export-arquivo-alterado.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/035-05-export-arquivo-alterado.stdout.txt",
+      "blob": "6bbd119bc817f60195a02f6adf0d40b5350c6199",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/036-06-export-para-o-volume.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/036-06-export-para-o-volume.stdout.txt",
+      "blob": "6b7e62b1041a5ddf3a66945c1231b208015627af",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/037-07-export-ponto-escolhido.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/037-07-export-ponto-escolhido.stdout.txt",
+      "blob": "ac9b62a7a2b097c56c3fe3d4e3dd7dd696f12f89",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/038-07-copia-carga-como-sai.stderr.txt",
+      "blob": "fb79a1a922f66ecaa0c4f657ffa3d546ec997905",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/038-07-copia-carga-como-sai.stdout.txt",
+      "blob": "b2870e03018391b7a7e0f65fde78f72c97124627",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/039-07-copia-carga-reordenada.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/039-07-copia-carga-reordenada.stdout.txt",
+      "blob": "9c89e496059f4a6c856fba01676947790975c99d",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/04-cenarios.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/04-recusa-no-lote.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/04-relogio.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/040-07-copia-export-reordenada.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/040-07-copia-export-reordenada.stdout.txt",
+      "blob": "8db791603f5f7cd3df93a48668a2fe75832620fb",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/06-medicoes.stderr.txt",
+      "blob": "f3d102f0a8191cb798d60723b2464144eaf1b592",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/brutos/09-worker.stderr.txt",
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/console-pwsh.txt",
+      "blob": "8756b192792f36f7a09344b1d39b14fc8d61334f",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/saidas-teste-local/matriz_remota.jsonl",
+      "blob": "32f17f8e05aef18be5e22cc4653e293db2e6ca3e",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/selo.mjs",
+      "blob": "7962f41349ddb2845d06610fb6e41f79aebd11c7",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/tt.mjs",
+      "blob": "b220cc4fa9b25f2437f12caf4fe44a155e535cb9",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/volume.mjs",
+      "blob": "549ee34966f439c4bacd6740be06f8499df205da",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/volumes_hipotese.json",
+      "blob": "26c931e5ce61a69a76d777d1184674f2a911c886",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/worker.mjs",
+      "blob": "f2fe6cd9498d03c8359cb9e717ff0892c12cf870",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p1-remoto/worker_medicao.js",
+      "blob": "a91e29019cb50c29619ae34b667823584e327b89",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p2-local/matriz.mjs",
+      "blob": "22d8dbd8d924359313df7a419a8f83c73a579c91",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p2-local/medicoes.mjs",
+      "blob": "98142610599f28817de500304eac477c3b8166a7",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p2-local/reproduzir.sh",
+      "blob": "70dd6ac47f741f9abef795f7fa73a4400fe8f2b0",
+      "mode": "100755"
+    },
+    {
+      "path": "docs/banco/ensaios/p2-local/saidas/apply_1.txt",
+      "blob": "83bc7d4a7b032ab7240d41bf1bc08bdea8d9452a",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p2-local/saidas/apply_2.txt",
+      "blob": "11d3e8fde5232c583f587ef2a0f9af17ae28dca4",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p2-local/saidas/arquitetura.tap",
+      "blob": "c9394d9747755e674f455a9056abc469bfcd25d9",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p2-local/saidas/catalogo_local.jsonl",
+      "blob": "5263daee506972e1b70c5c5e441ad3de7e6da771",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p2-local/saidas/ddl_conferir.txt",
+      "blob": "2585f72758244ee9cf9a1392640c82de0cc95413",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p2-local/saidas/dicionario_conferir.txt",
+      "blob": "02c11f3efb8e1d01ec8eedafcce71f64fb9f560a",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p2-local/saidas/fk.json",
+      "blob": "387cb8f370ba18da1b355b8bb3040b2763a71356",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p2-local/saidas/homologacao_apply.txt",
+      "blob": "86f8fd946ae87331decdf10012137e2ff140aaa4",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p2-local/saidas/homologacao_dados_ficticios.txt",
+      "blob": "99adbac995c07458d97330949e61c162083a254f",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p2-local/saidas/homologacao_ler_esquema.jsonl",
+      "blob": "9fcac8af0b07edf39fa6aad88f64f798719ca0a7",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p2-local/saidas/matriz.jsonl",
+      "blob": "9eea14d7f4a5ae4b13835ea95d35666257eec3ef",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p2-local/saidas/medicoes.jsonl",
+      "blob": "9e007fbd49808a3950320137b4b558e3f3d6479a",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p2-local/saidas/migracoes.tap",
+      "blob": "6300ca1f913dc2de18166db596e78a690fd7170c",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p2-local/saidas/migracoes_conferir.jsonl",
+      "blob": "ee41e833e67245079a1cde7b992480ddcf9452a6",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p2-local/saidas/regras.tap",
+      "blob": "50b1ec81ad97c2f969c76b54d29ffddab2edb34b",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p2-local/saidas/retrato.json",
+      "blob": "fda352c1950037320f770455614f727c64e6f2c4",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p2-local/saidas/unidade.tap",
+      "blob": "4bb2b6d18ef1a84e0de13349933d8a7b36a58f57",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p2-local/saidas/versoes.json",
+      "blob": "e7e4affb1214ea03b7c8f0b1556a54765e362946",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/matriz.mjs",
+      "blob": "66e9b00453fcaed1c3633278accc7ff4d1bb08ab",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/relogio_adiantado.mjs",
+      "blob": "72ef3ea1bf85710f00785e775cd61f064c20d6ef",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/reproduzir.sh",
+      "blob": "07130fbe95367b207f09c36a342dd2b63f651b18",
+      "mode": "100755"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/apply_1.txt",
+      "blob": "5d5f9e8cd42d0664f76f435d2368801a7be4c13c",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/apply_2.txt",
+      "blob": "0804b06e3acc52e178fad0c20e1dc906b77bcc6a",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/arquitetura.tap",
+      "blob": "bff177f365c2782a4b749f6cdc878d2d86b83ff2",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/campos_conferir.txt",
+      "blob": "56a6e8371168d1ab019455e646cec3991c1bb0ae",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/casos.jsonl",
+      "blob": "654d7906570013bca00fe4816922d591bbf62fd5",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/catalogo_homologacao.jsonl",
+      "blob": "2000ffc8d4b011fe271efdf62475c3ff79bb1903",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/catalogo_local.jsonl",
+      "blob": "2000ffc8d4b011fe271efdf62475c3ff79bb1903",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/controle_c13g_relogio_-5000ms.tap.txt",
+      "blob": "0e2d092caa19902209d0ba6a6ab3d3f71700892e",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/controle_c13g_relogio_5000ms.tap.txt",
+      "blob": "636ecc9ae3eb8cbf2d1a63588264fadc3e673e2a",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/ddl_conferir.txt",
+      "blob": "4b9dfb26c5eac4887c739fc9b6db416151003b2a",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/ddl_conferir_relogio_-5000ms.txt",
+      "blob": "4b9dfb26c5eac4887c739fc9b6db416151003b2a",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/ddl_conferir_relogio_5000ms.txt",
+      "blob": "4b9dfb26c5eac4887c739fc9b6db416151003b2a",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/dicionario_conferir.txt",
+      "blob": "02c11f3efb8e1d01ec8eedafcce71f64fb9f560a",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/etapas.jsonl",
+      "blob": "a6aa29265f9741e627332c9bc90afd8707783a8a",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/fk.json",
+      "blob": "387cb8f370ba18da1b355b8bb3040b2763a71356",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/homologacao_apply.txt",
+      "blob": "5089e0677f4f95b1164735b8cb03dc50cc8f9c83",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/homologacao_apply_0046.txt",
+      "blob": "a951a1bc7050b1f7a32c5cbd4eab3a139113bc75",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/homologacao_apply_2.txt",
+      "blob": "0804b06e3acc52e178fad0c20e1dc906b77bcc6a",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/homologacao_apply_p2.txt",
+      "blob": "937c9bcc86ff6792ff740537c23e016f00963e1a",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/homologacao_dados_depois.json",
+      "blob": "dcf7a977fa312bfdd94009d61bba5a5f526c4e94",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/homologacao_dados_ficticios.txt",
+      "blob": "0e12bb8d31f5c8bfbd49941d060793377c6e1fc7",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/homologacao_fk.json",
+      "blob": "ad8099c4b8e73556e1fdd078513edcf8ffc04294",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/homologacao_pendentes_0046.txt",
+      "blob": "6ec7aefb697a4e9169da27a2242c1cd1fcd3b4d1",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/homologacao_preflight.json",
+      "blob": "290dda11c799513242f52a680c4f860e5c464413",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/homologacao_preflight_p3.json",
+      "blob": "43f0e097e1eb6c35b919890850479f7d11853600",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/homologacao_retrato.json",
+      "blob": "f063eb2511572fdfe2f2ae7c95ef78bbad3699c6",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/matriz.jsonl",
+      "blob": "fa9eb145673d35ebbe0cfac69c749de565fadbc9",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/migracoes.tap",
+      "blob": "ebb56ac983cc3ccf94477861c40f8b5f431ef119",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/migracoes_conferir.jsonl",
+      "blob": "6bc92ded1a687513aa37c52dd6ab13bc3227484c",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/p3_adaptador.tap",
+      "blob": "385fb99c6f1414478394734bf4dd6e5254c44ce9",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/p3_auditoria.tap",
+      "blob": "795f804c343efa8d721f0ee10ad9693be8222a9c",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/p3_autorizacao.tap",
+      "blob": "04e47ad37d5878f8fb2cc39e759c7a173dceceaa",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/p3_correcoes_adaptador.tap",
+      "blob": "a45ddd9611c44912b8e381ea5e66d5739e0be055",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/p3_correcoes_bilhete.tap",
+      "blob": "117d5d053a0f37d701af98d4af0ceda5547f633f",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/p3_correcoes_reconciliacao.tap",
+      "blob": "bb08b5abdbf55914d619ac2d41c5494dc2971dac",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/p3_ensaio_homologacao.tap",
+      "blob": "c95e9c549ba8f2404be55149f9c5d4af676c69da",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/p3_envio_gmail.tap",
+      "blob": "eecaa488e3b35f1d84a43249a87150f2cd4da068",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/p3_fila.tap",
+      "blob": "568c95228e641b13d3b4c20122457e02118d9f2d",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/p3_gmail.tap",
+      "blob": "3d3379cfe096073cd766a06baeb8f9e8cc30e3d0",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/p3_gmail_0046.tap",
+      "blob": "e1fcaddf48aa5686987b40832d608ea4c20b66f4",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/p3_login.tap",
+      "blob": "b90fdd286d1a9d32e0e9601900343d1d5414fcb1",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/p3_residuos.tap",
+      "blob": "28e41d8216a93f7b763e5244ba934e066a36fa02",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/p3_transicao_0042.tap",
+      "blob": "a2dc5123cde4ce5b8325e334ac94b6fbd01b7c5c",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/regras.tap",
+      "blob": "da86fa5d0d2a78270fdf882f8b8def28c9af13c5",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/regressao_1e9b1ff/migracoes_nb04.tap",
+      "blob": "dc92deeea63587349b2893fe29aeaa8b606c72e7",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/regressao_1e9b1ff/p3_residuos.tap",
+      "blob": "3d8b155b263e9760d977260ef9fe61926980216a",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/regressao_2a904de/p3_gmail.tap",
+      "blob": "c53571cd5bb7b4c9d24b77e02eb0c90253f834e1",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/regressao_2a904de/p3_gmail_0046.tap",
+      "blob": "1bb91ea0e09f6b9acf5335351140a23633b9ee38",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/regressao_5a21edc/commit.txt",
+      "blob": "46a5f54aa9bf58e1007bad3db5e7a4bbe7e6a338",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/regressao_5a21edc/controle_c13g_relogio_-5000ms.tap.txt",
+      "blob": "d6698d9bdaaddc5884eec4afa94dcd6ee5210b64",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/regressao_5a21edc/controle_c13g_relogio_5000ms.tap.txt",
+      "blob": "b96e881c024265deec752bd0bb2e04c457e6dc39",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/regressao_5a21edc/ddl_conferir.txt",
+      "blob": "34e60bb704cf3946f06520c662679df6cc526cdd",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/regressao_5a21edc/ddl_conferir_relogio_-5000ms.txt",
+      "blob": "c3da02e0982f4163da40af11ae70b1971f865d12",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/regressao_5a21edc/ddl_conferir_relogio_5000ms.txt",
+      "blob": "c3da02e0982f4163da40af11ae70b1971f865d12",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/regressao_5a21edc/p3_envio_gmail.tap",
+      "blob": "e2ab55f10c2334990ed9a5b7e41536e9bf3696e9",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/regressao_61707c9/p3_correcoes_adaptador.tap",
+      "blob": "b0b07a973246c986884056b1ce58a318b51c3a6c",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/regressao_61707c9/p3_correcoes_bilhete.tap",
+      "blob": "bfe27d44038013edfeb32417d1b33709e4ec5d23",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/regressao_61707c9/p3_correcoes_reconciliacao.tap",
+      "blob": "547f3e800c977a13ef763c5105502967f44b00e7",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/regressao_61707c9/p3_ensaio_homologacao.tap",
+      "blob": "4e3ca01c1b52c8a389df392f3bed8f0584f0de11",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/retrato.json",
+      "blob": "66ac9ba64ec0413d15c70a3ff5a13c923040a4e2",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/unidade.tap",
+      "blob": "1bd4772b770af341ff32e470cb1931a53b4f4463",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ensaios/p3-local/saidas/versoes.json",
+      "blob": "ef2419876844ce5d6fd221ee1930f02b73d6ebc6",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ferramentas/README.md",
+      "blob": "d3f9d735114e1e29c428ee0391afe2d6c18cc501",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ferramentas/ddl.mjs",
+      "blob": "4cdb4aa8dbdbb76f6403f134f4aa1cd523292ad3",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/ferramentas/migracoes.mjs",
+      "blob": "e21db7f3d2740ee4a3b1dcef1d28b0d226c488c0",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/homologacao/aplicar_p2.mjs",
+      "blob": "0f52a1c6d1432e612910d071a453d85c4db15f08",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/homologacao/cenario_dp16.mjs",
+      "blob": "76a1085fce43da2883fb652fab5bce09d548d05f",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/homologacao/cliente_ensaio.mjs",
+      "blob": "03227666a0854d0779b65941335ff15e071e1f44",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/homologacao/criar_d1.mjs",
+      "blob": "a99d8cdd85632584c4fe6febd1eed5cd98615e03",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/homologacao/dados_ficticios.sql",
+      "blob": "9dfcc4867e3902abd5eddf65ba3510fac52da21c",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/homologacao/envio_ensaio.html",
+      "blob": "47bbdb330a1decb67d1da9e3b72429f4fef68703",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/homologacao/ler_esquema.mjs",
+      "blob": "86bcf9652f10ef00894d16aa5249867924d1a6ee",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/homologacao/login_ensaio.html",
+      "blob": "e753be543a541270dc104bb21f94ec2d32b4add0",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/homologacao/medir_dp16.mjs",
+      "blob": "3efaa8cfefb29c9e8ff361f698055d83366bdcb0",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/homologacao/p3_admissao_inicial.mjs",
+      "blob": "dc519a49109e2ddca1e4b35fdd3f4f281d35bde6",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/homologacao/p3_configuracao.mjs",
+      "blob": "bf3cdae31435e180091bfd7ed2d4c365de42694b",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/homologacao/p3_preflight.mjs",
+      "blob": "7d1c6c9ce2ca6aeb566c9fd960ddb2f54c26f22c",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/homologacao/p3_reservas_antigas.sql",
+      "blob": "67d69ee33fb4741c7d6e9aeeb77aec0489b629c5",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/homologacao/receitas/p3_acesso.json",
+      "blob": "41050bd9b33f990a292398b17433bfc8590e109a",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/homologacao/receitas/p3_cliente_adaptador.json",
+      "blob": "921c1983c45ce52aa228eb89e14f9d999fc726ca",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/homologacao/receitas/p3_envio_gmail.json",
+      "blob": "bc626509f8b9c1cc58c0e7597ed1e70f745fd034",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/homologacao/receitas/p3_envio_gmail_fim.json",
+      "blob": "e08514cb280679d68f80f461754a3213c74002fa",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/homologacao/receitas/p3_gmail.json",
+      "blob": "cd087a583945d74916478a0c15fa23ec11bf6c52",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/banco/homologacao/receitas/p3_gmail_recusas.json",
+      "blob": "d5ffbcccf25a4598d474e1f5de14417e540c1c1f",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/frontend-p1/ARQUITETURA.md",
+      "blob": "616f6aa3be1ac0bebd379f303ab43f537c6b3047",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/frontend-p1/CONTRATOS_COMPONENTES.md",
+      "blob": "ceda8497992b7e14b6daec03bffc87616c545928",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/frontend-p1/CSS_POLICY.md",
+      "blob": "21200374d74b6e0a2324441d36d64d43bb09527a",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/frontend-p1/FOCO_ESTADO_NAVEGACAO.md",
+      "blob": "87c02d9c042d939db4fccd7a092c02437e80dae9",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/frontend-p1/GATES_TESTES.md",
+      "blob": "905340676b6128559b436924c0574876bf27a787",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/frontend-p1/README.md",
+      "blob": "192d1ff1a3a92e99b21c8c51dca01657865eb8d0",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/frontend-p1/RENDER_SEGURO.md",
+      "blob": "ceca85c65d9d03f037a826b2b6bda02a818d73a9",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/frontend-p1/VALIDACAO.md",
+      "blob": "eed201da68ec6c266628e42d60adf62bc6a87c8d",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/frontend-p2/MATRIZ_CFUX.md",
+      "blob": "923496cc2e54817326cf5c93de1effa3e9086f10",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/frontend-p2/README.md",
+      "blob": "490d117761c5fda09f0a0d8a14cdfc078b157b16",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/frontend-p2/ROTEIRO.md",
+      "blob": "e67ad92de25e5be4caaf976553a4fd62358b994f",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/frontend-p2/VALIDACAO.md",
+      "blob": "97481422f15bc97a6fc46de95195f74de4829930",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/frontend-p3/MATRIZ_ROTAS.md",
+      "blob": "c04cd40bc97ace8e7c23ecf4ecacd2085d8bc5f7",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/frontend-p3/RASTREABILIDADE.md",
+      "blob": "5a50f379ffecdc9136c73d687272be0c62c424fa",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/frontend-p3/README.md",
+      "blob": "96ffcb8b20917ee84ecf47aaaa63a32cd1d10c49",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/frontend-p3/ROTEIRO_NAVEGADOR.md",
+      "blob": "a7653e33bc16d3df62aa7d8fe6baf756017e5bd1",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/frontend-p3/VALIDACAO.md",
+      "blob": "297c8010b059d16aca8688ecf79c5047c9746719",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/frontend-p35/ADR_V3.md",
+      "blob": "59283efc0f4b3f6160f0d0e4c563ba2faa9349b5",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/frontend-p35/ARQUETIPOS_ROTAS.md",
+      "blob": "f40fe1a112158cee69731c14fb5cc2cfcd9ea6dd",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/frontend-p35/CATALOGO_E_CONTRATOS.md",
+      "blob": "f3e31cd11e2157aaa59b8edcdec84b6e092ccedc",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/frontend-p35/DIRECAO_VISUAL.md",
+      "blob": "ce3c35c0c227500da4b8b618900a4be712d8d6f7",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/frontend-p35/GATES_QA_E_ROLLBACK.md",
+      "blob": "393338d33c87a1343d8dc7cc2c63e954535d1284",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/frontend-p35/LABORATORIO.md",
+      "blob": "ce9c00ffb6e598e8c575caa5416fcc10f4ffc669",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/frontend-p35/README.md",
+      "blob": "c7f16d946be87ec3d79c4b5b5090336fce852623",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/frontend-p35/TOKENS_E_CONTRASTE.md",
+      "blob": "e9b35ebd5123b93a854c718d142bf8cbad448143",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/frontend-p4/CHECKLIST_MANUAL_PRE_RELEASE.md",
+      "blob": "12681bf8d276c62bbe8fe2d6e54f6853c6e5e1e5",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/frontend-p4/MATRIZ_DE_HOMOLOGACAO.md",
+      "blob": "c87cf3b3131eaa531a58a4f19ce63a0e63567700",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/frontend-p4/README.md",
+      "blob": "edfae57c03c870bb6210ea515b6c9dd7a615b277",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/frontend-p4/REGISTRO_DE_ACHADOS.md",
+      "blob": "ee0b57ce96e9f4852a8840ca6172d8a4bd53ce3e",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/frontend-p4/RISCO_DADOS_E_PUBLICACAO.md",
+      "blob": "f004317a230fadba4c94f7050ab8cc7cf0c752d6",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/frontend-p4/ROTEIRO_POWERSHELL.md",
+      "blob": "55dc03e48dbf4de015f2391f6c9da7e6ad1fa262",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/frontend-p4/VALIDACAO.md",
+      "blob": "2aa1b8326b845d81020539a35c75aabcc5e4fd79",
+      "mode": "100644"
+    },
+    {
+      "path": "index.html",
+      "blob": "6c32f019d09a9a7f666291a8874243958de5bdc6",
+      "mode": "100644"
+    },
+    {
+      "path": "migrations/0001_sis_registro.sql",
+      "blob": "284086052f8c0f646b8f6154ff686447991b421a",
+      "mode": "100644"
+    },
+    {
+      "path": "migrations/0002_ins_estrutura_institucional.sql",
+      "blob": "3cb545746120a38223876172c4f3635b8b357ede",
+      "mode": "100644"
+    },
+    {
+      "path": "migrations/0003_pes_cadastro_unico.sql",
+      "blob": "52c4079d1777ff6dcfc809e0915900f27b9182d5",
+      "mode": "100644"
+    },
+    {
+      "path": "migrations/0004_ace_identidade_e_permissoes.sql",
+      "blob": "475f275adbdaa57b322714368ce52a9335fa5645",
+      "mode": "100644"
+    },
+    {
+      "path": "migrations/0005_int_fila_de_tarefas.sql",
+      "blob": "373faecc95eb115f25d0fc1b6d94b84a8b8af6fd",
+      "mode": "100644"
+    },
+    {
+      "path": "migrations/0006_aud_auditoria.sql",
+      "blob": "d5833ad0c4228d273f9c92747326013cd3f1af65",
+      "mode": "100644"
+    },
+    {
+      "path": "migrations/0007_doc_documentos.sql",
+      "blob": "e7bc434125c5945a207c182449902799d5fe6d1a",
+      "mode": "100644"
+    },
+    {
+      "path": "migrations/0008_sol_nucleo_solicitacoes.sql",
+      "blob": "aadc6a0802e3eae01746c597b1a084580cf02060",
+      "mode": "100644"
+    },
+    {
+      "path": "migrations/0041_ace_sessoes_e_entradas.sql",
+      "blob": "7a0bd9c2a21bc1fc4bf938e93f1d6e07ce8f1fe1",
+      "mode": "100644"
+    },
+    {
+      "path": "migrations/0042_int_reserva_por_tentativa.sql",
+      "blob": "9565e522841054f37076251a9ed68cd50faf1418",
+      "mode": "100644"
+    },
+    {
+      "path": "migrations/0043_aud_expurgo_da_navegacao.sql",
+      "blob": "3337dbaabec97824c700c66aa1453153a9a657ef",
+      "mode": "100644"
+    },
+    {
+      "path": "migrations/0044_doc_bilhetes_de_envio.sql",
+      "blob": "c3f83c26954f5f2b408f82e9fb0d9abbfe8bcdd3",
+      "mode": "100644"
+    },
+    {
+      "path": "migrations/0045_doc_transferencia_do_bilhete.sql",
+      "blob": "4dfa74940d8a42987ccb55ebfe665314799e9c02",
+      "mode": "100644"
+    },
+    {
+      "path": "migrations/0046_ace_admissoes_gmail.sql",
+      "blob": "ecb0715338608995bf3866530942cee4c7ef9974",
+      "mode": "100644"
+    },
+    {
+      "path": "package.json",
+      "blob": "7dc13f9d8a33c71f0c7736f86b16c56add1d2676",
+      "mode": "100644"
+    },
+    {
+      "path": "playwright.p4.config.mjs",
+      "blob": "c93b15fc4bb56045361b895cdfd09b9557fdbb12",
+      "mode": "100644"
+    },
+    {
+      "path": "public/assets/ipusp-azul.svg",
+      "blob": "608e11b9d960c1508f011e76c8edd814d46232b6",
+      "mode": "100644"
+    },
+    {
+      "path": "public/assets/ipusp-branco.svg",
+      "blob": "f719b6751b5c4752ed2af062fd06fa9371231732",
+      "mode": "100644"
+    },
+    {
+      "path": "public/assets/usp-branco.svg",
+      "blob": "41841b070af3c537791a14dc295bf69eb73560eb",
+      "mode": "100644"
+    },
+    {
+      "path": "public/assets/usp-preto.svg",
+      "blob": "cd15fbe1fb1915fc0d0f14ff1ea9914519246677",
+      "mode": "100644"
+    },
+    {
+      "path": "public/favicon.svg",
+      "blob": "7413e15f3c56d8603ae6bee4d4e5e587f1cd3d63",
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/p4-report.mjs",
+      "blob": "c5d9415b8b396dda2baab3cbceee8c9b46c90e80",
+      "mode": "100644"
+    },
+    {
+      "path": "src/design/a11y-p4.css",
+      "blob": "37d7651063f4d9ccb2b1eaffa1285bcc681436a8",
+      "mode": "100644"
+    },
+    {
+      "path": "src/design/auditoria-preview.css",
+      "blob": "d5b3e8edbd93d8904e3de4226771298fb28d5fff",
+      "mode": "100644"
+    },
+    {
+      "path": "src/design/components-p2.css",
+      "blob": "d395b8a81797bda645b105c2bc257e2df5e33d37",
+      "mode": "100644"
+    },
+    {
+      "path": "src/design/grade-preview.css",
+      "blob": "5defaf9d22f75348cb22c97f32772b562bb27c7b",
+      "mode": "100644"
+    },
+    {
+      "path": "src/design/grade-workflow-preview.css",
+      "blob": "cc8859ff8a34fcc36d83a36858d648c49883234b",
+      "mode": "100644"
+    },
+    {
+      "path": "src/design/legacy-look.css",
+      "blob": "e8ce067223fd7754ed49197e65f6e904f77a45b3",
+      "mode": "100644"
+    },
+    {
+      "path": "src/design/legacy-theme.css",
+      "blob": "732f6bf18160aa2446cd8c14477e6d2ae9b6c06b",
+      "mode": "100644"
+    },
+    {
+      "path": "src/design/legacy-theme.js",
+      "blob": "f848842c77f494ad4d511a699fd09b9d66fe8319",
+      "mode": "100644"
+    },
+    {
+      "path": "src/design/pages-p3.css",
+      "blob": "bd367356fecc013933ac542dbf16304148161940",
+      "mode": "100644"
+    },
+    {
+      "path": "src/design/sidebar-categorias.css",
+      "blob": "9ca337a485029a3abc687311f7784bde7357f542",
+      "mode": "100644"
+    },
+    {
+      "path": "src/design/v3-components.css",
+      "blob": "f0e74393b321cc3a974fb91bb338117a81f36b0f",
+      "mode": "100644"
+    },
+    {
+      "path": "src/design/v3-pages.css",
+      "blob": "cbab6094af0fc3d8ff7da1c86bd3e0039bb11a25",
+      "mode": "100644"
+    },
+    {
+      "path": "src/design/v3-shell.css",
+      "blob": "5f8a3ebebd10f249e909fc3605c4713898a070d1",
+      "mode": "100644"
+    },
+    {
+      "path": "src/design/v3-tokens.css",
+      "blob": "c999511d24671b29eccda06736298b944830a483",
+      "mode": "100644"
+    },
+    {
+      "path": "src/main.js",
+      "blob": "996524f99f1923f7d395ca704cb1852e444af3d7",
+      "mode": "100644"
+    },
+    {
+      "path": "src/modules/auditoria-preview.js",
+      "blob": "a34676c352cf35bd08ee1ff3c59792949e3d1132",
+      "mode": "100644"
+    },
+    {
+      "path": "src/modules/catalog.js",
+      "blob": "2d46a85b046d43aa44144fe6aa68aefeb4817353",
+      "mode": "100644"
+    },
+    {
+      "path": "src/modules/grade-2027-1-snapshot.js",
+      "blob": "cd40a3f475c944f80ab8dbc7927ca1b1371e8c0f",
+      "mode": "100644"
+    },
+    {
+      "path": "src/modules/grade-preview.js",
+      "blob": "9e38cc11241e6e2aaddfe0d26cc687505fb564a2",
+      "mode": "100644"
+    },
+    {
+      "path": "src/modules/grade-workflow-preview.js",
+      "blob": "8e5fdb8b85e594c99f7df4c0b4386859f79a3a4d",
+      "mode": "100644"
+    },
+    {
+      "path": "src/modules/routes.js",
+      "blob": "846430b95c51b009ca1296fdfad9fa2c0125a295",
+      "mode": "100644"
+    },
+    {
+      "path": "src/pages/render.js",
+      "blob": "487a856a64ba18fffd2ba1403f0adb92045e7e04",
+      "mode": "100644"
+    },
+    {
+      "path": "src/styles.css",
+      "blob": "a9137d1d6cc5cdc4d9f56a9b968e3caa98632b6e",
+      "mode": "100644"
+    },
+    {
+      "path": "src/ui/dialog.js",
+      "blob": "41d8e4ae304e1360243a0d282d5301dad21d2a76",
+      "mode": "100644"
+    },
+    {
+      "path": "src/ui/dirty-guard.js",
+      "blob": "63be3d8e627beda3f0420bae2eaae14a4b934408",
+      "mode": "100644"
+    },
+    {
+      "path": "src/ui/empty-state.js",
+      "blob": "66cbd3ea0f7f770bf919774c1412d5e447d45a90",
+      "mode": "100644"
+    },
+    {
+      "path": "src/ui/escape.js",
+      "blob": "e83fbddf49e47444914167409eafe5cb0a78dcff",
+      "mode": "100644"
+    },
+    {
+      "path": "src/ui/feedback.js",
+      "blob": "985883bf5707082c583863a5f1d401ebd9dacb5f",
+      "mode": "100644"
+    },
+    {
+      "path": "src/ui/fields.js",
+      "blob": "53269db82c52d7efff32e8690e5a2753f9a29053",
+      "mode": "100644"
+    },
+    {
+      "path": "src/ui/focus.js",
+      "blob": "965af4ea3ae865a6b9632f7745cb93a8850311aa",
+      "mode": "100644"
+    },
+    {
+      "path": "src/ui/icons.js",
+      "blob": "c93acf43fc525512026a20ab17ed28224d3bbf85",
+      "mode": "100644"
+    },
+    {
+      "path": "src/ui/interaction-recovery.js",
+      "blob": "f49d567a49f76c55df3262a9efce42dfa1e6a21c",
+      "mode": "100644"
+    },
+    {
+      "path": "src/ui/legacy-icons.js",
+      "blob": "6f8090650edc8822fb75d4fe2a7eb5d4d404d38e",
+      "mode": "100644"
+    },
+    {
+      "path": "src/ui/page-filters.js",
+      "blob": "d7acab8244a5b35ecb2c841cf870f54c48069605",
+      "mode": "100644"
+    },
+    {
+      "path": "src/ui/page-kind.js",
+      "blob": "8c81368cdcb898de2a4eb89bf704d46db909f1ee",
+      "mode": "100644"
+    },
+    {
+      "path": "src/ui/render-guard.js",
+      "blob": "ef31850524efb3d587be49aa5410edeac6fcd89d",
+      "mode": "100644"
+    },
+    {
+      "path": "src/ui/responsive-grade.js",
+      "blob": "bdac2cf69749a4174b141419f9ee79782b0ec09d",
+      "mode": "100644"
+    },
+    {
+      "path": "src/ui/route-lifecycle.js",
+      "blob": "1e41e869e903a5ec5a2f3100147f2ffed0357193",
+      "mode": "100644"
+    },
+    {
+      "path": "src/ui/source-label.js",
+      "blob": "905285fa7332bb7fc2ba4a837e10a2de9f42c090",
+      "mode": "100644"
+    },
+    {
+      "path": "src/ui/table.js",
+      "blob": "b4b9dacd7347fe0a599b793b068c3f18e49836cb",
+      "mode": "100644"
+    },
+    {
+      "path": "src/ui/tabs.js",
+      "blob": "0161df766e68ef6dfcfa9397e99834824d0cc6a7",
+      "mode": "100644"
+    },
+    {
+      "path": "src/ui/toast.js",
+      "blob": "b8f4b9b08f082cd22332adc57f613862ef61c204",
+      "mode": "100644"
+    },
+    {
+      "path": "src/ui/toggle-group.js",
+      "blob": "f922bd53affe4923d40846e8c64c5e0bd5b01101",
+      "mode": "100644"
+    },
+    {
+      "path": "src/ui/view-state.js",
+      "blob": "f453273942bb828cacb361614c3c7d824ccfaf6c",
+      "mode": "100644"
+    },
+    {
+      "path": "tests/banco/apoio/cenario.mjs",
+      "blob": "e7ebdf17d78d1713e0ac1a28cc81af83bd372392",
+      "mode": "100644"
+    },
+    {
+      "path": "tests/banco/apoio/d1_local.mjs",
+      "blob": "bbbce85023d655391876ade177b6ccdcf83a3115",
+      "mode": "100644"
+    },
+    {
+      "path": "tests/banco/apoio/google_apps.mjs",
+      "blob": "fd160154b5973a24c77f8f3ad4fc8561b3174325",
+      "mode": "100644"
+    },
+    {
+      "path": "tests/banco/apoio/modulo_tst.mjs",
+      "blob": "41ad6e4c2fe215e0057e662ef35bfc682d4686fb",
+      "mode": "100644"
+    },
+    {
+      "path": "tests/banco/apoio/p3.mjs",
+      "blob": "c0b58e88820bd024e4dc3524bd48b78510b41592",
+      "mode": "100644"
+    },
+    {
+      "path": "tests/banco/arquitetura.test.mjs",
+      "blob": "4be020ac425d2ca8bc351e6b636a4d23112e1f06",
+      "mode": "100644"
+    },
+    {
+      "path": "tests/banco/migracoes.test.mjs",
+      "blob": "305f577cf102bb98a9ac39ab6d075dcae6987403",
+      "mode": "100644"
+    },
+    {
+      "path": "tests/banco/p3_adaptador.test.mjs",
+      "blob": "a71823e3094cb0d56198edd684a37a105f83af11",
+      "mode": "100644"
+    },
+    {
+      "path": "tests/banco/p3_auditoria.test.mjs",
+      "blob": "17d72b263dcedbd4a61dbd8038fe3e939156e727",
+      "mode": "100644"
+    },
+    {
+      "path": "tests/banco/p3_autorizacao.test.mjs",
+      "blob": "7501aedcf79941280d4e90c0b350073f242df684",
+      "mode": "100644"
+    },
+    {
+      "path": "tests/banco/p3_correcoes_adaptador.test.mjs",
+      "blob": "54e17d58f71461b9852d4b7b39e110d443247d83",
+      "mode": "100644"
+    },
+    {
+      "path": "tests/banco/p3_correcoes_bilhete.test.mjs",
+      "blob": "b0659e72036346efcc9004bfb5378d3ed2d2104f",
+      "mode": "100644"
+    },
+    {
+      "path": "tests/banco/p3_correcoes_reconciliacao.test.mjs",
+      "blob": "1748ee1d07800dea1204a788200123f08367d38c",
+      "mode": "100644"
+    },
+    {
+      "path": "tests/banco/p3_ensaio_homologacao.test.mjs",
+      "blob": "d1f8ff196b88d730349b98186d71088464b396d7",
+      "mode": "100644"
+    },
+    {
+      "path": "tests/banco/p3_envio_gmail.test.mjs",
+      "blob": "0ce6f95cf445a3363415a0afebae68e0f404997e",
+      "mode": "100644"
+    },
+    {
+      "path": "tests/banco/p3_fila.test.mjs",
+      "blob": "6370d60cdc39dd11e01f254b8aa3e444463fea45",
+      "mode": "100644"
+    },
+    {
+      "path": "tests/banco/p3_gmail.test.mjs",
+      "blob": "33eab1616fb0145e37fa623ebf940955698c8491",
+      "mode": "100644"
+    },
+    {
+      "path": "tests/banco/p3_gmail_0046.test.mjs",
+      "blob": "2d5f776daba39336445c85a6547b9c57f2e57a32",
+      "mode": "100644"
+    },
+    {
+      "path": "tests/banco/p3_login.test.mjs",
+      "blob": "a56d8f5218c7d98ea01d94c50123bee209acfaf7",
+      "mode": "100644"
+    },
+    {
+      "path": "tests/banco/p3_residuos.test.mjs",
+      "blob": "1fdcc0553411851bed559776b47690bd4ca4273e",
+      "mode": "100644"
+    },
+    {
+      "path": "tests/banco/p3_transicao_0042.test.mjs",
+      "blob": "8724eef5d751083f16a14a5f7935af62a2420ec3",
+      "mode": "100644"
+    },
+    {
+      "path": "tests/banco/regras.test.mjs",
+      "blob": "a6071dfbb560b168ebca24ada1a2d94a9253dc4b",
+      "mode": "100644"
+    },
+    {
+      "path": "tests/banco/unidade.test.mjs",
+      "blob": "a47cea5117d00ac8ba75e0ec10e21cb7cce53b5a",
+      "mode": "100644"
+    },
+    {
+      "path": "tests/frontend/components-p2.test.mjs",
+      "blob": "c02008e256a603436ad8ca5d2e7ef5fef0e01000",
+      "mode": "100644"
+    },
+    {
+      "path": "tests/frontend/design-v3.test.mjs",
+      "blob": "065eec2c461802dbf052145bb17c374d7b370798",
+      "mode": "100644"
+    },
+    {
+      "path": "tests/frontend/foundation.test.mjs",
+      "blob": "bee4b5b3343c25ca6534fdc0f004cc2777105eef",
+      "mode": "100644"
+    },
+    {
+      "path": "tests/frontend/p4-a11y-regressions.test.mjs",
+      "blob": "f1f579eb39ecfe9e46a310c5c7229eea662716e4",
+      "mode": "100644"
+    },
+    {
+      "path": "tests/frontend/p4-contracts.test.mjs",
+      "blob": "817e4154b1b5315ba61d403c45bae405db46227d",
+      "mode": "100644"
+    },
+    {
+      "path": "tests/frontend/pages-p3.test.mjs",
+      "blob": "3d4e887867571b426dbf71732cbd7b12eb19a3e7",
+      "mode": "100644"
+    },
+    {
+      "path": "tests/p4/a11y-fix.spec.mjs",
+      "blob": "251dbdf7d318bd3c1902a5dc2135c5c8021fe0f6",
+      "mode": "100644"
+    },
+    {
+      "path": "tests/p4/helpers.mjs",
+      "blob": "c5d04d16002611e96f48673e7c2f60a4ba363306",
+      "mode": "100644"
+    },
+    {
+      "path": "tests/p4/journeys.spec.mjs",
+      "blob": "1737850433f4091663363940bc51f69c4de10f44",
+      "mode": "100644"
+    },
+    {
+      "path": "tests/p4/matrix.spec.mjs",
+      "blob": "a129a776a3568bd8e6780bd6eb77df46168d89a9",
+      "mode": "100644"
+    },
+    {
+      "path": "tests/p4/performance.spec.mjs",
+      "blob": "291e5084ee859c1d55b578b1f20da02bc8e525ba",
+      "mode": "100644"
+    },
+    {
+      "path": "worker/banco/api.mjs",
+      "blob": "779790dead358a160c354717bd4f1f2dd79ac378",
+      "mode": "100644"
+    },
+    {
+      "path": "worker/banco/campos.mjs",
+      "blob": "be99b9b89c703ea633a428143a89831b44e41752",
+      "mode": "100644"
+    },
+    {
+      "path": "worker/banco/catalogo.mjs",
+      "blob": "7678087743a40efbe1d7ce461fdbe4b851b7271a",
+      "mode": "100644"
+    },
+    {
+      "path": "worker/banco/d1.mjs",
+      "blob": "6972974cecb838b158e83f5c24aebe0ea39ca42e",
+      "mode": "100644"
+    },
+    {
+      "path": "worker/banco/google.mjs",
+      "blob": "c7f26be209be2ae1e1c05f9702e1fbd78c6f29ae",
+      "mode": "100644"
+    },
+    {
+      "path": "worker/banco/identidade.mjs",
+      "blob": "62740efc14306749e1a55c7223c176fc787100e3",
+      "mode": "100644"
+    },
+    {
+      "path": "worker/banco/impressao.mjs",
+      "blob": "0bf24097ca45b1f253171457a6996c3c6e6889c4",
+      "mode": "100644"
+    },
+    {
+      "path": "worker/banco/index.mjs",
+      "blob": "fe912a52b30cdd20dc0dfe68564f1179d9ebfa67",
+      "mode": "100644"
+    },
+    {
+      "path": "worker/banco/modulos/ace.mjs",
+      "blob": "aaf3f0db0be0112e9cd8260632be0025f09bce66",
+      "mode": "100644"
+    },
+    {
+      "path": "worker/banco/modulos/aud.mjs",
+      "blob": "858c6e3951f76125800450819188bfa97266327c",
+      "mode": "100644"
+    },
+    {
+      "path": "worker/banco/modulos/doc.mjs",
+      "blob": "5a9ef20ce011ee5a4d89848e1155980281d3457f",
+      "mode": "100644"
+    },
+    {
+      "path": "worker/banco/modulos/ins.mjs",
+      "blob": "0935efcc2d2c3d602b9ec73974eebc97f1a4e91d",
+      "mode": "100644"
+    },
+    {
+      "path": "worker/banco/modulos/int.mjs",
+      "blob": "0b11d519b6f4f8b167b54c4e3b631ae5803e7a0f",
+      "mode": "100644"
+    },
+    {
+      "path": "worker/banco/modulos/pes.mjs",
+      "blob": "2f9baad710339a2a574b7ab3625e40007bf081a4",
+      "mode": "100644"
+    },
+    {
+      "path": "worker/banco/modulos/sis.mjs",
+      "blob": "d7f040202f8184f75827ee9dadb6a1e331ba0683",
+      "mode": "100644"
+    },
+    {
+      "path": "worker/banco/modulos/sol.mjs",
+      "blob": "369e59a71c196bbcd3863308a7623273ff7f8504",
+      "mode": "100644"
+    },
+    {
+      "path": "worker/banco/rotinas.mjs",
+      "blob": "e50ad94afed4c00113d2f0874b32bd343b91fe79",
+      "mode": "100644"
+    },
+    {
+      "path": "worker/banco/servico.mjs",
+      "blob": "ac9da6d7ae7a7c6e5c6452053c0b977f295dffc3",
+      "mode": "100644"
+    },
+    {
+      "path": "worker/banco/sessao.mjs",
+      "blob": "8e5c60d68a2169a03e0fefcda6cd6c5c3ee42687",
+      "mode": "100644"
+    },
+    {
+      "path": "worker/banco/unidade.mjs",
+      "blob": "826681f06c6d01559f84f99795b6a8dc6003d3e1",
+      "mode": "100644"
+    },
+    {
+      "path": "worker/banco/uuid.mjs",
+      "blob": "96232ad315067d6ea48e7b7e7b501095677c60da",
+      "mode": "100644"
+    },
+    {
+      "path": "wrangler.banco.jsonc",
+      "blob": "62b2f883af32103af505c1456af60c43b2d1e9ed",
+      "mode": "100644"
+    },
+    {
+      "path": "wrangler.jsonc",
+      "blob": "5261a81e3c04530f9c6766047fd34a3272618547",
+      "mode": "100644"
+    },
+    {
+      "path": "wrangler.servidores.jsonc",
+      "blob": "6c7fcc085dbbd2a96990729ec6cc499ce581a6e6",
+      "mode": "100644"
+    }
+  ]
+}

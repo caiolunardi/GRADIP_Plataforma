@@ -1,0 +1,47 @@
+{
+  "passed": 10,
+  "failed": 0,
+  "cases": [
+    {
+      "test": "P01 duplicate same target rejected even with NULL sibling",
+      "status": "PASS"
+    },
+    {
+      "test": "P02 cross-person folder rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "P03 cross-person request attachment rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "P04 degree case on HABILITATION denied",
+      "status": "PASS"
+    },
+    {
+      "test": "P05 habilitation child on DEGREE denied",
+      "status": "PASS"
+    },
+    {
+      "test": "P06 mismatch window kind rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "P07 aligned window permits insertion",
+      "status": "PASS"
+    },
+    {
+      "test": "P08 cannot update history",
+      "status": "PASS"
+    },
+    {
+      "test": "P09 cannot delete history",
+      "status": "PASS"
+    },
+    {
+      "test": "P10 FK health after all negative tests",
+      "status": "PASS"
+    }
+  ],
+  "scope": "post-freeze SQLite-only hardening"
+}

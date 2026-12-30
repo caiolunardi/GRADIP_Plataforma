@@ -4,6 +4,8 @@ Incremento autorizado em 29/11/2026, sobre o pacote de Pessoas, login e seções
 
 ## Portal do aluno
 
+> Desde 24/12/2026 (rodada 226), Meus pedidos fica dentro da página Pedidos, em duas listas, e reúne todos os formulários. Ver [ALUNO_PEDIDOS.md](ALUNO_PEDIDOS.md). O texto abaixo é o da rodada 147.
+
 O item **Meus pedidos**, na sidebar, abre `#/aluno/meus-pedidos`. A página exige sessão e reúne as solicitações enviadas por aquela conta Google, com situação pública, data, referência e detalhes. A lista possui filtro de situação e páginas de 20 registros; não fica limitada aos 20 pedidos recentes mostrados no formulário.
 
 O escopo inicial é trancamento total. Os demais formulários não recebem pedidos ou contagens fictícios. A referência e o horário vêm do banco. Se não existe protocolo, a tela informa identificador/referência do pedido, sem inventar numeração. O comprovante de recebimento pode ser impresso a partir dos detalhes; não atesta deferimento ou efetivação no Júpiter.

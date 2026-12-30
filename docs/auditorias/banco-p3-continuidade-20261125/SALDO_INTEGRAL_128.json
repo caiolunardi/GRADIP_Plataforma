@@ -1,0 +1,66 @@
+{
+  "data": "2026-11-27",
+  "rodada": "128",
+  "abertos_nao_condicionais": 25,
+  "H_abertos": 20,
+  "E_abertos": 5,
+  "recorte_B5": [
+    "H-35",
+    "H-36",
+    "H-40",
+    "H-45",
+    "E-3"
+  ],
+  "abertos_fora_B5": 20,
+  "funcionais_totais": {
+    "PARCIAL": 3,
+    "ENCERRADO": 33,
+    "PENDENTE": 17,
+    "ENCERRADO_COM_ERRATA": 1
+  },
+  "operacionais_totais": {
+    "PENDENTE": 3,
+    "PARCIAL": 2,
+    "ENCERRADO": 1,
+    "CONDICIONAL_NAO_ACIONADO": 1
+  },
+  "funcionais_abertos": [
+    "H-01",
+    "H-03",
+    "H-04a",
+    "H-04f",
+    "H-04g",
+    "H-04h",
+    "H-05",
+    "H-12",
+    "H-30",
+    "H-32",
+    "H-35",
+    "H-36",
+    "H-37",
+    "H-38",
+    "H-39",
+    "H-40",
+    "H-41",
+    "H-45",
+    "H-48",
+    "H-49"
+  ],
+  "operacionais_abertos": [
+    "E-1",
+    "E-2",
+    "E-3",
+    "E-5",
+    "E-7"
+  ],
+  "condicional": [
+    "E-6"
+  ],
+  "encerrados_nesta_revisao": [
+    "H-02",
+    "H-50",
+    "H-06"
+  ],
+  "criterios_originais_preservados": true,
+  "limite": "Fechos documentais do relato de execução real anexado. Não houve consulta independente aos serviços nem conferência dos originais privados pelo revisor. Pendências operacionais de sessão e consistência E7 não foram convertidas em PASS."
+}

@@ -1,0 +1,2 @@
+workerd/server/server/run.rs:642: debug: [ TEST ] gradip-d1-local
+workerd/server/server/run.rs:649: debug: [ PASS ] gradip-d1-local (453.792333ms)

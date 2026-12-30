@@ -4,7 +4,7 @@ import { renderEmptyState } from "../ui/empty-state.js";
 // Fluxo de elaboração da grade — protótipo visual em memória.
 // Não autentica, não persiste, não comunica com Júpiter, D1, Sheets ou e-mail.
 // Todos os nomes, números, responsáveis e estados são exemplos inventados.
-export const fluxoViews=["fluxo-grade","fluxo-grade-docente","fluxo-grade-revisao","fluxo-grade-consolidacao"];
+export const fluxoViews=["fluxo-grade","fluxo-grade-docente","fluxo-grade-consolidacao"];
 const typeCss=t=>t==="Obrigatória"?"obrigatoria":t==="Eletiva"?"eletiva":"livre";
 const D=(id,nome,tipo,semestre,dia,inicio,fim,creditos,docente,estado,grupo="teoricas",vagas=70,sala="")=>({id,nome,tipo,semestre,dia,inicio,fim,creditos,docente,estado,grupo,vagas,sala,vagasLivres:10,vagasIntercambio:5,oferta:"sim",comentario:""});
 const fixtures=[
@@ -38,7 +38,9 @@ const button=(label,action,extra="",cls="secondary")=>{const found=extra.match(/
 const card=(title,body,extra="")=>'<section class="wf-card '+extra+'"><h3>'+title+'</h3>'+body+'</section>';
 const stat=(name,value,desc,tone)=>'<div class="wf-stat wf-tone-'+tone+'"><span>'+escapeHtml(name)+'</span><strong>'+escapeHtml(value)+'</strong><small>'+escapeHtml(desc||"")+'</small></div>';
 const link=(id,text)=>'<a href="#/servidor/'+id+'" class="wf-step-link">'+escapeHtml(text)+'</a>';
-const labels=[["fluxo-grade","1. Secretaria"],["fluxo-grade-docente","2. Docente"],["fluxo-grade-revisao","3. Ratificação"],["fluxo-grade-consolidacao","4. Graduação"]];
+// A conferência e o aval ficam na tela do departamento (07/12/2026); a
+// rota separada saiu do menu em 10/12/2026.
+const labels=[["fluxo-grade-docente","1. Docentes"],["fluxo-grade","2. Departamento"],["fluxo-grade-consolidacao","3. Serviço de Graduação"]];
 function header(view,desc){
  return '<div class="wf-head"><span class="wf-kicker">GRADIP · FLUXO DE ELABORAÇÃO · 2027/1</span><div class="wf-head-main"><h2>'+escapeHtml(({"fluxo-grade":"Ofertas sob acompanhamento","fluxo-grade-docente":"Propostas de oferta de disciplinas","fluxo-grade-revisao":"Verificações antes da ratificação","fluxo-grade-consolidacao":"Recebimento departamental"}[view])||desc)+'</h2>'+chip("PRÉVIA CONCEITUAL","concept")+'</div><p>Simulação interativa com dados inventados. Sem login, persistência, envio, alterações acadêmicas ou integração com Júpiter.</p></div>'+
  '<nav class="wf-steps" aria-label="Etapas da demonstração">'+labels.map(([id,label])=>'<a href="#/servidor/'+id+'" class="'+(view===id?"active":"")+'" '+(view===id?'aria-current="page"':"")+'>'+escapeHtml(label)+'</a>').join("")+'</nav>';
@@ -79,7 +81,7 @@ function secretaria(s){
  stat("Conferidas",approved,"Amostra de homologação visual","green")+'</div>'+
  '<div class="wf-columns"><div class="wf-maincol">'+card("Elaboração da Grade Horária",'<div class="wf-toolbar"><div class="wf-segments" role="group" aria-label="Grupo de disciplinas">'+button("Disciplinas teóricas","group",'data-id="teoricas" '+(s.group==="teoricas"?'aria-pressed="true"':'aria-pressed="false"'))+button("Turmas práticas","group",'data-id="praticas" '+(s.group==="praticas"?'aria-pressed="true"':'aria-pressed="false"'))+'</div><label class="wf-search-label">Buscar<input type="search" data-wf-search placeholder="Código, disciplina ou docente" aria-label="Pesquisar disciplinas"></label></div>'+
  '<p class="wf-small" role="status" aria-live="polite" data-wf-count>'+list.length+' de '+list.length+' disciplina(s) demonstrativa(s)</p><div class="wf-table-scroll" role="region" tabindex="0" aria-label="Tabela do fluxo demonstrativo da Grade"><table class="wf-table"><thead><tr><th scope="col">Código</th><th scope="col">Disciplina</th><th scope="col">Tipo</th><th scope="col">Sem.</th><th scope="col">'+etiquetaVinculo('DOCENTE')+'</th><th scope="col">Dia</th><th scope="col">Horário</th><th scope="col">Situação</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="filter-empty" data-wf-empty role="status" hidden>Nenhuma disciplina corresponde à busca.</p><p class="wf-small">Uma fonte de dados, sem cópia de planilhas por departamento. Status fictícios e não oficiais.</p>'+
- '<div class="wf-actions">'+link("fluxo-grade-docente","Ver preenchimento docente →")+' '+link("fluxo-grade-revisao","Abrir conferência →")+'</div>')+'</div>'+
+ '<div class="wf-actions">'+link("fluxo-grade-docente","Ver preenchimento docente →")+'</div>')+'</div>'+
  '<aside class="wf-sidecol">'+card("Etapas do fluxo",flowSteps())+card("Prévia departamental (em elaboração)",miniGrade(s.disciplines))+'</aside></div>';
 }
 function select(name,label,value,options){

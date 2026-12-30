@@ -53,7 +53,7 @@ export function consultaLista(real){
  return `SELECT json_object('total',(SELECT count(*) FROM ec_vw_disciplinas_efetivas AS d WHERE ${filtro}),'pagina',$offset/${POR_PAGINA},'limite',${POR_PAGINA},
   'disciplinas',json((SELECT json_group_array(json_object('id',id,'codigo',codigo,'nome',nome,'universo',universo,'departamento',departamento,'creditos_aula',creditos_aula,'creditos_trabalho',creditos_trabalho,'situacao',situacao,'versao',versao,'anteriores',json(anteriores))) FROM
    (SELECT d.*,${ANTERIORES('d.id')} AS anteriores FROM ec_vw_disciplinas_efetivas AS d WHERE ${filtro} ORDER BY d.codigo,d.id LIMIT ${POR_PAGINA} OFFSET $offset))),
-  'editar',${real?nivelMenuSql('disciplinas')+'>=2':'1'},'ultima_carga',json(${ULTIMA_CARGA}),
+  'editar',${real?nivelMenuSql('estrutura')+'>=2':'1'},'ultima_carga',json(${ULTIMA_CARGA}),
   'contagens',json_object('total',(SELECT count(*) FROM ec_vw_disciplinas_efetivas),'situacao',${contagem('situacao',Object.keys(SITUACOES))},'universo',${contagem('universo',Object.keys(UNIVERSOS))})) AS dados WHERE ${MARCA}`;
 }
 // Campos da planilha completa (migration 0055) e a oferta por habilitação,
@@ -74,7 +74,7 @@ export function consultaFicha(real){
   'substituida_por',(SELECT codigo FROM ec_vw_disciplinas_efetivas WHERE id=d.substituida_por_id),'link_jupiter',d.link_jupiter,'origem_registro',d.origem_registro,
   'criada_em',d.criada_em,'atualizada_em',d.atualizada_em,'atualizada_por',(SELECT nome FROM pes_pessoas WHERE id=d.atualizada_por_pessoa_id),'versao',d.versao,
   'carga',json((SELECT json_object('importada_em',importada_em) FROM ec_cargas WHERE id=d.importacao_id)),'codigos_anteriores',${ANTERIORES('d.id')},
-  'editar',${real?nivelMenuSql('disciplinas')+'>=2':'1'},'completo',${COMPLETO},'ofertas',json(${OFERTAS}),
+  'editar',${real?nivelMenuSql('estrutura')+'>=2':'1'},'completo',${COMPLETO},'ofertas',json(${OFERTAS}),
   'historico',json((SELECT json_group_array(json_object('operacao',operacao,'campo',campo,'antes',valor_anterior,'depois',valor_novo,'origem',origem,'responsavel',responsavel,'registrado_em',registrado_em)) FROM
    (SELECT h.*,p.nome AS responsavel FROM ec_historico AS h LEFT JOIN pes_pessoas AS p ON p.id=h.pessoa_id WHERE h.disciplina_id=d.id ORDER BY h.id DESC LIMIT 100)))) AS dados
   FROM ec_vw_disciplinas_efetivas AS d WHERE d.id=$entidade AND ${MARCA}`;

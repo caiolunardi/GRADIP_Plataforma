@@ -1,0 +1,238 @@
+{
+ "titulo": "Extrato D1 sanitizado do bloco t49u (leitura somente, 27/11/2026 ~13:06 e ~15:00 BRT)",
+ "natureza": "EXTRATO D1 (consultas SELECT em gradip-homologacao via wrangler d1 execute --remote --json). IDs reais, e-mails e hashes ficam so no diretorio privado; aqui aliases, horarios BRT e booleanos.",
+ "contas": {
+  "CONTA-PESSOAL": "conta institucional Workspace pessoal do responsavel (alvo de H-02/H-01/H-50/H-06)",
+  "CONTA-ADMIN": "conta administrativa Gmail admitida",
+  "CONTA-EXEC": "conta executora do adaptador (B5); login acidental"
+ },
+ "precondicao_conta_pessoal_antes_da_rodada": {
+  "pes_emails": 0,
+  "ace_identidades": 0,
+  "ace_sessoes": 0,
+  "ace_atribuicoes": 0,
+  "ace_admissoes": 0,
+  "natureza": "EXTRATO privado lido antes do login; publicado so como contagem"
+ },
+ "historico_vinculacao_conta_pessoal": [
+  {
+   "evento": "seq190 ACE.SESSAO.INICIAR",
+   "brt": "11:56:33.210",
+   "alteracao": "vinculacao INCLUSAO ->PENDENTE",
+   "criterio": "H-02"
+  },
+  {
+   "evento": "seq200 ACE.SESSAO.INICIAR",
+   "brt": "12:15:49.496",
+   "alteracao": "pessoa_id ALTERACAO (valor omitido no extrato) -> pessoa ficticia",
+   "criterio": "H-01",
+   "observacao": "a troca PENDENTE->AUTOMATICA nao aparece como campo vinculacao em aud_alteracoes; ver DIAGNOSTICO no README"
+  },
+  {
+   "evento": "seq205 ACE.IDENTIDADE.VINCULAR",
+   "brt": "12:27:11.176",
+   "alteracao": "vinculacao ALTERACAO AUTOMATICA->MANUAL",
+   "criterio": "H-50 (e prova indireta de que a conta estava AUTOMATICA antes)"
+  }
+ ],
+ "estado_final_conta_pessoal": {
+  "vinculacao": "MANUAL",
+  "versao": 4,
+  "ligada_a_pessoa_ficticia": true,
+  "sessoes_total": 3,
+  "sessoes_ativas": 0
+ },
+ "sessoes": [
+  {
+   "alias": "S-EXEC",
+   "conta": "CONTA-EXEC",
+   "portal": "EQUIPE",
+   "criada_brt": "11:50:14.413",
+   "ultimo_uso_brt": "11:50:14.413",
+   "encerrada_brt": null,
+   "motivo_encerramento": null,
+   "expira_prevista_brt": "19:50:14.413",
+   "token_hash_64_hex": true,
+   "eventos_aud": [
+    "ACE.SESSAO.INICIAR:SUCESSO"
+   ],
+   "navegacao_registros": 0
+  },
+  {
+   "alias": "S-ADM-1",
+   "conta": "CONTA-ADMIN",
+   "portal": "EQUIPE",
+   "criada_brt": "11:50:54.253",
+   "ultimo_uso_brt": "11:50:54.253",
+   "encerrada_brt": null,
+   "motivo_encerramento": null,
+   "expira_prevista_brt": "19:50:54.253",
+   "token_hash_64_hex": true,
+   "eventos_aud": [
+    "ACE.SESSAO.INICIAR:SUCESSO"
+   ],
+   "navegacao_registros": 0
+  },
+  {
+   "alias": "S-ADM-2",
+   "conta": "CONTA-ADMIN",
+   "portal": "EQUIPE",
+   "criada_brt": "11:51:03.839",
+   "ultimo_uso_brt": "11:51:03.839",
+   "encerrada_brt": null,
+   "motivo_encerramento": null,
+   "expira_prevista_brt": "19:51:03.839",
+   "token_hash_64_hex": true,
+   "eventos_aud": [
+    "ACE.SESSAO.INICIAR:SUCESSO"
+   ],
+   "navegacao_registros": 0
+  },
+  {
+   "alias": "S-ADM-PAINEL",
+   "conta": "CONTA-ADMIN",
+   "portal": "EQUIPE",
+   "criada_brt": "11:51:19.427",
+   "ultimo_uso_brt": "13:02:00.799",
+   "encerrada_brt": "13:02:47.153",
+   "motivo_encerramento": "SAIDA",
+   "expira_prevista_brt": null,
+   "token_hash_64_hex": true,
+   "eventos_aud": [
+    "ACE.SESSAO.INICIAR:SUCESSO",
+    "PES.PESSOA.SALVAR:SUCESSO",
+    "PES.EMAIL.SALVAR:SUCESSO",
+    "ACE.ATRIBUICAO.CONCEDER:SUCESSO",
+    "ACE.IDENTIDADE.VINCULAR:SUCESSO",
+    "ACE.ATRIBUICAO.REVOGAR:SUCESSO",
+    "ACE.SESSAO.ENCERRAR:SUCESSO"
+   ],
+   "navegacao_registros": 0
+  },
+  {
+   "alias": "S-ADM-3",
+   "conta": "CONTA-ADMIN",
+   "portal": "EQUIPE",
+   "criada_brt": "11:53:54.501",
+   "ultimo_uso_brt": "11:53:54.501",
+   "encerrada_brt": null,
+   "motivo_encerramento": null,
+   "expira_prevista_brt": "19:53:54.501",
+   "token_hash_64_hex": true,
+   "eventos_aud": [
+    "ACE.SESSAO.INICIAR:SUCESSO"
+   ],
+   "navegacao_registros": 0
+  },
+  {
+   "alias": "S-PES-1",
+   "conta": "CONTA-PESSOAL",
+   "portal": "EQUIPE",
+   "criada_brt": "11:56:33.210",
+   "ultimo_uso_brt": "12:07:32.428",
+   "encerrada_brt": "12:08:20.510",
+   "motivo_encerramento": "SAIDA",
+   "expira_prevista_brt": null,
+   "token_hash_64_hex": true,
+   "eventos_aud": [
+    "ACE.SESSAO.INICIAR:SUCESSO",
+    "ACE.SESSAO.ENCERRAR:SUCESSO"
+   ],
+   "navegacao_registros": 1
+  },
+  {
+   "alias": "S-PES-2",
+   "conta": "CONTA-PESSOAL",
+   "portal": "EQUIPE",
+   "criada_brt": "12:10:34.102",
+   "ultimo_uso_brt": "12:10:34.102",
+   "encerrada_brt": "12:13:27.302",
+   "motivo_encerramento": "SAIDA",
+   "expira_prevista_brt": null,
+   "token_hash_64_hex": true,
+   "eventos_aud": [
+    "ACE.SESSAO.INICIAR:SUCESSO",
+    "ACE.ACESSO.NEGAR:NEGADO(PERFIL_SEM_OPERACAO, op PES.PESSOA.ABRIR, 12:12:36.730)",
+    "ACE.SESSAO.ENCERRAR:SUCESSO"
+   ],
+   "navegacao_registros": 0
+  },
+  {
+   "alias": "S-PES-3",
+   "conta": "CONTA-PESSOAL",
+   "portal": "EQUIPE",
+   "criada_brt": "12:15:49.496",
+   "ultimo_uso_brt": "12:39:31.365",
+   "encerrada_brt": "12:39:31.726",
+   "motivo_encerramento": "SAIDA",
+   "expira_prevista_brt": null,
+   "token_hash_64_hex": true,
+   "eventos_aud": [
+    "ACE.SESSAO.INICIAR:SUCESSO",
+    "ACE.ACESSO.NEGAR:NEGADO(VINCULO_NAO_CONFIRMADO, op PES.PESSOA.ABRIR, 12:26:16.041)",
+    "PES.PESSOA.ABRIR:SUCESSO(12:27:58.452)",
+    "PES.PESSOA.ABRIR:SUCESSO(12:32:32.174)",
+    "ACE.SESSAO.ENCERRAR:SUCESSO"
+   ],
+   "navegacao_registros": 0
+  }
+ ],
+ "sessoes_ativas_apos_rodada": {
+  "n": 4,
+  "aliases": [
+   "S-EXEC",
+   "S-ADM-1",
+   "S-ADM-2",
+   "S-ADM-3"
+  ],
+  "expiracoes_previstas_brt": [
+   "19:50:14",
+   "19:50:54",
+   "19:51:03",
+   "19:53:54"
+  ],
+  "situacao": "ORFAS (sem cookie em uso); encerramento real a conferir na coleta das 20:00 BRT; previsao nao prova encerramento"
+ },
+ "correcao": "O Sair administrativo (C3, 13:02:47) encerrou S-ADM-PAINEL, nao S-ADM-3 como chegou a ser citado; total de orfas inalterado (4).",
+ "sessao_acidental_CONTA_EXEC": {
+  "eventos_aud_alem_do_inicio": 0,
+  "navegacao": 0,
+  "ultimo_uso_igual_a_criacao": true,
+  "operacoes": "NENHUMA",
+  "natureza": "EXTRATO D1"
+ },
+ "H06_recusa": {
+  "ace_entradas_recusadas": {
+   "id_local": 1,
+   "recebido_brt": "13:00:04.913",
+   "portal": "EQUIPE",
+   "motivo": "TOKEN_EXPIRADO"
+  },
+  "sessoes_criadas_apos_12h55": 0,
+  "ultima_sessao_criada_brt": "12:15:49.496",
+  "tail_correlato": "POST /api/sessao 401 as 13:00:04 (cpu 6 ms, parede 251 ms)",
+  "evento_aud": "nao exigido (recusa antes de identidade/sessao)",
+  "natureza": "EXTRATO D1 + JSONL"
+ },
+ "atribuicao_temporaria": {
+  "perfil": "pes.LEITOR",
+  "concedida_brt": "12:24:51 (relato do painel; tail POST CONCEDER 200 as 12:24:50)",
+  "revogada_brt": "13:02:01.338",
+  "versao": 2,
+  "motivo_registrado": true
+ },
+ "H39_navegacao": {
+  "registros_aud_navegacao": 1,
+  "recebido_brt": "12:07:32.663",
+  "sessao": "S-PES-1",
+  "modulo": "pes",
+  "codigo": "TELA.ABRIR",
+  "situacao": "PARCIAL; primeira diaria natural apos 30 dias prevista 28/12/2026 06:15 BRT se o cron for mantido; sem antecipar expurgo"
+ },
+ "B5_preservado": {
+  "fila_pendente": "1 AUD.ANCORA.EXPORTAR estacionada (disponivel 9999-12-31)",
+  "doc_documentos": 123,
+  "int_tarefas": 18,
+  "eventos_canal_ADAPTADOR_apos_seq183": 0
+ }
+}

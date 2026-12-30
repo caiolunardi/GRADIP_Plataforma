@@ -1,0 +1,76 @@
+CHAMADOS-IMP-A01 | 27/12/2026 | D1 local e simulação
+Base 419cc7a8c790983a16c0943b563282f291cc3ba6
+Código 05ddf3619916fcab7cae1cca86548c275d38aaf4
+Árvore 00d7e3a84ec80d295c49f8810c41dc8a04f83653
+
+REV-01 | repetição sintética, reserva distinta e falha ao gravar ENVIADA
+revisão tentativa resultado código envios_acumulados
+419cc7a 1 FALHA_REPROCESSAVEL COTA_EXCEDIDA 1
+419cc7a 2 FALHA_REPROCESSAVEL COTA_EXCEDIDA 2
+419cc7a 3 FALHA_REPROCESSAVEL COTA_EXCEDIDA 3
+05ddf36 1 SUCESSO OK 1
+05ddf36 2 INCERTO ENVIO_INCERTO 1
+05ddf36 3 INCERTO ENVIO_INCERTO 1
+
+Node 22.24.0 | Wrangler 4.170.0 | Google fictício
+Comandos Bash a partir da raiz com npm ci e Chromium disponível.
+O modelo contém somente as migrations locais do próprio repositório.
+export WRANGLER_SEND_METRICS=false DO_NOT_TRACK=1
+export GRADIP_MODELO=$(node --input-type=module -e "import {modeloMigrado} from './tests/banco/apoio/d1_local.mjs'; console.log(modeloMigrado())")
+node --test --test-reporter=tap --test-concurrency=3 tests/banco/{arquitetura,adaptador_producao,frente_a_adaptador,frente_a_worker,p3_adaptador,p3_correcoes_adaptador,p3_correcoes_bilhete,p3_correcoes_reconciliacao,p3_ensaio_homologacao,p3_envio_gmail,p3_fila,p3_gra2a1_retorno_conferencia,seguranca_correcoes_20261207,p4_{busp,col,col_documentos,col_recebimento,dip,dip_emissao,doc_anexos,doc_anexos_formulario,exc,hab,mix,trp,trt,trt_destinatarios}}.test.mjs laboratorio/pessoas-reais/trt-liberacao.test.mjs
+
+Extrato TAP dos 21 casos novos, teste do Worker da equipe e totais da seleção
+ok 3 - Adaptador de e-mail no Worker real: reserva o recibo, conclui e marca o envio; sem configuração a rota não existe
+ok 21 - AT-05A | rascunho, nome, PARA, CC, CCO, Reply-To opcional e replay da confirmação
+ok 22 - REV-01 | reenvio autorizado, segunda gravação sem espaço, três apresentações resultam em um único envio
+ok 23 - AT-14A | erro, HTTP não 200, envelope inválido, troca, par extra, repetido ou divergente preservam o lote
+ok 24 - AT-14A | 502 pares em grupos 500+2, releitura, teto 200, continuação e pausa diária
+ok 25 - AT-14A | as chaves e valores em UTF-8 contam, há reserva para dez ids de 200 bytes, log sem conteúdo
+ok 26 - AT-14A | reserva fora do contrato ou vencida durante a gravação nunca chega ao Gmail
+ok 27 - REV-10 | ensaio, ciclo, timeout e exceções liberam apenas a trava adquirida
+ok 28 - REV-10 | mover reaproveita a pasta e solta a trava antes de mover
+ok 29 - F-11 | 60 dias, três offline, 80 mensagens/dia
+# {"volume":80,"entregues":4800,"confirmadas":4798,"incertas":2,"pico_bytes":204740,"dia40":204598,"dia60":204740,"fila_offline":240,"ciclos_retomada":32,"consultas":245}
+ok 30 - F-11 | 60 dias, três offline, 160 mensagens/dia
+# {"volume":160,"entregues":9600,"confirmadas":9598,"incertas":2,"pico_bytes":409220,"dia40":409078,"dia60":409220,"fila_offline":480,"ciclos_retomada":64,"consultas":472}
+ok 31 - AT-04A | cinco pessoas, dois arquivos da mesma pessoa, 10 MiB cada e Gmail durante upload
+ok 32 - AT-14A | autenticação, ambiente, escopo Gmail e contrato fechado, mesmo sem marcas conhecidas
+ok 33 - AT-14A | D1, 500 marcas, só ENVIADA + CONCLUIDA, mesmo id e >35 dias, sem escrita nem dados da mensagem
+ok 34 - AT-14A | perda de conclusão e expiração antes do envio
+ok 35 - AT-14A | perda de conclusão e expiração após envio
+ok 36 - AT-14A | perda de conclusão e expiração após envio e falha da segunda marca
+ok 37 - AT-14A | perda de conclusão e expiração após o banco confirmar
+ok 38 - AT-14A | Gmail entrega e lança, autorização humana usada uma só vez, segunda marca falha e o callback se perde
+ok 39 - AT-14A | falha antes de enviar volta à fila, falha depois do aceite conclui com o id real
+ok 40 - AT-14A | armazenamento cheio preserva o recibo pendente, liberação confirmada e replay depois da limpeza
+ok 41 - INT-R05 | autorização não sobrevive à falha reprocessável nem à volta manual à fila
+# tests 222
+# pass 222
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 74924.452694
+
+Chromium 158.0.8127.0 local, PLAYWRIGHT_CHROMIUM_EXECUTABLE apontando para o executável
+export GRADIP_DEMO_DIST=$(mktemp -d)
+node --input-type=module -e "import {construir} from './laboratorio/trt-demo/construir.mjs'; await construir(process.env.GRADIP_DEMO_DIST,{googleClient:'ficticio-local.apps.googleusercontent.com',dadosReais:true})"
+node --test --test-reporter=tap --test-concurrency=1 tests/colacao/browser.test.mjs tests/trt/browser.test.mjs
+ok 1 - B7 no Chromium: recusa sem cadastro, anexos, identificação, regras, PDF real, quatro etapas e documentos
+ok 2 - B7 no Chromium: primeira configuração pela tela abre calendário e referência e permite somente o mestre enviar ensaio
+ok 3 - TRT no Chromium: aluno, resposta perdida, equipe, reflow e acessibilidade
+# tests 3
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 177872.701115
+
+Volta local | scripts anterior, candidato e anterior, Worker candidato
+base reservar,concluir,reservar confirmadas acumuladas 1
+candidato marcas/conferir,reservar,concluir,reservar confirmadas acumuladas 2
+base reservar,concluir,reservar confirmadas acumuladas 3
+
+Varredura de dados | FALHA na base e no candidato, mesmas 22 ocorrências, 0 novas
+VL 1.0 | BLOCKED por Docker indisponível, 3301 arquivos da árvore técnica, 0 divergências

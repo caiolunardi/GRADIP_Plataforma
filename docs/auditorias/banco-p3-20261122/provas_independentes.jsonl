@@ -1,0 +1,7 @@
+{"id":"M12-A01-dois-logins-mesmo-sub","ok":true,"obtido":{"logins":2,"identidades":1,"sessoes":2,"consumos_da_admissao":1}}
+{"id":"M12-A02-dois-subs-mesmo-email","ok":true,"obtido":{"controle_sintetico":"Google ficticio apresenta dois sujeitos para o mesmo email","sucessos":1,"recusas":1,"identidades":1}}
+{"id":"M12-A03-rollback-primeiro-login","ok":true,"obtido":{"falha_induzida":"FALHA","conta_e_sessao_desfeitas":true,"admissao_livre_apos_rollback":true,"retomada":"SUCESSO"}}
+{"id":"M12-A04-revogar-desbloquear-sem-reviver-cookie","ok":true,"obtido":{"revogacao_bloqueia":true,"readmissao":"desbloqueio auditavel da identidade existente","sessao_anterior":"SESSAO_INVALIDA","novo_login":200}}
+{"id":"M12-A05-vinculo-deixa-de-ser-confirmado-antes-da-escrita","ok":true,"obtido":{"mudanca_simulada_na_transacao":"MANUAL para AUTOMATICA","resposta":"VINCULO_NAO_CONFIRMADO","negocio_intacto":true,"recusa_auditada":true}}
+{"id":"M12-A06-gestor-revogado-nao-concede-admissao","ok":true,"obtido":{"resultado":"ATRIBUICAO_REVOGADA","admissao_criada":false,"recusa_auditada":true}}
+{"resumo":{"casos":6,"ok":6,"falhos":[],"somente_local":true}}

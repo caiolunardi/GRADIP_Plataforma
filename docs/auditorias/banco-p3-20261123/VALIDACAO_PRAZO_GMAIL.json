@@ -1,0 +1,13 @@
+{
+ "produto_revisao":"5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+ "controles_navegador":{"total":15,"aprovados":15,"tempo_dom_google_http":"SIMULADOS_SO_NO_TESTE"},
+ "roteiro_remoto":{"espera_real_minutos":11,"configuracao_preservada":"BILHETE_MINUTOS_AUSENTE_OU_10","relogio_da_espera":"PERFORMANCE_NOW_MONOTONO","envio_antes_do_prazo":"BOTAO_BLOQUEADO"},
+ "api_nucleo_rotina_originais_sqlite_real_em_memoria":"APROVADOS",
+ "fixture_local_bilhete":"ENVELHECIDA_APENAS_NO_TESTE_LOCAL",
+ "recusa_local":"BILHETE_VENCIDO",
+ "apos_rotina_local":"FALHA_TRANSFERENCIA_SEM_ARQUIVO",
+ "preflight_cors_real":"PENDENTE_DE_EXECUCAO_E_OBSERVACAO_DO_RESPONSAVEL",
+ "TypeError_sozinho_comprova_CORS":false,
+ "powershell":"INSPECIONADO_NAO_EXECUTADO_NO_LINUX",
+ "operacoes_remotas_pelo_auditor":0
+}

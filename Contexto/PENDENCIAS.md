@@ -1,5 +1,48 @@
 # Pendências — GRADIP Plataforma
 
+## Chamados — etapa 1A, rodadas 231 a 241 (29/12/2026)
+
+- [x] Implementar cargos, configuração, inventário e alcance em observação no PR da branch `feat/chamados-1a-cargos-observacao`, com a [matriz de aceite](../docs/chamados/etapa-1a/MATRIZ_DE_ACEITE.md).
+- [x] Corrigir os quatro achados da revisão independente, AUD-1A01-01 a 04, no mesmo PR, na [rodada 232](rodadas/2026-12-28-232-chamados-1a-correcoes.md).
+- [x] Tirar a resposta direta do parecerista e abrir a etapa financeira do BUSP a todo o setor, por decisão do responsável, na [rodada 233](rodadas/2026-12-28-233-chamados-1a-decisoes-do-responsavel.md).
+- [x] Corrigir os dois achados da segunda revisão, AUD-1A02-01 e 02, na [rodada 234](rodadas/2026-12-28-234-chamados-1a-cobertura-e-painel.md).
+- [x] Corrigir a cobertura entre nomeações seguidas (variante de AUD-1A02-01) e o instante da troca em curso, na [rodada 235](rodadas/2026-12-28-235-chamados-1a-nomeacoes-e-troca-em-curso.md).
+- [x] Corrigir AUD-1A04-01, a substituta que recebia a chefia fora do período confirmado, com as variações encontradas, na [rodada 236](rodadas/2026-12-29-236-chamados-1a-confirmacao-da-substituicao.md).
+- [x] Nas janelas **Mudar** o afastamento e **Mudar** a substituição, mostrar o início gravado no campo travado depois da recusa (visto na rodada 235). Corrigido na rodada 236, também nas janelas da chefia e do parecerista em Cargos.
+- [x] Preservar os comandos do mestre em substituição na tela Serviços e destinos na [rodada 237](rodadas/2026-12-29-237-chamados-1a-mestre-em-substituicao.md).
+- [x] Revisão da rodada 237. CHAMADOS-AUD-1A05 APTO em `2917d11`, CAR-R04 encerrada tecnicamente.
+- [x] Implementar as correções de AUD-1A05-01 e 02 na [rodada 239](rodadas/2026-12-29-239-chamados-1a-nomeacao.md).
+- [x] Revisão da rodada 239 de nomeação concluída. CHAMADOS-AUD-1A06 APTO, AUD-1A05-01 e 02 encerrados, CI e VL aprovadas no candidato. Aceite e integração pelo responsável.
+- [x] PR #154 publicado às 22h49 em 29/12, com a migration 0081. Ver [rodada 241](rodadas/2026-12-29-241-fechamento-1a.md). `CHAMADOS_1A` ligada em observação às 23h06 pelo responsável. Ver [rodada 242](rodadas/2026-12-29-242-frente-b-aviso-busp.md).
+- [x] Frente D (#156) publicada. D-59 a D-69 e PES-R10 registradas em [Decisões](DECISOES.md).
+- [ ] Avaliar a [proposta da 1B](../docs/chamados/PROPOSTA_MANDATO_1B.md), inclusive SA-01 e ressalvas 03 e 06. Sem autorização de implementação.
+- [ ] Uma semana real em observação, em janela autorizada, pelo [roteiro](../docs/chamados/etapa-1a/OBSERVACAO.md). A chave está ligada, mas nenhum dia foi contado. Começa quando houver atendimento de verdade, depois do recesso.
+- [x] Setor da etapa financeira da 2ª via do BUSP definido, com "Qualquer pessoa do setor", e chefias em exercício no Serviço de Graduação e no Apoio Financeiro (29/12).
+- [ ] Decidir a permissão da 2ª via do BUSP e do Painel Financeiro dada ao setor: as pessoas veem o menu e recebem `PERFIL_SEM_OPERACAO`. É anterior à 1A e não foi mudada. Enquanto não for corrigida, cada pessoa do apoio financeiro precisa da permissão pessoal. Correção em PR próprio, porque muda acesso em produção.
+- [ ] Rodada de ajustes de tela, depois de fechadas as revisões: cartão do pedido menos esticado, na lista e ao arrastar, e o brilho com relevo da rodada 198 em todo cartão clicável. Pedido do responsável em 28/12. A Central com cartões é da 1B.
+- [ ] **Ajustes de tela · AUD-1A06-01 (baixa)**. Em `src/modules/servicos-destinos.js`, se a conta perde o papel de mestre com Indicar aberto, explicar a perda de permissão sem afirmar que mudou a chefia. Provar as duas mensagens separadamente. A recusa já impede a gravação.
+- [ ] Na 1B, repetir G-19 com a transferência real e provar o vínculo duplo e a criação de processo de diploma. No destino "Qualquer pessoa do setor", provar que duas pessoas não concluem o mesmo pedido.
+- [ ] Quando os externos entrarem, desenhar o prazo por quem pede: pessoa externa poderá ter prazo maior.
+
+## Chamados — Frente A, integrada em 27/12/2026
+
+- [x] Receber revisão documental e maquete corrigida; verificar integridade, matriz e logs de testes.
+- [x] PR #152 integrado e arquitetura ratificada pelo responsável com as [ressalvas do Dot](../docs/chamados/rev-02/PARECER_DOT.md).
+- [x] Implementar o [mandato da Frente A](../docs/chamados/rev-02/MANDATO_GPT_FRENTE_A.md) na [rodada 229](rodadas/2026-12-27-229-frente-a-adaptador.md) e corrigir AUD-A01-01 e 04 na [rodada 230](rodadas/2026-12-27-230-frente-a-correcoes.md).
+- [x] Aceite do responsável e integração do PR #153 (`6f1fe83`). Em 29/12, publicação parcial, apenas o Worker.
+- [ ] Apps Script da Frente A ainda não atualizado. Autorização específica para homologar e ensaiar a volta no Workspace. Ordem protegida de publicação Worker → Apps Script.
+- [ ] AUD-A01-02 acompanha o alerta da etapa 1B. Até lá, consultar o registro de execuções. AUD-A01-03 requer medir espera por pasta e consumo de tentativas na homologação. Sem ajuste preventivo.
+- [ ] Frente B: implementada na [rodada 242](rodadas/2026-12-29-242-frente-b-aviso-busp.md), em PR próprio. Faltam a integração e a publicação pelo responsável, e a Contabilidade confirmar que abre a ficha no Painel BUSP. Frente C depois da A em produção; noreply não é dependência da etapa 2.
+- [ ] 1B somente com a semana de observação da 1A concluída, chefias em exercício, testes de alcance/lotes e uma semana sem pedido perdido. Etapa 2 após 1B + A em produção. Não ativar chaves sem gate.
+- [ ] 2B pareceristas cadastrados; 3 documentos; 4 D-56; 5 D-22 e conferência de identidade; 6 cota Workspace e duas semanas sem incidente; 7 D-09; Hermes fora do mandato. [Cronograma](../docs/chamados/rev-02/CHAMADOS-AUD-01_CRONOGRAMA_DEFINITIVO.md).
+- [ ] Não divulgar o link de chamados públicos no site institucional até existir rota homologada/publicada.
+
+## Portal do aluno em janeiro de 2027 — rodada 226 (24/12/2026)
+
+- [ ] Programar o período de cada formulário em Formulários e períodos (com o responsável, depois de fechar o calendário com a CG). Sem período, o formulário aparece como indisponível. O site promete trancamento total o ano todo: regime Contínuo.
+- [ ] Publicar a grade 2027/1 para os alunos.
+- [ ] No cartão do formulário fora do período, ligar à página de regras do site novo, quando o site tiver endereços.
+
 ## Próximos pacotes — ordem vigente de 04/12/2026
 
 - [ ] **B10 primeiro:** Estrutura Curricular e dados de preparação da grade, com contratos do legado e funcionamento completo no app. Não incluir as áreas/permissões/etapas de B11.
@@ -72,7 +115,7 @@
 - [x] Revisar e fazer o merge do PR do B5.
 - [x] PC de casa: `-AtualizarPortais` (0056 e 0057), carga das disciplinas (`-Disciplinas <xlsx> -Plano`, depois sem `-Plano`) e publicação única (feito em 01/12/2026: 217 disciplinas, 399 ofertas, 236 requisitos).
 - [ ] Programar a janela do Trancamento parcial em Formulários e períodos.
-- [ ] Março de 2027: `TRP_LIBERADO=1` no Worker do portal real.
+- [x] `TRP_LIBERADO=1` entra pela publicação (rodada 225).
 - [x] Importador do histórico da planilha TRANCAMENTO_PARCIAL_MATRICULA (`-HistoricoTrp`, com plano): rodada 180.
 - [ ] PC de casa: `-HistoricoTrp <csv> -Plano`, conferir as divergências e rodar sem `-Plano`.
 
@@ -82,10 +125,10 @@
 - [x] Textos do formulário e do e-mail de resultado aprovados (01/12/2026); recibo sem promessa de e-mail de confirmação.
 - [ ] PC de casa: `-AtualizarPortais` (0056) e publicação única.
 - [ ] Programar a janela de Exclusão (retificação de matrícula) em Formulários e períodos.
-- [ ] Março de 2027: `EXC_LIBERADO=1` no Worker do portal real.
+- [x] `EXC_LIBERADO=1` entra pela publicação (rodada 225).
 - [x] Importador do histórico da planilha de respostas (`-HistoricoExc`, com plano): rodada 180.
 - [ ] PC de casa: `-HistoricoExc <csv> -Plano`, conferir as divergências e rodar sem `-Plano`.
-- [ ] Depois de todos os formulários (incluindo grade horária): sistema de chamados, aberto também a usuários externos (dito em 01/12/2026).
+- [ ] Depois de todos os formulários (incluindo grade horária): sistema de chamados, aberto também a usuários externos (dito em 01/12/2026). Entra como o tipo "Outros" da página Pedidos, com fila, ticket e prazo (24/12/2026). Documentação consolidada em [docs/chamados](../docs/chamados/README.md); ver o ponto de retomada de 27/12 no início deste arquivo.
 
 ## Consolidação no main — rodada 154
 
@@ -701,14 +744,16 @@ Próximo: revisão independente do PR e, depois do fecho B5, smoke agrupado/ativ
 - [ ] Publicar manualmente somente Worker servidores após revisão.
 
 
-## B1 — Trancamento Total: virada (março de 2027)
+## B1 — Trancamento Total: virada (janeiro de 2027, com o site novo)
 
 Decisão do responsável (30/11/2026): o portal vai ao ar com a turma de ingressantes de março de 2027. Até lá, o TT fica no ensaio do mestre e o adaptador de e-mail roda só à mão.
 
 - [x] Liberação (chave `TRT_LIBERADO`), relatórios, aviso, indeferimento com motivo (0051), histórico da v1.0 carregado (20 pedidos) e primeiro e-mail real pelo adaptador de produção.
 - [ ] Merge do PR #55 (responsável).
-- [ ] Chave do operador para publicar com `TRT_LIBERADO=1` e conferência final (smoke) aceitando o modo liberado.
-- [ ] Na virada: fechar ou abrir o TT na tela de Formulários; publicar com a chave; no Apps Script, `AMBIENTE=producao`, apagar `DESTINOS_PERMITIDOS` e criar o gatilho de 1 minuto em `cicloDoAdaptador`.
+- [x] Publicação com `TRT_LIBERADO=1` e conferência final no modo liberado (rodada 225).
+- [ ] Na virada, nesta ordem: no Apps Script, `AMBIENTE=producao`, apagar `DESTINOS_PERMITIDOS` e criar o gatilho de 1 minuto em `cicloDoAdaptador`; conferir os prazos em Formulários e períodos; publicar com `publicar.ps1`.
+- [ ] Preencher o e-mail da Contabilidade no Gerenciador do BUSP e configurar a Colação (semestre, cerimônia, modelos e signatário).
+- [ ] Escolher a pasta dos alunos com mais de uma pasta importada (Pessoas, conferência).
 - [ ] Recarregar o histórico da v1.0 com os pedidos recebidos até a virada (`-HistoricoTrt`; os já importados não se repetem).
 
 ## B2 — Abertura de Habilitações (rodada 156)
@@ -718,7 +763,7 @@ Decisão do responsável (30/11/2026): o portal vai ao ar com a turma de ingress
 - [ ] Aprovar os textos do aviso de atendimento e do indeferimento.
 - [ ] Publicar com `-AtualizarPortais` (aplica a 0052 com backup) e conferir no ensaio do mestre.
 - [ ] `-HistoricoHab -Plano` nas duas abas; decidir as linhas sem situação (ficam de fora; `-SemSituacao Pendente` ou `-SemSituacao Concluido` as inclui).
-- [ ] Virada (março de 2027): chave `HAB_LIBERADO=1` no operador e conferência final.
+- [x] `HAB_LIBERADO=1` e conferência final entram pela publicação (rodada 225).
 
 ## B3 — Catálogo de disciplinas e complemento de Pessoas (rodada 157)
 
@@ -731,3 +776,14 @@ Decisão do responsável (30/11/2026): o portal vai ao ar com a turma de ingress
 - [x] Abas OFERTA_HABILITACAO e HISTORICO da planilha, cargas e demais colunas (migration 0055, rodada 158).
 - [ ] Revisão e merge do PR da rodada 158 (responsável); publicar com `-AtualizarPortais` (aplica a 0055).
 - [ ] B10: unidade atendida (cadastro de unidades), ajustes de oferta por semestre e edição da oferta pela tela.
+
+## Aquarela em computador lento (rodada 215)
+
+- [ ] Futuro, ideia do responsável: opção na conta da pessoa para carregar a animação completa mesmo sem placa de vídeo (EXT-30).
+- [ ] Medir num computador de escritório com vídeo Intel.
+
+## Contagem e grade públicas (rodada 216)
+
+- [ ] Contagem com login puxando o histórico do aluno: espera o acesso ao Replicado.
+- [ ] Grade pública com os dados reais do B11: `#/aluno/grade-aluno` já abre sem login, mas mostra o retrato da planilha 2027/1 e um 2026/2 fictício. DP-29 decidida em 23/12/2026: só depois de publicar (rodada 217). Falta publicar o portal e, nele, a primeira grade.
+- [ ] Grade 2027/1 (rodada 224): publicar o portal; em Serviço de Graduação, carregar a grade dos departamentos, conferir as listas e publicar para os alunos.

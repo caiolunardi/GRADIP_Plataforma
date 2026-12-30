@@ -80,3 +80,72 @@ test('Contabilidade recebe a tarefa da perda/extravio',()=>{
  assert.equal(t.modulo,'painel-financeiro');assert.equal(t.titulo,'1 pedido de 2ª via do BUSP aguarda a Contabilidade');
  assert.deepEqual(tarefasBusp({servico:'BUSP_FIN',total:0}),[]);
 });
+
+test('Central como entrada única (16/12/2026): pendentes por serviço numa linha, fila em cards clicáveis e pedido aberto na própria página',()=>{
+ const filas={HAB:{total:1,pedidos:[{id:ID,nome:'Pessoa <Um>',numero_usp:'1000001',programas:'Licenciatura',recebido_em:'2026-12-02T10:00:00Z',estado:'PENDENTE'}]},TRT:{total:0,pedidos:[]}};
+ const html=renderCentral({filas,servico:''},{ativo:true,tarefas:[]},Date.parse('2026-12-07T12:00:00Z'));
+ assert.ok(html.indexOf('Pedidos pendentes')<html.indexOf('Para fazer'),'a fila vem antes das demais tarefas');
+ assert.match(html,/aria-label="Pendentes por serviço"/);
+ assert.match(html,/<ul class="ger-cartoes central-cartoes"/);
+ assert.match(html,/class="ger-cartao central-cartao"/);
+ assert.match(html,/data-central="abrir" data-servico="HAB" data-id="/);
+ assert.match(html,/Pessoa &lt;Um&gt;/);
+ assert.ok(!html.includes('target="_blank"'),'o portal não abre abas sozinho');
+ const vazia=renderCentral({filas:{TRT:{total:0,pedidos:[]}},servico:''},{ativo:true,tarefas:[]});
+ assert.match(vazia,/Nenhum pedido pendente nesta fila/);
+ const aviso=renderCentral({filas,servico:'',avisoEmbutido:{texto:'Não foi possível abrir o pedido aqui.',rota:'#/servidor/gerenciador-habilitacoes?estado=PENDENTE&pedido='+ID}},{ativo:true,tarefas:[]});
+ assert.match(aviso,/Abrir no gerenciador/);
+});
+
+// Janela separada também nos Intercambistas e no BUSP (16/12/2026), com o
+// botão como ícone discreto.
+import {urlJanelaPorId,renderFichaModal} from '../../src/ui/ficha-modal.js';
+test('Janela separada: rota por id e ícone discreto',()=>{
+ for(const g of ['gerenciador-intercambio','gerenciador-busp']){
+  const url=urlJanelaPorId('#/servidor/'+g,ID);
+  assert.equal(url,`#/servidor/${g}?pedido=${ID}&janela=1`);
+  assert.equal(resolveRoute(url).canonical,url);
+  assert.equal(resolveRoute(`#/servidor/${g}?pedido=x&janela=2`).canonical,'#/servidor/'+g);
+ }
+ assert.equal(urlJanelaPorId('#/servidor/gerenciador-busp','x'),null);
+ const html=renderFichaModal({id:'t',titulo:'Pedido'});
+ assert.match(html,/<button type="button" class="ficha-modal-destacar" data-trt="janela" aria-label="Abrir em janela separada"[^>]*><svg/);
+ assert.ok(!/>Abrir em janela separada</.test(html));
+ assert.ok(!renderFichaModal({id:'t',titulo:'Pedido',janela:false}).includes('data-trt="janela"'));
+});
+
+// Selo do avatar = fila da Central (decisão de 16/12/2026): cada pedido que
+// espera a equipe está na fila, e só eles somam no selo, no menu e no "Para fazer".
+import {totalTarefas as totalSelo,totalPorModulo as porModuloSelo} from '../../src/ui/notificacoes.js';
+import {consultasDaFila} from '../../src/ui/central-notificacoes.js';
+test('Selo igual à fila: Colação, Intercambistas e Contabilidade na Central; só pedidos somam',()=>{
+ const t=[
+  ...tarefasBusp({servico:'TRT',pendentes:1,concluidos_sem_aviso:2,avisos_nao_entregues:1}),
+  ...tarefasBusp({servico:'HAB',pendentes:2,pendentes_sem_identificacao:1}),
+  ...tarefasBusp({servico:'COL',pendentes:7,identificacoes:1,bloqueados:1,falhas:1}),
+  ...tarefasBusp({servico:'MIX',pendentes:5,pedidos_pendentes:2}),
+  ...tarefasBusp({servico:'BUSP',analise:1,emissao:1,sem_aviso:3}),
+  ...tarefasBusp({servico:'BUSP_FIN',total:1}),
+ ];
+ assert.equal(totalSelo(t),1+2+2+2+2+1);
+ assert.deepEqual(porModuloSelo(t),{'gerenciador-trancamento':1,'gerenciador-habilitacoes':2,diplomas:2,'gerenciador-intercambio':2,'gerenciador-busp':2,'painel-financeiro':1});
+ assert.ok(t.find(x=>x.id==='mix-pendentes').titulo.startsWith('5 disciplinas'),'o título dos Intercambistas segue em disciplinas');
+ // A fila soma as mesmas leituras.
+ assert.deepEqual(consultasDaFila('BUSP').map(d=>d.lista),['PENDENTE_ANALISE','PENDENTE_EMISSAO']);
+ assert.deepEqual(consultasDaFila('COL').map(d=>d.estado),['AGUARDANDO_IDENTIFICACAO','BLOQUEADO']);
+ assert.deepEqual(consultasDaFila('MIX').map(d=>d.aba),['INCLUSAO','EXCLUSAO']);
+ assert.deepEqual(consultasDaFila('TRT'),[{estado:'PENDENTE',pagina:0}]);
+ const filas={
+  COL:{total:2,pedidos:[{id:ID,estado:'AGUARDANDO_IDENTIFICACAO',identificacao:'PENDENTE',recebido_em:'2026-12-01T10:00:00Z',dados:{nome_informado:'Pessoa Colação',numero_usp_informado:'1000003'}},{id:ID2,estado:'BLOQUEADO',recebido_em:'2026-12-03T10:00:00Z',dados:{nome_informado:'Outra'}}]},
+  MIX:{total:1,pedidos:[{id:'00000000-0000-4000-8000-000000000003',modalidade:'EXCLUSAO',nome:'Exchange',identificacao:'CONFIRMADA',recebido_em:'2026-12-02T10:00:00Z'}]},
+  BUSP_FIN:{total:1,pedidos:[{id:'00000000-0000-4000-8000-000000000004',estado:'AGUARDANDO_FINANCEIRO',nome:'Perda',recebido_em:'2026-12-04T10:00:00Z'}]},
+ };
+ assert.deepEqual(filaUnica(filas).map(p=>p.nome),['Pessoa Colação','Exchange','Outra','Perda']);
+ const html=renderCentral({filas,servico:''},{ativo:true,tarefas:t},Date.parse('2026-12-07T12:00:00Z'));
+ assert.match(html,/Todos <span class="central-filtro-n">4<\/span>/);
+ assert.match(html,new RegExp(`href="#/servidor/diplomas\\?aba=pedidos&amp;pedido=${ID}" data-central="ir" data-servico="COL"`));
+ assert.match(html,/Encaminhamento bloqueado/);assert.match(html,/Nº USP 1000003/);
+ assert.match(html,/data-central="abrir" data-servico="MIX"/);assert.match(html,/Exclusão · recebido/);
+ assert.match(html,/href="#\/servidor\/painel-financeiro" data-central="ir" data-servico="BUSP_FIN"/);
+ for(const [sv,id] of [['COL',ID],['MIX',ID],['BUSP_FIN',ID]])assert.equal(resolveRoute(rotaDoPedido(sv,id),'servidor').invalid,undefined);
+});

@@ -19,6 +19,6 @@ test('B10: pacote alterado e base alterada depois da prévia não são aplicados
  assert.equal((await c.op('EC.IMPORTACAO.APLICAR',{id:id(),pacote:p,assinatura:v.assinatura,revisado:false})).motivo,'PREVIA_DESATUALIZADA');ok(await importar(c,p));
  assert.equal((await c.op('EC.IMPORTACAO.APLICAR',{id:id(),pacote:p,assinatura:v.assinatura,revisado:false})).motivo,'PREVIA_DESATUALIZADA');
 });
-test('B10: leitor e aluno não importam; permissão do menu Estrutura é conferida separadamente do Catálogo',async t=>{
- const c=await contexto(t,{real:true}),p=pacote();assert.equal((await c.op('EC.IMPORTACAO.PREVIA',{pacote:p},c.quem.leitor)).resposta,'NEGADO');assert.equal((await c.op('EC.IMPORTACAO.PREVIA',{pacote:p},c.quem.aluno)).resposta,'NEGADO');ok(await importar(c,p));assert.equal((await c.op('EC.DISCIPLINAS.CONSULTAR',{},c.quem.equipe)).motivo,'ACESSO_NAO_LIBERADO');
+test('B10: leitor e aluno não importam; a permissão do menu Estrutura também cobre o catálogo (fundido em 10/12/2026)',async t=>{
+ const c=await contexto(t,{real:true}),p=pacote();assert.equal((await c.op('EC.IMPORTACAO.PREVIA',{pacote:p},c.quem.leitor)).resposta,'NEGADO');assert.equal((await c.op('EC.IMPORTACAO.PREVIA',{pacote:p},c.quem.aluno)).resposta,'NEGADO');ok(await importar(c,p));ok(await c.op('EC.DISCIPLINAS.CONSULTAR',{},c.quem.equipe));
 });

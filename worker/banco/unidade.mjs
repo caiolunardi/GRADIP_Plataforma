@@ -23,6 +23,7 @@
 import { lote } from './d1.mjs';
 import {DONO_DA_ATRIBUICAO,mestreDaConta} from './portal-politica.mjs';
 import {pessoaDoEmailAtual} from './pessoas-regras.mjs';
+import {papelNoSetor,papelQueIndica} from './ate-regras.mjs';
 
 export const RELOGIO_DO_BANCO = "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')";
 export const INSTANTE = '(SELECT iniciada_em FROM sis_execucoes_em_curso WHERE execucao_id = $exec)';
@@ -99,6 +100,36 @@ export const autorizacaoConta = (operacao, titular, classe) => [
 // no estado da transação; AUTENTICACAO_E_PERMISSOES.md, seção 3.1). O tipo
 // da tarefa e a reserva entram como condição de cada operação.
 const operacaoAtiva = (operacao) => ['operacao_ativa', 'OPERACAO_INATIVA', () => `EXISTS (SELECT 1 FROM ace_operacoes WHERE codigo = '${operacao}' AND ativa = 1)`];
+// Cargo (Chamados, etapa 1A): a operação declara a autoridade em vez de um
+// perfil. MESTRE: só a administração mestre. CHEFIA: titular ou substituta em
+// exercício no setor $setor, ou mestre. TITULAR: o mesmo, sem a substituta,
+// que não indica outra pessoa (CAR-R05). EQUIPE: qualquer conta pessoal do
+// portal dos servidores, só para saber dos próprios cargos. A vigência, o
+// vínculo e a trava da Graduação com a Contabilidade são conferidos no
+// instante do banco, dentro do batch. Não há atribuição de perfil: o papel
+// usado vai no detalhe do evento e no histórico do módulo.
+const AUTORIDADES = {
+  MESTRE: [['mestre', 'SOMENTE_MESTRE', () => mestreDaConta]],
+  CHEFIA: [['cargo_em_exercicio', 'SEM_CARGO_NO_SETOR', (t) => `${papelNoSetor(t)} IS NOT NULL`]],
+  TITULAR: [
+    ['cargo_em_exercicio', 'SEM_CARGO_NO_SETOR', (t) => `${papelNoSetor(t)} IS NOT NULL`],
+    ['indica_substituicao', 'SUBSTITUTA_NAO_DELEGA', (t) => `${papelQueIndica(t)} IS NOT NULL`],
+  ],
+  EQUIPE: [],
+};
+export const autorizacaoCargo = (operacao, autoridade, classe) => {
+  if (!AUTORIDADES[autoridade]) throw new Error(`${operacao}: autoridade desconhecida: ${autoridade}`);
+  return [
+    CONTA_ATIVA,
+    VINCULO_CONFIRMADO,
+    operacaoConforme(operacao, 'PERFIL', classe),
+    operacaoAtiva(operacao),
+    CONTA_PESSOAL,
+    ['portal_equipe', 'PORTAL_DIVERGENTE', () => "EXISTS (SELECT 1 FROM ace_sessoes WHERE id = $sessao AND portal = 'EQUIPE')"],
+    ...AUTORIDADES[autoridade],
+    SESSAO_ABERTA,
+  ];
+};
 export const autorizacaoRotina = (operacao, classe) => [operacaoConforme(operacao, 'SISTEMA', classe), operacaoAtiva(operacao)];
 export const autorizacaoReacao = (operacao, classe, causas = []) => [
   ...autorizacaoRotina(operacao,classe),

@@ -1,0 +1,28 @@
+{
+  "controles_carga_e_retomada": 19,
+  "ok": 19,
+  "falhos": 0,
+  "somente_leitura": "exercitado; chamadas de escrita recusadas pelo teste",
+  "fecho_API_original": {
+    "ensaio": "fixture H-31 pela API original",
+    "ok": true,
+    "sqlite": "real em memoria",
+    "api": "5c8376c original",
+    "conta_errada": "RECUSADA",
+    "conta_correta": "RESERVOU",
+    "conclusao": "SUCESSO",
+    "tarefa": "CONCLUIDA",
+    "pasta": "NO_DRIVE",
+    "reacao_doc": "CONFIRMADA",
+    "segunda_reserva": "VAZIA",
+    "duplicacao": "RECUSADA",
+    "google_e_efeito": "simulados",
+    "operacoes_remotas": 0
+  },
+  "estados_do_fecho_conferidos": 8,
+  "Google": "simulado no teste local",
+  "operacoes_remotas": 0,
+  "powershell_5_1": "inspecionado, nao executado no Linux",
+  "fecho_remoto": "PENDENTE_DO_RESPONSAVEL",
+  "Drive_visual": "PENDENTE"
+}

@@ -1,5 +1,7 @@
 # Portal do aluno por seções
 
+> **Histórico.** Desde 24/12/2026 (rodada 226) o aluno entra por uma página única, Pedidos. Ver [ALUNO_PEDIDOS.md](ALUNO_PEDIDOS.md).
+
 Organização solicitada no segundo PDF, autorizada em 29/11/2026 para entrega conjunta com o novo login. Nenhuma operação Google, importação ou migration nesta rodada.
 
 | Seção | Serviços no quadro central |

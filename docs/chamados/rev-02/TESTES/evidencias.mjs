@@ -1,0 +1,11 @@
+// Fotografa a mesma sequência nas duas versões, para comparar lado a lado. Uso: node evidencias.mjs <antes.html> <depois.html> <pasta>
+import {createRequire} from 'node:module'; import {pathToFileURL} from 'node:url'; import {resolve,join} from 'node:path'; import {mkdirSync} from 'node:fs';
+const {chromium}=createRequire(process.env.PLAYWRIGHT_DE??import.meta.url)('playwright');const [a,b,dest]=process.argv.slice(2);mkdirSync(dest,{recursive:true});
+const abrir=(p,id)=>p.click(`[data-linha=${id}]`),pdf={name:'historico-ficticio.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4')};
+const S={'M-01_descartar-e-reabrir':async p=>{await abrir(p,'j5');await p.fill('#texto','Resposta que descartei');await p.evaluate(()=>simular('meio'));await p.click('[data-c=enviar]');await p.click('[data-n=descartar]');await abrir(p,'j4');await abrir(p,'j5');},
+'M-02_retencao-em-outro-pedido':async p=>{await abrir(p,'j5');await p.fill('#texto','Resposta do primeiro pedido');await p.evaluate(()=>simular('meio'));await p.click('[data-c=enviar]');await abrir(p,'j4');await p.fill('#texto','Resposta do segundo pedido');},
+'M-04_usar-na-resposta':async p=>{await abrir(p,'j5');await p.evaluate(()=>{itens.find(i=>i.id==='j5').msgs.push({de:'parecer',por:'Prof. Exemplo',t:'Sugiro aceitar, com registro do motivo.',q:'agora'});});await p.click('[data-aba=nota]');await p.click('[data-c=usar]');},
+'M-05_resposta-pronta-e-arquivo':async p=>{await abrir(p,'j5');await p.selectOption('#pronta','0');await p.setInputFiles('#arquivo',pdf);},
+'M-16_conferencia-govbr':async p=>{await p.click('[data-guia=espera]');await abrir(p,'j3');await p.setInputFiles('#arquivo',pdf);await p.click('[data-c=conferir]');}};
+const nav=await chromium.launch({executablePath:process.env.CHROMIUM||undefined});
+await Promise.all([['antes',a],['depois',b]].flatMap(([r,h])=>Object.entries(S).map(async([n,f])=>{const c=await nav.newContext({viewport:{width:1366,height:768},offline:true}),p=await c.newPage();p.setDefaultTimeout(8000);await p.goto(pathToFileURL(resolve(h)).href+'?ver=servidor&captura');await f(p);await p.waitForTimeout(300);await p.screenshot({path:join(dest,`${n}_${r}.png`)});await c.close();})));await nav.close();

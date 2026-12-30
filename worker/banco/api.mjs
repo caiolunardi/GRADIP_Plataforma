@@ -6,6 +6,7 @@
 //   DELETE /api/sessao                      saída;
 //   POST   /api/operacoes/<CODIGO>          operação de PERFIL ou CONTA_INSTITUCIONAL;
 //   POST   /api/navegacao                   eventos de página (DP-10);
+//   POST   /api/adaptador/marcas/conferir  limpeza de marcas confirmadas (leitura);
 //   POST   /api/adaptador/reservar          reserva de tarefas (I-4);
 //   POST   /api/adaptador/concluir          conclusão de uma tentativa;
 //   POST   /api/adaptador/bilhetes/usar     bilhete do envio direto (DP-08 c);
@@ -18,7 +19,7 @@ import { identidadeDaSessao, identidadeDeEntrada, identidadeDoAdaptador } from '
 import { conferirRequisicao, prazos, novoToken, resumoDoToken, tokenDoCookie, cookieDaSessao, cookieApagado } from './sessao.mjs';
 import { sessaoPeloToken, contaDoSujeito, tocarSessao, registrarEntradaRecusada, contaDaPropriaSessao } from './modulos/ace.mjs';
 import { limparEventoDeNavegacao, instrucoesDeNavegacao } from './modulos/aud.mjs';
-import { candidatas, reservadas, LIMITE_RESERVA } from './modulos/int.mjs';
+import { candidatas, reservadas, conferirMarcas, LIMITE_RESERVA } from './modulos/int.mjs';
 import { resumoDoBilhete, bilhetePeloResumo } from './modulos/doc.mjs';
 import { lote, primeira } from './d1.mjs';
 import {leituraPeloToken} from './modulos/doc/doc-leitura.mjs';
@@ -163,9 +164,20 @@ export function criarApi({ env, db = env.BANCO, extras = [], verificador, agora 
     const cliente = request.headers.get('x-gradip-cliente') ?? '';
     if (!CLIENTE.test(cliente)) return erro(400, 'CLIENTE_AUSENTE');
     const identidade = identidadeDoAdaptador({ cliente, contaExecucao: v.email });
-    const c = await corpo(request);
+    // Até 500 pares (chave de 46 bytes, valor de até 208). Só esta rota
+    // precisa de mais de 64 KiB. O portal real usa uma marca própria em AMBIENTE.
+    const conferir = rota === 'marcas/conferir';
+    const c = await corpo(request, conferir ? 160 * 1024 : LIMITE_CORPO);
     if (c.erro) return erro(400, c.erro);
     const b = c.valor;
+    if (conferir) {
+      const ambiente = env.PORTAL_REAL === '1' ? 'producao' : env.AMBIENTE === 'teste-local' ? 'homologacao' : env.AMBIENTE;
+      if (cliente !== 'ADAPTADOR_WORKSPACE' || !['homologacao', 'producao'].includes(ambiente) || b.ambiente !== ambiente)
+        return erro(403, 'CLIENTE_NAO_AUTORIZADO');
+      const r = await conferirMarcas(db, cliente, v.email, b);
+      if (r.erro) return erro(r.erro === 'CLIENTE_NAO_AUTORIZADO' ? 403 : 400, r.erro);
+      return json({ resposta: 'SUCESSO', execucao_id: b.execucao_id, confirmadas: r.confirmadas });
+    }
     if(rota==='documentos/ler'){
       if(Object.keys(b).some(k=>!['execucao_id','leitura'].includes(k)))return erro(400,'CAMPO_INVALIDO');
       const leitura=await leituraPeloToken(db,b.leitura);

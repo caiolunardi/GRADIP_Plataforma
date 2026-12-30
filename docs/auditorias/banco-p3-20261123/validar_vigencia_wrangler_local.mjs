@@ -1,0 +1,28 @@
+// Validacao adicional exclusivamente local, nunca usada pelo responsavel no D1 remoto.
+import assert from 'node:assert/strict';
+import {mkdtempSync,readFileSync,writeFileSync,readdirSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join,resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {spawnSync} from 'node:child_process';
+import {DatabaseSync} from 'node:sqlite';
+import {novoPlano,carregar,checkpoint,limpeza,consultaFecho,avaliarCaso} from './vigencia_fixture_p3.mjs';
+import {literalizar} from './vigencia_p3.mjs';
+const codigo=resolve(process.argv[2]),wrangler=resolve(process.argv[3]),p=novoPlano(),dir=mkdtempSync(join(tmpdir(),'gradip-vigencia-wrangler-'));
+const sqlite=new DatabaseSync(':memory:');sqlite.exec('PRAGMA foreign_keys=ON');
+const schema=readdirSync(join(codigo,'migrations')).sort().map(n=>readFileSync(join(codigo,'migrations',n),'utf8')).join('\n');sqlite.exec(schema);sqlite.exec(carregar(p));
+const db={prepare(sql){let vals=[];const s={bind(...v){vals=v;return s;},async all(){return {success:true,results:sqlite.prepare(literalizar(sql,vals)).all()};}};return s;},batch(){throw Error('Este preparo deve ser autorizado sem escrita');}};
+const {criarServico}=await import(pathToFileURL(join(codigo,'worker/banco/servico.mjs'))),{identidadeDaSessao}=await import(pathToFileURL(join(codigo,'worker/banco/identidade.mjs')));
+const serv=criarServico({env:{AMBIENTE:'homologacao',MODULOS_HABILITADOS:'sis,ins,pes,ace,int,aud,doc,sol',IMPRESSAO_CHAVE:'chave-sintetica-do-controle-local'},db});
+const identidade=k=>identidadeDaSessao({conta:p[k].identidade,sessao:p[k].sessao,portal:'EQUIPE'});
+const alvo=await serv.preparar('PES.PESSOA.SALVAR',{identidade:identidade('H25'),execucao_id:p.H25.execucao,dados:{id:p.H25.alvo,nome:'Alvo que nao deve ser criado'}});assert.ok(alvo.plano);
+const rev=await serv.preparar('ACE.ATRIBUICAO.REVOGAR',{identidade:identidade('admin'),execucao_id:p.revogar,dados:{id:p.H25.atribuicao,versao:1,motivo:'Revogacao de teste local'}});assert.ok(rev.plano);
+const emitir=plano=>plano.uw.instrucoes.map(([s,v])=>{const keys=[];const t=s.replace(/\$([a-z_][a-z0-9_]*)/g,(_,k)=>{if(!keys.includes(k))keys.push(k);return '?'+(keys.indexOf(k)+1);});return literalizar(t,keys.map(k=>v[k]));}).join(';\n')+';\n';
+const arquivo=join(dir,'ensaio.sql');writeFileSync(arquivo,schema+'\n'+carregar(p)+checkpoint(p,'H25',{hora_worker:alvo.plano.horaDoWorker})+emitir(rev.plano)+emitir(alvo.plano)+limpeza(p)+consultaFecho(p,'H25')+';\nPRAGMA foreign_key_check;\n');
+const cfg=join(dir,'wrangler.json');writeFileSync(cfg,JSON.stringify({name:'gradip-vigencia-local',compatibility_date:'2026-11-13',d1_databases:[{binding:'BANCO',database_name:'gradip-vigencia-local',database_id:'00000000-0000-4000-8000-000000000011'}]}));
+const env={...process.env,CI:'1',WRANGLER_SEND_METRICS:'false',WRANGLER_SEND_ERROR_REPORTS:'false',WRANGLER_LOG_PATH:join(dir,'wrangler.log')};
+for(const k of ['CLOUDFLARE_API_TOKEN','CF_API_TOKEN','CLOUDFLARE_API_KEY','CF_API_KEY','CLOUDFLARE_EMAIL','CF_EMAIL'])delete env[k];
+const r=spawnSync(process.execPath,[wrangler,'d1','execute','BANCO','--local','--config',cfg,'--persist-to',join(dir,'persistencia'),'--file',arquivo,'--json'],{cwd:dir,env,encoding:'utf8',timeout:180000,maxBuffer:16*1024*1024});
+writeFileSync(join(dir,'stdout.json'),r.stdout??'');writeFileSync(join(dir,'stderr.txt'),r.stderr??'');
+assert.equal(r.status,0,'Wrangler local falhou: '+dir);const rows=JSON.parse(r.stdout);const fecho=rows.at(-2)?.results?.[0];assert.ok(avaliarCaso('H25',fecho),JSON.stringify(fecho));assert.deepEqual(rows.at(-1).results,[]);
+const resumo={validacao_wrangler_vigencia_local:'OK',Wrangler:'4.162.0_REAL_LOCAL',D1:'MINIFLARE_LOCAL',H25:'CHECKPOINT_REVOGACAO_NEGATIVA_NO_BATCH_ALVO_AUSENTE',limpeza:'CONFERIDA',violacoes_fk:0,operacoes_remotas:0};console.log(JSON.stringify(resumo));writeFileSync(new URL('./validacao_vigencia_wrangler_local.json',import.meta.url),JSON.stringify(resumo,null,2)+'\n');sqlite.close();rmSync(dir,{recursive:true,force:true});

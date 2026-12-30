@@ -1,0 +1,15 @@
+import { resumir, objetos } from './filtro_tail_e7.mjs';
+import assert from 'node:assert';
+const cron = { wallTime: 346, cpuTime: 2, outcome: 'ok', scriptVersion: { id: 'v' }, eventTimestamp: 1, logs: [{ message: ['{"rotina":"15 9 * * *","resultados":[{"operacao":"AUD.ANCORA.CRIAR","resposta":"SUCESSO"}]}'] }], event: { cron: '15 9 * * *', scheduledTime: 2 } };
+const fetchEv = { wallTime: 900, cpuTime: 7, outcome: 'ok', eventTimestamp: 3, logs: [{ message: ['email fulano@usp.br token abc'] }], event: { request: { method: 'POST', url: 'https://x.dev/api/sessao?x=segredo', headers: { cookie: '__Host-gradip_sessao=SEGREDO123', authorization: 'Bearer SEGREDO' }, cf: { clientIp: '1.2.3.4' } }, response: { status: 200 } } };
+const outro = { cpuTime: 1, wallTime: 2, event: { request: { method: 'GET', url: 'https://x.dev/fulano@usp.br' }, response: { status: 404 } } };
+const texto = JSON.stringify(cron, null, 2) + '\n' + JSON.stringify(fetchEv, null, 4) + JSON.stringify(outro);
+const est = { depth: 0, str: false, esc: false, acc: '' };
+const parts = [...objetos(texto.slice(0, 50), est), ...objetos(texto.slice(50), est)].map((t) => resumir(JSON.parse(t)));
+assert.equal(parts.length, 3);
+assert.equal(parts[0].tipo, 'CRON'); assert.equal(parts[0].cpu_ms, 2); assert.equal(parts[0].wall_ms, 346); assert.deepEqual(parts[0].rotinas[0].codigos, ['AUD.ANCORA.CRIAR:SUCESSO']);
+assert.equal(parts[1].rota, '/api/sessao'); assert.equal(parts[1].status, 200); assert.equal(parts[1].cpu_ms, 7);
+assert.equal(parts[2].rota, 'OUTRA');
+const s = JSON.stringify(parts);
+for (const proibido of ['SEGREDO', 'usp.br', '1.2.3.4', 'cookie', 'token', 'segredo']) assert.ok(!s.includes(proibido), proibido);
+console.log('teste_filtro: 3/3 OK, sem segredo na saida');

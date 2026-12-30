@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "data_responsavel": "2026-11-24",
+  "produto": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+  "execucao_unificada": "COMPONENTES_DIRETOS_SEM_DOCKER",
+  "resultado_componentes": "PASS",
+  "originais": {
+    "passam": 178,
+    "total": 178,
+    "casos": 140
+  },
+  "integracao": {
+    "resultado": "PASS",
+    "passam": 17,
+    "total_obrigatorio": 17,
+    "nao_executadas": 0
+  },
+  "contrato": {
+    "testes": 7,
+    "passam": 7,
+    "falham": 0
+  },
+  "fontes": {
+    "arquivos": 601,
+    "antes_depois": "CONFERIDOS_SEM_ALTERACAO"
+  },
+  "google": "SIMULADO",
+  "chromium_validacao": "143.0.7499.0",
+  "origem_chromium_validacao": "@sparticuz/chromium@143.0.4; override local para validar o harness; nao e a imagem Docker",
+  "docker": {
+    "cli_disponivel": false,
+    "build_executado": false,
+    "run_executado": false,
+    "veredito": "PENDENTE_EXECUCAO_GROKBOT_NO_PC"
+  },
+  "powershell51": {
+    "executado": false,
+    "revisado_estaticamente": true
+  },
+  "compose": {
+    "yaml_validado": true,
+    "rede": "none",
+    "mounts": 2,
+    "produto_somente_leitura": true
+  },
+  "controle_negativo": {
+    "navegador_ausente": "LABORATORIO_FAIL_CONFIRMADO",
+    "provas_parciais_preservadas": true
+  },
+  "efeitos_remotos": false,
+  "encerra_h_ou_e": false,
+  "hashes_fontes_laboratorio": {
+    "Conferir-H43.ps1": "2ad76918f94b57ab8d87a157d9efb75c85a9c24bedd7e0af5f7281b7e4992808",
+    "cobertura.json": "f02684d03af00e3ff10433a9c670a0f926be4fac731f009037bc13c66f7ce79e",
+    "Rodar.ps1": "c2c242a6e9e9d699e5205acaa7afb6b43feef8378913d660907eeee0da0a5b7c",
+    "dependencias.mjs": "c0cc7985c0a41f5ed7bc67746caee6bd6d1fb3fbcdc577927135367bda88a2c0",
+    "compose.yaml": "c3e04cb559f685daaea3fa18e1d21beddf5180a2b18513297096d79942d8e77c",
+    "package-lock.json": "8a324e22706ffd295e9055d126819db98e09fa104dc2e9a24accca9b8eee40e8",
+    "worker-laboratorio.mjs": "0baf1f0a85c785e0e1a7c5df2871597160327d7a77c5addc8c02b1ffa5d45ae2",
+    "integracao.mjs": "ea551443aa432ab839df8211c88d4f576887dbb14668d34771fbb92d317ed0bc",
+    "fontes.json": "35c6d570d4154ed5d204b1b77174350b8462ec43bf8eeffd37e40179df5a2c76",
+    "executar.mjs": "f0a16263c8269a353af2b01905e28c26ede6d2fb04dfa3a59c0a18952540d39e",
+    "contrato.mjs": "25a6bc7de2cdb7759a010b950f2bb47dcff10d8a05fb7a9710f931e28214dd46",
+    "package.json": "418460126b82c61cbcd453db6c4d4d5391d91f45a34071ffec07b08a3e10dc50",
+    "testes/contrato.test.mjs": "b99856c79ecec2f2d40714838a128e12eb443a24f09054d4da28d35063bfd51d",
+    "Dockerfile": "b778558de26d2ad98336d98b3077286d6da5c7b488da270acc51257b71c5653d",
+    ".dockerignore": "ec3d91618fa4f290f0a236f52487445a9afd311e2940a4be06fd2e2aaf46e872"
+  }
+}

@@ -14,6 +14,13 @@ erDiagram
     TEXT identidade_id FK
     TEXT revogada_por_pessoa_id FK
   }
+  ace_areas_permissao {
+    TEXT id PK
+  }
+  ace_areas_permissao_menus {
+    TEXT menu_id PK
+    TEXT area_id FK
+  }
   ace_atribuicoes {
     TEXT id PK
     TEXT pessoa_id FK
@@ -134,6 +141,7 @@ erDiagram
   pes_pessoas |o--o{ ace_admissoes : "admitida_por_pessoa_id"
   ins_unidades |o--o{ ace_admissoes : "unidade_id"
   pes_pessoas |o--o{ ace_admissoes : "pessoa_id"
+  ace_areas_permissao |o--o{ ace_areas_permissao_menus : "area_id"
   ace_perfis ||--o{ ace_atribuicoes : "modulo_codigo, perfil_codigo"
   ins_unidades |o--o{ ace_atribuicoes : "escopo_unidade_id"
   pes_pessoas |o--o{ ace_atribuicoes : "revogada_por_pessoa_id"

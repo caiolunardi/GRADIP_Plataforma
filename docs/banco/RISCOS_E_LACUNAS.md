@@ -266,6 +266,7 @@
 - **Recomendação.** Manter a leitura na hora enquanto o preenchimento seguir o do legado, e decidir a publicação aprovada junto com o fluxo departamental, quando se souber quem confere e quem ratifica a grade. As duas opções cabem no esquema sem mudar tabela existente.
 - **Se aprovada.** Nada muda no DDL nem no contrato: a página mostra o que está gravado, e o erro de uma secretaria aparece até ser corrigido, como hoje.
 - **Se a página mostrar só a versão publicada.** Entram, por migration de expansão, uma tabela das publicações da grade (semestre, número, quem publicou e quando) e outra com as linhas publicadas, só com os campos públicos (GH-R12), copiadas de `gh_linhas` no batch da publicação; uma operação de publicar, com perfil próprio, entra em `ace_operacoes`. A consulta pública passa a ler a última publicação, o que é item novo do contrato com transição, não mudança de significado ([contratos/README.md](contratos/README.md), seção 3). Como a publicação não muda até a próxima, a resposta pública pode ficar em cache até lá, o que reduz as linhas lidas (RI-04); em troca, o Serviço ganha um passo a cada mudança que quiser mostrar. Se a decisão sair antes do pacote P4 da consulta pública, a página já nasce lendo a publicação.
+- **Atualização (23/12/2026, rodada 217).** O responsável pediu a grade pública para todos, só para ver. A versão publicada foi implementada (GH-R15, migration 0079) e ele a escolheu no mesmo dia: os alunos só veem a grade depois de publicada. **DP-29 decidida.**
 
 ## 3. Lacunas
 

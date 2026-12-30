@@ -7,24 +7,9 @@
 .filter-empty[hidden]{display:none!important}
 .filter-scope{min-width:0}
 /* Texto da agenda deve ser lido integralmente com espaçamento ampliado. */
-.gp-preview .gp-agenda-dia .gp-aula{height:auto;min-height:100px;overflow:visible}
-.gp-preview .gp-agenda-dia .gp-aula strong{
- display:block;-webkit-line-clamp:unset;line-clamp:unset;overflow:visible;
- white-space:normal;overflow-wrap:anywhere;
-}
-.gp-preview .gp-agenda-dia .gp-aula-codigo,
-.gp-preview .gp-agenda-dia .gp-aula-aba{
- white-space:normal;text-overflow:clip;overflow:visible;overflow-wrap:anywhere;
-}
-.gp-preview .gp-agenda-dia .gp-aula-natureza{white-space:normal;max-width:none;overflow:visible}
-.gp-preview .gp-detalhe-modal .gp-modal-body{overflow-wrap:anywhere}
 @media(max-width:790px){
  .page-heading{min-width:0}
  .page-heading h1,.page-heading p{overflow-wrap:anywhere}
  .filter-scope .filters{align-items:end}
 }
 /* Readability with WCAG text spacing: do not affect fixed-position weekly class times. */
-@media(max-width:530px){
- .gp-preview .gp-agenda-dia .gp-aula-head{flex-wrap:wrap}
- .gp-preview .gp-intro h2{overflow-wrap:anywhere}
-}

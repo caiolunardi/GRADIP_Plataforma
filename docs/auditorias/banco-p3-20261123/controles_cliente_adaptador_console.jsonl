@@ -1,0 +1,17 @@
+{"caso":"cadastro-autorizado","ok":true,"cliente_adaptador_p3":"OK","requisicoes":["POST","OPERACAO","DELETE"]}
+{"caso":"retomada-repeticao","ok":true,"cliente_adaptador_p3":"OK","requisicoes":["POST","OPERACAO","DELETE"]}
+{"caso":"perfil-recusado","ok":true,"cliente_adaptador_p3":"INTERROMPIDO","requisicoes":["POST","OPERACAO","DELETE"]}
+{"caso":"negado-com-http200","ok":true,"cliente_adaptador_p3":"INTERROMPIDO","requisicoes":["POST","OPERACAO","DELETE"]}
+{"caso":"erro-bruto-omitido","ok":true,"cliente_adaptador_p3":"INTERROMPIDO","requisicoes":["POST","OPERACAO","DELETE"]}
+{"caso":"operacao-html","ok":true,"cliente_adaptador_p3":"INTERROMPIDO","requisicoes":["POST","OPERACAO","DELETE"]}
+{"caso":"operacao-sem-resposta","ok":true,"cliente_adaptador_p3":"INTERROMPIDO","requisicoes":["POST","OPERACAO","DELETE"]}
+{"caso":"conta-nao-configurada","ok":true,"cliente_adaptador_p3":"INTERROMPIDO","requisicoes":["POST","OPERACAO","DELETE"]}
+{"caso":"cliente-divergente","ok":true,"cliente_adaptador_p3":"INTERROMPIDO","requisicoes":["POST","OPERACAO","DELETE"]}
+{"caso":"cliente-inativo","ok":true,"cliente_adaptador_p3":"INTERROMPIDO","requisicoes":["POST","OPERACAO","DELETE"]}
+{"caso":"gmail-executor-recusado","ok":true,"cliente_adaptador_p3":"INTERROMPIDO","requisicoes":[]}
+{"caso":"uuid-invalido","ok":true,"cliente_adaptador_p3":"INTERROMPIDO","requisicoes":[]}
+{"caso":"login-recusado","ok":true,"cliente_adaptador_p3":"INTERROMPIDO","requisicoes":["POST","DELETE"]}
+{"caso":"vinculo-divergente","ok":true,"cliente_adaptador_p3":"INTERROMPIDO","requisicoes":["POST","DELETE"]}
+{"caso":"cadastro-ok-saida-falha","ok":true,"cliente_adaptador_p3":"OK","requisicoes":["POST","OPERACAO","DELETE"]}
+{"caso":"rede-no-login","ok":true,"cliente_adaptador_p3":"INTERROMPIDO","requisicoes":["POST","DELETE"]}
+{"controles":16,"ok":16,"falhos":0,"DOM_GSI_HTTP":"simulados","google_real":false,"operacoes_remotas":0}

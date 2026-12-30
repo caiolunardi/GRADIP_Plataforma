@@ -1,0 +1,17 @@
+{"caso":"P2-para-P3","ok":true,"sucesso":true,"migrations_depois":13,"chamadas_apply":2}
+{"caso":"repeticao-P3","ok":true,"sucesso":true,"migrations_depois":13,"chamadas_apply":2}
+{"caso":"fontes-CRLF","ok":true,"sucesso":true,"migrations_depois":13,"chamadas_apply":2}
+{"caso":"retomada-prefixo-9","ok":true,"sucesso":true,"migrations_depois":13,"chamadas_apply":2}
+{"caso":"conta-divergente","ok":true,"sucesso":false,"migrations_depois":8,"chamadas_apply":0}
+{"caso":"checksum-divergente","ok":true,"sucesso":false,"migrations_depois":8,"chamadas_apply":0}
+{"caso":"catalogo-alterado","ok":true,"sucesso":false,"migrations_depois":8,"chamadas_apply":0}
+{"caso":"FK-success-falso","ok":true,"sucesso":false,"migrations_depois":8,"chamadas_apply":0}
+{"caso":"FK-violacao","ok":true,"sucesso":false,"migrations_depois":8,"chamadas_apply":0}
+{"caso":"export-vazio","ok":true,"sucesso":false,"migrations_depois":8,"chamadas_apply":0}
+{"caso":"bookmark-invalido","ok":true,"sucesso":false,"migrations_depois":8,"chamadas_apply":0}
+{"caso":"reserva-surgiu-apos-backup","ok":true,"sucesso":false,"migrations_depois":8,"chamadas_apply":0}
+{"caso":"SQL-local-alterado","ok":true,"sucesso":false,"migrations_depois":8,"chamadas_apply":0}
+{"caso":"apply-falso-sucesso","ok":true,"sucesso":false,"migrations_depois":8,"chamadas_apply":1}
+{"caso":"apply-falha-apos-0041","ok":true,"sucesso":false,"migrations_depois":9,"chamadas_apply":1}
+{"caso":"segunda-sem-confirmacao","ok":true,"sucesso":false,"migrations_depois":13,"chamadas_apply":2}
+{"testes":16,"ok":16,"falhos":0,"wrangler":"simulado","sqlite":"real em memoria","dados":"ficticios"}

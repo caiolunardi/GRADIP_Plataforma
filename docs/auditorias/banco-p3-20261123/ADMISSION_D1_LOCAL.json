@@ -1,0 +1,16 @@
+{
+  "ensaio": "admissao D1 local",
+  "ok": true,
+  "wrangler": "4.162.0 real",
+  "migrations": 14,
+  "catalogo": "5/5",
+  "admissoes": 1,
+  "perfis": 3,
+  "eventos": 1,
+  "aplicacoes": 1,
+  "repeticao": "SEM_DUPLICAR",
+  "guarda_no_D1": "RECUSOU",
+  "chamadas_locais": 25,
+  "identidade_e_bookmark": "simulados",
+  "operacoes_remotas": 0
+}

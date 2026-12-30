@@ -1,0 +1,108 @@
+{
+ "titulo": "E-2: registros existentes de duracao/cota (sem executar nada)",
+ "natureza": "EXTRATO D1 + leitura anterior do painel (24/11, relato)",
+ "int_tentativas_por_tipo": [
+  {
+   "tipo": "AUD.ANCORA.EXPORTAR",
+   "resultado": "SUCESSO",
+   "n": 4,
+   "dur_s": [
+    1.54,
+    3.61,
+    7.28
+   ]
+  },
+  {
+   "tipo": "DOCS.DOCUMENTO.GERAR",
+   "resultado": "FALHA_DEFINITIVA",
+   "erro": "CAMPOS_AUSENTES",
+   "n": 2,
+   "dur_s": [
+    17.66,
+    20.68,
+    23.69
+   ]
+  },
+  {
+   "tipo": "DOCS.DOCUMENTO.GERAR",
+   "resultado": "SUCESSO",
+   "n": 1,
+   "dur_s": [
+    6.35,
+    6.35,
+    6.35
+   ]
+  },
+  {
+   "tipo": "DRIVE.ARQUIVO.ENVIAR",
+   "resultado": "SUCESSO",
+   "n": 1,
+   "dur_s": [
+    13.63,
+    13.63,
+    13.63
+   ]
+  },
+  {
+   "tipo": "DRIVE.ARQUIVO.MOVER",
+   "resultado": "SUCESSO",
+   "n": 1,
+   "dur_s": [
+    8.44,
+    8.44,
+    8.44
+   ]
+  },
+  {
+   "tipo": "DRIVE.CONFERENCIA.EXECUTAR",
+   "resultado": "SUCESSO",
+   "n": 4,
+   "dur_s": [
+    2.6,
+    9.44,
+    19.95
+   ]
+  },
+  {
+   "tipo": "DRIVE.PASTA.CRIAR",
+   "resultado": "SUCESSO",
+   "n": 1,
+   "dur_s": [
+    1.45,
+    1.45,
+    1.45
+   ]
+  },
+  {
+   "tipo": "GMAIL.MENSAGEM.ENVIAR",
+   "resultado": "FALHA_DEFINITIVA",
+   "erro": "DESTINO_NAO_PERMITIDO",
+   "n": 1,
+   "dur_s": [
+    18.13,
+    18.13,
+    18.13
+   ]
+  },
+  {
+   "tipo": "GMAIL.MENSAGEM.ENVIAR",
+   "resultado": "SUCESSO",
+   "n": 2,
+   "dur_s": [
+    1.28,
+    5.56,
+    9.84
+   ]
+  }
+ ],
+ "dur_s_formato": "[min, media, max] de terminada_em - iniciada_em",
+ "ressalva_duracao": "tentativas do mesmo lote compartilham iniciada_em (reserva do lote); a diferenca mede o tempo ate cada tarefa terminar dentro da execucao, nao a duracao isolada da tarefa",
+ "tentativas_com_COTA_EXCEDIDA_ou_quota": 0,
+ "int_mensagens": {
+  "ENVIADA": 2,
+  "FALHOU": 1,
+  "teto_emails_rodada": "2/2 usados"
+ },
+ "painel_execucoes_24_11_relato": "34 execucoes em 7 dias, todas Concluido; 0 acionadores",
+ "falta": "Painel Execucoes do Apps Script na conta executora (duracao por execucao, status, erros de cota) e contadores/limites; mapeamento COTA_EXCEDIDA so tem prova local. Nao esgotar cotas."
+}

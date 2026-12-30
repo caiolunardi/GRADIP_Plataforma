@@ -27,7 +27,7 @@ export async function regrasDip(c){
   requisitos:[['OBRIGATORIAS_AULA','obrigatorias',100],['ELETIVAS_AULA','eletivas',20],['LIVRES_AULA','livres',10]].map(([criterio,tipo,valor])=>({id:id(),criterio,rotulo:criterio,campo:'creditosPorTipo.'+tipo+'.aula',operador:'>=',valor,obrigatorio:1,unidade:'créditos',descricao:criterio})),disciplinas:[{id:id(),codigo:'PSA9001',tipo:'OBRIGATORIA',grupo_id:null,nome_informado:'Disciplina Fictícia',status_aceitos:'A,T',ordem:1,observacao:null}],grupos:[]};
  ok(await c.op('RC.CONJUNTO.SALVAR',d,c.quem.equipe));ok(await c.op('RC.CONJUNTO.ATIVAR',{id:d.id,versao:1},c.quem.equipe));c.regras=d;c.hab=h.id;
 }
-export const extracao=()=>({parserVersion:'HistoricoParser-v1.0.0',nomeArquivo:'Histórico fictício.pdf',documento:{nusp:'1000001',nome:'Pessoa Fictícia Um',cursoCodigoDocumento:'47012',habilitacaoCodigoDocumento:'100',habilitacaoNomeDocumento:'Bacharelado'},
+export const extracao=()=>({parserVersion:'HistoricoParser-v1.1.0',nomeArquivo:'Histórico fictício.pdf',documento:{nusp:'1000001',nome:'Pessoa Fictícia Um',cursoCodigoDocumento:'47012',habilitacaoCodigoDocumento:'100',habilitacaoNomeDocumento:'Bacharelado'},
  semestres:Array.from({length:8},(_,i)=>({ano:2021+Math.floor(i/2),semestre:i%2+1,trancamentoTotal:false,estruturaInconsistente:false,disciplinas:[{sigla:'PSA9001',nome:'Disciplina Fictícia',au:4,tr:0,status:'A'}],creditosNoSemestre:{aula:4,trabalho:0}})),semestresValidos:999,
  totais:{creditosObtidos:{aula:132,trabalho:0,total:132},creditosPorTipo:{obrigatorias:{aula:100,trabalho:0},eletivas:{aula:28,trabalho:0},livres:{aula:4,trabalho:0}},cargaHorariaTotal:1500,cargaHorariaEstagio:0,cargaHorariaAAC:10,cargaHorariaEXT:20,cargaHorariaCP:null,mediaPonderadaFinal:8},avisos:[],camposNaoReconhecidos:[]});
 

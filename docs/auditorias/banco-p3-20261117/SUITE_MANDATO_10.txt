@@ -1,0 +1,1139 @@
+===== arquitetura.tap =====
+TAP version 13
+# Subtest: PES-R08: cada m�dulo do Worker s� escreve nas tabelas do pr�prio m�dulo; o cadastro s� � gravado por pes
+ok 1 - PES-R08: cada m�dulo do Worker s� escreve nas tabelas do pr�prio m�dulo; o cadastro s� � gravado por pes
+  ---
+  duration_ms: 12.234
+  type: 'test'
+  ...
+# Subtest: ADR-B004: fora dos m�dulos, s� a unidade de trabalho escreve, e s� a marca (sis) e o evento de auditoria (aud)
+ok 2 - ADR-B004: fora dos m�dulos, s� a unidade de trabalho escreve, e s� a marca (sis) e o evento de auditoria (aud)
+  ---
+  duration_ms: 4.6998
+  type: 'test'
+  ...
+# Subtest: DOC-R04 AUD-R07: nenhuma instru��o do Worker apaga pasta, documento ou registro de neg�cio; s� a marca e a navega��o vencida (DP-10)
+ok 3 - DOC-R04 AUD-R07: nenhuma instru��o do Worker apaga pasta, documento ou registro de neg�cio; s� a marca e a navega��o vencida (DP-10)
+  ---
+  duration_ms: 7.8599
+  type: 'test'
+  ...
+# Subtest: DP-26: as rea��es � incorpora��o s�o declaradas pelos m�dulos (ace, doc, sol), cada uma com as pr�prias escritas presas � marca
+ok 4 - DP-26: as rea��es � incorpora��o s�o declaradas pelos m�dulos (ace, doc, sol), cada uma com as pr�prias escritas presas � marca
+  ---
+  duration_ms: 0.814
+  type: 'test'
+  ...
+# Subtest: ACE-R09: a unidade de trabalho recusa escrita sem a marca e n�o usa a hora do Worker dentro do batch
+ok 5 - ACE-R09: a unidade de trabalho recusa escrita sem a marca e n�o usa a hora do Worker dentro do batch
+  ---
+  duration_ms: 0.9784
+  type: 'test'
+  ...
+# Subtest: cat�logo do c�digo: cada opera��o do n�cleo pertence ao pr�prio m�dulo, sem repeti��o
+ok 6 - cat�logo do c�digo: cada opera��o do n�cleo pertence ao pr�prio m�dulo, sem repeti��o
+  ---
+  duration_ms: 0.3717
+  type: 'test'
+  ...
+# Subtest: P3 ACE-R01: a configura��o publicada (local e homologa��o) n�o permite identidade injetada nem tem segredo em vars
+ok 7 - P3 ACE-R01: a configura��o publicada (local e homologa��o) n�o permite identidade injetada nem tem segredo em vars
+  ---
+  duration_ms: 0.7502
+  type: 'test'
+  ...
+# Subtest: P3: o ponto de entrada s� responde em /api, e a p�gina de outra origem (ou sem o cabe�alho) � recusada antes de qualquer leitura
+ok 8 - P3: o ponto de entrada s� responde em /api, e a p�gina de outra origem (ou sem o cabe�alho) � recusada antes de qualquer leitura
+  ---
+  duration_ms: 18.6679
+  type: 'test'
+  ...
+# Subtest: P3 ACE-R01: s� api.mjs emite as identidades de sess�o, de entrada e do adaptador, e s� rotinas.mjs a de rotina
+ok 9 - P3 ACE-R01: s� api.mjs emite as identidades de sess�o, de entrada e do adaptador, e s� rotinas.mjs a de rotina
+  ---
+  duration_ms: 8.1717
+  type: 'test'
+  ...
+# Subtest: P3: a configura��o publicada tem as rotinas agendadas e os prazos propostos, e nenhum cliente, dom�nio ou origem real
+ok 10 - P3: a configura��o publicada tem as rotinas agendadas e os prazos propostos, e nenhum cliente, dom�nio ou origem real
+  ---
+  duration_ms: 1.018
+  type: 'test'
+  ...
+# Subtest: dados fict�cios: nada de teste nas migrations (tipo fict�cio, identidades, rel�gio)
+ok 11 - dados fict�cios: nada de teste nas migrations (tipo fict�cio, identidades, rel�gio)
+  ---
+  duration_ms: 6.1833
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 146.6968
+
+
+===== migracoes.tap =====
+TAP version 13
+# {"evidencia":"controles_negativos_pasta","obtidos":{"corpo":["M-03","M-04","M-06","M-08"],"registro":["M-03","M-06"],"checksum":["M-03","M-06"],"a_mais":["M-02","M-08","M-09","M-11"],"a_menos":["M-02","M-03","M-08","M-09"],"renomeado":["M-02","M-03","M-11"],"crlf":["M-07","M-08","M-10"]}}
+# {"evidencia":"controle_negativo_catalogo","caso":"indice_a_mais","falhos":["R-01"]}
+# {"evidencia":"controle_negativo_catalogo","caso":"sql_alterado","falhos":["R-01"]}
+# {"evidencia":"controle_negativo_catalogo","caso":"checksum_errado","falhos":["R-04"]}
+# {"evidencia":"controle_negativo_catalogo","caso":"nome_sem_registro","falhos":["R-03"]}
+# {"evidencia":"controle_negativo_catalogo","caso":"d1_migrations_a_menos","falhos":["R-02","R-03"]}
+# {"evidencia":"controle_negativo_catalogo","caso":"fk_violada","falhos":["R-05"]}
+# {"evidencia":"controles_negativos_r05","obtidos":{"sucesso":{"saida":0,"r05":true,"erro":null},"sem_sucesso":{"saida":1,"r05":false,"erro":"INSTRUCAO_SEM_SUCESSO"},"vazia":{"saida":1,"r05":false,"erro":"SAIDA_SEM_JSON"},"erro":{"saida":1,"r05":false,"erro":"SAIDA_DE_ERRO"},"lista_vazia":{"saida":1,"r05":false,"erro":"SAIDA_SEM_ENVELOPE"},"sem_results":{"saida":1,"r05":false,"erro":"ENVELOPE_SEM_RESULTS"},"dois_envelopes":{"saida":1,"r05":false,"erro":"SAIDA_COM_MAIS_DE_UM_ENVELOPE"},"violacao":{"saida":1,"r05":false,"erro":null}}}
+# Subtest: MIGRACOES-9 ADR-B007: aplica��o limpa das oito migrations e segunda aplica��o sem pend�ncia
+ok 1 - MIGRACOES-9 ADR-B007: aplica��o limpa das oito migrations e segunda aplica��o sem pend�ncia
+  ---
+  duration_ms: 9352.9593
+  type: 'test'
+  ...
+# Subtest: R-01 a R-05: o cat�logo do D1 � o esquema das migrations; d1_migrations e sis_migracoes_registro conferem; sem viola��o de FK
+ok 2 - R-01 a R-05: o cat�logo do D1 � o esquema das migrations; d1_migrations e sis_migracoes_registro conferem; sem viola��o de FK
+  ---
+  duration_ms: 1199.8714
+  type: 'test'
+  ...
+# Subtest: M-01 a M-12: a pasta migrations/ confere com o DDL anotado (corpo, registro, checksum, LF, CL-2, esquema)
+ok 3 - M-01 a M-12: a pasta migrations/ confere com o DDL anotado (corpo, registro, checksum, LF, CL-2, esquema)
+  ---
+  duration_ms: 117.5063
+  type: 'test'
+  ...
+# Subtest: I-3: altera��o de uma migration depois de aplicada � detectada pelo checksum, que o Wrangler n�o confere
+not ok 4 - I-3: altera��o de uma migration depois de aplicada � detectada pelo checksum, que o Wrangler n�o confere
+  ---
+  duration_ms: 839.2874
+  type: 'test'
+  location: '<auditoria>\\codigo\\tests\\banco\\migracoes.test.mjs:52:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /No migrations to apply/. Input:
+    
+    '\n' +
+      ' ?? wrangler 4.162.0 (update available 4.164.0)\n' +
+      '�����������������������������������������������\n' +
+      'Resource location: local \n' +
+      '\n' +
+      'Use --remote if you want to access the remote instance.\n' +
+      '\n' +
+      '\n' +
+      '\n' +
+      '\x1B[31mX \x1B[41;31m[\x1B[41;97mERROR\x1B[41;31m]\x1B[0m \x1B[1mInvalidEscapeCharacter\x1B[0m\n' +
+      '\n' +
+      '    <temporario>\\gradip-cfg-eg0vln\\wrangler.jsonc:30:138:\n' +
+      '\x1B[37m      30 � ...ons_dir": \x1B[32m"<temporario>\\gradip-migrations-\x1B[37m...\n' +
+      '         ?              \x1B[32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\x1B[0m\n' +
+      '\n' +
+      '  \n' +
+      '  If you think this is a bug, please open an issue at: \x1B[4mhttps://github.com/cloudflare/workers-sdk/issues/new/choose\x1B[0m\n' +
+      '\n' +
+      '\n' +
+      '??  Logs were written to "<auditoria>\\trabalho-nativo\\estado\\logs-wrangler\\wrangler-2026-11-18_01-48-36_626.log"\n'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    
+     ?? wrangler 4.162.0 (update available 4.164.0)
+    �����������������������������������������������
+    Resource location: local 
+    
+    Use --remote if you want to access the remote instance.
+    
+    
+    
+    X [ERROR] InvalidEscapeCharacter
+    
+        <temporario>\gradip-cfg-eg0vln\wrangler.jsonc:30:138:
+          30 � ...ons_dir": "<temporario>\gradip-migrations-...
+             ?              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    
+      
+      If you think this is a bug, please open an issue at: https://github.com/cloudflare/workers-sdk/issues/new/choose
+    
+    
+    ??  Logs were written to "<auditoria>\trabalho-nativo\estado\logs-wrangler\wrangler-2026-11-18_01-48-36_626.log"
+    
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/Users/olive/Documents/ChatGPT/Sistemas%20GRADIP/auditoria-p3-m10/codigo/tests/banco/migracoes.test.mjs:59:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1325:25)
+    async Test.processPendingSubtests (node:internal/test_runner/test:911:7)
+  ...
+# Subtest: controles negativos da pasta: corpo, registro e checksum alterados; arquivo a mais, a menos e renomeado; CRLF
+ok 5 - controles negativos da pasta: corpo, registro e checksum alterados; arquivo a mais, a menos e renomeado; CRLF
+  ---
+  duration_ms: 778.4901
+  type: 'test'
+  ...
+# Subtest: controles negativos do cat�logo: �ndice a mais, SQL alterado, checksum errado, nome sem registro, FK violada
+ok 6 - controles negativos do cat�logo: �ndice a mais, SQL alterado, checksum errado, nome sem registro, FK violada
+  ---
+  duration_ms: 160.2969
+  type: 'test'
+  ...
+# Subtest: R-05 rodada 048: zero linhas do foreign_key_check s� valem num envelope de sucesso; sa�da vazia, de erro ou sem sucesso reprova o cat�logo
+ok 7 - R-05 rodada 048: zero linhas do foreign_key_check s� valem num envelope de sucesso; sa�da vazia, de erro ou sem sucesso reprova o cat�logo
+  ---
+  duration_ms: 672.2028
+  type: 'test'
+  ...
+# Subtest: CL-2: o prepare() do D1 recusa o coment�rio depois do ";"; a rota sem coment�rios monta o mesmo cat�logo do Wrangler
+ok 8 - CL-2: o prepare() do D1 recusa o coment�rio depois do ";"; a rota sem coment�rios monta o mesmo cat�logo do Wrangler
+  ---
+  duration_ms: 1868.4331
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 7
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16927.2971
+
+
+===== p3_adaptador.tap =====
+TAP version 13
+# Subtest: adaptador: cada tipo repetido produz um efeito s� no Google (pela propriedade gradipTarefa, pelas marcas do e-mail e pela linha da �ncora)
+ok 1 - adaptador: cada tipo repetido produz um efeito s� no Google (pela propriedade gradipTarefa, pelas marcas do e-mail e pela linha da �ncora)
+  ---
+  duration_ms: 2.2353
+  type: 'test'
+  ...
+# Subtest: adaptador INT-R05: envio marcado ENVIANDO sem ENVIADA � INCERTO e n�o reenvia; s� com reenvio_autorizado; destino fora da lista de teste n�o sai
+ok 2 - adaptador INT-R05: envio marcado ENVIANDO sem ENVIADA � INCERTO e n�o reenvia; s� com reenvio_autorizado; destino fora da lista de teste n�o sai
+  ---
+  duration_ms: 0.3059
+  type: 'test'
+  ...
+# Subtest: adaptador: �ncora com outro hash no mesmo seq � ANCORA_DIVERGENTE (nunca sobrescreve); a confer�ncia devolve ausente, lixeira e fora do lugar; erro de cota volta � fila
+ok 3 - adaptador: �ncora com outro hash no mesmo seq � ANCORA_DIVERGENTE (nunca sobrescreve); a confer�ncia devolve ausente, lixeira e fora do lugar; erro de cota volta � fila
+  ---
+  duration_ms: 0.403
+  type: 'test'
+  ...
+# Subtest: adaptador de ponta a ponta com o Worker: um ciclo conclui pasta, envio, e-mail e �ncora; a conclus�o perdida � retomada sem duplicar no Google; o e-mail perdido fica ENVIO_INCERTO
+ok 4 - adaptador de ponta a ponta com o Worker: um ciclo conclui pasta, envio, e-mail e �ncora; a conclus�o perdida � retomada sem duplicar no Google; o e-mail perdido fica ENVIO_INCERTO
+  ---
+  duration_ms: 1431.106
+  type: 'test'
+  ...
+# Subtest: DP-08 (c) de ponta a ponta: a p�gina manda o arquivo ao adaptador com o bilhete; formato pelos primeiros bytes e SHA-256 conferidos; o efeito vale uma vez
+ok 5 - DP-08 (c) de ponta a ponta: a p�gina manda o arquivo ao adaptador com o bilhete; formato pelos primeiros bytes e SHA-256 conferidos; o efeito vale uma vez
+  ---
+  duration_ms: 852.9199
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3064.6649
+
+
+===== p3_auditoria.tap =====
+TAP version 13
+# Subtest: DP-09 aud-selo/1: a rotina sela cada evento em ordem, a corrente refeita fora do Worker confere, e sem evento novo a rotina n�o faz nada
+ok 1 - DP-09 aud-selo/1: a rotina sela cada evento em ordem, a corrente refeita fora do Worker confere, e sem evento novo a rotina n�o faz nada
+  ---
+  duration_ms: 931.7336
+  type: 'test'
+  ...
+# Subtest: DP-09: duas rodadas de selo ao mesmo tempo gravam uma corrente s� (SELO_CONCORRENTE na outra)
+ok 2 - DP-09: duas rodadas de selo ao mesmo tempo gravam uma corrente s� (SELO_CONCORRENTE na outra)
+  ---
+  duration_ms: 782.6644
+  type: 'test'
+  ...
+# Subtest: DP-09 �ncora: a rotina di�ria cria uma �ncora e a tarefa de exporta��o; repetir no mesmo seq n�o cria outra; a confer�ncia acusa evento alterado depois do selo
+ok 3 - DP-09 �ncora: a rotina di�ria cria uma �ncora e a tarefa de exporta��o; repetir no mesmo seq n�o cria outra; a confer�ncia acusa evento alterado depois do selo
+  ---
+  duration_ms: 1089.4426
+  type: 'test'
+  ...
+# Subtest: DP-09 restaura��o: o banco restaurado de antes n�o alcan�a a �ncora mais nova (INALCANCADA) e confere a antiga
+ok 4 - DP-09 restaura��o: o banco restaurado de antes n�o alcan�a a �ncora mais nova (INALCANCADA) e confere a antiga
+  ---
+  duration_ms: 1502.1589
+  type: 'test'
+  ...
+# Subtest: DP-10 navega��o: s� os campos do contrato, com a sess�o do servidor; termo, URL, token e e-mail s�o descartados e contados
+ok 5 - DP-10 navega��o: s� os campos do contrato, com a sess�o do servidor; termo, URL, token e e-mail s�o descartados e contados
+  ---
+  duration_ms: 881.7585
+  type: 'test'
+  ...
+# Subtest: DP-10 reten��o: a navega��o fica 30 dias contados da recep��o no servidor (no instante exato, ainda fica) e o expurgo tem evento pr�prio
+ok 6 - DP-10 reten��o: a navega��o fica 30 dias contados da recep��o no servidor (no instante exato, ainda fica) e o expurgo tem evento pr�prio
+  ---
+  duration_ms: 688.3757
+  type: 'test'
+  ...
+# Subtest: DP-10: a busca registra a ocorr�ncia e a contagem, nunca o termo; abrir a ficha � evento com o id t�cnico da pessoa
+ok 7 - DP-10: a busca registra a ocorr�ncia e a contagem, nunca o termo; abrir a ficha � evento com o id t�cnico da pessoa
+  ---
+  duration_ms: 874.0797
+  type: 'test'
+  ...
+# Subtest: DP-21: nome, e-mail, N2 pessoal e texto livre ficam com valor_omitido = 1; o campo de estado tem a trilha inteira com antes e depois
+ok 8 - DP-21: nome, e-mail, N2 pessoal e texto livre ficam com valor_omitido = 1; o campo de estado tem a trilha inteira com antes e depois
+  ---
+  duration_ms: 823.1348
+  type: 'test'
+  ...
+# Subtest: DP-21: N� USP e N3 ficam omitidos mesmo quando a instru��o passa o valor; campo sem classe no DDL � recusado ao montar
+ok 9 - DP-21: N� USP e N3 ficam omitidos mesmo quando a instru��o passa o valor; campo sem classe no DDL � recusado ao montar
+  ---
+  duration_ms: 485.5924
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8841.6633
+
+
+===== p3_autorizacao.tap =====
+TAP version 13
+# Subtest: ACE-R09 matriz de recusas pela API: perfil sem a opera��o, atribui��o revogada ou vencida, conta bloqueada, sess�o encerrada ou expirada; nada grava, a recusa fica com o instante
+ok 1 - ACE-R09 matriz de recusas pela API: perfil sem a opera��o, atribui��o revogada ou vencida, conta bloqueada, sess�o encerrada ou expirada; nada grava, a recusa fica com o instante
+  ---
+  duration_ms: 1348.799
+  type: 'test'
+  ...
+# Subtest: DP-02: conta de setor n�o escreve, nem com atribui��o de ADMINISTRADOR dada por engano; a recusa CONTA_DE_SETOR fica auditada
+ok 2 - DP-02: conta de setor n�o escreve, nem com atribui��o de ADMINISTRADOR dada por engano; a recusa CONTA_DE_SETOR fica auditada
+  ---
+  duration_ms: 662.9249
+  type: 'test'
+  ...
+# Subtest: DP-02 ACE-R09: a guarda do batch recusa CONTA_DE_SETOR mesmo quando a conta vira de setor depois da checagem pr�via
+ok 3 - DP-02 ACE-R09: a guarda do batch recusa CONTA_DE_SETOR mesmo quando a conta vira de setor depois da checagem pr�via
+  ---
+  duration_ms: 514.349
+  type: 'test'
+  ...
+# Subtest: DP-02: a guarda de toda opera��o de escrita de perfil ou de conta tem a condi��o conta_pessoal; a de leitura, n�o
+ok 4 - DP-02: a guarda de toda opera��o de escrita de perfil ou de conta tem a condi��o conta_pessoal; a de leitura, n�o
+  ---
+  duration_ms: 446.493
+  type: 'test'
+  ...
+# Subtest: DP-02: a conta de setor l� s� as pessoas com v�nculo ativo na unidade (ficha e busca)
+ok 5 - DP-02: a conta de setor l� s� as pessoas com v�nculo ativo na unidade (ficha e busca)
+  ---
+  duration_ms: 843.9081
+  type: 'test'
+  ...
+# Subtest: C12 pela API: a atribui��o revogada entre a checagem pr�via e o batch � NEGADA no batch (ATRIBUICAO_REVOGADA); s� o evento entra
+ok 6 - C12 pela API: a atribui��o revogada entre a checagem pr�via e o batch � NEGADA no batch (ATRIBUICAO_REVOGADA); s� o evento entra
+  ---
+  duration_ms: 647.0898
+  type: 'test'
+  ...
+# Subtest: C13 pela API: a atribui��o termina �s 12:00:00 e a sess�o �s 12:00:00; checagem pr�via �s 11:59:59 (Worker) e decis�o �s 12:00:01 (banco): NEGADO no batch
+ok 7 - C13 pela API: a atribui��o termina �s 12:00:00 e a sess�o �s 12:00:00; checagem pr�via �s 11:59:59 (Worker) e decis�o �s 12:00:01 (banco): NEGADO no batch
+  ---
+  duration_ms: 649.3207
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5884.9333
+
+
+===== p3_correcoes_adaptador.tap =====
+TAP version 13
+# Subtest: P3-B-01: falha logo depois da c�pia (abertura do documento): a retomada completa a mesma c�pia e s� ent�o devolve SUCESSO
+ok 1 - P3-B-01: falha logo depois da c�pia (abertura do documento): a retomada completa a mesma c�pia e s� ent�o devolve SUCESSO
+  ---
+  duration_ms: 3.639
+  type: 'test'
+  ...
+# Subtest: P3-B-01: falha depois de parte das substitui��es: a retomada completa a mesma c�pia e s� ent�o devolve SUCESSO
+ok 2 - P3-B-01: falha depois de parte das substitui��es: a retomada completa a mesma c�pia e s� ent�o devolve SUCESSO
+  ---
+  duration_ms: 0.9309
+  type: 'test'
+  ...
+# Subtest: P3-B-01: falha depois de preencher, ao marcar PRONTO: a retomada completa a mesma c�pia e s� ent�o devolve SUCESSO
+ok 3 - P3-B-01: falha depois de preencher, ao marcar PRONTO: a retomada completa a mesma c�pia e s� ent�o devolve SUCESSO
+  ---
+  duration_ms: 0.9593
+  type: 'test'
+  ...
+# Subtest: P3-B-01: finalizado e com a resposta ao Worker perdida, a repeti��o devolve o mesmo documento sem copiar, abrir nem preencher de novo
+ok 4 - P3-B-01: finalizado e com a resposta ao Worker perdida, a repeti��o devolve o mesmo documento sem copiar, abrir nem preencher de novo
+  ---
+  duration_ms: 0.8872
+  type: 'test'
+  ...
+# Subtest: P3-B-04: a fachada real passa PARA no primeiro argumento e CC e CCO nas op��es cc e bcc; o CCO n�o aparece nos campos vis�veis
+ok 5 - P3-B-04: a fachada real passa PARA no primeiro argumento e CC e CCO nas op��es cc e bcc; o CCO n�o aparece nos campos vis�veis
+  ---
+  duration_ms: 1.0898
+  type: 'test'
+  ...
+# Subtest: P3-B-04: CC ou CCO fora da lista de teste, mensagem sem PARA e papel desconhecido s�o recusados antes de qualquer envio; o envio incerto n�o se repete
+ok 6 - P3-B-04: CC ou CCO fora da lista de teste, mensagem sem PARA e papel desconhecido s�o recusados antes de qualquer envio; o envio incerto n�o se repete
+  ---
+  duration_ms: 1.5306
+  type: 'test'
+  ...
+# Subtest: P3-NB-01: formato pelos primeiros bytes com Buffer (sem sinal) e com Byte[] do Apps Script (com sinal); PNG exige a assinatura inteira
+ok 7 - P3-NB-01: formato pelos primeiros bytes com Buffer (sem sinal) e com Byte[] do Apps Script (com sinal); PNG exige a assinatura inteira
+  ---
+  duration_ms: 0.9396
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 77.0111
+
+
+===== p3_correcoes_bilhete.tap =====
+TAP version 13
+# Subtest: P3-B-02: resposta do USAR perdida; a repeti��o enquanto a transfer�ncia vale ouve TRANSFERENCIA_EM_CURSO e, depois dela, retoma e conclui com um arquivo
+ok 1 - P3-B-02: resposta do USAR perdida; a repeti��o enquanto a transfer�ncia vale ouve TRANSFERENCIA_EM_CURSO e, depois dela, retoma e conclui com um arquivo
+  ---
+  duration_ms: 892.3083
+  type: 'test'
+  ...
+# Subtest: P3-B-02: falha do Drive antes de criar e cria��o com a resposta perdida; a retomada acha o arquivo pela propriedade gradipDocumento e n�o cria outro
+ok 2 - P3-B-02: falha do Drive antes de criar e cria��o com a resposta perdida; a retomada acha o arquivo pela propriedade gradipDocumento e n�o cria outro
+  ---
+  duration_ms: 890.5632
+  type: 'test'
+  ...
+# Subtest: P3-B-02: conclus�o com a resposta perdida e repeti��o depois do sucesso; a repeti��o s� confirma; CONCLUIR repetido � idempotente e com outro arquivo � recusado
+ok 3 - P3-B-02: conclus�o com a resposta perdida e repeti��o depois do sucesso; a repeti��o s� confirma; CONCLUIR repetido � idempotente e com outro arquivo � recusado
+  ---
+  duration_ms: 829.0242
+  type: 'test'
+  ...
+# Subtest: P3-B-02: duas chamadas ao mesmo tempo com o mesmo bilhete: uma conclui, a outra ouve TRANSFERENCIA_EM_CURSO; um arquivo
+ok 4 - P3-B-02: duas chamadas ao mesmo tempo com o mesmo bilhete: uma conclui, a outra ouve TRANSFERENCIA_EM_CURSO; um arquivo
+  ---
+  duration_ms: 680.9292
+  type: 'test'
+  ...
+# Subtest: P3-B-02: prazo vencido sem conclus�o: BILHETE_VENCIDO, conclus�o atrasada recusada, a rotina leva o documento a FALHA_TRANSFERENCIA e a reconcilia��o lista o arquivo �rf�o
+ok 5 - P3-B-02: prazo vencido sem conclus�o: BILHETE_VENCIDO, conclus�o atrasada recusada, a rotina leva o documento a FALHA_TRANSFERENCIA e a reconcilia��o lista o arquivo �rf�o
+  ---
+  duration_ms: 870.5969
+  type: 'test'
+  ...
+# Subtest: P3-B-02: negativos: conte�do divergente (com e sem arquivo certo j� no Drive), transfer�ncia de outro documento, limite de tentativas; o bilhete n�o fica no banco
+ok 6 - P3-B-02: negativos: conte�do divergente (com e sem arquivo certo j� no Drive), transfer�ncia de outro documento, limite de tentativas; o bilhete n�o fica no banco
+  ---
+  duration_ms: 1042.5654
+  type: 'test'
+  ...
+# Subtest: P3-B-02: limite de tentativas por bilhete: a sexta apresenta��o depois de cinco transfer�ncias vencidas � recusada
+ok 7 - P3-B-02: limite de tentativas por bilhete: a sexta apresenta��o depois de cinco transfer�ncias vencidas � recusada
+  ---
+  duration_ms: 846.9687
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6837.347
+
+
+===== p3_correcoes_reconciliacao.tap =====
+TAP version 13
+# Subtest: P3-B-03: rod�zio persistido: 101 documentos e 3 pastas com datas empatadas, p�gina n�o conclu�da repetida, inclus�es no meio do ciclo, fim e rein�cio do ciclo; a diverg�ncia do item 101 aparece
+ok 1 - P3-B-03: rod�zio persistido: 101 documentos e 3 pastas com datas empatadas, p�gina n�o conclu�da repetida, inclus�es no meio do ciclo, fim e rein�cio do ciclo; a diverg�ncia do item 101 aparece
+  ---
+  duration_ms: 1498.201
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2281.7257
+
+
+===== p3_ensaio_homologacao.tap =====
+TAP version 13
+# Subtest: P3-NB-03: configura��o de homologa��o gerada fora do Git com o alvo da prova e o endere�o escolhido; recusas; o deploy --dry-run local aceita
+ok 1 - P3-NB-03: configura��o de homologa��o gerada fora do Git com o alvo da prova e o endere�o escolhido; recusas; o deploy --dry-run local aceita
+  ---
+  duration_ms: 999.6852
+  type: 'test'
+  ...
+# Subtest: P3-NB-03: o cliente de ensaio exerce as receitas (H-20, H-21, H-10 e o passo 2.5) pela API, com cookie e cabe�alhos de p�gina, sem token no relat�rio
+ok 2 - P3-NB-03: o cliente de ensaio exerce as receitas (H-20, H-21, H-10 e o passo 2.5) pela API, com cookie e cabe�alhos de p�gina, sem token no relat�rio
+  ---
+  duration_ms: 1077.1906
+  type: 'test'
+  ...
+# Subtest: P3-NB-03: o mesmo p�blico no login dos portais e no adaptador � erro de configura��o; as duas entradas falham fechadas
+ok 3 - P3-NB-03: o mesmo p�blico no login dos portais e no adaptador � erro de configura��o; as duas entradas falham fechadas
+  ---
+  duration_ms: 535.6127
+  type: 'test'
+  ...
+# Subtest: P3-NB-03: a p�gina de login do ensaio n�o traz ID de cliente nem envia o token a lugar nenhum
+ok 4 - P3-NB-03: a p�gina de login do ensaio n�o traz ID de cliente nem envia o token a lugar nenhum
+  ---
+  duration_ms: 0.6857
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3386.7632
+
+
+===== p3_fila.tap =====
+TAP version 13
+# Subtest: INTEGRACOES �2: o adaptador entra com o token da conta de execu��o; outro p�blico, outra conta, cliente sem conta configurada ou sem o cabe�alho s�o recusados
+ok 1 - INTEGRACOES �2: o adaptador entra com o token da conta de execu��o; outro p�blico, outra conta, cliente sem conta configurada ou sem o cabe�alho s�o recusados
+  ---
+  duration_ms: 801.7388
+  type: 'test'
+  ...
+# Subtest: I-4 e todos os tipos: cada tipo � reservado com identificador da tentativa, conclu�do com o efeito no m�dulo dono, e a conclus�o repetida produz um efeito s�
+ok 2 - I-4 e todos os tipos: cada tipo � reservado com identificador da tentativa, conclu�do com o efeito no m�dulo dono, e a conclus�o repetida produz um efeito s�
+  ---
+  duration_ms: 2585.6734
+  type: 'test'
+  ...
+# Subtest: I-4 disputa de reservas: dois ciclos ao mesmo tempo reservam cada tarefa uma vez; a candidata j� reservada n�o volta ao segundo
+ok 3 - I-4 disputa de reservas: dois ciclos ao mesmo tempo reservam cada tarefa uma vez; a candidata j� reservada n�o volta ao segundo
+  ---
+  duration_ms: 729.4293
+  type: 'test'
+  ...
+# Subtest: I-4 reserva errada, vencida e retomada: a tentativa vencida fecha como RESERVA_VENCIDA, a nova tem outro identificador e a antiga n�o conclui mais
+ok 4 - I-4 reserva errada, vencida e retomada: a tentativa vencida fecha como RESERVA_VENCIDA, a nova tem outro identificador e a antiga n�o conclui mais
+  ---
+  duration_ms: 973.1455
+  type: 'test'
+  ...
+# Subtest: I-4 falha reprocess�vel: espera crescente pelo rel�gio do banco; esgotadas as tentativas, FALHA_DEFINITIVA e diverg�ncia na reconcilia��o
+ok 5 - I-4 falha reprocess�vel: espera crescente pelo rel�gio do banco; esgotadas as tentativas, FALHA_DEFINITIVA e diverg�ncia na reconcilia��o
+  ---
+  duration_ms: 1232.0366
+  type: 'test'
+  ...
+# Subtest: INT-R05: o e-mail com desfecho incerto ou reserva vencida fica ENVIO_INCERTO, nunca � reenviado sozinho, e s� volta com a confirma��o da equipe
+ok 6 - INT-R05: o e-mail com desfecho incerto ou reserva vencida fica ENVIO_INCERTO, nunca � reenviado sozinho, e s� volta com a confirma��o da equipe
+  ---
+  duration_ms: 1001.4246
+  type: 'test'
+  ...
+# Subtest: reconcilia��o di�ria: uma confer�ncia por dia, diverg�ncias sem repeti��o (reserva parada e marca que sobrou), e o arquivo movido � m�o aparece como diverg�ncia
+ok 7 - reconcilia��o di�ria: uma confer�ncia por dia, diverg�ncias sem repeti��o (reserva parada e marca que sobrou), e o arquivo movido � m�o aparece como diverg�ncia
+  ---
+  duration_ms: 935.328
+  type: 'test'
+  ...
+# Subtest: DP-08 (c) ensaio local: bilhete de uso �nico com prazo, confer�ncia do SHA-256 pelo adaptador; o bilhete n�o fica no banco nem no evento
+ok 8 - DP-08 (c) ensaio local: bilhete de uso �nico com prazo, confer�ncia do SHA-256 pelo adaptador; o bilhete n�o fica no banco nem no evento
+  ---
+  duration_ms: 1029.8425
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10069.2056
+
+
+===== p3_login.tap =====
+TAP version 13
+# Subtest: ACE-R02: o login abre a sess�o com cookie __Host-, HttpOnly, Secure e SameSite=Strict; o banco guarda s� o SHA-256 do token
+ok 1 - ACE-R02: o login abre a sess�o com cookie __Host-, HttpOnly, Secure e SameSite=Strict; o banco guarda s� o SHA-256 do token
+  ---
+  duration_ms: 688.0837
+  type: 'test'
+  ...
+# Subtest: ACE-R07: conta nova vincula sozinha s� com e-mail de exatamente uma pessoa; sem isso fica PENDENTE e vincula no login seguinte
+ok 2 - ACE-R07: conta nova vincula sozinha s� com e-mail de exatamente uma pessoa; sem isso fica PENDENTE e vincula no login seguinte
+  ---
+  duration_ms: 797.3884
+  type: 'test'
+  ...
+# Subtest: ACE-R01: token de outro cliente, de outro dom�nio, vencido, sem e-mail verificado ou de outro emissor � recusado sem conta nem sess�o; a recusa assinada fica em ace_entradas_recusadas
+ok 3 - ACE-R01: token de outro cliente, de outro dom�nio, vencido, sem e-mail verificado ou de outro emissor � recusado sem conta nem sess�o; a recusa assinada fica em ace_entradas_recusadas
+  ---
+  duration_ms: 679.2067
+  type: 'test'
+  ...
+# Subtest: ACE-R01: token forjado, de chave desconhecida, de algoritmo n�o aceito ou malformado n�o chega ao banco; o JWKS � buscado no m�ximo uma vez por minuto
+ok 4 - ACE-R01: token forjado, de chave desconhecida, de algoritmo n�o aceito ou malformado n�o chega ao banco; o JWKS � buscado no m�ximo uma vez por minuto
+  ---
+  duration_ms: 589.072
+  type: 'test'
+  ...
+# Subtest: ACE-R06: conta bloqueada n�o abre sess�o; a recusa � registrada com a conta (ACE.ACESSO.NEGAR)
+ok 5 - ACE-R06: conta bloqueada n�o abre sess�o; a recusa � registrada com a conta (ACE.ACESSO.NEGAR)
+  ---
+  duration_ms: 470.5691
+  type: 'test'
+  ...
+# Subtest: ACE-R02: a sess�o vale s� no portal em que foi aberta; requisi��o sem o cabe�alho, de outra origem ou sem cookie n�o chega ao servi�o
+ok 6 - ACE-R02: a sess�o vale s� no portal em que foi aberta; requisi��o sem o cabe�alho, de outra origem ou sem cookie n�o chega ao servi�o
+  ---
+  duration_ms: 595.4025
+  type: 'test'
+  ...
+# Subtest: ACE-R06: a sa�da encerra a sess�o (SAIDA) e apaga o cookie; o cookie antigo � recusado e a recusa registrada
+ok 7 - ACE-R06: a sa�da encerra a sess�o (SAIDA) e apaga o cookie; o cookie antigo � recusado e a recusa registrada
+  ---
+  duration_ms: 680.2732
+  type: 'test'
+  ...
+# Subtest: ACE-R02 com rel�gio controlado: a sess�o da equipe vale at� o fim exclusivo de 480 min; a rotina encerra a vencida com EXPIRACAO
+ok 8 - ACE-R02 com rel�gio controlado: a sess�o da equipe vale at� o fim exclusivo de 480 min; a rotina encerra a vencida com EXPIRACAO
+  ---
+  duration_ms: 699.9421
+  type: 'test'
+  ...
+# Subtest: ACE-R02: o �ltimo uso � gravado no m�ximo a cada 5 min, com a hora do Worker, e n�o prolonga a sess�o
+ok 9 - ACE-R02: o �ltimo uso � gravado no m�ximo a cada 5 min, com a hora do Worker, e n�o prolonga a sess�o
+  ---
+  duration_ms: 679.94
+  type: 'test'
+  ...
+# Subtest: ACE-R06: revogar a atribui��o encerra a sess�o aberta (REVOGACAO), e a pr�xima opera��o dela � negada e registrada
+ok 10 - ACE-R06: revogar a atribui��o encerra a sess�o aberta (REVOGACAO), e a pr�xima opera��o dela � negada e registrada
+  ---
+  duration_ms: 607.083
+  type: 'test'
+  ...
+# Subtest: prazos de sess�o: par�metros do ambiente, com os valores propostos quando faltam ou saem dos limites
+ok 11 - prazos de sess�o: par�metros do ambiente, com os valores propostos quando faltam ou saem dos limites
+  ---
+  duration_ms: 0.2331
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7257.9752
+
+
+===== p3_transicao_0042.tap =====
+TAP version 13
+# Subtest: P3-NB-02: banco do P2 povoado com tarefa EM_EXECUCAO; a 0042 falha sem preflight; o preflight para com reserva vigente e manda tratar as vencidas; o tratamento preserva tentativas e o e-mail incerto; 0041 a 0045 se aplicam
+ok 1 - P3-NB-02: banco do P2 povoado com tarefa EM_EXECUCAO; a 0042 falha sem preflight; o preflight para com reserva vigente e manda tratar as vencidas; o tratamento preserva tentativas e o e-mail incerto; 0041 a 0045 se aplicam
+  ---
+  duration_ms: 69738.244
+  type: 'test'
+  ...
+# Subtest: P3-NB-02: avalia��o do preflight (unidade)
+ok 2 - P3-NB-02: avalia��o do preflight (unidade)
+  ---
+  duration_ms: 0.4805
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 70483.1993
+
+
+===== regras.tap =====
+TAP version 13
+# Subtest: INS-R02: janela inclusiva nas duas pontas, no instante da decis�o
+ok 1 - INS-R02: janela inclusiva nas duas pontas, no instante da decis�o
+  ---
+  duration_ms: 805.4636
+  type: 'test'
+  ...
+# Subtest: INS-R04: servi�o CONTINUO aberto enquanto ativo; SAZONAL s� dentro de uma janela; inativo fecha
+ok 2 - INS-R04: servi�o CONTINUO aberto enquanto ativo; SAZONAL s� dentro de uma janela; inativo fecha
+  ---
+  duration_ms: 597.6347
+  type: 'test'
+  ...
+# Subtest: INS-R06: o envio acha a janela pelo servi�o do m�dulo do tipo; sem servi�o do m�dulo, o tipo n�o recebe
+ok 3 - INS-R06: o envio acha a janela pelo servi�o do m�dulo do tipo; sem servi�o do m�dulo, o tipo n�o recebe
+  ---
+  duration_ms: 489.0466
+  type: 'test'
+  ...
+# Subtest: INS-R05: falha ao ler as janelas fecha o servi�o na consulta do aluno
+ok 4 - INS-R05: falha ao ler as janelas fecha o servi�o na consulta do aluno
+  ---
+  duration_ms: 449.3916
+  type: 'test'
+  ...
+# Subtest: DP-07 D-041: c�digo da habilita��o com quatro d�gitos, como texto; n�mero ou forma curta � recusado
+ok 5 - DP-07 D-041: c�digo da habilita��o com quatro d�gitos, como texto; n�mero ou forma curta � recusado
+  ---
+  duration_ms: 589.0024
+  type: 'test'
+  ...
+# Subtest: DP-22 D-041: um v�nculo ativo por pessoa e por tipo; outro tipo e, depois do encerramento, o mesmo tipo s�o aceitos
+ok 6 - DP-22 D-041: um v�nculo ativo por pessoa e por tipo; outro tipo e, depois do encerramento, o mesmo tipo s�o aceitos
+  ---
+  duration_ms: 659.0346
+  type: 'test'
+  ...
+# Subtest: DP-23 D-041 PES-R02 AUD-R04: um titular por endere�o; o novo principal conserva o anterior como secund�rio; o endere�o n�o vai � auditoria
+ok 7 - DP-23 D-041 PES-R02 AUD-R04: um titular por endere�o; o novo principal conserva o anterior como secund�rio; o endere�o n�o vai � auditoria
+  ---
+  duration_ms: 602.7734
+  type: 'test'
+  ...
+# Subtest: PES-R04 DP-26 D-041: a incorpora��o reaponta, no mesmo batch, o estado atual de pes, ace, doc e sol; o hist�rico fica com o incorporado
+ok 8 - PES-R04 DP-26 D-041: a incorpora��o reaponta, no mesmo batch, o estado atual de pes, ace, doc e sol; o hist�rico fica com o incorporado
+  ---
+  duration_ms: 677.4808
+  type: 'test'
+  ...
+# Subtest: PES-R04 DP-26: conflito de unicidade no reapontamento recusa a incorpora��o inteira e diz qual �
+ok 9 - PES-R04 DP-26: conflito de unicidade no reapontamento recusa a incorpora��o inteira e diz qual �
+  ---
+  duration_ms: 663.7572
+  type: 'test'
+  ...
+# Subtest: PES-R08: a decis�o de identifica��o muda o cadastro pelas instru��es de pes (vinculada com troca de e-mail)
+ok 10 - PES-R08: a decis�o de identifica��o muda o cadastro pelas instru��es de pes (vinculada com troca de e-mail)
+  ---
+  duration_ms: 582.6147
+  type: 'test'
+  ...
+# Subtest: PES-R08 DP-23: vincular sem troca n�o mexe no cadastro; com e-mail de outra pessoa � CONFLITO
+ok 11 - PES-R08 DP-23: vincular sem troca n�o mexe no cadastro; com e-mail de outra pessoa � CONFLITO
+  ---
+  duration_ms: 578.1793
+  type: 'test'
+  ...
+# Subtest: ACE-R06: revogar encerra no mesmo batch as sess�es da pessoa
+ok 12 - ACE-R06: revogar encerra no mesmo batch as sess�es da pessoa
+  ---
+  duration_ms: 519.8162
+  type: 'test'
+  ...
+# Subtest: ACE-R04 C5b C5c: um perfil vigente por pessoa e m�dulo; depois de revogar, o novo � aceito e o antigo fica
+ok 13 - ACE-R04 C5b C5c: um perfil vigente por pessoa e m�dulo; depois de revogar, o novo � aceito e o antigo fica
+  ---
+  duration_ms: 570.7026
+  type: 'test'
+  ...
+# Subtest: DOC-R01: formato pelo conte�do, at� 10 MB e o limite do tipo, at� 5 por envio, com SHA-256
+ok 14 - DOC-R01: formato pelo conte�do, at� 10 MB e o limite do tipo, at� 5 por envio, com SHA-256
+  ---
+  duration_ms: 1208.9781
+  type: 'test'
+  ...
+# Subtest: DOC-R04: nenhuma opera��o apaga pasta ou documento; a incorpora��o move, n�o apaga
+ok 15 - DOC-R04: nenhuma opera��o apaga pasta ou documento; a incorpora��o move, n�o apaga
+  ---
+  duration_ms: 535.8333
+  type: 'test'
+  ...
+# Subtest: SOL-R01: a consulta do aluno mostra o r�tulo p�blico, e nenhum r�tulo p�blico diz "deferido"
+ok 16 - SOL-R01: a consulta do aluno mostra o r�tulo p�blico, e nenhum r�tulo p�blico diz "deferido"
+  ---
+  duration_ms: 474.8026
+  type: 'test'
+  ...
+# Subtest: SOL-R02: sem cadastro, o tipo que aceita identifica��o pendente recebe; o que n�o aceita recusa
+ok 17 - SOL-R02: sem cadastro, o tipo que aceita identifica��o pendente recebe; o que n�o aceita recusa
+  ---
+  duration_ms: 640.5604
+  type: 'test'
+  ...
+# Subtest: SOL-R04: o prazo � conferido uma vez, no recebimento; a repeti��o depois do fechamento devolve o pedido, e recebido_em n�o muda
+ok 18 - SOL-R04: o prazo � conferido uma vez, no recebimento; a repeti��o depois do fechamento devolve o pedido, e recebido_em n�o muda
+  ---
+  duration_ms: 549.8741
+  type: 'test'
+  ...
+# Subtest: SOL-R05: o protocolo devolvido � o relido do banco depois do batch
+ok 19 - SOL-R05: o protocolo devolvido � o relido do banco depois do batch
+  ---
+  duration_ms: 475.8734
+  type: 'test'
+  ...
+# Subtest: SOL-R06: o motivo da pend�ncia nunca vai � consulta do aluno nem ao recibo
+ok 20 - SOL-R06: o motivo da pend�ncia nunca vai � consulta do aluno nem ao recibo
+  ---
+  duration_ms: 474.4669
+  type: 'test'
+  ...
+# Subtest: SOL-R08: a rejei��o encerra o pedido, mostra o motivo ao aluno e permite novo pedido; sem estado de rejei��o no tipo, CONFLITO
+ok 21 - SOL-R08: a rejei��o encerra o pedido, mostra o motivo ao aluno e permite novo pedido; sem estado de rejei��o no tipo, CONFLITO
+  ---
+  duration_ms: 638.516
+  type: 'test'
+  ...
+# Subtest: SOL-R08 rodada 048: a pend�ncia por diverg�ncia (pessoa prov�vel, sem nome informado) � rejeitada, mostra o motivo e permite novo pedido
+ok 22 - SOL-R08 rodada 048: a pend�ncia por diverg�ncia (pessoa prov�vel, sem nome informado) � rejeitada, mostra o motivo e permite novo pedido
+  ---
+  duration_ms: 639.8537
+  type: 'test'
+  ...
+# Subtest: SOL-R09: texto acima do limite � recusado, nunca cortado (4.000; 2.000 nas observa��es do tipo)
+ok 23 - SOL-R09: texto acima do limite � recusado, nunca cortado (4.000; 2.000 nas observa��es do tipo)
+  ---
+  duration_ms: 521.4427
+  type: 'test'
+  ...
+# Subtest: INT-R04 INT-R02: reenvio do recibo no m�ximo a cada 2 minutos, ao e-mail da sess�o, s� pelo titular
+ok 24 - INT-R04 INT-R02: reenvio do recibo no m�ximo a cada 2 minutos, ao e-mail da sess�o, s� pelo titular
+  ---
+  duration_ms: 608.499
+  type: 'test'
+  ...
+# Subtest: SOL-R07 C7b: a vis�o de pend�ncias conta o pedido pelo crit�rio requer_acao_equipe
+ok 25 - SOL-R07 C7b: a vis�o de pend�ncias conta o pedido pelo crit�rio requer_acao_equipe
+  ---
+  duration_ms: 517.5114
+  type: 'test'
+  ...
+# Subtest: C4a C4b C4c C4d AUD-R02 AUD-R07: a auditoria s� aceita inclus�o; s� o expurgo dos valores � aceito
+ok 26 - C4a C4b C4c C4d AUD-R02 AUD-R07: a auditoria s� aceita inclus�o; s� o expurgo dos valores � aceito
+  ---
+  duration_ms: 554.9981
+  type: 'test'
+  ...
+# Subtest: C5d INS-R06: segundo servi�o do mesmo m�dulo � recusado; servi�o sem m�dulo � aceito
+ok 27 - C5d INS-R06: segundo servi�o do mesmo m�dulo � recusado; servi�o sem m�dulo � aceito
+  ---
+  duration_ms: 426.347
+  type: 'test'
+  ...
+# Subtest: C6 ADR-B002: o subtipo do tipo fict�cio n�o se prende a pedido de outro tipo
+ok 28 - C6 ADR-B002: o subtipo do tipo fict�cio n�o se prende a pedido de outro tipo
+  ---
+  duration_ms: 497.5971
+  type: 'test'
+  ...
+# Subtest: C11a C11b: evento de rea��o exige a causa (e s� ele a tem); cada tipo tem no m�ximo um estado de rejei��o, encerrado
+ok 29 - C11a C11b: evento de rea��o exige a causa (e s� ele a tem); cada tipo tem no m�ximo um estado de rejei��o, encerrado
+  ---
+  duration_ms: 518.6675
+  type: 'test'
+  ...
+# Subtest: C9 MIGRACOES-6: a receita comum de reconstru��o de tabela referenciada falha no D1 mesmo com defer_foreign_keys, e nada muda
+ok 30 - C9 MIGRACOES-6: a receita comum de reconstru��o de tabela referenciada falha no D1 mesmo com defer_foreign_keys, e nada muda
+  ---
+  duration_ms: 538.157
+  type: 'test'
+  ...
+1..30
+# tests 30
+# suites 0
+# pass 30
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18387.3005
+
+
+===== unidade.tap =====
+TAP version 13
+# Subtest: C1a ACE-R09 AUD-R01: conclus�o autorizada com a vers�o lida grava tudo num batch, com o instante da decis�o
+ok 1 - C1a ACE-R09 AUD-R01: conclus�o autorizada com a vers�o lida grava tudo num batch, com o instante da decis�o
+  ---
+  duration_ms: 652.3737
+  type: 'test'
+  ...
+# Subtest: C1b P8: vers�o superada d� CONFLITO registrado no mesmo batch, com o instante e o perfil, e nada do neg�cio muda
+ok 2 - C1b P8: vers�o superada d� CONFLITO registrado no mesmo batch, com o instante e o perfil, e nada do neg�cio muda
+  ---
+  duration_ms: 638.3126
+  type: 'test'
+  ...
+# Subtest: C1c CL-1: repetir a mesma execu��o devolve o registrado, sem reaplicar nada (SUCESSO e CONFLITO)
+ok 3 - C1c CL-1: repetir a mesma execu��o devolve o registrado, sem reaplicar nada (SUCESSO e CONFLITO)
+  ---
+  duration_ms: 719.9713
+  type: 'test'
+  ...
+# Subtest: C1d: estado final CONCLUIDO, vers�o 2, um sucesso por execu��o e nenhuma marca
+ok 4 - C1d: estado final CONCLUIDO, vers�o 2, um sucesso por execu��o e nenhuma marca
+  ---
+  duration_ms: 637.479
+  type: 'test'
+  ...
+# Subtest: I-1 CL-1 em sequ�ncia: a mesma chave com outro conte�do, outra conta ou outra opera��o � recusada com tipo
+ok 5 - I-1 CL-1 em sequ�ncia: a mesma chave com outro conte�do, outra conta ou outra opera��o � recusada com tipo
+  ---
+  duration_ms: 736.6581
+  type: 'test'
+  ...
+# Subtest: I-1 CL-1 em corrida: duas chamadas com a mesma execu��o, ao mesmo tempo
+ok 6 - I-1 CL-1 em corrida: duas chamadas com a mesma execu��o, ao mesmo tempo
+  ---
+  duration_ms: 675.1347
+  type: 'test'
+  ...
+# Subtest: SOL-R03 I-1 em sequ�ncia: a mesma chave de envio devolve o mesmo pedido; com outro conte�do, � recusada
+ok 7 - SOL-R03 I-1 em sequ�ncia: a mesma chave de envio devolve o mesmo pedido; com outro conte�do, � recusada
+  ---
+  duration_ms: 656.954
+  type: 'test'
+  ...
+# Subtest: SOL-R03 I-1 em corrida: dois envios com a mesma chave ao mesmo tempo
+ok 8 - SOL-R03 I-1 em corrida: dois envios com a mesma chave ao mesmo tempo
+  ---
+  duration_ms: 670.05
+  type: 'test'
+  ...
+# Subtest: C3a SOL-R05: dois recebimentos geram TST-20271-00001 e TST-20271-00002, relidos do banco
+ok 9 - C3a SOL-R05: dois recebimentos geram TST-20271-00001 e TST-20271-00002, relidos do banco
+  ---
+  duration_ms: 534.6526
+  type: 'test'
+  ...
+# Subtest: C3c C12k: envio com a sess�o encerrada entre a checagem pr�via e o batch � NEGADO no batch; nada nasce, nem tarefa
+ok 10 - C3c C12k: envio com a sess�o encerrada entre a checagem pr�via e o batch � NEGADO no batch; nada nasce, nem tarefa
+  ---
+  duration_ms: 532.8253
+  type: 'test'
+  ...
+# Subtest: C12k INT-R01: o recebimento cria a mensagem e a tarefa de envio no mesmo batch (recibo sem responder para, INT-R02)
+ok 11 - C12k INT-R01: o recebimento cria a mensagem e a tarefa de envio no mesmo batch (recibo sem responder para, INT-R02)
+  ---
+  duration_ms: 469.477
+  type: 'test'
+  ...
+# Subtest: C2 C13f: escrita recusada depois de a guarda admitir desfaz o batch inteiro, inclusive a marca e o evento
+ok 12 - C2 C13f: escrita recusada depois de a guarda admitir desfaz o batch inteiro, inclusive a marca e o evento
+  ---
+  duration_ms: 606.2644
+  type: 'test'
+  ...
+# Subtest: CL-3: execucao_id e UUIDs dos dados fora da forma s�o recusados antes do batch, com evento na chave nova
+ok 13 - CL-3: execucao_id e UUIDs dos dados fora da forma s�o recusados antes do batch, com evento na chave nova
+  ---
+  duration_ms: 540.1158
+  type: 'test'
+  ...
+# Subtest: I-1: HMAC-SHA-256 com chave fict�cia, can�nico e gravado na marca e no evento
+ok 14 - I-1: HMAC-SHA-256 com chave fict�cia, can�nico e gravado na marca e no evento
+  ---
+  duration_ms: 518.3152
+  type: 'test'
+  ...
+# Subtest: ADR-B009: controle positivo, com o m�dulo tst habilitado no ambiente o envio passa
+ok 15 - ADR-B009: controle positivo, com o m�dulo tst habilitado no ambiente o envio passa
+  ---
+  duration_ms: 471.7686
+  type: 'test'
+  ...
+# Subtest: ADR-B009: sem tst em MODULOS_HABILITADOS, a opera��o do m�dulo � NEGADA (MODULO_NAO_HABILITADO)
+ok 16 - ADR-B009: sem tst em MODULOS_HABILITADOS, a opera��o do m�dulo � NEGADA (MODULO_NAO_HABILITADO)
+  ---
+  duration_ms: 472.5087
+  type: 'test'
+  ...
+# Subtest: ADR-B009 AUD-R08: opera��o inativa em ace_operacoes � recusada na checagem pr�via e, se desativada depois dela, no batch
+ok 17 - ADR-B009 AUD-R08: opera��o inativa em ace_operacoes � recusada na checagem pr�via e, se desativada depois dela, no batch
+  ---
+  duration_ms: 526.6201
+  type: 'test'
+  ...
+# Subtest: ADR-B009: o cat�logo do c�digo confere com ace_operacoes, e a diverg�ncia � apontada
+ok 18 - ADR-B009: o cat�logo do c�digo confere com ace_operacoes, e a diverg�ncia � apontada
+  ---
+  duration_ms: 419.283
+  type: 'test'
+  ...
+# Subtest: C12a: controle positivo com sess�o aberta, conta ativa e atribui��o vigente
+ok 19 - C12a: controle positivo com sess�o aberta, conta ativa e atribui��o vigente
+  ---
+  duration_ms: 525.4758
+  type: 'test'
+  ...
+# Subtest: C12b ACE-R06 ACE-R09: revoga��o confirmada entre a checagem pr�via e o batch; a conclus�o � NEGADA no batch e s� o evento entra
+ok 20 - C12b ACE-R06 ACE-R09: revoga��o confirmada entre a checagem pr�via e o batch; a conclus�o � NEGADA no batch e s� o evento entra
+  ---
+  duration_ms: 637.8432
+  type: 'test'
+  ...
+# Subtest: C12e: repeti��o antes da revoga��o devolve o registrado; depois, NEGADO na chave livre, sem devolver nada
+ok 21 - C12e: repeti��o antes da revoga��o devolve o registrado; depois, NEGADO na chave livre, sem devolver nada
+  ---
+  duration_ms: 638.3114
+  type: 'test'
+  ...
+# Subtest: C12f: atribui��o vencida e atribui��o que ainda n�o come�ou, no instante da decis�o
+ok 22 - C12f: atribui��o vencida e atribui��o que ainda n�o come�ou, no instante da decis�o
+  ---
+  duration_ms: 587.352
+  type: 'test'
+  ...
+# Subtest: C12g: sess�o encerrada pela pessoa e sess�o expirada
+ok 23 - C12g: sess�o encerrada pela pessoa e sess�o expirada
+  ---
+  duration_ms: 627.9015
+  type: 'test'
+  ...
+# Subtest: C12h: conta bloqueada com a sess�o ainda aberta
+ok 24 - C12h: conta bloqueada com a sess�o ainda aberta
+  ---
+  duration_ms: 527.4508
+  type: 'test'
+  ...
+# Subtest: C12i: perfil LEITOR, sem a opera��o, � NEGADO (antes do batch e dentro dele)
+ok 25 - C12i: perfil LEITOR, sem a opera��o, � NEGADO (antes do batch e dentro dele)
+  ---
+  duration_ms: 497.2843
+  type: 'test'
+  ...
+# Subtest: C12l: outra conta apresentando a atribui��o vigente de outra pessoa
+ok 26 - C12l: outra conta apresentando a atribui��o vigente de outra pessoa
+  ---
+  duration_ms: 475.5027
+  type: 'test'
+  ...
+# Subtest: C12j: escopo por recurso; o pedido RESERVADO fica fora (FORA_DO_ESCOPO)
+ok 27 - C12j: escopo por recurso; o pedido RESERVADO fica fora (FORA_DO_ESCOPO)
+  ---
+  duration_ms: 494.9552
+  type: 'test'
+  ...
+# Subtest: C13a C13h: atribui��o vigente na checagem pr�via (12:59:59, hora do Worker), fim �s 13:00:00, decis�o �s 13:00:01 pelo rel�gio do banco
+ok 28 - C13a C13h: atribui��o vigente na checagem pr�via (12:59:59, hora do Worker), fim �s 13:00:00, decis�o �s 13:00:01 pelo rel�gio do banco
+  ---
+  duration_ms: 526.5868
+  type: 'test'
+  ...
+# Subtest: C13b: a sess�o expira �s 13:00:00, entre a checagem pr�via e a decis�o, na conclus�o e no envio do aluno
+ok 29 - C13b: a sess�o expira �s 13:00:00, entre a checagem pr�via e a decis�o, na conclus�o e no envio do aluno
+  ---
+  duration_ms: 603.8532
+  type: 'test'
+  ...
+# Subtest: C13c: no instante exato da expira��o da sess�o e do fim da atribui��o, NEGADO (fim exclusivo)
+ok 30 - C13c: no instante exato da expira��o da sess�o e do fim da atribui��o, NEGADO (fim exclusivo)
+  ---
+  duration_ms: 584.8806
+  type: 'test'
+  ...
+# Subtest: C13d: a atribui��o come�a no instante da decis�o (in�cio inclusivo): SUCESSO
+ok 31 - C13d: a atribui��o come�a no instante da decis�o (in�cio inclusivo): SUCESSO
+  ---
+  duration_ms: 531.3722
+  type: 'test'
+  ...
+# Subtest: C13e: as mesmas guardas nos caminhos de escrita do n�cleo (pes, ace, ins e doc; o envio de sol est� no C13b)
+ok 32 - C13e: as mesmas guardas nos caminhos de escrita do n�cleo (pes, ace, ins e doc; o envio de sol est� no C13b)
+  ---
+  duration_ms: 476.8917
+  type: 'test'
+  ...
+# Subtest: C13g: sem o rel�gio controlado, o instante vem do rel�gio do banco, em UTC com milissegundos, igual na classifica��o e nas datas gravadas
+ok 33 - C13g: sem o rel�gio controlado, o instante vem do rel�gio do banco, em UTC com milissegundos, igual na classifica��o e nas datas gravadas
+  ---
+  duration_ms: 530.5026
+  type: 'test'
+  ...
+# Subtest: ACE-R01 P3: sem identidade emitida pelo teste local, o servi�o n�o escreve nada
+ok 34 - ACE-R01 P3: sem identidade emitida pelo teste local, o servi�o n�o escreve nada
+  ---
+  duration_ms: 524.7738
+  type: 'test'
+  ...
+# Subtest: cat�logo do c�digo: m�dulos fict�cios ficam fora sem extras e s�o recusados fora do teste local
+ok 35 - cat�logo do c�digo: m�dulos fict�cios ficam fora sem extras e s�o recusados fora do teste local
+  ---
+  duration_ms: 0.9108
+  type: 'test'
+  ...
+# Subtest: SOL-R03 rodada 048: a chave de envio de outra conta � RECUSADA (CHAVE_EM_USO), com evento e sem devolver pedido nem protocolo; a mesma conta repete
+ok 36 - SOL-R03 rodada 048: a chave de envio de outra conta � RECUSADA (CHAVE_EM_USO), com evento e sem devolver pedido nem protocolo; a mesma conta repete
+  ---
+  duration_ms: 758.4518
+  type: 'test'
+  ...
+# Subtest: SOL-R03 rodada 048 em corrida: a mesma chave por duas contas ao mesmo tempo d� um pedido e uma recusa CHAVE_EM_USO
+ok 37 - SOL-R03 rodada 048 em corrida: a mesma chave por duas contas ao mesmo tempo d� um pedido e uma recusa CHAVE_EM_USO
+  ---
+  duration_ms: 564.5132
+  type: 'test'
+  ...
+# Subtest: ACE-R09 rodada 048: a classe da opera��o em ace_operacoes diferente da do c�digo recusa no batch, mesmo mudada depois da prepara��o
+ok 38 - ACE-R09 rodada 048: a classe da opera��o em ace_operacoes diferente da do c�digo recusa no batch, mesmo mudada depois da prepara��o
+  ---
+  duration_ms: 770.2124
+  type: 'test'
+  ...
+# Subtest: ACE-R09 rodada 048: a prepara��o escolhe a atribui��o v�lida quando convive com uma candidata futura ou fora do escopo; o batch revalida
+ok 39 - ACE-R09 rodada 048: a prepara��o escolhe a atribui��o v�lida quando convive com uma candidata futura ou fora do escopo; o batch revalida
+  ---
+  duration_ms: 740.0351
+  type: 'test'
+  ...
+1..39
+# tests 39
+# suites 0
+# pass 39
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22878.1856

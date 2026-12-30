@@ -1,6 +1,6 @@
 // Falha do renderizador local: não incluir detalhes técnicos ou payloads de dados.
 export const renderFailureMarkup = '<section class="notice notice-warning" role="alert" aria-live="assertive">'+
- '<h2>Não foi possível exibir esta prévia</h2>'+
+ '<h2>Não foi possível exibir esta página</h2>'+
  '<p>Ocorreu um problema de apresentação. Nenhum pedido foi enviado ou registrado.</p>'+
  '<button class="btn btn-outline" type="button" data-action="retry-render">Tentar novamente</button>'+
  '</section>';

@@ -88,6 +88,8 @@ test('Calendário aplicado ao envio: minuto final, recusa após o prazo, histór
 
 test('Catálogo: distingue programação futura, ausência de configuração e falha de leitura sem liberar recebimento',async t=>{
  const c=await criar(t);ok(await c.op('INS.SERVICO.SALVAR',dados({janelas:[janela(2)]})));const p=(await catalogoPublico(c.db,AGORA)).formularios[0];assert.equal(p.estado,'PROGRAMADO');assert.equal(p.proxima_abertura,'2027-07-01T11:00:00.000Z');
+ // O aluno vê o período inteiro da próxima janela, não só a abertura (24/12/2026).
+ const fim=(await um(c.db,"SELECT fecha_em FROM ins_janelas WHERE servico_codigo='TRT_TESTE'")).fecha_em;assert.equal(p.proximo_encerramento,fim);assert.ok(p.proximo_encerramento>p.proxima_abertura);assert.equal(p.encerra_em,null);
  await c.db.prepare("UPDATE ins_servicos SET ativo=0 WHERE codigo='TRT_TESTE'").run();assert.equal((await catalogoPublico(c.db,AGORA)).formularios[0].visivel,false);
  await c.db.prepare("DELETE FROM ins_janelas WHERE servico_codigo='TRT_TESTE'").run();await c.db.prepare("DELETE FROM ins_servicos WHERE codigo='TRT_TESTE'").run();assert.equal((await catalogoPublico(c.db,AGORA)).formularios[0].estado,'SEM_CONFIGURACAO');
  await assert.rejects(catalogoPublico({prepare(){throw new Error('falha fictícia');}},AGORA));

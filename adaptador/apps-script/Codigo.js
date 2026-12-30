@@ -31,6 +31,7 @@ function chamarWorker_(rota, corpo) {
     headers: { Authorization: 'Bearer ' + ScriptApp.getIdentityToken(), 'X-Gradip-Cliente': propriedade_('CLIENTE') },
     payload: JSON.stringify(corpo),
   });
+  if (rota === 'marcas/conferir' && r.getResponseCode() !== 200) return null;
   var texto = r.getContentText();
   try { return JSON.parse(texto); } catch (e) { return { resposta: 'FALHA', motivo: 'HTTP_' + r.getResponseCode() }; }
 }
@@ -67,7 +68,13 @@ function fachada_() {
     agora: function () { return new Date().toISOString(); },
     sha256: function (bytes) { return hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, bytes)); },
     deBase64: function (s) { return Utilities.base64Decode(s); },
-    propriedades: { ler: function (k) { return props.getProperty(k); }, gravar: function (k, v) { props.setProperty(k, v); } },
+    travaDePasta: function () { return LockService.getScriptLock(); },
+    propriedades: {
+      ler: function (k) { return props.getProperty(k); },
+      gravar: function (k, v) { props.setProperty(k, v); },
+      todas: function () { return props.getProperties(); },
+      apagar: function (k) { props.deleteProperty(k); },
+    },
     temporario: { ler: function (ref) { var f = arquivoOuPasta(ref); return f && f.getBlob ? f.getBlob().getBytes() : null; } },
     drive: {
       base64: function (id, formato) { var f=DriveApp.getFileById(id); var b=formato==='GDOC'?f.getAs('application/pdf'):f.getBlob(); var bytes=b.getBytes(); if(bytes.length>10*1024*1024)throw new Error('ARQUIVO_GRANDE_DEMAIS'); return {conteudo_base64:Utilities.base64Encode(bytes),sha256:hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,bytes)),tamanho_bytes:bytes.length}; },
@@ -175,19 +182,28 @@ function fachada_() {
 // Uma recusa do Worker (token, conta, rota) aparece no registro; sem isto o
 // ciclo só mostraria uma fila vazia. Só a rota e o código: nada de pessoa.
 function chamarComRegistro_(rota, corpo) {
-  var r = chamarWorker_(rota, corpo);
+  var r;
+  try { r = chamarWorker_(rota, corpo); }
+  catch (e) { r = { resposta: 'FALHA', motivo: 'WORKER_INDISPONIVEL' }; }
+  if (rota === 'marcas/conferir') {
+    if (!r || r.resposta !== 'SUCESSO') console.warn('CONFERENCIA_INDISPONIVEL');
+    return r;
+  }
   if (!r || r.resposta !== 'SUCESSO') console.warn(JSON.stringify({ rota: rota, resposta: (r && r.resposta) || null, motivo: (r && r.motivo) || null }));
   return r;
 }
 
 // Gatilho de tempo (criado pelo responsável na homologação, com o intervalo
 // a medir: INTEGRACOES_GOOGLE.md, seção 9). Um ciclo por vez (LockService).
-function cicloDoAdaptador() {
-  var trava = LockService.getScriptLock();
+function cicloDoAdaptador() { rodarCiclo_(false); }
+
+function rodarCiclo_(ensaio) {
+  if (ensaio && propriedade_('AMBIENTE') !== 'homologacao') throw new Error('Ensaio só na homologação.');
+  var trava = LockService.getUserLock();
   if (!trava.tryLock(1000)) return;
   try {
-    var resumo = Nucleo.ciclo(fachada_(), chamarComRegistro_, Utilities.getUuid);
-    console.log(JSON.stringify({ ciclo: new Date().toISOString(), tarefas: resumo }));
+    var resumo = Nucleo.ciclo(fachada_(), chamarComRegistro_, Utilities.getUuid, ensaio);
+    console.log(JSON.stringify(ensaio ? { ensaio: 'conclusao_perdida', tarefas: resumo } : { ciclo: new Date().toISOString(), tarefas: resumo }));
   } finally { trava.releaseLock(); }
 }
 
@@ -195,17 +211,7 @@ function cicloDoAdaptador() {
 // reserva e executa sem concluir, como se a resposta da conclusão se perdesse.
 // O ciclo seguinte, depois do fim da reserva, deve achar o efeito pelo id da
 // tarefa e não repeti-lo; o e-mail deve ficar ENVIO_INCERTO.
-function ensaioConclusaoPerdida() {
-  if (propriedade_('AMBIENTE') !== 'homologacao') throw new Error('Ensaio só na homologação.');
-  var trava = LockService.getScriptLock();
-  if (!trava.tryLock(1000)) return;
-  try {
-    var g = fachada_();
-    var r = chamarWorker_('reservar', { execucao_id: Utilities.getUuid() });
-    var feitas = ((r && r.tarefas) || []).map(function (t) { return { tipo: t.tipo_codigo, resultado: Nucleo.executar(g, t).resultado }; });
-    console.log(JSON.stringify({ ensaio: 'conclusao_perdida', tarefas: feitas }));
-  } finally { trava.releaseLock(); }
-}
+function ensaioConclusaoPerdida() { rodarCiclo_(true); }
 
 // Envio direto (DP-08 c): a página manda o arquivo com o bilhete, em
 // text/plain (sem preflight), para o Web App deste projeto.

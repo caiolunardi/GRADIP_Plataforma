@@ -21,13 +21,15 @@ import './design/trancamento-total.css';
 import './design/regras-curriculares.css';
 import './design/anexos.css';
 import './design/colacao-diplomas.css';
+import './design/selo-psi.css';
 import './design/pessoas.css';
 import './design/setores.css';
+import './design/cargos.css';
 import './design/acompanhamento.css';
 import './design/account.css';
 import './design/vinculos.css';
 import './design/google-login.css';
-import './design/aluno-secoes.css';
+import './design/aluno-pedidos.css';
 import './design/formularios.css';
 import './design/notificacoes.css';
 import {criarControleConta} from './ui/account.js';
@@ -35,40 +37,46 @@ import {criarControleNotificacoes} from './modules/notificacoes.js';
 import {totalPorModulo} from './ui/notificacoes.js';
 import {criarControleCentral} from './modules/central-notificacoes.js';
 import {pessoasAtivo,criarControlePessoas,podeAbrirEquipe} from './modules/pessoas.js';
-import { trtAtivo, criarControleTrt } from './modules/trancamento-total.js';
-import {criarControleBusp} from './modules/busp.js';
+import { trtAtivo, criarControleTrt, trtHost } from './modules/trancamento-total.js';
+import {criarControleBusp,buspHost} from './modules/busp.js';
+import {pedidoDaRota,semPedidoNaRota} from './modules/gerenciador-rota.js';
 import {destinoDoPortal} from '../shared/portal-acessos.mjs';
-import { criarControleHab } from './modules/abertura-habilitacoes.js';
-import { criarControleExc } from './modules/exclusao-disciplinas.js';
-import { criarControleMix } from './modules/intercambio.js';
+import { criarControleHab, habHost } from './modules/abertura-habilitacoes.js';
+import { criarControleExc, excHost } from './modules/exclusao-disciplinas.js';
+import { criarControleMix, mixHost } from './modules/intercambio.js';
 import { criarControleGh, PAPEL_DA_ROTA } from './modules/grade-horaria.js';
-import './design/grade-horaria.css';
+import './design/grade-horaria.css'
+import './design/compacto.css';
+import "./design/grade-tela.css";
 import {criarControleColacao} from './modules/colacao.js';
 import {criarControleDiplomas} from './modules/diplomas.js';
 import {criarControleIdentificacao} from './modules/identificacao.js';
-import { criarControleTrp } from './modules/trancamento-parcial.js';
+import { criarControleTrp, trpHost } from './modules/trancamento-parcial.js';
 import {criarControleMeusPedidos} from './modules/meus-pedidos.js';
 import {criarControleDocumentos,ligarPreviaLocal} from './modules/anexos.js';
 import {criarControleFormularios} from './modules/formularios.js';
 import {criarControleSetores} from './modules/setores.js';
+import {criarChamados1a} from './modules/chamados-1a.js';
+import {criarControleCargos} from './modules/cargos.js';
+import {criarControleServicosDestinos} from './modules/servicos-destinos.js';
 import {criarControleCatalogo} from './modules/catalogo-formularios.js';
-import {criarControleDisciplinas} from './modules/disciplinas.js';
 import {criarControleRegras} from './modules/regras-curriculares.js';
 import {criarControleContagem} from './modules/contagem-creditos.js';
-import { byId, perfisDemo, podeVisualizar, rotaModulo } from "./modules/catalog.js";
-import {itemAtivoAluno} from './modules/aluno-secoes.js';
-import {filtrarServicosAluno} from './ui/aluno-secoes.js';
+import { byId, podeVisualizar, rotaModulo, itemDoMenu, ehTelaChamados1a } from "./modules/catalog.js";
+import {itemAtivoAluno} from './modules/aluno-pedidos.js';
 import { resolveRoute } from "./modules/routes.js";
-import { gradeDefaults, semestreIdeais } from "./modules/grade-preview.js";
+import { definirGradesPublicadas, gradeDefaults, lerSemestreSalvo, rolarCard, salvarSemestre, semestreIdeais } from "./modules/grade-preview.js";
+import { criarCargaDaGrade } from "./modules/grade-publicada.js";
 import { makeGradeFlowState, runGradeFlowAction, fluxoViews } from "./modules/grade-workflow-preview.js";
 import { makeAuditPreviewState, acaoAuditoriaDemo } from "./modules/auditoria-preview.js";
-import { renderPage, renderShell, renderModal } from "./pages/render.js";
+import { renderPage, renderShell, renderModal, renderNavigation, telaCheia, telaDaGrade, telaConectada, rodapeCatalogo } from "./pages/render.js";
 import { captureFocus, restoreFocus, focusPageMain } from "./ui/focus.js";
 import { applyRouteLifecycle } from "./ui/route-lifecycle.js";
 import { makePreviewUiState } from "./ui/view-state.js";
 import { renderSafely, renderFailureMarkup } from "./ui/render-guard.js";
 import { createDialogController } from "./ui/dialog.js";
 import { nextTabId } from "./ui/tabs.js";
+import { instalarFichaModal } from "./ui/ficha-modal.js";
 import { validateDemoForm,clearDemoFieldError,resetDemoFormValidation,showWorkflowFormErrors,clearWorkflowFieldError } from "./ui/fields.js";
 import { createToastController } from "./ui/toast.js";
 import { createDirtyGuard } from "./ui/dirty-guard.js";
@@ -83,9 +91,10 @@ const root=document.getElementById("app");
 try{localStorage.removeItem('gradip-beta-nav-mode');}catch{}
 // Os builds --mode aluno/servidores fixam a experiência ao perfil de destino.
 const fixedAudience=import.meta.env.MODE==="aluno"?"aluno":import.meta.env.MODE==="servidores"?"servidor":null;
+function armazemLocal(){try{return window.localStorage;}catch{return null;}}
 const state=makePreviewUiState({
  fixedAudience,
- grade:gradeDefaults(window.matchMedia?.("(max-width: 780px)")?.matches),
+ grade:{...gradeDefaults(window.matchMedia?.("(max-width: 780px)")?.matches),...lerSemestreSalvo(armazemLocal())},
  workflow:makeGradeFlowState(),audit:makeAuditPreviewState()
 });
 const dialogController=createDialogController(root,document,()=>closeModal());
@@ -107,12 +116,22 @@ try{if(trtAtivo())trpController=criarControleTrp({onDirty:dirty=>dirty?demoDirty
 function mountExc(){const host=document.querySelector('[data-exc-host]');if(host&&!excController){host.innerHTML='<p role="alert">Não foi possível abrir o serviço. Tente novamente mais tarde.</p>';return;}const filtro=new URLSearchParams(location.hash.split('?')[1]??'').get('estado');excController?.montar(host,state.view==='gerenciador-exclusao'?'equipe':'aluno',filtro);}
 let ghController=null;
 try{if(trtAtivo())ghController=criarControleGh({onDirty:dirty=>dirty?demoDirty.mark():demoDirty.clear()});}catch{console.warn('GRADIP: grade horária indisponível.');}
+let cargaDaGrade=null;
+// Conectado, a página nunca mostra a prévia: só a grade publicada ou o aviso.
+if(trtAtivo())state.grade.carga='carregando';
+try{if(trtAtivo())cargaDaGrade=criarCargaDaGrade({aoMudar:({carga,grades})=>{
+ state.grade.carga=carga;
+ // Só agora se sabe quais semestres existem: relê o último escolhido aqui.
+ if(grades?.length){definirGradesPublicadas(grades);const ref=grades[0].ref;state.grade={...state.grade,publicada:true,ref,semestre:String(semestreIdeais(ref)[0]),...lerSemestreSalvo(armazemLocal())};}
+ if(telaDaGrade(state.view))paintPage();
+}});}catch{console.warn('GRADIP: grade publicada indisponível.');}
+function mountGradePublicada(){if(telaDaGrade(state.view)&&!['ok','erro'].includes(state.grade.carga))void cargaDaGrade?.carregar();}
 function mountGh(){const host=document.querySelector('[data-gh-host]');if(host&&!ghController){host.innerHTML='<p role="alert">Não foi possível abrir a grade horária. Tente novamente mais tarde.</p>';return;}ghController?.montar(host,PAPEL_DA_ROTA[state.view]??'docente');}
 function mountMix(){const host=document.querySelector('[data-mix-host]');if(host&&!mixController){host.innerHTML='<p role="alert">Não foi possível abrir a matrícula dos intercambistas. Tente novamente mais tarde.</p>';return;}mixController?.montar(host,state.view==='gerenciador-intercambio'?'equipe':'aluno');}
 function mountTrp(){const host=document.querySelector('[data-trp-host]');if(host&&!trpController){host.innerHTML='<p role="alert">Não foi possível abrir o serviço. Tente novamente mais tarde.</p>';return;}const filtro=new URLSearchParams(location.hash.split('?')[1]??'').get('estado');trpController?.montar(host,state.view==='gerenciador-trancamento-parcial'?'equipe':'aluno',filtro);}
 let buspController=null;
 try{if(trtAtivo())buspController=criarControleBusp({onDirty:dirty=>dirty?demoDirty.mark():demoDirty.clear()});}catch{console.warn('GRADIP: 2ª via do BUSP indisponível.');}
-function modoBusp(){return state.view==='painel-financeiro'?'financeiro':state.view==='area-contabilidade'?'area':state.view==='gerenciador-busp'?'graduacao':'aluno';}
+function modoBusp(){return state.view==='painel-financeiro'?'financeiro':state.view==='gerenciador-busp'?'graduacao':'aluno';}
 function mountBusp(){const host=document.querySelector('[data-busp-host]');if(host&&!buspController){host.innerHTML='<p role="alert">Não foi possível abrir a 2ª via do BUSP. Tente novamente mais tarde.</p>';return;}buspController?.montar(host,modoBusp());}
 let colacaoController=null,diplomasController=null,identificacaoController=null;
 try{if(trtAtivo()){
@@ -131,9 +150,6 @@ try{if(trtAtivo()){formulariosController=criarControleFormularios({onDirty:dirty
 let estruturaController=null;
 try{if(trtAtivo())estruturaController=criarControleEstrutura({onDirty:dirty=>dirty?demoDirty.mark():demoDirty.clear()});}catch{console.warn('GRADIP: estrutura curricular indisponível.');}
 function mountEstrutura(){estruturaController?.montar(document.querySelector('[data-estrutura-host]'));}
-let disciplinasController=null;
-try{if(trtAtivo())disciplinasController=criarControleDisciplinas({onDirty:dirty=>dirty?demoDirty.mark():demoDirty.clear()});}catch{console.warn('GRADIP: catálogo de disciplinas indisponível.');}
-function mountDisciplinas(){disciplinasController?.montar(document.querySelector('[data-disciplinas-host]'));}
 let regrasController=null,contagemController=null;
 try{if(trtAtivo()){regrasController=criarControleRegras({onDirty:dirty=>dirty?demoDirty.mark():demoDirty.clear()});contagemController=criarControleContagem();}}catch{console.warn('GRADIP: regras curriculares indisponíveis.');}
 function mountRegras(){regrasController?.montar(document.querySelector('[data-regras-host]'));contagemController?.montar(document.querySelector('[data-contagem-host]'));}
@@ -141,42 +157,89 @@ function mountFormularios(){formulariosController?.montar(document.querySelector
 let setoresController=null;
 try{if(pessoasAtivo())setoresController=criarControleSetores({onDirty:dirty=>dirty?demoDirty.mark():demoDirty.clear()});}catch{console.warn('GRADIP: cadastro de setores indisponível.');}
 function mountSetores(){setoresController?.montar(document.querySelector('[data-setores-host]'));}
+// Chamados, etapa 1A: Cargos e Serviços e destinos. O menu só muda quando o
+// servidor diz que a chave está ligada e que a conta tem cargo.
+let chamados1a=null,cargosController=null,servicosDestinosController=null;
+state.chamados1a={estado:'NAO_VERIFICADO',telas:[]};
+try{if(trtAtivo()&&pessoasAtivo()&&fixedAudience!=='aluno'){
+ const options={onDirty:dirty=>dirty?demoDirty.mark():demoDirty.clear()};
+ chamados1a=criarChamados1a({aoMudar:({estado,telas})=>{
+  const antes=state.chamados1a;state.chamados1a={estado,telas};
+  if(antes.telas.join()!==telas.join()&&state.audience==='servidor'){const nav=document.querySelector('.sidebar-nav');if(nav){nav.innerHTML=renderNavigation(state);filtrarAcessos();aplicarSelosNav();}}
+  if(state.audience==='servidor'&&ehTelaChamados1a(state.view)&&(antes.estado!==estado||antes.telas.join()!==telas.join()))queueMicrotask(()=>{if(estado==='DESLIGADA')navigate();else paintPage();});
+ }});
+ cargosController=criarControleCargos({...options,aoGravar:operacao=>{if(operacao==='ATE.CHEFIA.GRAVAR')void chamados1a.verificar(state.equipeAcesso,{denovo:true});}});
+ servicosDestinosController=criarControleServicosDestinos(options);
+}}catch{console.warn('GRADIP: cargos indisponíveis.');}
+function mountChamados1a(){cargosController?.montar(document.querySelector('[data-cargos-host]'));servicosDestinosController?.montar(document.querySelector('[data-servicos-destinos-host]'));}
 let pessoasController=null;
 try{if(pessoasAtivo())pessoasController=criarControlePessoas({onDirty:dirty=>dirty?demoDirty.mark():demoDirty.clear(),onAcesso:acesso=>{
- const antes=Boolean(state.equipeAcesso?.confirmada);state.equipeAcesso=acesso;const destino=destinoDoPortal(acesso??{});if(state.audience==='servidor'&&state.view==='painel-servidores'&&destino!=='painel-servidores'){history.replaceState(null,'',rotaModulo(destino));state.view=destino;}filtrarAcessos();
+ const antes=Boolean(state.equipeAcesso?.confirmada);state.equipeAcesso=acesso;const destino=destinoDoPortal(acesso??{});// Entrada (10/12/2026): a Central é a página inicial. Quem tem um só
+ // subsistema (ou só a grade) vai direto para ele ao entrar; a página de
+ // serviços (painel-servidores) segue acessível pelo endereço.
+ // Revisão de UX (decisão de 15/12/2026): o Painel dos Servidores sai; com o
+ // acesso confirmado, o endereço antigo leva à Central (ou ao único subsistema).
+ const entrada=state.view==='painel-servidores'||(state.view==='central-notificacoes'&&!antes);
+ if(state.audience==='servidor'&&entrada&&!['painel-servidores','central-notificacoes',state.view].includes(destino)){history.replaceState(null,'',rotaModulo(destino));state.view=destino;}
+ else if(state.audience==='servidor'&&state.view==='painel-servidores'&&acesso?.confirmada){history.replaceState(null,'',rotaModulo('central-notificacoes'));state.view='central-notificacoes';}
+ filtrarAcessos();void chamados1a?.verificar(acesso);
  if(antes!==Boolean(acesso?.confirmada)&&state.audience==='servidor'&&state.view!=='painel-servidores')queueMicrotask(()=>paintPage());
 }});}catch{console.warn('GRADIP: cadastro de pessoas indisponível.');}
 function filtrarAcessos(){if(!pessoasAtivo()||state.audience!=='servidor')return;
- document.querySelectorAll('a.nav-item').forEach(a=>{const v=a.getAttribute('href')?.split('/').at(-1);a.toggleAttribute('data-acesso-oculto',!podeAbrirEquipe(state.equipeAcesso,v));});
+ document.querySelectorAll('a.nav-item').forEach(a=>{const v=a.getAttribute('href')?.split('/').at(-1);a.toggleAttribute('data-acesso-oculto',(trtAtivo()&&v==='auditoria')||!(ehTelaChamados1a(v)?state.equipeAcesso?.confirmada&&state.chamados1a.telas.includes(v):podeAbrirEquipe(state.equipeAcesso,v)));});
  document.querySelectorAll('.nav-section').forEach(g=>{const n=g.querySelectorAll('.nav-item:not([data-acesso-oculto])').length;g.toggleAttribute('data-acesso-oculto',n===0);const count=g.querySelector('.nav-section-total');if(count){count.textContent=n;count.setAttribute('aria-label',n+' módulos');}});
 }
-window.addEventListener('gradip-sessao-encerrada',()=>{state.equipeAcesso=null;filtrarAcessos();queueMicrotask(()=>paintPage());});
+window.addEventListener('gradip-sessao-encerrada',()=>{state.equipeAcesso=null;void chamados1a?.verificar(null);filtrarAcessos();queueMicrotask(()=>paintPage());});
 // Central de notificações: popup do perfil e selos do menu lateral.
 let notificacoesController=null,centralController=null;
+// Equipe: a fila aberta dá os pedidos por vistos. Aluno: Pedidos é a página
+// inicial, então as decisões só contam como lidas na lista de concluídos.
+function vendoOQueChegou(){return ['gerenciador-trancamento','gerenciador-habilitacoes','gerenciador-exclusao','gerenciador-trancamento-parcial'].includes(state.view)||(state.view==='pedidos'&&Boolean(meusPedidosController?.vendoConcluidos()));}
+window.addEventListener('gradip-concluidos-vistos',()=>notificacoesController?.marcarVisto());
 function aplicarSelosNav(n=notificacoesController?.estado()){
  const por=n?.ativo?totalPorModulo(n.tarefas??[]):{};
  document.querySelectorAll('a.nav-item').forEach(a=>{const v=a.getAttribute('href')?.split('?')[0].split('/').at(-1),q=por[v]??0;let selo=a.querySelector('.nav-selo');
   if(!q){selo?.remove();a.querySelector('.nav-selo-texto')?.remove();return;}
   if(!selo){selo=document.createElement('span');selo.className='nav-selo';selo.setAttribute('aria-hidden','true');const texto=document.createElement('span');texto.className='nav-selo-texto visually-hidden';a.append(selo,texto);}
-  selo.textContent=q>99?'99+':String(q);a.querySelector('.nav-selo-texto').textContent=` (${q} ${q===1?'pendência':'pendências'})`;});
+  selo.textContent=q>99?'99+':String(q);a.querySelector('.nav-selo-texto').textContent=` (${q} ${(state.audience==='aluno'?['novidade','novidades']:['pendência','pendências'])[q===1?0:1]})`;});
  document.querySelectorAll('.nav-section').forEach(g=>{const q=[...g.querySelectorAll('a.nav-item')].reduce((t,a)=>t+(por[a.getAttribute('href')?.split('?')[0].split('/').at(-1)]??0),0);
   g.toggleAttribute('data-pendencias',q>0);let aviso=g.querySelector('.nav-section-pendencias');
   if(!q){aviso?.remove();return;}if(!aviso){aviso=document.createElement('span');aviso.className='nav-section-pendencias visually-hidden';g.querySelector('.nav-section-label')?.after(aviso);}aviso.textContent=` (${q} ${q===1?'pendência':'pendências'})`;});
 }
-try{if(trtAtivo())notificacoesController=criarControleNotificacoes({aoMudar:n=>{contaController?.definirNotificacoes(n);aplicarSelosNav(n);centralController?.tarefasMudaram();if(['gerenciador-trancamento','gerenciador-habilitacoes','gerenciador-exclusao','gerenciador-trancamento-parcial','meus-pedidos'].includes(state.view))queueMicrotask(()=>notificacoesController?.marcarVisto());}});}catch{console.warn('GRADIP: central de notificações indisponível.');}
+try{if(trtAtivo())notificacoesController=criarControleNotificacoes({aoMudar:n=>{contaController?.definirNotificacoes(n);aplicarSelosNav(n);centralController?.tarefasMudaram();meusPedidosController?.definirNovidades(state.audience==='aluno'?n.tarefas?.length??0:0);if(vendoOQueChegou())queueMicrotask(()=>notificacoesController?.marcarVisto());}});}catch{console.warn('GRADIP: central de notificações indisponível.');}
 // Página da Central de notificações: as tarefas acima e a fila de pedidos.
-try{if(trtAtivo())centralController=criarControleCentral({notificacoes:()=>notificacoesController?.estado()??null,pedirTarefas:()=>void notificacoesController?.atualizar({forcar:true})});}catch{console.warn('GRADIP: página da central de notificações indisponível.');}
+// Central como entrada única (revisão de UX, 15–16/12/2026): o pedido abre na
+// própria Central. O gerenciador do serviço é montado num espaço da página em
+// que só a janela do pedido fica visível; o mesmo código, operações e
+// permissões do gerenciador. Devolve a função que o desmonta.
+const NA_CENTRAL={
+ TRT:()=>[trtController,trtHost(),(c,h)=>c.montar(h,'equipe','PENDENTE')],
+ HAB:()=>[habController,habHost(),(c,h)=>c.montar(h,'equipe','PENDENTE')],
+ EXC:()=>[excController,excHost(),(c,h)=>c.montar(h,'equipe','PENDENTE')],
+ TRP:()=>[trpController,trpHost(),(c,h)=>c.montar(h,'equipe','PENDENTE')],
+ BUSP:()=>[buspController,buspHost('graduacao'),(c,h)=>c.montar(h,'graduacao')],
+ MIX:()=>[mixController,mixHost('equipe'),(c,h)=>c.montar(h,'equipe')],
+};
+function abrirNaCentral(servico,id,el){
+ const f=NA_CENTRAL[servico]?.();if(!f||!f[0]||!el)return null;const [c,html,montar]=f;
+ history.replaceState(null,'','#/servidor/central-notificacoes?pedido='+encodeURIComponent(id));
+ el.innerHTML=html;montar(c,el.firstElementChild);
+ return ()=>{c.montar(null,servico==='BUSP'?'graduacao':'equipe');el.innerHTML='';if(pedidoDaRota())history.replaceState(null,'',semPedidoNaRota());};
+}
+try{if(trtAtivo())centralController=criarControleCentral({notificacoes:()=>notificacoesController?.estado()??null,pedirTarefas:()=>void notificacoesController?.atualizar({forcar:true}),abrirNaCentral});}catch{console.warn('GRADIP: página da central de notificações indisponível.');}
 function mountCentral(){const host=document.querySelector('[data-central-host]');centralController?.montar(host,state.equipeAcesso);if(host)centralController?.definirConta(state.equipeAcesso);
  if(host){const chip=document.querySelector('.chip-test');if(chip)chip.textContent='Serviço conectado';const badge=document.querySelector('.beta-label');if(badge)badge.textContent='SERVIÇO CONECTADO';const foot=document.querySelector('.side-foot');if(foot)foot.innerHTML='<span class="status-dot"></span> Serviço conectado<br><small>Cadastros e serviços acadêmicos</small>';const footer=document.querySelector('.footer');if(footer)footer.textContent='GRADIP · Serviço de Graduação · Cadastros e serviços acadêmicos';}}
-const contaController=criarControleConta({aoAtualizarConta:c=>notificacoesController?.definirConta(c&&(c.portal==='ALUNO')===(state.audience==='aluno')?c:null),aoPedirNotificacoes:forcar=>void notificacoesController?.atualizar({forcar}),antesDeSair:()=>{if(colacaoController?.operacaoPendente?.()||diplomasController?.operacaoPendente?.()||identificacaoController?.operacaoPendente?.()||trtController?.operacaoPendente?.()||habController?.operacaoPendente?.()||excController?.operacaoPendente?.()||mixController?.operacaoPendente?.()||trpController?.operacaoPendente?.()||pessoasController?.operacaoPendente?.()||formulariosController?.operacaoPendente?.()||setoresController?.operacaoPendente?.()||estruturaController?.operacaoPendente?.()||disciplinasController?.operacaoPendente?.()||regrasController?.operacaoPendente?.()){toast('Aguarde ou confirme a operação em andamento antes de sair.','alert');return false;}return demoDirty.confirmLeave();}});
+const contaController=criarControleConta({aoAtualizarConta:c=>notificacoesController?.definirConta(c&&(c.portal==='ALUNO')===(state.audience==='aluno')?c:null),aoPedirNotificacoes:forcar=>void notificacoesController?.atualizar({forcar}),antesDeSair:()=>{if(colacaoController?.operacaoPendente?.()||diplomasController?.operacaoPendente?.()||identificacaoController?.operacaoPendente?.()||trtController?.operacaoPendente?.()||habController?.operacaoPendente?.()||excController?.operacaoPendente?.()||mixController?.operacaoPendente?.()||trpController?.operacaoPendente?.()||pessoasController?.operacaoPendente?.()||formulariosController?.operacaoPendente?.()||setoresController?.operacaoPendente?.()||estruturaController?.operacaoPendente?.()||regrasController?.operacaoPendente?.()||cargosController?.operacaoPendente()||servicosDestinosController?.operacaoPendente()){toast('Aguarde ou confirme a operação em andamento antes de sair.','alert');return false;}return demoDirty.confirmLeave();}});
 window.addEventListener('gradip-sessao-iniciada',()=>{state.equipeAcesso=null;queueMicrotask(()=>paintPage());});
 function mountConta(){contaController.montar(document.querySelector('[data-account-host]'));}
 function mountPessoas(){const el=document.querySelector('[data-pessoas-host]');pessoasController?.montar(el);filtrarAcessos();}
-function route(){return resolveRoute(location.hash,fixedAudience);}
+// A tela de Auditoria ainda é só demonstrativa: no portal conectado ela sai do
+// menu e o endereço leva à página inicial (pedido de 24/12/2026).
+// As telas da etapa 1A só existem com a chave ligada: sem ela, o endereço é
+// tratado como qualquer endereço que não existe.
+function route(){const r=resolveRoute(location.hash,fixedAudience);if(ehTelaChamados1a(r.view)&&(!chamados1a||state.chamados1a.estado==='DESLIGADA'))return {...resolveRoute('#/servidor/',fixedAudience),invalid:true};return trtAtivo()&&r.view==='auditoria'?resolveRoute('#/servidor/',fixedAudience):r;}
 function pageTitle(){
- const m=byId[state.view]||byId.inicio;
- const perfil=perfisDemo[state.audience];
- return perfil&&state.view===perfil.inicial?perfil.titulo:m.title;
+ return (byId[state.view]||byId.inicio).title;
 }
 function safePage(){
  return renderSafely(()=>renderPage(state),()=>{
@@ -198,21 +261,24 @@ function initShell(){
  mountExc();
  mountMix();
  mountGh();
+ mountGradePublicada();
  mountTrp();
  mountBusp();
  mountB7();
  mountMeusPedidos();
  mountFormularios();
  mountSetores();
- mountDisciplinas();mountEstrutura();
+ mountChamados1a();
+ mountEstrutura();
  mountRegras();
  mountPessoas();
  mountConta();
  notificacoesController&&contaController.definirNotificacoes(notificacoesController.estado());
  aposPintar();
 }
-function aposPintar(){mountCentral();aplicarSelosNav();if(['gerenciador-trancamento','gerenciador-habilitacoes','gerenciador-exclusao','gerenciador-trancamento-parcial','meus-pedidos'].includes(state.view))notificacoesController?.marcarVisto();}
+function aposPintar(){mountCentral();aplicarSelosNav();if(vendoOQueChegou())notificacoesController?.marcarVisto();}
 function paintPage(){
+ if(state.audience==='servidor'&&state.view==='painel-servidores'&&state.equipeAcesso?.confirmada){history.replaceState(null,'',rotaModulo('central-notificacoes'));state.view='central-notificacoes';}
  const m=byId[state.view]||byId.inicio;
  const content=document.querySelector(".content-body");
  if(content){
@@ -224,14 +290,14 @@ function paintPage(){
  }
  // P4: atualizar arquétipo também na navegação SPA sem recarga.
  const shell=document.querySelector(".app-shell");
- if(shell)shell.dataset.pageKind=pageKindFor(state.view,byId);
+ if(shell){shell.dataset.pageKind=pageKindFor(state.view,byId);shell.toggleAttribute('data-tela-cheia',telaCheia(state.view));}
  const sourceChip=document.querySelector(".chip-test");
- const conectado=trtAtivo()&&['trancamento-total','gerenciador-trancamento','abertura-form','gerenciador-habilitacoes','exclusao-form','gerenciador-exclusao','trancamento-parcial','gerenciador-trancamento-parcial','busp-form','gerenciador-busp','area-contabilidade','painel-financeiro','intercambio-form','gerenciador-intercambio','pessoas','meus-pedidos','painel-servidores','formularios','setores','disciplinas','estrutura','regras-curriculares','contagem-creditos','fluxo-grade','fluxo-grade-docente','fluxo-grade-consolidacao'].includes(state.view);
- const catalogoAluno=state.audience==='aluno'&&['requests','service-preview'].includes(m.type);
+ const conectado=telaConectada(state.view);
+ const catalogoAluno=state.audience==='aluno'&&['pedidos','atendimento','service-preview'].includes(m.type);
  if(sourceChip)sourceChip.textContent=conectado?'Serviço conectado':catalogoAluno?'Serviços acadêmicos':sourceLabel(state);
  const badge=document.querySelector('.beta-label');if(badge)badge.textContent=conectado?'SERVIÇO CONECTADO':catalogoAluno?'CATÁLOGO DE SERVIÇOS':'PRÉVIA VISUAL';
- const foot=document.querySelector('.side-foot');if(foot)foot.innerHTML='<span class="status-dot"></span> '+(conectado?'Serviço conectado<br><small>Cadastros e serviços acadêmicos</small>':catalogoAluno?'Portal do aluno<br><small>Serviços em versão beta</small>':'Protótipo visual<br><small>Sem conexão com a produção</small>');
- const footer=document.querySelector('.footer');if(footer)footer.textContent=conectado?'GRADIP · Serviço de Graduação · Cadastros e serviços acadêmicos':catalogoAluno?'GRADIP · Serviço de Graduação · Serviços em versão beta · Nenhuma alteração acadêmica':'GRADIP · Laboratório V2.0 · Navegação simulada · Nenhuma alteração acadêmica';
+ const foot=document.querySelector('.side-foot');if(foot)foot.innerHTML='<span class="status-dot"></span> '+(conectado?'Serviço conectado<br><small>Cadastros e serviços acadêmicos</small>':catalogoAluno?'Portal do aluno<br><small>Formulários e consultas</small>':'Protótipo visual<br><small>Sem conexão com a produção</small>');
+ const footer=document.querySelector('.footer');if(footer)footer.textContent=state.audience==='aluno'&&trtAtivo()?rodapeCatalogo():conectado?'GRADIP · Serviço de Graduação · Cadastros e serviços acadêmicos':catalogoAluno?rodapeCatalogo():'GRADIP · Laboratório V2.0 · Navegação simulada · Nenhuma alteração acadêmica';
  const heading=document.querySelector(".page-heading");
  if(heading){
   heading.querySelector("h1").textContent=pageTitle();
@@ -239,7 +305,7 @@ function paintPage(){
   heading.querySelector(".eyebrow").textContent="SERVIÇO DE GRADUAÇÃO / "+(state.audience==="aluno"?"ÁREA DO ALUNO":state.audience==="servidor"?"ÁREA DOS SERVIDORES":"LABORATÓRIO VISUAL");
  }
  document.querySelectorAll(".nav-item").forEach(a=>{
-  const active=a.getAttribute("href")===rotaModulo(state.audience==="aluno"?itemAtivoAluno(state.view):state.view);
+  const active=a.getAttribute("href")===rotaModulo(state.audience==="aluno"?itemAtivoAluno(state.view):itemDoMenu(state.audience,state.view));
   a.classList.toggle("active",active);
   if(active)a.setAttribute("aria-current","page");
   else a.removeAttribute("aria-current");
@@ -255,13 +321,15 @@ function paintPage(){
  mountExc();
  mountMix();
  mountGh();
+ mountGradePublicada();
  mountTrp();
  mountBusp();
  mountB7();
  mountMeusPedidos();
  mountFormularios();
  mountSetores();
- mountDisciplinas();mountEstrutura();
+ mountChamados1a();
+ mountEstrutura();
  mountRegras();
  mountPessoas();
  mountConta();
@@ -275,9 +343,9 @@ function navigate(){
  if(routeChanged&&(colacaoController?.operacaoPendente?.()||diplomasController?.operacaoPendente?.()||identificacaoController?.operacaoPendente?.())){history.replaceState(null,'',rotaModulo(state.view));toast('Aguarde ou confirme a operação de colação antes de sair.','alert');return;}
  if(routeChanged&&regrasController?.operacaoPendente?.()){history.replaceState(null,'',rotaModulo(state.view));toast('Aguarde ou confirme a gravação das regras antes de sair.','alert');return;}
  if(routeChanged&&estruturaController?.operacaoPendente?.()){history.replaceState(null,'',rotaModulo(state.view));toast('Aguarde ou confirme a operação da estrutura antes de sair.','alert');return;}
- if(routeChanged&&disciplinasController?.operacaoPendente?.()){history.replaceState(null,'',rotaModulo(state.view));toast('Aguarde ou confirme a gravação da disciplina antes de sair.','alert');return;}
  if(routeChanged&&formulariosController?.operacaoPendente?.()){history.replaceState(null,'',rotaModulo(state.view));toast('Aguarde ou confirme a gravação do calendário antes de sair.','alert');return;}
  if(routeChanged&&setoresController?.operacaoPendente?.()){history.replaceState(null,'',rotaModulo(state.view));toast('Aguarde a gravação do setor antes de sair.','alert');return;}
+ if(routeChanged&&(cargosController?.operacaoPendente()||servicosDestinosController?.operacaoPendente())){history.replaceState(null,'',rotaModulo(state.view));toast('Aguarde a gravação antes de sair.','alert');return;}
  if(routeChanged&&!demoDirty.confirmLeave()){
   history.replaceState(null,"",rotaModulo(state.view));
   return;
@@ -287,7 +355,7 @@ function navigate(){
  state.audience=next.audience;state.view=next.view;
  if(changed)initShell();else paintPage();
  applyRouteLifecycle(document,pageTitle(),state.audience,{moveFocus:routeChanged});
- if(next.invalid)toast("O endereço solicitado não existe nesta prévia. Você foi direcionado ao painel disponível.");
+ if(next.invalid)toast("O endereço solicitado não existe. Você foi direcionado ao painel disponível.");
  window.scrollTo({top:0,left:0,behavior:"instant"});
 }
 function closeModal({restoreFocus=true}={}){
@@ -296,7 +364,7 @@ function closeModal({restoreFocus=true}={}){
 }
 function openModal(kind,id){
  closeModal({restoreFocus:false});
- state.modal={kind,id,audience:state.audience,gradeRef:state.grade.ref,...(kind==='navigation'?{navigationState:{audience:state.audience,view:state.view,equipeAcesso:state.equipeAcesso}}:{})};
+ state.modal={kind,id,audience:state.audience,gradeRef:state.grade.ref,...(kind==='navigation'?{navigationState:{audience:state.audience,view:state.view,equipeAcesso:state.equipeAcesso,chamados1a:state.chamados1a}}:{})};
  if(!dialogController.open(renderModal(state.modal)))state.modal=null;
 }
 function toast(message,kind="status"){
@@ -340,6 +408,7 @@ document.addEventListener("click",event=>{
   event.preventDefault();
   state.grade.semestre=semesterButton.dataset.gradeSemester;
   state.grade.heatSlot=null;
+  salvarSemestre(armazemLocal(),state.grade);
   paintPage();return;
  }
  const heatCell=event.target.closest("[data-grade-heat]");
@@ -388,6 +457,7 @@ document.addEventListener("click",event=>{
  if(name==="open-help"){openModal("help");return;}
  if(name==="close-modal"){closeModal();return;}
  if(name==="person"){openModal("person",action.dataset.id);return;}
+ if(name==="grade-recarregar"){void cargaDaGrade?.carregar();return;}
  if(name==="grade-detail"){openModal("grade",action.dataset.id);return;}
  if(name==="demo"||name==="demo-detail"){openModal("demo");return;}
  if(name==="demo-submit"){
@@ -427,7 +497,6 @@ document.addEventListener("click",event=>{
  paintPage();
 });
 document.addEventListener("input",event=>{
- if(event.target.matches("[data-aluno-search]")){filtrarServicosAluno(event.target.closest("[data-aluno-portal]"),event.target.value);return;}
  if(event.target.closest?.("#demo-form")){demoDirty.mark();clearDemoFieldError(event.target);}
  if(event.target.closest?.("#wf-docente-form"))clearWorkflowFieldError(event.target);
  if(event.target.matches("[data-audit-filter='busca']")&&state.view==="auditoria"&&state.audience==="servidor"){
@@ -465,6 +534,7 @@ document.addEventListener("change",event=>{
    if(key==="ref"){
     state.grade.semestre=String(semestreIdeais(state.grade.ref)[0]);
     state.grade.dia="todos";
+    salvarSemestre(armazemLocal(),state.grade);
    }
    paintPage();
   }
@@ -492,6 +562,18 @@ document.addEventListener("keydown",event=>{
  Array.from(document.querySelectorAll('[role="tab"][data-tab]'))
   .find(el=>el.dataset.tab===next)?.focus({preventScroll:true});
 });
+// Tela cheia: Esc volta ao portal (com a ficha aberta, só fecha a ficha; num campo, nada).
+document.addEventListener("keydown",event=>{
+ if(event.key!=="Escape"||event.defaultPrevented||state.modal||event.target.matches?.("select,input"))return;
+ document.querySelector("[data-grade-voltar]")?.click();
+});
+// O rolinho rola o texto do card sob o ponteiro, em qualquer navegador (o card é
+// um botão, e nem todos rolam o conteúdo de um botão). Na ponta, a grade rola.
+document.addEventListener("wheel",event=>{
+ if(event.ctrlKey||event.shiftKey)return;
+ const bloco=event.target.closest?.(".gt-coluna .gt-aula")?.querySelector(".gt-bloco");
+ if(bloco&&rolarCard(bloco,event.deltaMode===1?event.deltaY*16:event.deltaY))event.preventDefault();
+},{passive:false});
 document.addEventListener("gradipthemechange",event=>{
  const select=document.getElementById("theme-control");
  if(select&&event.detail?.preference)select.value=event.detail.preference;
@@ -509,9 +591,10 @@ window.addEventListener("resize",()=>{
 window.addEventListener("beforeunload",event=>{
  if(demoDirty.hasChanges()){event.preventDefault();event.returnValue="";}
 });
+instalarFichaModal(document);
 const initial=route();
 if(location.hash!==initial.canonical)history.replaceState(null,"",initial.canonical);
 state.view=initial.view;
 state.audience=initial.audience;
 initShell();
-if(initial.invalid)toast("O endereço solicitado não existe nesta prévia. Você foi direcionado ao painel disponível.");
+if(initial.invalid)toast("O endereço solicitado não existe. Você foi direcionado ao painel disponível.");

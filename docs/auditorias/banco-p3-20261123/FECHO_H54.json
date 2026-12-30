@@ -1,0 +1,23 @@
+{
+  "data": "2026-11-24",
+  "rodada": "100",
+  "produto_revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+  "fonte": "RESULTADOS_INFORMADOS_PELO_RESPONSAVEL",
+  "H54": "ENCERRADO",
+  "evidencias": [
+    "PRAZO_GMAIL_RESPONSAVEL_OK.json",
+    "FECHO_PRAZO_D1_RESPONSAVEL_OK.json",
+    "DRIVE_PRAZO_GMAIL_RESPONSAVEL_OK.json"
+  ],
+  "recusa_real": "BILHETE_VENCIDO_APOS_ESPERA_REAL",
+  "D1": "FALHA_TRANSFERENCIA_SEM_TRANSFERENCIA_INICIADA",
+  "rotina_diaria": "UMA_MUDANCA_AUDITADA_UMA_EXECUCAO_BEM_SUCEDIDA_ZERO_FALHAS",
+  "Drive": "ZERO_ARQUIVOS_DO_PRAZO_PDF_POSITIVO_PRESERVADO",
+  "ENVIO_DIRETO": "PROPRIEDADE_AUSENTE",
+  "repetir_ensaio": false,
+  "campo_Drive_conferencia_original": "PENDENTE_DA_FUNCAO_APPS_SCRIPT_PRESERVADO_NO_JSON_D1; RESOLVIDO_PELO_JSON_DRIVE_POSTERIOR",
+  "H43": "PENDENTE_TRANSFERENCIA_INICIADA_E_ABANDONADA_NAO_COBERTA_POR_H54",
+  "P3_integral": "PENDENTE",
+  "operacoes_remotas_pelo_auditor": 0,
+  "codigo_produto_alterado": false
+}

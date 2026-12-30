@@ -1,0 +1,27 @@
+{"caso":"0046-pendente","ok":true,"sucesso":true,"migrations_depois":14,"chamadas_apply":2,"migrations_executadas":["0046_ace_admissoes_gmail.sql"]}
+{"caso":"0046-ja-aplicada","ok":true,"sucesso":true,"migrations_depois":14,"chamadas_apply":2,"migrations_executadas":[]}
+{"caso":"fontes-CRLF","ok":true,"sucesso":true,"migrations_depois":14,"chamadas_apply":2,"migrations_executadas":["0046_ace_admissoes_gmail.sql"]}
+{"caso":"recusar-prefixo-P2","ok":true,"sucesso":false,"migrations_depois":8,"chamadas_apply":0,"migrations_executadas":[]}
+{"caso":"recusar-prefixo-12","ok":true,"sucesso":false,"migrations_depois":12,"chamadas_apply":0,"migrations_executadas":[]}
+{"caso":"conta-divergente","ok":true,"sucesso":false,"migrations_depois":13,"chamadas_apply":0,"migrations_executadas":[]}
+{"caso":"uuid-divergente","ok":true,"sucesso":false,"migrations_depois":13,"chamadas_apply":0,"migrations_executadas":[]}
+{"caso":"dois-bancos-com-mesmo-nome","ok":true,"sucesso":false,"migrations_depois":13,"chamadas_apply":0,"migrations_executadas":[]}
+{"caso":"info-nome-divergente","ok":true,"sucesso":false,"migrations_depois":13,"chamadas_apply":0,"migrations_executadas":[]}
+{"caso":"whoami-falha","ok":true,"sucesso":false,"migrations_depois":13,"chamadas_apply":0,"migrations_executadas":[]}
+{"caso":"conta-muda-apos-backup","ok":true,"sucesso":false,"migrations_depois":13,"chamadas_apply":0,"migrations_executadas":[]}
+{"caso":"checksum-divergente","ok":true,"sucesso":false,"migrations_depois":13,"chamadas_apply":0,"migrations_executadas":[]}
+{"caso":"catalogo-alterado","ok":true,"sucesso":false,"migrations_depois":13,"chamadas_apply":0,"migrations_executadas":[]}
+{"caso":"FK-success-falso","ok":true,"sucesso":false,"migrations_depois":13,"chamadas_apply":0,"migrations_executadas":[]}
+{"caso":"FK-envelope-vazio","ok":true,"sucesso":false,"migrations_depois":13,"chamadas_apply":0,"migrations_executadas":[]}
+{"caso":"FK-stdout-vazio","ok":true,"sucesso":false,"migrations_depois":13,"chamadas_apply":0,"migrations_executadas":[]}
+{"caso":"FK-violacao","ok":true,"sucesso":false,"migrations_depois":13,"chamadas_apply":0,"migrations_executadas":[]}
+{"caso":"export-vazio","ok":true,"sucesso":false,"migrations_depois":13,"chamadas_apply":0,"migrations_executadas":[]}
+{"caso":"bookmark-invalido","ok":true,"sucesso":false,"migrations_depois":13,"chamadas_apply":0,"migrations_executadas":[]}
+{"caso":"preflight-success-falso","ok":true,"sucesso":false,"migrations_depois":13,"chamadas_apply":0,"migrations_executadas":[]}
+{"caso":"SQL-0046-alterado","ok":true,"sucesso":false,"migrations_depois":13,"chamadas_apply":0,"migrations_executadas":[]}
+{"caso":"SQL-extra-na-pasta","ok":true,"sucesso":false,"migrations_depois":13,"chamadas_apply":0,"migrations_executadas":[]}
+{"caso":"apply-falso-sucesso","ok":true,"sucesso":false,"migrations_depois":13,"chamadas_apply":1,"migrations_executadas":[]}
+{"caso":"resposta-perdida-apos-0046","ok":true,"sucesso":false,"migrations_depois":14,"chamadas_apply":1,"migrations_executadas":["0046_ace_admissoes_gmail.sql"]}
+{"caso":"segunda-sem-confirmacao","ok":true,"sucesso":false,"migrations_depois":14,"chamadas_apply":2,"migrations_executadas":["0046_ace_admissoes_gmail.sql"]}
+{"caso":"migration-aparece-apos-backup","ok":true,"sucesso":false,"migrations_depois":14,"chamadas_apply":0,"migrations_executadas":[]}
+{"testes":26,"ok":26,"falhos":0,"wrangler":"simulado","sqlite":"real em memoria","dados":"ficticios"}

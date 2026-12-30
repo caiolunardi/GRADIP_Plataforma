@@ -1,0 +1,8 @@
+{"prova":"FONTES","revisao":"61707c90f80066e8ff658eb9d600057336ba9508","nucleo_sha256":"f179477e44fc077fd042d0c17c63312f1e9c1d152c3207a5e54daaba23e2812a","fachada_sha256":"56814012b5af949a77e28b0e56628d016b26b0b666abccbce6242a2da57edeaa","somente_local":true}
+{"prova":"B-01","reproduzido":true,"primeira":"FALHA_REPROCESSAVEL","retomada":"SUCESSO","copia_marcada":true,"aberturas":1,"campos_preenchidos":0}
+{"prova":"B-02","reproduzido":true,"depois_da_falha":{"estado":"AGUARDANDO_TRANSFERENCIA","consumido":1,"concluido":0},"retomada":{"ok":false,"erro":"BILHETE_USADO"},"criacoes_tentadas":1}
+{"prova":"B-03","reproduzido":true,"documentos":101,"rodadas":2,"tamanhos":[100,100],"unicos_conferiveis":100,"antigo_omitido":true,"resultados_rotina":[[{"operacao":"INT.RECONCILIACAO.EXECUTAR","resposta":"SUCESSO","motivo":null}],[{"operacao":"INT.RECONCILIACAO.EXECUTAR","resposta":"SUCESSO","motivo":null}]]}
+{"prova":"B-04","reproduzido":true,"resposta":"SUCESSO","cco_exposto_no_para":true,"bcc_preservado":false}
+{"prova":"NB-01","reproduzido":true,"representacao_simulada":"Int8Array convertido para Array","formatos":[{"formato":"PDF","sem_sinal":"PDF","com_sinal":"PDF"},{"formato":"PNG","sem_sinal":"PNG","com_sinal":null},{"formato":"JPEG","sem_sinal":"JPEG","com_sinal":null}],"verificar_runtime_google":true}
+{"prova":"NB-02","reproduzido":true,"banco_sem_reserva_migra":true,"banco_com_reserva_p2_migra":false,"erro":"CHECK constraint failed","sqlite_em_memoria":true,"precondicao_operacional_necessaria":true}
+{"prova":"RESUMO","bloqueantes_reproduzidos":4,"nao_bloqueantes_reproduzidos":2,"google_simulado":true,"d1":"local","chamadas_remotas":0}

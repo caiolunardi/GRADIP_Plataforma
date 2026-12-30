@@ -1,0 +1,46 @@
+{
+  "rodada": "112",
+  "data": "2026-11-24",
+  "revisao_produto": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+  "retorno_responsavel": {
+    "teste_http_unico_p3": "INTERROMPIDO",
+    "motivo": "WRANGLER_FALHOU_EXPORT",
+    "orientacao": "Preserve o preparo e envie somente este resumo. Nao abra novos paineis nem gere outro plano."
+  },
+  "diagnostico_responsavel": {
+    "diagnostico_exportacao": "LEITURA_LOCAL",
+    "log_vazio": false,
+    "codigos": [],
+    "rede": false,
+    "tempo_esgotado": false,
+    "autenticacao": false,
+    "arquivo_ou_disco": false,
+    "limite": false,
+    "estrutura_sql": false,
+    "opcao_comando": false,
+    "confirmacao_interativa": true
+  },
+  "fase": "EXPORTACAO_DO_BACKUP_ANTES_DA_CARGA",
+  "fixture_sessao_aplicada": false,
+  "correcao": {
+    "export": "--skip-confirmation",
+    "execute_file": "--yes",
+    "backup": "MANTIDO_OBRIGATORIO",
+    "plano": "PRESERVADO; RETOMADA_COM_OS_MESMOS_UUIDS_APOS_CONFIRMAR_AUSENCIA_DE_CARGA"
+  },
+  "validacao": {
+    "suite_local": "16/16",
+    "wrangler_versao": "4.162.0",
+    "ajuda_cli_real": "export/execute --help; exit0; somente local",
+    "api_sqlite": "ORIGINAIS_ISOLADOS",
+    "wrangler_e_http": "SIMULADOS_NA_SUITE",
+    "operacoes_remotas_auditor": 0
+  },
+  "fontes_tecnicas": [
+    "https://github.com/cloudflare/workers-sdk/blob/wrangler%404.162.0/packages/wrangler/src/d1/export.ts",
+    "https://github.com/cloudflare/workers-sdk/blob/wrangler%404.162.0/packages/wrangler/src/d1/execute.ts",
+    "https://developers.cloudflare.com/d1/wrangler-commands/"
+  ],
+  "H09": "PENDENTE",
+  "H10": "PARCIAL"
+}

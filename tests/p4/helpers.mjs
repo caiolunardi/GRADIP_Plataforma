@@ -19,10 +19,15 @@ export function routeUrl(audience,id){
 }
 export async function openRoute(page,audience,id){
  await page.goto(routeUrl(audience,id));
- await expect(page.locator("#main-content h1")).toBeVisible();
+ await expect(page.locator("#main-content h1:visible")).toBeVisible();
  await expect(page.locator(".app-shell[data-design-system='v3']")).toBeVisible();
 }
 export async function useTheme(page,theme){
+ // Na grade em tela cheia não há menu da conta: vale a aparência escolhida no portal.
+ if(await page.locator(".app-shell[data-tela-cheia]").count()){
+  await page.evaluate(t=>window.GradipTheme.setPreference(t),theme);
+  await expect(page.locator("html")).toHaveAttribute("data-theme",theme);return;
+ }
  // O seletor de aparência fica dentro do menu da conta: abrir, escolher e fechar.
  const menu=page.locator("details.account-menu");
  if(!await menu.evaluate(d=>d.open))await page.locator("[data-account-trigger]").click();

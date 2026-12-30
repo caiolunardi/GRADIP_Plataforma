@@ -50,7 +50,7 @@ export function validarExtracao(d) {
   const numero=v=>v===null||(typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=1000000);
   for(const s of d.semestres){
     if(!s||!Number.isInteger(s.ano)||s.ano<1900||s.ano>2200||![1,2].includes(s.semestre)||typeof s.trancamentoTotal!=='boolean'||typeof s.estruturaInconsistente!=='boolean'||!Array.isArray(s.disciplinas)||s.disciplinas.length>250)return false;
-    for(const x of s.disciplinas)if(!x||typeof x.sigla!=='string'||x.sigla.length>20||!numero(x.au)||!numero(x.tr)||(x.status!==null&&(typeof x.status!=='string'||x.status.length>10)))return false;
+    for(const x of s.disciplinas)if(!x||typeof x.sigla!=='string'||x.sigla.length>20||!numero(x.au)||!numero(x.tr)||['ch','ce','cp','ext'].some(k=>x[k]!==undefined&&!numero(x[k]))||(x.status!==null&&(typeof x.status!=='string'||x.status.length>10)))return false;
   }
   const vistos=new Set();for(const s of d.semestres){const k=s.ano+'/'+s.semestre;if(vistos.has(k))return false;vistos.add(k);}
   function conferir(o,profundidade=0){if(profundidade>5)return false;return Object.values(o).every(v=>v&&typeof v==='object'&&!Array.isArray(v)?conferir(v,profundidade+1):numero(v));}

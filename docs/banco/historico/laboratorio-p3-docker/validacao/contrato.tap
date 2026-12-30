@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: contrato: saída completa e consistente é aceita
+ok 1 - contrato: saída completa e consistente é aceita
+  ---
+  duration_ms: 2.682749
+  type: 'test'
+  ...
+# Subtest: contrato: não confia só em exit 0/resumo se houve teste pulado
+ok 2 - contrato: não confia só em exit 0/resumo se houve teste pulado
+  ---
+  duration_ms: 1.19566
+  type: 'test'
+  ...
+# Subtest: contrato: catálogo divergente não passa apesar de resumo de testes verde
+ok 3 - contrato: catálogo divergente não passa apesar de resumo de testes verde
+  ---
+  duration_ms: 1.569583
+  type: 'test'
+  ...
+# Subtest: contrato: TAP truncado e etapa ausente são recusados
+ok 4 - contrato: TAP truncado e etapa ausente são recusados
+  ---
+  duration_ms: 1.102721
+  type: 'test'
+  ...
+# Subtest: contrato: revisão diferente não herda a prova
+ok 5 - contrato: revisão diferente não herda a prova
+  ---
+  duration_ms: 0.8238
+  type: 'test'
+  ...
+# Subtest: contrato: falta de navegador, integração omitida ou gate falho nunca dão PASS
+ok 6 - contrato: falta de navegador, integração omitida ou gate falho nunca dão PASS
+  ---
+  duration_ms: 0.252621
+  type: 'test'
+  ...
+# Subtest: contrato: matriz completa preserva 20 fechos e não promove local a remoto
+ok 7 - contrato: matriz completa preserva 20 fechos e não promove local a remoto
+  ---
+  duration_ms: 3.916667
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 104.936339

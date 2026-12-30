@@ -1,0 +1,86 @@
+[
+  {
+    "rotulo": "base",
+    "n": 1,
+    "status": 1,
+    "medicao": {
+      "observador_c13g": true,
+      "antes": "2026-11-22T16:00:47.965Z",
+      "instante": "2026-11-22T16:00:47.964Z",
+      "depois": "2026-11-22T16:00:47.966Z",
+      "bancoAntes": "2026-11-22T16:00:47.964Z",
+      "bancoDepois": "2026-11-22T16:00:47.964Z",
+      "delta_antes_ms": -1,
+      "delta_depois_ms": 2,
+      "entre_datas_js": false,
+      "entre_datas_banco": true,
+      "resposta": "SUCESSO",
+      "datas_gravadas_iguais": true,
+      "marcas": 0
+    },
+    "stderr": ""
+  },
+  {
+    "rotulo": "base",
+    "n": 2,
+    "status": 1,
+    "medicao": {
+      "observador_c13g": true,
+      "antes": "2026-11-22T16:00:50.308Z",
+      "instante": "2026-11-22T16:00:50.307Z",
+      "depois": "2026-11-22T16:00:50.309Z",
+      "bancoAntes": "2026-11-22T16:00:50.307Z",
+      "bancoDepois": "2026-11-22T16:00:50.307Z",
+      "delta_antes_ms": -1,
+      "delta_depois_ms": 2,
+      "entre_datas_js": false,
+      "entre_datas_banco": true,
+      "resposta": "SUCESSO",
+      "datas_gravadas_iguais": true,
+      "marcas": 0
+    },
+    "stderr": ""
+  },
+  {
+    "rotulo": "head",
+    "n": 1,
+    "status": 1,
+    "medicao": {
+      "observador_c13g": true,
+      "antes": "2026-11-22T16:00:52.559Z",
+      "instante": "2026-11-22T16:00:52.557Z",
+      "depois": "2026-11-22T16:00:52.560Z",
+      "bancoAntes": "2026-11-22T16:00:52.557Z",
+      "bancoDepois": "2026-11-22T16:00:52.557Z",
+      "delta_antes_ms": -2,
+      "delta_depois_ms": 3,
+      "entre_datas_js": false,
+      "entre_datas_banco": true,
+      "resposta": "SUCESSO",
+      "datas_gravadas_iguais": true,
+      "marcas": 0
+    },
+    "stderr": ""
+  },
+  {
+    "rotulo": "head",
+    "n": 2,
+    "status": 1,
+    "medicao": {
+      "observador_c13g": true,
+      "antes": "2026-11-22T16:00:54.901Z",
+      "instante": "2026-11-22T16:00:54.900Z",
+      "depois": "2026-11-22T16:00:54.902Z",
+      "bancoAntes": "2026-11-22T16:00:54.900Z",
+      "bancoDepois": "2026-11-22T16:00:54.900Z",
+      "delta_antes_ms": -1,
+      "delta_depois_ms": 2,
+      "entre_datas_js": false,
+      "entre_datas_banco": true,
+      "resposta": "SUCESSO",
+      "datas_gravadas_iguais": true,
+      "marcas": 0
+    },
+    "stderr": ""
+  }
+]

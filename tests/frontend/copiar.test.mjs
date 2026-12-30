@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import {copiavel,nuspCopiavel,codigoCopiavel,codigosCopiaveis} from '../../src/ui/copiar.js';
-import {renderFilaTrt} from '../../src/ui/trt-gerenciador.js';
+import {renderFilaTrt,renderFichaTrt} from '../../src/ui/trt-gerenciador.js';
 
 test('rótulo copiável escapa o valor e diz o que copia',()=>{
  const h=nuspCopiavel('12345678');
@@ -20,9 +20,13 @@ test('códigos dentro de texto livre viram rótulos e o resto é escapado',()=>{
  assert.equal(codigosCopiaveis('sem código'),'sem código');
 });
 
-test('fila do gerenciador mostra o Nº USP copiável',()=>{
- const html=renderFilaTrt({context:{total:1,pedidos:[{id:'p1',protocolo:'TT-1',nome:'Fulano',numero_usp:'7654321',recebido_em:'2026-12-01T12:00:00Z',identificacao:'CONFIRMADA'}]}});
- assert.ok(html.includes('data-copiar="7654321"'));
+// Fila em cartões (16/12/2026): o cartão inteiro abre o pedido; o Nº USP
+// para copiar fica dentro da ficha.
+test('gerenciador TRT: Nº USP no cartão da fila e copiável na ficha',()=>{
+ const p={id:'p1',protocolo:'TT-1',nome:'Fulano',numero_usp:'7654321',recebido_em:'2026-12-01T12:00:00Z',identificacao:'CONFIRMADA',estado:'PENDENTE'};
+ const fila=renderFilaTrt({filtro:'PENDENTE',context:{total:1,pedidos:[p]}});
+ assert.ok(fila.includes('Nº USP 7654321'));assert.ok(!fila.includes('data-copiar'));
+ assert.ok(renderFichaTrt({context:{editar:1},ficha:{...p,avisos:[]}}).includes('data-copiar="7654321"'));
 });
 
 test('portal do aluno não usa os rótulos copiáveis',()=>{

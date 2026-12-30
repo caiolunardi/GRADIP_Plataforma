@@ -1,0 +1,246 @@
+{
+  "data": "2026-11-26",
+  "rodada": "124",
+  "resultado": "PASS_LOCAL",
+  "ambiente": "LINUX_NATIVO_MINIFLARE",
+  "node": "24.22.3",
+  "wrangler": "4.162.0",
+  "miniflare": "5.20261113.0-beta",
+  "comando": "node --test --test-concurrency=1 laboratorio/p3-externo/testes/*.test.mjs",
+  "variaveis_sem_caminhos_privados": [
+    "GRADIP_PRODUTO",
+    "GRADIP_PRODUTO_GIT",
+    "WRANGLER_FERRAMENTAS"
+  ],
+  "tests": 53,
+  "pass": 53,
+  "fail": 0,
+  "cancelled": 0,
+  "skipped": 0,
+  "todo": 0,
+  "exit_code": 0,
+  "duracao_ms": 94127.723936,
+  "testes_anteriores": 40,
+  "testes_novos_LA": 13,
+  "produto": {
+    "revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+    "tracked_files_limpos": true,
+    "produto_alterado": false
+  },
+  "baseline_executores_pr25": "fd1a872df0932017103ec79a2cb865e209d473aa",
+  "base_documental_pr31": "7ead9e74c96450ca6c0c723cad62886845f9c7e2",
+  "runtime_homologacao_apenas_relatado": "06949b7beeba4d1d2211ad755722e541b3b74e52",
+  "docker_desta_preparacao": "PENDENTE_GROKBOT",
+  "windows_nativo_desta_preparacao": "PENDENTE_GROKBOT",
+  "operacoes_remotas_desta_preparacao": 0,
+  "operacoes_google": 0,
+  "emails": 0,
+  "criterios_remotos_encerrados": 0,
+  "saldo_aberto_nao_condicional_preservado": 31,
+  "log_publico": {
+    "arquivo": "docs/auditorias/banco-p3-continuidade-20261125/LA_TESTES_LINUX_20261126.log",
+    "sha256": "29bacf8354fe6dd43a5e4517df8cc93d4c603bebce797956335575ae45f29ee1",
+    "transformacao": "extrato de linhas de testes/contadores; nenhum contador alterado"
+  },
+  "log_nativo_original_privado_sha256": "81b39de8bd20126c5f20ee049c60ec9778e5105c5dcc6ae6250cc8bde03da348",
+  "hashes_executores": [
+    {
+      "arquivo": "laboratorio/p3-externo/.gitignore",
+      "bytes": 52,
+      "sha256": "5a777454452ad4f821f2131cd3d65a568f973d2bb946ab7e4114358015731f81",
+      "git_blob_sha1": "d85e7142222ef847398faa270f84e4f124a4c881"
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/PROPOSTA_GRA-2-A1.md",
+      "bytes": 7139,
+      "sha256": "ea986bd7fee48a837d38b1af4880eb3a43ae41200894fa6de80f0028f1f6607d",
+      "git_blob_sha1": "e598d3296c84ec62cb4b5e1582a1d40765abdb03"
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/README.md",
+      "bytes": 8817,
+      "sha256": "e62130aefe452d74b4a47381a3bdca51778ce74a4157dba7cb9e52ddb77da91c",
+      "git_blob_sha1": "a7eb5fe5e9de01a8eb50551b3920125584bcaea9"
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/RELATORIO_REVISAO_PR25.md",
+      "bytes": 8413,
+      "sha256": "4113ab6e4053ed1fd04218e6e93e0c63a42fef61761b07f84285adaa6f121409",
+      "git_blob_sha1": "b1cc8de54e2c590b26eded752427403ff5390bbf"
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/RESULTADOS.md",
+      "bytes": 5442,
+      "sha256": "09620fc22fc90fd6f84d83bb2fe10fb1eeb08b41a55133541c421216801446a6",
+      "git_blob_sha1": "1f73bdf004bb1bd47011fa455f6b6668fedd5c0a"
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/config.exemplo.json",
+      "bytes": 2037,
+      "sha256": "4ea67393f978a8a8b3f0c5cc1a48ecaf717dcf2811052813d20885787b6f380e",
+      "git_blob_sha1": "605f05691c64f6b84c06b7536fe4d62eab3d40ef"
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/executar.mjs",
+      "bytes": 5835,
+      "sha256": "ed602fa8863eebed65a08815590c988125357518f0372a98cdb9667f31ad9ee3",
+      "git_blob_sha1": "a2fe1ed55d52237d3d909e43693bce86f88f3e02"
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/lotes/B1.md",
+      "bytes": 2663,
+      "sha256": "769c00c2a7159b4f4c34e7a3b64a6abb8d1496faeff10538550d9a5ec0ec7408",
+      "git_blob_sha1": "2a82479ce0de0a102ba7aaa0fe1b9d265f031304"
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/lotes/B4.md",
+      "bytes": 3170,
+      "sha256": "d5b1b00bfc33feadd46c121c4710a79d1b00debdfa7be3be9c7d1e51f2e67f7d",
+      "git_blob_sha1": "ef536d80741bf683808aa59f0ffb03d66e1b60c5"
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/lotes/B5.md",
+      "bytes": 3789,
+      "sha256": "b957801f1979f13b708075e69c723b4350424f722c7ac16ff4579f3de3e6bc86",
+      "git_blob_sha1": "c41eb7bb95f0af199cf99a4b9683a9502baeda99"
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/lotes/LA.md",
+      "bytes": 6154,
+      "sha256": "fad32270bbe03a3ea2d577024ecc8070e6867315ed6163ef5cdbbb0f115ad426",
+      "git_blob_sha1": "40b628ef8e67f7417f57e8a1ad4942c4dab5ee90"
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/lotes/b1.mjs",
+      "bytes": 14602,
+      "sha256": "3dd550d63c18c9ec3f150fd7961f41806efebd03f0b3bcabc39d17c491604f98",
+      "git_blob_sha1": "9f0f38d6d70829b1f546c537be987e97182cb604"
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/lotes/b4.mjs",
+      "bytes": 23806,
+      "sha256": "69184ed6fe6e73ef43e40a3b576654ebe5b481dc4da07050ba9f96d49f119307",
+      "git_blob_sha1": "a6251f140cc1e08681e042883e474288f98a9174"
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/lotes/b5.mjs",
+      "bytes": 22744,
+      "sha256": "046d69ab6538f972ca1f81042bf9e547c05f2bcf0c9798c8f0303f96b8604211",
+      "git_blob_sha1": "4e17818257f6a0e35a342bc7d03e2852e0700c16"
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/lotes/la.mjs",
+      "bytes": 22515,
+      "sha256": "80c59f26a948ae8ba225170d7a3dae6b578d3c880d93f6f8d51ba7b57875291c",
+      "git_blob_sha1": "f61af85563458526a8fdbc3e2431f748e377d2cf"
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/nucleo/config.mjs",
+      "bytes": 6881,
+      "sha256": "feae4b972a1689c09ba1b1082cee1b407d46383e199135c6b3b12cf6b7469a52",
+      "git_blob_sha1": "125c0125d05b11336dd076f53ee60e8f31b82a2c"
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/nucleo/d1.mjs",
+      "bytes": 9797,
+      "sha256": "45042434fad5574543fc8f97d40e1e3c86fa5f8bc8ae12ae6b1b822556d53e59",
+      "git_blob_sha1": "8381a63ff70772e141cc491066c62869f3cad7c3"
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/nucleo/erros.mjs",
+      "bytes": 218,
+      "sha256": "4ab4c26e96d5aa2f2fb8feb7d7f2b69c5cf49139d570ab953dc9e3d196301407",
+      "git_blob_sha1": "b90dc5f7cb49a7526a55d6690dea992470d14aca"
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/nucleo/fluxo.mjs",
+      "bytes": 7579,
+      "sha256": "c316f4aefb06a2a6bb391669afd2003464a393e12a322ee70c43396543b739ad",
+      "git_blob_sha1": "af0522a46ddfb80e7df47e5f08f80dc0c01edc71"
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/nucleo/guardas.mjs",
+      "bytes": 10440,
+      "sha256": "7dc09e6a0cde1fee37cb8db23d5d8d2c7f6483c8636c488207de7fadd9c7d0d2",
+      "git_blob_sha1": "de7c53121609456860d38d9e59ac0a3b5f07f449"
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/nucleo/jornal.mjs",
+      "bytes": 2715,
+      "sha256": "01b4edf1f299263d0654041e373310ff6b0a1a837dbc0c73a87d272f6707e06c",
+      "git_blob_sha1": "a0bf50c6eda688d2a9ea5b3b282a91a7178e66c4"
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/nucleo/sql.mjs",
+      "bytes": 2413,
+      "sha256": "41baf3f4043f7bc872bf71847bd25c1617e6ec2ea1ef90b72bdec261656b9a9c",
+      "git_blob_sha1": "38e35acfacb18ff0bb39d4223b6d10a7eb8a1470"
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/testes/Rodar-Testes.ps1",
+      "bytes": 2072,
+      "sha256": "72534fab90171c98988e5719793d7dfffd1f5cf3ad39bcb3761b5abd851bd588",
+      "git_blob_sha1": "1c90c8d6d3463822074c02968048360612d689c9"
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/testes/apoio.mjs",
+      "bytes": 4005,
+      "sha256": "ce8876218abffc14b334a986628233305e5d4fd0ac47834e0e234ec1a01bc179",
+      "git_blob_sha1": "29fcef4dbad877368f977299e981d838310c489a"
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/testes/b1.test.mjs",
+      "bytes": 5917,
+      "sha256": "30aeb6197b023cb1350985199152e0d18a653e25410ccec602e73eabfe59d924",
+      "git_blob_sha1": "3e3c5ee0e98a939a264d629a5e96594f7b4278ac"
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/testes/b4.test.mjs",
+      "bytes": 8015,
+      "sha256": "1d8a06df0c2994d2bd6f378ad2e4aa4ad0384c05a9b9abaf7f951dc0afaea83f",
+      "git_blob_sha1": "41294d0c8746ddbab175f05aaa0c908686ecec67"
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/testes/b5.test.mjs",
+      "bytes": 11207,
+      "sha256": "0b2f63290c321b6f8f41e1ea8ed2e9e1364320658bb733e9363d42a4ff8e3daa",
+      "git_blob_sha1": "9d9f08f482d86ddc5da74ba6900a3815aa891075"
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/testes/correcoes.test.mjs",
+      "bytes": 20908,
+      "sha256": "6fdacc0580f49110fbb94e61acf5a7ff36b1294888fc4134b9f9eba106953413",
+      "git_blob_sha1": "8205dd5943104eab5d819da8319d9264cb4906c6"
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/testes/gate_wrangler.test.mjs",
+      "bytes": 10854,
+      "sha256": "0a187f7011ab5fe33514a0031e17c5dfa8ea9f55d35cc0d1023c89940b62bdb1",
+      "git_blob_sha1": "b69fef8aa9c2278b409511892e6b82f6907e10f5"
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/testes/google_falso.mjs",
+      "bytes": 4222,
+      "sha256": "7945b6e72e4a4fac8cb7e3089454f25a85337e0866b8a0aa45f111e8c685b7b6",
+      "git_blob_sha1": "7fe5fec6b01865271b1b9bf2238fe8183b4cd4ad"
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/testes/la.test.mjs",
+      "bytes": 12700,
+      "sha256": "558f2524fe9bd8bec81def16390032768600a0aea48a222218417ec751cbffa6",
+      "git_blob_sha1": "e092c56f6ceaf668d142ccd3ac841b3c57373d82"
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/testes/recusas.test.mjs",
+      "bytes": 9520,
+      "sha256": "bca436a5ec0024b2ea5a829654c116639e25b83e59c4370850c8d7ba1a4ea0d3",
+      "git_blob_sha1": "b06fe0431b33ae577ee9d84f352f7bcb3982d8a0"
+    }
+  ],
+  "limites": [
+    "PASS local nao fecha criterio remoto",
+    "H12 host permanece parcial sem novo login Google real",
+    "Nenhum token Google ficticio enviado ao host",
+    "Nenhuma alegacao de Docker nesta maquina"
+  ]
+}

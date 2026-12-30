@@ -1,0 +1,3 @@
+# Rodada128 — revisão documental t49u
+
+H02/H50/H06 encerrados a partir do relato de execução real anexado; H01/H39/E2 parciais,E7 ainda parcial. Saldo25 não condicionais. Quatro sessões órfãs e contenção exata do cookie ainda têm complementos; contagem E7 soma65 contra64linhas declaradas. Sem nova execução de produto ou acesso D1/Google pelo revisor. B5 e restrições anteriores preservados. [Revisão](../../docs/auditorias/banco-p3-continuidade-20261125/REVISAO_T49U_20261127.md) · [Saldo](../../docs/auditorias/banco-p3-continuidade-20261125/SALDO_INTEGRAL_128.json) · [Próximo encaminhamento](../../docs/auditorias/banco-p3-continuidade-20261125/PROXIMO_T49U_GROKBOT_20261127.md).

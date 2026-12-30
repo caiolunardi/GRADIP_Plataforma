@@ -1,0 +1,18 @@
+{
+ "fonte": "JSON da funcao diagnosticarArquivoGmailP3 enviado pelo responsavel em 23/11/2026",
+ "conferencia_drive_gmail_p3": "OK",
+ "somente_leitura": true,
+ "envio_direto": "PROPRIEDADE_AUSENTE",
+ "arquivo": "PDF_SINTETICO",
+ "identificadores_privados": "OMITIDOS",
+ "arquivos_com_marca": 1,
+ "mais_arquivos_com_marca": false,
+ "marca_gradipDocumento_confere": true,
+ "nome_confere": true,
+ "tamanho_metadata_confere": true,
+ "arquivos_com_mesmo_nome": 1,
+ "mais_arquivos_com_mesmo_nome": false,
+ "tamanho_bytes": 709,
+ "assinatura_pdf": true,
+ "sha256_confere": true
+}

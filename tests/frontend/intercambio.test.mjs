@@ -108,3 +108,28 @@ test('selo e textos bilíngues da matrícula dos intercambistas', () => {
   assert.match(recibo, /class 1/);
   assert.match(recibo, /Already under review/);
 });
+
+test('Gerenciador MIX compacto (16/12/2026): cartões, filtros com rótulo, ficha com decisão por disciplina e aviso opcional', () => {
+  const pedido = { id: '00000000-0000-4000-8000-000000000001', nome: 'Ana <b>', numero_usp: '123', email: 'ana@exemplo.invalid', recebido_em: '2027-01-01T12:00:00Z', identificacao: 'CONFIRMADA', disciplinas: [{ ordem: 1, codigo: 'PSA0001', turma: '1', situacao: 'PENDENTE' }] };
+  const ficha = { id: pedido.id, nome: 'Ana <b>', modalidade: 'INCLUSAO', email: 'ana@exemplo.invalid', versao: 1, identificacao: 'CONFIRMADA', disciplinas: [{ ordem: 1, codigo: 'PSA0001', turma: '1', situacao: 'PENDENTE' }, { ordem: 2, codigo: 'PSB0002', situacao: 'INDEFERIDO', motivo: 'Sem <i>vaga</i>' }] };
+  const fila = renderMix({ context: { inclusao: 1, inclusao_alunos: 1, pedidos: [pedido] }, aba: 'INCLUSAO', decisoes: {}, motivos: {} }, 'equipe');
+  assert.match(fila, /class="ger-cartao" data-trt="abrir"/);
+  assert.match(fila, /<span>Fila \/ Queue<\/span><select/);
+  assert.match(fila, /PSA0001 — turma 1/);
+  assert.ok(!fila.includes('Ana <b>'));
+  const sem = renderMix({ context: { pedidos: [pedido] }, aba: 'INCLUSAO', ficha, decisoes: {}, motivos: {} }, 'equipe');
+  assert.match(sem, /data-ficha-modal/);
+  assert.equal((sem.match(/name="decisao-1"/g) ?? []).length, 2);
+  assert.ok(!sem.includes('name="decisao-2"'));
+  assert.match(sem, /data-mix="salvar" disabled/);
+  assert.match(sem, /name="avisar_aluno" checked/);
+  assert.ok(sem.includes('Sem &lt;i&gt;vaga&lt;/i&gt;'));
+  const marcado = renderMix({ context: { pedidos: [pedido] }, aba: 'INCLUSAO', ficha, decisoes: { 1: 'INDEFERIDO' }, motivos: { 1: 'x' }, avisarAluno: false }, 'equipe');
+  assert.match(marcado, /name="motivo-1"/);
+  assert.doesNotMatch(marcado, /data-mix="salvar" disabled/);
+  assert.doesNotMatch(marcado, /name="avisar_aluno" checked/);
+  const concluidos = renderMix({ context: { alunos: [{ nome: 'Bia', numero_usp: '9', email: 'bia@exemplo.invalid', quantidade: 1, disciplinas: [{ modalidade: 'INCLUSAO', codigo: 'PSA0001', situacao: 'DEFERIDO' }] }] }, aba: 'CONCLUIDOS', termo: '', decisoes: {}, motivos: {} }, 'equipe');
+  assert.match(concluidos, /ger-cartao-estatico/);
+  assert.match(concluidos, /<span>Buscar \/ Search<\/span><input/);
+  assert.match(concluidos, /Deferida/);
+});

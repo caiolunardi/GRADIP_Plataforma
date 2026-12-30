@@ -144,7 +144,7 @@ Além delas, as seis referências polimórficas ([MODELO_LOGICO.md](../MODELO_LO
 | `ec` | `EC.CATALOGO.CONSULTAR` | formulários dos alunos (exclusão, trancamento parcial) | sem observação interna |
 | `ins` | `INS.SERVICOS.CONSULTAR` | cards do Portal do Aluno | serviço e janela aberta |
 | `aud` | eventos, alterações e navegação de um módulo (função do repositório de `aud`, filtrada pelo módulo que pede) | painel de auditoria da grade (`GH.AUDITORIA.CONSULTAR`) | só eventos das operações do próprio módulo; valor omitido continua omitido (AUD-R04) |
-| `rc` | `RC.CONTAGEM.CONSULTAR` | contagem de créditos no navegador do aluno | nada do aluno vai ao servidor (RC-R07) |
+| `rc` | `RC.CONTAGEM.CONSULTAR` | contagem de créditos no navegador do aluno; com `{conferencia:true}`, as regras completas para a GRADIP Bridge | nada do aluno vai ao servidor (RC-R07) |
 | `gh` | `GH.GRADE.CONSULTAR` | página pública da grade | sem IDs de arquivo (GH-R08, GH-R12) |
 
 ### 6.3 Dependências entre domínios

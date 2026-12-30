@@ -87,14 +87,20 @@ test('MIX no Chromium: janela, envio, decisão e capturas', { timeout: 180000 },
   assert.match(confirmacao.assunto, /Course Inclusion Request/);
   if (pasta) await capturarEmail(browser, confirmacao.assunto, confirmacao.corpo, join(pasta, 'email-intercambista.png'));
   const equipe = await pagina('sub-ficticio-2', 'dois@exemplo.invalid', EQUIPE + '/#/servidor/gerenciador-intercambio');
-  await equipe.getByRole('button', { name: 'Decidir / Decide' }).waitFor();
+  // Padrão compacto (16/12/2026): fila em cartões, ficha na janela sobreposta.
+  const cartao = equipe.locator('[data-mix-resultados] .ger-cartao').first();
+  await cartao.waitFor();
   assert.match(await equipe.locator('[data-mix-host]').innerText(), /PSA0001/);
   if (pasta) await equipe.screenshot({ path: join(pasta, 'gerenciador-intercambistas.png'), fullPage: true });
-  await equipe.getByRole('button', { name: 'Decidir / Decide' }).click();
-  await equipe.locator('[data-mix-dialog]').waitFor();
-  await equipe.locator('input[value="DEFERIDO"]').check();
-  await equipe.getByRole('button', { name: 'Salvar / Save' }).click();
-  await equipe.getByText('Decisão registrada').waitFor();
+  await cartao.click();
+  const ficha = equipe.locator('[data-mix-ficha] [role=dialog]');
+  await ficha.waitFor();
+  await ficha.locator('label.ger-decisao').filter({ hasText: 'Incluir / Add' }).first().click();
+  assert.ok(await ficha.locator('[name="avisar_aluno"]').isChecked(), 'o aviso vem marcado');
+  await ficha.getByRole('button', { name: 'Salvar / Save' }).click();
+  await equipe.getByText('Decisão registrada e aviso colocado na fila').waitFor();
+  await ficha.getByRole('button', { name: 'Fechar / Close' }).click();
+  assert.equal(await equipe.locator('[data-mix-ficha] [role=dialog]').count(), 0);
   assert.equal((await um(c.db, "SELECT estado_codigo AS e FROM sol_solicitacoes WHERE tipo_codigo='MIX'")).e, 'CONCLUIDO');
   const resultado = await um(c.db, "SELECT corpo_texto AS corpo, assunto FROM int_mensagens WHERE finalidade = 'MIX.RESULTADO'");
   assert.match(resultado.assunto, /Update on Your Enrollment/);

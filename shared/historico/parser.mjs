@@ -1,8 +1,8 @@
 // Extração adaptada de HistoricoParser.html, legado 01f944dd; PDF.js injetado.
-  // Mantém em sincronia manual com HISTORICO_PARSER_VERSION em
-  // HistoricoConfig.gs — ao mudar a lógica de extração abaixo,
-  // suba os dois valores juntos.
-  var HISTORICO_PARSER_VERSION_CLIENTE = "HistoricoParser-v1.0.0";
+  // Mantém em sincronia manual com PARSER_VERSION em config.mjs — ao
+  // mudar a lógica de extração abaixo, suba os dois valores juntos.
+  // v1.1.0: disciplinas lidas pela posição das colunas da tabela.
+  var HISTORICO_PARSER_VERSION_CLIENTE = "HistoricoParser-v1.1.0";
 
 
   // Mesma lista de HISTORICO_STATUS_DISCIPLINA_CONHECIDOS em
@@ -21,6 +21,94 @@
     return bytes;
   }
 
+  // Separa os campos de uma linha de disciplina lida pelas colunas. Não
+  // é espaço em branco, então sobrevive a montarLinha e nunca aparece
+  // no texto do histórico.
+  var SEPARADOR = "\u001F";
+  var PADRAO_SIGLA = /^([A-Z]{2,5}\d{3,5}|\d{7})\b/;
+  var COLUNAS_NUMERICAS = ["AU", "TR", "CH", "CE", "CP", "EXT", "ATPA", "FREQ"];
+
+  // Acha o cabeçalho da tabela (Sigla, AU, TR...) e devolve onde cada
+  // coluna fica. Sem ele, a página segue pela leitura só de texto.
+  function localizarColunas(itens) {
+    var sigla = itens.find(function (it) {
+      return it.texto === "Sigla" && itens.some(function (o) { return o.texto === "AU" && Math.abs(o.y - it.y) <= 2; });
+    });
+    if (!sigla) return null;
+    var achar = function (rotulo) {
+      return itens.find(function (it) { return it.texto === rotulo && Math.abs(it.y - sigla.y) <= 2; });
+    };
+    var cabecalhos = COLUNAS_NUMERICAS.map(achar);
+    var nota = achar("NOTA");
+    if (!nota || !cabecalhos.every(Boolean)) return null;
+    return {
+      y: sigla.y,
+      sigla: sigla.x,
+      inicioNumeros: cabecalhos[0].x - 5,
+      nota: nota.x - 5,
+      direitas: cabecalhos.map(function (c) { return c.x + c.largura; })
+    };
+  }
+
+  // Troca os pedaços de cada disciplina por uma linha única com todos os
+  // campos. Os números são alinhados à direita na tabela, então a borda
+  // direita diz a coluna, mesmo com colunas vazias no meio. O nome pode
+  // ocupar mais de uma linha, acima e abaixo da linha da sigla. Se algum
+  // pedaço não couber em coluna nenhuma, a linha fica como estava.
+  function juntarDisciplinasPorColuna(itens) {
+
+    var colunas = localizarColunas(itens);
+    if (!colunas) return itens;
+
+    var linhas = itens
+      .filter(function (it) {
+        return it.y < colunas.y && Math.abs(it.x - colunas.sigla) <= 5 && PADRAO_SIGLA.test(it.texto) && !/\s/.test(it.texto);
+      })
+      .map(function (it) { return { sigla: it, nome: [], numeros: {}, final: [], usados: [it], valida: true }; });
+
+    itens.forEach(function (it) {
+      if (it.y >= colunas.y || it.x <= colunas.sigla + 5) return;
+      var linha = linhas.reduce(function (perto, l) {
+        return !perto || Math.abs(l.sigla.y - it.y) < Math.abs(perto.sigla.y - it.y) ? l : perto;
+      }, null);
+      if (!linha) return;
+      var distancia = Math.abs(linha.sigla.y - it.y);
+
+      if (it.x < colunas.inicioNumeros) {
+        if (distancia > 9) return;
+        linha.nome.push(it);
+      } else {
+        if (distancia > 2) return;
+        if (it.x >= colunas.nota) {
+          linha.final.push(it);
+        } else {
+          var direita = it.x + it.largura;
+          var indice = colunas.direitas.findIndex(function (d) { return Math.abs(d - direita) <= 9; });
+          if (indice === -1 || !/^\d+([.,]\d+)?$/.test(it.texto) || linha.numeros[indice] !== undefined) {
+            linha.valida = false;
+            return;
+          }
+          linha.numeros[indice] = it.texto;
+        }
+      }
+      linha.usados.push(it);
+    });
+
+    var usados = new Set();
+    var juntas = linhas.filter(function (l) { return l.valida && l.nome.length > 0; }).map(function (l) {
+      l.usados.forEach(function (it) { usados.add(it); });
+      var porX = function (a, b) { return a.x - b.x; };
+      var nome = l.nome.sort(function (a, b) { return (b.y - a.y) || (a.x - b.x); }).map(function (it) { return it.texto; }).join(" ");
+      var final = l.final.sort(porX).map(function (it) { return it.texto; }).join(" ");
+      var campos = [l.sigla.texto, nome].concat(
+        COLUNAS_NUMERICAS.map(function (_, i) { return l.numeros[i] || ""; }), final);
+      return Object.assign({}, l.sigla, { texto: campos.join(SEPARADOR) });
+    });
+
+    return itens.filter(function (it) { return !usados.has(it); }).concat(juntas);
+
+  }
+
   // Reconstrói o texto de uma página aproximando o efeito de
   // "pdftotext -layout": agrupa os itens de texto por posição Y
   // (mesma "linha" visual) e, dentro da linha, ordena por X.
@@ -29,8 +117,12 @@
     var comPosicao = items
       .filter(function (it) { return it && typeof it.str === "string"; })
       .map(function (it) {
-        return { texto: it.str, x: it.transform[4], y: it.transform[5], altura: it.height || 10 };
+        return { texto: it.str, x: it.transform[4], y: it.transform[5], altura: it.height || 10, largura: it.width || 0 };
       });
+
+    comPosicao = juntarDisciplinasPorColuna(
+      comPosicao.map(function (it) { return Object.assign(it, { texto: it.texto.trim() }); }).filter(function (it) { return it.texto; })
+    );
 
     comPosicao.sort(function (a, b) { return (b.y - a.y) || (a.x - b.x); });
 
@@ -102,10 +194,42 @@
 
   }
 
+  // Linha montada por juntarDisciplinasPorColuna. Coluna de crédito em
+  // branco vale 0 quando a outra está preenchida. Atividade
+  // extensionista (AEX) não tem crédito nem situação, só horas de EXT.
+  function lerDisciplinaPorColunas(linha, avisos) {
+    var c = linha.split(SEPARADOR);
+    var n = {};
+    COLUNAS_NUMERICAS.forEach(function (rotulo, i) { n[rotulo] = c[i + 2] ? numeroOuNulo(c[i + 2]) : null; });
+    var temCredito = n.AU !== null || n.TR !== null;
+    var mStatus = c[c.length - 1].match(/(?:^|\s)([A-Z]{1,2})$/);
+    var status = mStatus ? mStatus[1] : null;
+    if (status || !/^AEX/.test(c[0])) avisarSituacao(c[0], status, avisos);
+    return {
+      sigla: c[0],
+      nome: c[1],
+      au: temCredito ? (n.AU || 0) : null,
+      tr: temCredito ? (n.TR || 0) : null,
+      status: status,
+      ch: n.CH,
+      ce: n.CE,
+      cp: n.CP,
+      ext: n.EXT
+    };
+  }
+
+  function avisarSituacao(sigla, status, avisos) {
+    if (!status) {
+      avisos.push("Disciplina " + sigla + ": não identifiquei a situação (status) nessa linha do histórico — confira manualmente.");
+    } else if (STATUS_CONHECIDOS.indexOf(status) === -1) {
+      avisos.push("Disciplina " + sigla + ": situação \"" + status + "\" não está na lista de códigos conhecidos — confira a legenda do histórico.");
+    }
+  }
+
   function extrairDisciplinasDoBloco(textoBloco, avisos) {
 
     var linhas = textoBloco.split("\n").map(function (l) { return l.trim(); });
-    var padraoSigla = /^([A-Z]{2,5}\d{3,5}|\d{7})\b/;
+    var padraoSigla = PADRAO_SIGLA;
     var disciplinas = [];
 
     linhas.forEach(function (linha, indice) {
@@ -113,6 +237,11 @@
       if (!linha) return;
       var m = linha.match(padraoSigla);
       if (!m) return;
+
+      if (linha.indexOf(SEPARADOR) !== -1) {
+        disciplinas.push(lerDisciplinaPorColunas(linha, avisos));
+        return;
+      }
 
       var sigla = m[1];
       var resto = linha.slice(m[0].length).trim();
@@ -152,11 +281,7 @@
         nome = partes.join(" ").trim() || null;
       }
 
-      if (!status) {
-        avisos.push("Disciplina " + sigla + ": não identifiquei a situação (status) nessa linha do histórico — confira manualmente.");
-      } else if (STATUS_CONHECIDOS.indexOf(status) === -1) {
-        avisos.push("Disciplina " + sigla + ": situação \"" + status + "\" não está na lista de códigos conhecidos — confira a legenda do histórico.");
-      }
+      avisarSituacao(sigla, status, avisos);
 
       disciplinas.push({
         sigla: sigla,

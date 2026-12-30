@@ -1,0 +1,37 @@
+{
+  "leitura": "2026-11-26T14:15:00-03:00",
+  "metodo": "exportação CSV somente leitura; nenhuma célula foi editada",
+  "aba": "primeira aba, sem cabeçalho, last row = 3, sem linhas extras",
+  "correspondencia": "as três linhas batem com aud_ancoras / aud_selos / resultado das três AUD.ANCORA.EXPORTAR do ciclo 10:27 America/Sao_Paulo",
+  "linhas": [
+    {
+      "linha": 1,
+      "seq": 39,
+      "hash": "dc1b27d1b460466c06fb3cf47d47e1717e699005d0951f9ba153835f26de9f65",
+      "C": "2026-11-26T13:27:22.678Z",
+      "D": "aud-selo/1",
+      "tarefa_truncada": "76eabb62…",
+      "rotina": "24/11"
+    },
+    {
+      "linha": 2,
+      "seq": 109,
+      "hash": "0f6c92770afb5e879527facd01c3f9bde76c302edc6f37094c8854ad6da33695",
+      "C": "2026-11-26T13:27:24.822Z",
+      "D": "aud-selo/1",
+      "tarefa_truncada": "d8b048f2…",
+      "rotina": "25/11"
+    },
+    {
+      "linha": 3,
+      "seq": 123,
+      "hash": "78b473979102bfbf880a71997055f1e0d9ed30246a62e7ee50f988f73bcf7394",
+      "C": "2026-11-26T13:27:28.299Z",
+      "D": "aud-selo/1",
+      "tarefa_truncada": "2ac404c7…",
+      "rotina": "26/11"
+    }
+  ],
+  "original_privado_sha256": "e81ce6bfec8e28b23fff03ebaae6526a6cecf86dcc111c922b784bb179cc0335",
+  "nota": "O identificador da planilha não é publicado. O sha256 do CSV privado serve de proveniência."
+}

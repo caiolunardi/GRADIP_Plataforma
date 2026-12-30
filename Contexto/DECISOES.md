@@ -212,9 +212,69 @@ O responsável decidiu trabalhar sem GitHub Actions. Na DP-01, a validação do 
 
 A autorização operacional desta rodada cobre a criação do D1 vazio `gradip-homologacao` na conta institucional da Cloudflare, para a futura homologação com dados fictícios. Pela D-040, o responsável executa o comando do Wrangler no PowerShell. A aplicação das migrations e a carga fictícia serão tratadas após conferir o banco criado.
 
+## D-043 — Aplicação do P2 em homologação (17/11/2026)
+
+O responsável respondeu “AUTORIZO COM LOUVOR” à aplicação das oito migrations auditadas em `f0af323` e à carga de `dados_ficticios.sql` no D1 `gradip-homologacao`, confirmado na D-042. A operação inclui a verificação do catálogo, dos registros e checksums das migrations e das chaves estrangeiras. O responsável executa o roteiro no PowerShell com a conta institucional, conforme D-040. [Rodada 052](rodadas/2026-11-17-052-banco-p2-migrations-homologacao.md)
+
+## D-044 — Aceite técnico do P2 do banco (17/11/2026)
+
+O responsável autorizou fechar o aceite após as evidências das rodadas 050, 052 e 053. Fica aceito o núcleo do P2 no PR #21 em `0179512bea7de832b0888031e8e1f505182f625a`, com as migrations `0001` a `0008` auditadas em `f0af3233a302e9132b16ca34ab0998e0d3ba85ba`. O aceite cobre a camada de dados, a unidade de trabalho, o esquema e a carga fictícia em homologação e a medição remota por operação para a DP-16.
+
+Os ensaios com identidade real seguem para o P3 conforme o plano. A medição de CPU e a contratação para produção seguem a D-041. A rodada registra as propostas da DP-02 e DP-09 para aprovação do responsável e da DP-10 e DP-21 para validação com a instituição, conforme D-039. [Rodada 054](rodadas/2026-11-17-054-banco-aceite-p2-e-decisoes-p3.md)
+
+## D-045 — Aprovação das decisões de entrada do P3 do banco (17/11/2026)
+
+Caio Lunardi, responsável pelo projeto e chefe do Serviço de Graduação, aprovou a DP-02, a DP-09, a DP-10 e a DP-21 conforme as propostas da rodada 054. O aval institucional da DP-10 e da DP-21 foi dado por ele nessa função, conforme D-039.
+
+| Decisão | Regra aprovada |
+|---|---|
+| DP-02 — Contas de setor | Perfil `LEITOR` limitado às operações concedidas no escopo da unidade. Alterações feitas por usuários exigem conta pessoal. O Worker recusa a escrita de uma identidade de setor mesmo se houver atribuição de escrita por engano. |
+| DP-09 — Selo e âncora | Selo SHA-256 encadeado, em ordem de evento, no formato versionado do projeto. Exportação diária da última sequência selada e do hash para planilha institucional com edição restrita, fora do D1. |
+| DP-10 — Navegação e buscas | Eventos de navegação selecionados por **30 dias**, com módulo, código e sessão interna. A busca registra ocorrência e quantidade de resultados. Termos, parâmetros da URL e tokens ficam omitidos nos eventos e logs. A abertura da ficha integra a trilha administrativa. |
+| DP-21 — Valores na trilha de alterações | Manter a identificação técnica do registro e do ator, o horário, o campo e a operação. Em identificação do aluno, dados N3 e texto livre, marcar `valor_omitido = 1`. Gravar antes e depois de campos estruturados habilitados. A cópia de valores pessoais N2 depende de lista de campos e prazo definidos na DP-11. |
+
+Estão atendidas as decisões de entrada do P3. A rodada 055 contém o mandato 09 para a implementação local em branch própria sobre o P2 aceito em `0179512`. [Rodada 055](rodadas/2026-11-17-055-banco-decisoes-p3-mandato-09.md)
+
+## D-046 — Prazos das sessões do P3 aprovados (18/11/2026)
+
+O responsável declarou: “Concordo com suas recomendações de tempo de sessões para diferentes tipos de usuarios”. Ficam aprovados os prazos propostos e recomendados no parecer técnico local do P3:
+
+| Público | Prazo aprovado | Regra |
+|---|---|---|
+| Equipe / servidores | **480 minutos (8 horas)** | Prazo absoluto a partir da criação da sessão. |
+| Alunos | **720 minutos (12 horas)** | Prazo absoluto a partir da criação da sessão. |
+
+O registro de uso não prolonga esses prazos. A aprovação mantém as verificações de sessão e autorização no instante da decisão do banco. Os valores já constam como parâmetros no código auditado do PR #22 em `2a904de5e6c2fe79e2bd1e6343dda56e241f8c39`; esta rodada registra a decisão, sem alterar código, banco ou publicação.
+
+A declaração aprova os tempos de sessão por público. A atualização de último uso a cada 5 minutos, o bilhete de 10 minutos e a transferência de 120 segundos continuam como propostas próprias, ainda sem aprovação registrada. A homologação real segue a D-040 e o roteiro do P3. [Rodada 062](rodadas/2026-11-18-062-banco-p3-prazos-sessao-aprovados.md)
+
+## D-047 — Projeto pessoal para o cliente de login da homologação (18/11/2026)
+
+O responsável declarou: “como isso é só pra login, vou criar da minha conta pessoal mesmo”. A instrução autoriza usar um projeto Google Cloud sob sua conta pessoal **para o cliente OAuth do login no ambiente de homologação**, após a falta de permissão de criação na raiz institucional observada na rodada 069.
+
+No projeto sem organização, o público OAuth do login será **Externo**, inicialmente em **Teste**, com apenas os escopos básicos de identidade `openid`, `email` e `profile` (ou equivalentes `userinfo.email`/`userinfo.profile`). O dono do projeto OAuth não define quem tem autorização no portal. O Worker continua verificando assinatura, emissor, público, expiração, e-mail verificado e o domínio hospedado `hd`, além das permissões do GRADIP. Não há autorização para acrescentar `gmail.com` aos domínios permitidos.
+
+A lista de usuários de teste não será tratada como barreira de acesso: o Google documenta exceção para Sign in with Google/escopos básicos, que pode dispensar essa lista. O cenário H-04 passa a exigir a recusa da conta externa no Worker (`DOMINIO_NAO_PERMITIDO`), em vez de pressupor a recusa prévia por um cliente Interno.
+
+A decisão não transfere D1, Drive, Gmail, planilha de âncoras ou execução do adaptador à conta pessoal. O adaptador permanece institucional, com seu público próprio em `ADAPTADOR_AUDIENCIAS`, diferente de `GOOGLE_CLIENTES`. O projeto padrão automático do Apps Script institucional será avaliado como alternativa operacional para o ensaio do adaptador, com confirmação real por `diagnosticoIdentidade`; não está declarado homologado.
+
+Nenhum projeto/cliente foi confirmado como criado nesta declaração. Não houve configuração de segredo, alteração de código ou publicação. A titularidade definitiva de produção não foi decidida por esta rodada. D-040, D-042 e D-046 permanecem válidas. [Rodada 070](rodadas/2026-11-18-070-banco-p3-login-projeto-pessoal.md)
+
+## D-048 — Contas Gmail como usuários do portal (18/11/2026)
+
+O responsável confirmou que a própria conta e as contas das pessoas que usarão o portal são `@gmail.com`. Isso confirma o público OAuth **Externo** e amplia o requisito do login para **Gmails autorizados pelo GRADIP**, além da rota Workspace permitida. A D-047 autorizou a propriedade pessoal do cliente de homologação; esta decisão trata das contas dos usuários e substitui a expectativa de recusa de todo Gmail no H-04.
+
+O requisito não concede acesso administrativo a qualquer Gmail nem ao dono do projeto OAuth. Vínculos, perfis, escopos e DP-02 continuam obrigatórios. A recomendação técnica do auditor, encaminhada ao Claude no mandato 12, é uma admissão explícita, revogável e auditável, usando o sujeito Google estável e sem transformar simples e-mails de contato em credenciais autorizadas. O mecanismo concreto será implementado e reauditado; ainda não está em funcionamento.
+
+O código do PR #22 em `2a904de` exige `hd` no login e não satisfaz o novo requisito. Configurar Externo ou acrescentar `gmail.com` à lista atual de domínios não basta. H-04 deverá separar Gmail admitido, Gmail não admitido e Workspace não permitido. A lista de usuários de teste do Google não será usada como barreira de acesso aos escopos básicos.
+
+As 13 migrations já aplicadas em homologação são imutáveis; eventual evolução deve usar 0046. Conta de execução do adaptador, arquivos, e-mails de serviço, âncoras e D1 permanecem institucionais. D-040, D-042, D-045 e D-046 preservadas. Esta rodada prepara a mudança local para o Claude; não declara código alterado, segredo configurado, Worker publicado ou Gmail homologado.
+
+[Rodada 072](rodadas/2026-11-18-072-banco-p3-login-gmail-autorizado.md) · [Mandato 12](../docs/auditorias/banco-p3-20261118/MANDATO_12_GMAIL.md)
+
 ## Registro do mandato 12: escolhas de implementação do autor para a D-048 (22/11/2026)
 
-**Não é decisão do responsável.** As decisões D-043 a D-048 estão registradas na branch de auditoria (`audit/chatgpt-p0-banco-claude-20261115`, [DECISOES.md em `d46b771`](https://github.com/caiolunardi/GRADIP_Plataforma/blob/d46b7710c8cca957740afb0143e3850f8197cd58/Contexto/DECISOES.md)); a D-048 é a do responsável: contas `@gmail.com` admitidas pelo GRADIP, além da rota Workspace permitida. O que segue é a forma como o Claude a implementou no PR #22 (mandato 12, [rodada 073](rodadas/2026-11-22-073-banco-p3-gmail-mandato-12.md)), como recomendação do autor, para a reauditoria independente. Nada aqui aprova prazo, configuração remota, publicação ou titularidade.
+**Não é decisão do responsável.** As decisões D-043 a D-048 estão acima (vieram da branch de auditoria `audit/chatgpt-p0-banco-claude-20261115` em 15/12/2026); a D-048 é a do responsável: contas `@gmail.com` admitidas pelo GRADIP, além da rota Workspace permitida. O que segue é a forma como o Claude a implementou no PR #22 (mandato 12, [rodada 073](rodadas/2026-11-22-073-banco-p3-gmail-mandato-12.md)), como recomendação do autor, para a reauditoria independente. Nada aqui aprova prazo, configuração remota, publicação ou titularidade.
 
 | Escolha | Recomendação do autor | Por quê |
 |---|---|---|
@@ -361,3 +421,128 @@ O responsável pediu criar, editar e excluir setores com nome, sigla, localizaç
 ## Verificação automática e validação local (08/12/2026)
 
 O responsável fixou como régua mínima de rigor técnico o repositório antigo (`Sistemas_IPUSP_GoogleScript`) "daí pra cima" e aprovou a fase 1 para igualá-la: CI completa no GitHub Actions (inclusive navegador), com a cota renovada e orçamento de US$ 0 que bloqueia excedente. Isso substitui a orientação anterior de não criar Actions por causa da cota (P4, 13/11). Aprovou também a combinação de dois selos por PR: validação local num contêiner limpo, no método Lunaris DEV (commit exato, relatório anexado ao PR), e a CI na nuvem como selo final. A proteção da `main` depende de GitHub Pro ou de repositório público e segue pendente de decisão dele. Detalhes em [`docs/governanca/CI.md`](../docs/governanca/CI.md); [rodada 181](rodadas/2026-12-08-181-ci-e-validacao-local.md).
+
+## Menu dos servidores e permissão por subsistema (10/12/2026)
+
+O responsável definiu o menu da equipe em quatro seções (Atendimento e solicitações, Financeiro, Planejamento acadêmico, Configurações), sem o prefixo "Gerenc.", com "Colação e diplomas", o Catálogo de disciplinas absorvido pela Estrutura curricular, a entrada pela Central de notificações com direcionamento pelo acesso de cada um, e a Grade horária em quatro cards (Docentes e Departamento com "ver como", Serviço de Graduação com todo o trabalho da Graduação, Alunos com a grade final). Decidiu também que a permissão é por subsistema (ex.: "Grade horária · Docentes", Leitor ou Editor), não por seção: a seção aparece se a pessoa tiver algum subsistema dela e só os permitidos aparecem dentro. Ver [rodada 184](rodadas/2026-12-10-184-menu-servidores.md).
+
+## Contagem de créditos e grade horária abertas, sem login (23/12/2026)
+
+O responsável decidiu que a contagem de créditos do portal do aluno fica pública: a pessoa escolhe o currículo numa lista com os que estão cadastrados e ativos, digita créditos e horas e vê o resultado (RC-R13). A versão com login, que puxa os dados do histórico do aluno, espera o acesso ao Replicado. A grade horária também terá versão pública, só para ver, como no legado (GH-R08). Ver [rodada 216](rodadas/2026-12-23-216-contagem-publica.md).
+
+No mesmo dia, sobre quando a grade nova aparece para os alunos (DP-29), escolheu **só depois de publicar**: a Graduação publica, os alunos veem aquela versão até a próxima publicação e nunca o rascunho (GH-R15). Ver [rodada 217](rodadas/2026-12-23-217-grade-publicada.md).
+
+Na mesma data, depois de testar, decidiu que Psicólogo e Bacharelado são contados num formulário só e a Licenciatura em outro, com os mínimos exigidos só no resultado (RC-R14). Ver [rodada 219](rodadas/2026-12-23-219-contagem-enxuta.md).
+
+## Grade 2027/1 oficial e edição durante o semestre (24/12/2026)
+
+O responsável declarou oficial a grade 2027/1 que está no sistema, vinda da planilha preenchida pelos departamentos, e pediu um mecanismo para abrir, fechar ou alterar turma no meio do semestre (GH-R16, GH-R17). A publicação continua manual, como decidido na DP-29. Ver [rodada 224](rodadas/2026-12-24-224-grade-edicao-semestre.md).
+
+## Formulários em produção com o site novo (24/12/2026)
+
+O responsável antecipou a estreia do portal do aluno para janeiro de 2027, junto com o site novo da Graduação, e mandou tirar os formulários do ensaio. O aluno recebe e-mail tanto quando o pedido é atendido quanto quando não é. No formulário de Habilitação, os prazos máximos seguem o Júpiter: 15 semestres para Psicólogo e Licenciatura, 12 para o Bacharelado. As regras curriculares cadastradas são alteradas só por ele. No portal conectado não fica nenhum texto de teste, e formulário sem período cadastrado aparece indisponível; os períodos do ano são programados por ele. Ver [rodada 225](rodadas/2026-12-24-225-formularios-em-producao.md).
+
+## Entrada única do aluno (24/12/2026)
+
+O responsável pediu que o aluno comece por um lugar só e escolheu o nome "Pedidos". O menu fica com Pedidos, Informações acadêmicas (Grade horária e Contagem de créditos) e Atendimento online. Formulário fora do período aparece, com as datas, e não abre. "Outros" não aparece em janeiro: no lugar, a página leva ao atendimento, e o sistema de chamados com fila e prazo vem depois. Cancelamento de matrícula e encerramento de habilitação continuam por e-mail até lá. WhatsApp em horário comercial; balcão das 14h às 18h. Os formulários em si não foram mexidos, por orientação dele. O endereço do portal, com "beta", fica como está até a migração de servidor. Ver [rodada 226](rodadas/2026-12-24-226-pedidos-entrada-unica.md).
+
+## Frente do sistema de chamados (24/12/2026)
+
+O responsável mandou abrir no repositório a seção do sistema de chamados e documentar o que dá para aproveitar do Chamados da USPdev. As regras virão num mandato, em preparação; até lá, a frente é só documentação. Ver [docs/chamados](../docs/chamados/README.md) e a [rodada 227](rodadas/2026-12-24-227-chamados-documentacao.md).
+
+## Sistema de chamados — decisões de 25/12/2026 e revisão de 27/12/2026
+
+O responsável aceitou opção A do CHAMADOS-REV-02, seis recomendações e duas ressalvas: noreply não pode bloquear a Frente A nem comprometer envio, identificação e resposta; limites protegem a infraestrutura sem recusar pedido legítimo. Registradas D-58 e N-01 a N-07, com as mudanças da revisão. Núcleo único cha_*; CPF fora do e-mail BUSP na Frente B; segregação Financeiro/Graduação; processo de diploma inicialmente com autor; calendário único do mestre; rota de envio atual preservada, noreply em Frente C própria (alias apenas autorizado); resumo diário opcional e desligado na etapa 2. A chefia configura distribuição e cargos, históricos/diplomas só são atribuídos com controle, prazo por assunto e complementos não têm teto artificial. Ver [arquitetura §19](../docs/chamados/rev-02/CHAMADOS-ARQ-01_ARQUITETURA_DEFINITIVA_REVISADA.md) e [matriz](../docs/chamados/rev-02/CHAMADOS-REV-02_MATRIZ_CORRECOES.md).
+
+Em 27/12, o Dot emitiu [parecer](../docs/chamados/rev-02/PARECER_DOT.md) favorável com ressalvas de leitura. Não é a ratificação final nem autorização de implementar, publicar ou migrar. Cada etapa exige aceite e seu gate. O contrato de envio atual prevalece até validar a rota alternativa, inclusive se a etapa 2 estiver ativa. Dados da equipe, estimativas de volume, regras institucionais e contratação ficam nos marcos do cronograma.
+
+## Chamados — ratificação da etapa 0 e autorização da Frente A (27/12/2026)
+
+Após a integração do PR #152, o responsável ratificou a arquitetura com as ressalvas do Dot e autorizou exclusivamente a implementação da Frente A em branch e PR próprios. A entrega termina no candidato com evidências e SHA. Merge, publicação, operação remota de Apps Script e envio real permanecem vedados nesta rodada. Aguardar aceite antes de avançar. [Rodada 229](rodadas/2026-12-27-229-frente-a-adaptador.md).
+
+## Chamados — correções do parecer CHAMADOS-AUD-A01 (27/12/2026)
+
+O responsável autorizou corrigir AUD-A01-01 e AUD-A01-04 no PR #153 e registrar o parecer. O pacote REV-02 permanece íntegro. O alerta da 1B e a medição de concorrência em homologação mantêm seus marcos. O aceite final do PR e as autorizações de homologação, integração e publicação permanecem pendentes. [Rodada 230](rodadas/2026-12-27-230-frente-a-correcoes.md).
+
+## Chamados — aceite da Frente A e autorização da etapa 1A (27/12/2026)
+
+O responsável aceitou a Frente A e integrou o PR #153, sem publicar. No mesmo dia autorizou exclusivamente a etapa 1A (mandato CHAMADOS-IMP-1A01): cargos, configuração e alcance em observação, com a chave desligada por padrão, até o PR em rascunho com as evidências. Uma validação operacional futura será controlada em produção, em janela própria, sem infraestrutura de homologação. Merge, publicação, migration remota, chave real, Frentes B e C e etapa 1B continuam sem autorização.
+
+Sobre a trava entre Graduação e Contabilidade, o responsável decidiu que **o mestre pode chefiar um setor**. O acesso amplo do mestre não conta como menu exclusivo. Ele só é recusado se tiver regra pessoal ou de setor para o Painel Financeiro, ou um cargo, do outro lado. Ver [rodada 231](rodadas/2026-12-28-231-chamados-1a-cargos-observacao.md).
+
+## Chamados — parecer, etapa financeira do BUSP e regras da 1A (28/12/2026)
+
+Decisões do responsável, às 14h06 e às 14h09 de Brasília, depois de ver as telas da 1A:
+
+1. **O parecer vai para a equipe, e só a equipe responde ao solicitante.** Sai a opção de o parecerista responder direto ao aluno. Substitui, na arquitetura REV-02, a PAR-R06, a PAR-R07 e as telas `SOL-6.2`, `PAR-2.1`, `PAR-2.2` e a autorização para responder da `MES-3.2`. O pacote REV-02 fica como foi ratificado, e esta decisão prevalece.
+2. **A etapa financeira da 2ª via do BUSP é de qualquer pessoa cadastrada no serviço de apoio financeiro, chefe ou não.** Ela ganha o destino "Qualquer pessoa do setor" (DIS-R11). Setor em que todos os serviços usam esse destino não precisa de chefia.
+3. Só o responsável define chefias. Ele ocupará a chefia do GRADIP, e todos os pedidos do GRADIP começam em "A chefia distribui".
+4. **Prazo:** 10 dias úteis para aluno regular. Colação e diplomas têm prazo próprio. Pessoa externa poderá ter prazo **maior**, a desenhar quando os externos entrarem: hoje o prazo é por tipo de pedido, e não por quem pede.
+5. **Afastamento:** quem cobre recebe só os pedidos novos. Quem sai deixa os antigos em ordem.
+6. **Substituição da chefia:** confirmada como está, inclusive o bloqueio em um serviço suspender a substituição inteira naquele setor.
+
+Ver [rodada 233](rodadas/2026-12-28-233-chamados-1a-decisoes-do-responsavel.md).
+
+## Chamados — correção da cobertura e do painel da 1A (28/12/2026)
+
+Mandato CHAMADOS-COR-1A02, às 16h22 de Brasília. O responsável autorizou corrigir AUD-1A02-01 e AUD-1A02-02 no próprio PR #154, até o rascunho com as evidências, e deixou encerrado que:
+
+1. O bloqueio pessoal em um serviço suspende a substituição inteira no setor e não é retirado automaticamente.
+2. Substituta impedida não cobre afastamento novo. O afastamento já registrado permanece, e a tela precisa permitir regularizá-lo sem desfazê-lo.
+3. A herança de permissões do Painel BUSP fica para PR próprio.
+
+Merge, publicação, migration remota, chave real, semana de observação, Apps Script, outras frentes e etapa 1B continuam sem autorização. Ver [rodada 234](rodadas/2026-12-28-234-chamados-1a-cobertura-e-painel.md).
+
+## Chamados — cobertura entre nomeações e troca em curso na 1A (28/12/2026)
+
+Mandato CHAMADOS-COR-1A03, às 22h31 de Brasília. O responsável autorizou corrigir os dois pontos no próprio PR #154, até o rascunho com as evidências, e definiu que:
+
+1. Nenhum período de chefia fica sem substituição válida por causa de um afastamento novo ou ampliado, inclusive na renovação da mesma pessoa no mesmo setor. Atravessar nomeações não é proibido, e a tela não cria várias substituições sozinha.
+2. A troca de uma substituição já começada vale no instante da gravação. Uma data futura é recusada, sem antecipar a escolha em silêncio.
+3. AUD-1A02-02, o painel de observação, está encerrado.
+
+Continuam sem autorização: aprovação, merge, publicação, migration remota, chave real, semana de observação, Apps Script, outras frentes e etapa 1B. Ver [rodada 235](rodadas/2026-12-28-235-chamados-1a-nomeacoes-e-troca-em-curso.md).
+
+## Chamados — a substituição vale como foi confirmada, na 1A (29/12/2026)
+
+Mandato CHAMADOS-COR-1A04, à 1h56 de Brasília. A prioridade é a segurança. O responsável autorizou corrigir AUD-1A04-01, as variações confirmadas no mesmo fluxo e a pendência das janelas de edição, no próprio PR #154, até o rascunho com as evidências, e definiu que:
+
+1. A pessoa só recebe os poderes de substituta na nomeação e no período que o responsável confirmou.
+2. Se a cobertura mudou e a confirmação deixou de corresponder ao que seria salvo, a gravação inteira é recusada e a tela pede nova confirmação.
+3. O pedido da substituição criada com o afastamento pode ganhar os campos necessários para isso. Uma tela antiga, sem eles, é recusada.
+
+Continuam sem autorização: aprovação, merge, publicação, migration remota, chave real, semana de observação, Apps Script, outras frentes e etapa 1B. Ver [rodada 236](rodadas/2026-12-29-236-chamados-1a-confirmacao-da-substituicao.md).
+
+## Chamados · Avaliação e histórico de pessoas (29/12/2026)
+
+O [PR #155](https://github.com/caiolunardi/GRADIP_Plataforma/pull/155) incorporou a [CHAMADOS-ARQ-02](../docs/chamados/avaliacao/CHAMADOS-ARQ-02_AVALIACAO_E_REGISTROS.md) e o [cronograma vigente](../docs/chamados/CRONOGRAMA.md). A numeração abaixo é a dos chamados. Cada etapa exige autorização própria.
+
+| Decisão | Regra ratificada |
+| --- | --- |
+| D-59 | Avaliação de 1 a 5 estrelas com comentário opcional. Sem questionário. Guardar só o fato |
+| D-60 | A etapa 7 (rotina e relatórios) sai do cronograma. Os relatórios ficam para o Hermes, em mandato próprio |
+| D-61 | Os chamados são finalizados para guardar dados que possam ser pesquisados e sustentar um raciocínio, e não para implementar o Hermes |
+| D-62 | Setores de origem e destino no movimento (1B), desfecho por ciclo, área aguardada e avaliação (etapa 2), conforme §§3.1 a 3.4 |
+| D-63 | Chefia em exercício e mestre consultam as avaliações do próprio setor por responsável na conclusão. Cada servidor vê só o próprio resumo, sem comentário ou pedido. O solicitante vê a própria resposta. Sem ranking (§6) |
+| D-64 | Lista simples das avaliações para a chefia, com planilha, na etapa 2 (seção 7) |
+| D-65 | Corrigir a perda do setor antigo na ficha do servidor, em PR próprio (seção 8) |
+| D-66 | A etapa 4 passa a fazer parte da entrega definitiva, porque é ela que leva a avaliação aos formulários |
+| D-67 | Pedido cancelado não fica de fora: conta na estatística e também pode ser avaliado. Ajuda a encontrar gargalos administrativos |
+| D-68 | As regras `SAT-R01` a `SAT-R15` da seção 4 e o texto da seção 5 |
+| D-69 | Os três acréscimos das seções 3.5 a 3.7: resposta pronta usada, lista de entradas que pode crescer e endereço próprio de cada assunto |
+
+### PES-R10 · Frente D publicada pelo PR #156
+
+Mudar o setor ou o cargo de servidor ou docente na ficha encerra o vínculo naquele dia e abre outro, com início no mesmo dia (data de São Paulo). O anterior não é apagado. Completar campo vazio, ou corrigir no mesmo dia o que foi registrado no dia, não abre período; a correção do setor fica na trilha com antes e depois, e a do cargo só com a marca, porque é texto livre (DP-21). Acesso e alcance leem só o vínculo ativo, e os períodos encerrados só são devolvidos a quem alcança todos os setores. [Regra e rastreabilidade](../docs/banco/REGRAS_DE_NEGOCIO.md) · [rodada 240](rodadas/2026-12-29-240-historico-de-setor.md).
+
+A mudança não recupera períodos perdidos. A distinção entre correção e duas mudanças reais no mesmo dia continua em aberto. A proteção do histórico da ressalva 08 foi aplicada no #156.
+
+## Chamados · Frente B, avisos do BUSP ao Apoio Financeiro (29/12/2026)
+
+Às 23h35 de Brasília, o responsável autorizou implementar a Frente B em rascunho:
+
+1. O CPF sai dos e-mails ao Serviço Técnico de Apoio Financeiro e fica só no painel. **Substitui a confirmação de 05/12/2026**, que mantinha o CPF no aviso.
+2. O link do painel continua no aviso e passa a ir também no cancelamento.
+3. O aviso sai também para aluno sem e-mail da USP, com a resposta para `gradip@usp.br` (AVI-R14).
+
+Integração e publicação continuam com o responsável. Ver [rodada 242](rodadas/2026-12-29-242-frente-b-aviso-busp.md).

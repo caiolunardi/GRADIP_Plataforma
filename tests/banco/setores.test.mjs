@@ -121,14 +121,14 @@ test('Setores no portal real: só o mestre de saída; menu Setores 1 consulta, 2
  ok(await op('gestor','INS.SETORES.CONSULTAR',{}));
  assert.notEqual((await op('equipe','INS.SETORES.CONSULTAR',{})).resposta,'SUCESSO');
  // o mestre libera o menu Setores (consulta) pela tela de acessos
- await configurar({versao:0,regras:{'secao:configuracoes':2,setores:1}});
+ await configurar({versao:0,regras:{setores:1}});
  const consulta=await op('equipe','INS.SETORES.CONSULTAR',{});assert.equal(consulta.resposta,'SUCESSO',JSON.stringify(consulta));
  const negado=await op('equipe','INS.SETORES.SALVAR',setor({sigla:'FIR'}));assert.notEqual(negado.resposta,'SUCESSO');
  assert.equal((await um(c.db,"SELECT count(*) n FROM ins_unidades WHERE sigla='FIR'")).n,0);
- await configurar({versao:1,regras:{'secao:configuracoes':2,setores:2}});
+ await configurar({versao:1,regras:{setores:2}});
  const r=setor({sigla:'FIR'});const salvo=ok(await op('equipe','INS.SETORES.SALVAR',r));
  ok(await op('equipe','INS.SETORES.EXCLUIR',{id:r.id,versao:salvo.versao}));
  // Formulários liberado não abre Setores
- await configurar({versao:2,regras:{'secao:configuracoes':2,formularios:2,setores:0}});
+ await configurar({versao:2,regras:{formularios:2,setores:0}});
  assert.notEqual((await op('equipe','INS.SETORES.CONSULTAR',{})).resposta,'SUCESSO');
 });

@@ -3,7 +3,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {cenario,P,S,UNIDADE,uuid,um,sql,AGORA,ENV_TESTE} from './apoio/cenario.mjs';
+import {PARSER_VERSION,ENGINE_VERSION,analisarComConjuntos} from '../../shared/historico/regras.mjs';
 import {calcularContagem} from '../../shared/regras-curriculares.mjs';
+import {regrasPublicas} from '../../worker/banco/modulos/rc.mjs';
+import {criarDemonstracao,MARCA_REAL} from '../../laboratorio/trt-demo/worker.mjs';
 
 let n=880000;const novo=()=>uuid(++n);
 const CUR_BACH='470120100991',CUR_BACH2='470120100992',CUR_PSI='470120000991';
@@ -116,4 +119,41 @@ test('RC: LEITOR só consulta; campo do leitor inexistente e id de outro conjunt
  const outro=conjunto(c);outro.requisitos[0].id=d.requisitos[0].id;
  assert.equal((await c.chamar('RC.CONJUNTO.SALVAR',outro)).motivo,'ID_DE_OUTRO_CONJUNTO');
  assert.equal(passou(await c.chamar('RC.CONJUNTOS.CONSULTAR',{},c.quem.leitor)).conjuntos.length,1);
+});
+
+test('RC: a conferência da GRADIP Bridge recebe as regras completas e o tipo no currículo, sem observação interna',async t=>{
+ const c=await criar(t),d=conjunto(c);d.disciplinas[0].status_aceitos='A,DI';d.disciplinas[0].observacao='Nota da disciplina';
+ passou(await c.chamar('RC.CONJUNTO.SALVAR',d));
+ assert.deepEqual(passou(await c.chamar('RC.CONTAGEM.CONSULTAR',{conferencia:true})).conjuntos,[],'RC-R01: rascunho não entra');
+ passou(await c.chamar('RC.CONJUNTO.ATIVAR',{id:d.id,versao:1}));
+ await c.db.prepare("INSERT INTO ec_ofertas(curriculo_codigo,disciplina_id,tipo) SELECT ?1,id,'OBRIGATORIA' FROM ec_disciplinas WHERE codigo='PSA9001'").bind(CUR_BACH).run();
+ const r=passou(await c.chamar('RC.CONTAGEM.CONSULTAR',{conferencia:true})),x=r.conjuntos[0];
+ assert.equal(r.leitor,PARSER_VERSION);assert.equal(r.motor,ENGINE_VERSION);assert.equal(r.conjuntos.length,1);
+ assert.equal(x.curso_codigo,'47012');assert.equal(x.habilitacao_codigo,'0100');assert.deepEqual(x.ofertas,[{codigo:'PSA9001',nome:'Disciplina Fictícia Um',tipo:'OBRIGATORIA'}]);
+ assert.deepEqual(x.disciplinas[0],{codigo:'PSA9001',nome:'Disciplina Fictícia Um',tipo:'OBRIGATORIA',grupo_id:null,status_aceitos:'A,DI'});
+ assert.equal(x.requisitos[0].obrigatorio,1);assert.ok(!/Nota /.test(JSON.stringify(r)),'observações internas não saem');
+ // O motor do Gerenciador de Diplomas aceita a mesma forma.
+ const totais={creditosObtidos:{aula:130,trabalho:0,total:130},creditosPorTipo:{obrigatorias:{aula:100,trabalho:0},eletivas:{aula:20,trabalho:0},livres:{aula:10,trabalho:0}}};
+ const disc=sigla=>({sigla,nome:'Fictícia',au:4,tr:0,status:'A'});
+ const lido={documento:{nusp:'00000000',nome:'Pessoa Fictícia',cursoCodigoDocumento:'47012',habilitacaoCodigoDocumento:'100'},semestres:Array.from({length:8},(_,i)=>({ano:2020+(i>>1),semestre:i%2+1,trancamentoTotal:false,estruturaInconsistente:false,disciplinas:[disc('PSA9001'),disc('XYZ0001')]})),semestresValidos:8,totais,avisos:[],camposNaoReconhecidos:[],parserVersion:PARSER_VERSION};
+ const a=analisarComConjuntos({chaveHabilitacao:'bach',nuspRegistro:'00000000',dadosExtraidos:lido},r.conjuntos);
+ assert.equal(a.rulesetId,d.id,JSON.stringify(a.motivos));assert.equal(a.detalhes.disciplinasObrigatoriasEspecificas[0].situacao,'CUMPRIDA');
+ for(const dados of [{conferencia:false},{conferencia:1},{numero_usp:'00000000'}])assert.equal((await c.chamar('RC.CONTAGEM.CONSULTAR',dados)).motivo,'CAMPO_INVALIDO');
+});
+
+test('RC-R13: a contagem sem login recebe só as regras ativas, só no portal do aluno e só por GET',async t=>{
+ const c=await criar(t),d=conjunto(c);passou(await c.chamar('RC.CONJUNTO.SALVAR',d));
+ assert.deepEqual(await regrasPublicas(c.db),{conjuntos:[]},'RC-R01: rascunho não aparece');
+ passou(await c.chamar('RC.CONJUNTO.ATIVAR',{id:d.id,versao:1}));
+ await c.db.exec(`CREATE TABLE demo_congregacao(id INTEGER PRIMARY KEY,marca TEXT); INSERT INTO demo_congregacao VALUES(1,'${MARCA_REAL}');`);
+ const worker=criarDemonstracao({agora:()=>AGORA}),env={BANCO:c.db,AMBIENTE:MARCA_REAL,PORTAL_REAL:'1',DEMO_PORTAL:'ALUNO',GOOGLE_CLIENTES:'ficticio.apps.googleusercontent.com',PILOTO_CONTAS:'ensaio@exemplo.invalid',DOMINIOS_PERMITIDOS:'usp.br',IMPRESSAO_CHAVE:'chave-ficticia-somente-do-ensaio-000001'};
+ const pedir=(p='',o={},e=env)=>worker.fetch(new Request('https://aluno.exemplo.invalid/api/catalogo/regras'+p,o),e);
+ const eventos=(await um(c.db,'SELECT count(*) n FROM aud_eventos')).n,r=await pedir();assert.equal(r.status,200);const texto=await r.text();
+ // A mesma projeção que a conta logada recebe, sem observação interna nem pessoa.
+ assert.deepEqual(JSON.parse(texto),passou(await c.chamar('RC.CONTAGEM.CONSULTAR',{},c.quem.aluno)));assert.equal(JSON.parse(texto).conjuntos.length,1);
+ assert.ok(!/Nota interna|observacao|pessoa|e-?mail/i.test(texto));assert.equal(r.headers.get('set-cookie'),null);
+ assert.equal((await pedir('?conjunto=1')).status,400);assert.equal((await pedir('',{method:'POST',body:'{}'})).status,405);
+ assert.equal((await pedir('',{headers:{origin:'https://outro.exemplo.invalid'}})).status,403);assert.equal((await pedir('',{},{...env,DEMO_PORTAL:'EQUIPE'})).status,404);
+ assert.ok((await um(c.db,'SELECT count(*) n FROM aud_eventos')).n-eventos<=1,'a consulta pública não grava evento');
+ await c.db.prepare("UPDATE demo_congregacao SET marca='ALVO_ERRADO'").run();assert.equal((await pedir()).status,503);
 });

@@ -66,7 +66,7 @@ test('Meus documentos: só leitura, com nome, situação e pedido, sem ID do Dri
  assert.ok(!/<form|type="file"|drive\.google/.test(html));assert.match(html,/campo de anexo do formulário/);
  assert.match(renderDocumentos({dados:{...dados,pasta:'A_ESCOLHER'}}),/Procure o Serviço de Graduação/);
  assert.equal(renderDocumentos({}),'');
- assert.match(renderDocumentos({dados:{pasta:'SERA_CRIADA',documentos:[]}}),/ainda não enviou/);
+ assert.equal(renderDocumentos({dados:{pasta:'SERA_CRIADA',documentos:[]}}),'','sem documento, o bloco não aparece');assert.match(html,/<details/);
  assert.match(renderDocumentos({dados:{pasta:'PRONTA',documentos:[{...dados.documentos[0],nome_arquivo:'<img src=x>'}]}}),/&lt;img/);
 });
 

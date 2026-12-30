@@ -1,0 +1,74 @@
+{
+  "revisao": "ae2a82ef8c1df9f64d94ef4ca9ae749895625544",
+  "hashes": [
+    {
+      "arquivo": "resultado-t6-sanitizado.json",
+      "bytes": 2589,
+      "hash_confere": true,
+      "tamanho_confere": true
+    },
+    {
+      "arquivo": "d1-conferencia-pre-pos-limpeza-sanitizado.json",
+      "bytes": 874,
+      "hash_confere": true,
+      "tamanho_confere": true
+    },
+    {
+      "arquivo": "manifesto-externo-sanitizado.json",
+      "bytes": 2205,
+      "hash_confere": true,
+      "tamanho_confere": true
+    },
+    {
+      "arquivo": "evidencia-drive-resumo-sanitizado.json",
+      "bytes": 924,
+      "hash_confere": true,
+      "tamanho_confere": true
+    },
+    {
+      "arquivo": "resumo-t3-sanitizado.json",
+      "bytes": 924,
+      "hash_confere": true,
+      "tamanho_confere": true
+    },
+    {
+      "arquivo": "g7-correspondencia-sanitizado.json",
+      "bytes": 1344,
+      "hash_confere": true,
+      "tamanho_confere": true
+    },
+    {
+      "arquivo": "prova-pasta-historica.json",
+      "bytes": 2110,
+      "hash_confere": true,
+      "tamanho_confere": true
+    },
+    {
+      "arquivo": "PROPOSTA_FECHO_H31.md",
+      "bytes": 3741,
+      "hash_confere": true,
+      "tamanho_confere": true
+    },
+    {
+      "arquivo": "REGISTRO_CONTINUIDADE.md",
+      "bytes": 2144,
+      "hash_confere": true,
+      "tamanho_confere": true
+    },
+    {
+      "arquivo": "README.md",
+      "bytes": 911,
+      "hash_confere": true,
+      "tamanho_confere": true
+    },
+    {
+      "arquivo": "PR27-descricao-rascunho.md",
+      "bytes": 2163,
+      "hash_confere": true,
+      "tamanho_confere": true
+    }
+  ],
+  "total": 11,
+  "todos_conferem": true,
+  "scan": []
+}

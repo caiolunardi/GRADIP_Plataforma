@@ -1,0 +1,18 @@
+{
+  "source":"EXCLUSAO_DISCIPLINAS",
+  "tab":"Respostas ao formulário 1",
+  "layout":"fixture-1",
+  "rows":[
+    {"line":"r01","personKey":"004001","requestKey":"AX-1","code":"fx0001","classCode":"01","status":"Concluído"},
+    {"line":"r02","personKey":"004001","requestKey":"AX-1","code":"FX0002","classCode":"02","status":""},
+    {"line":"r03","personKey":"004002","requestKey":"AX-2","code":"FX0001","classCode":"01","status":"Pendente"},
+    {"line":"r04","personKey":"004002","requestKey":"AX-2","code":"FX0001","classCode":"01","status":"Pendente"},
+    {"line":"r05","personKey":"004001","requestKey":"AX-3","code":"FX0001","classCode":"03","status":"Pendente"},
+    {"line":"r06","personKey":"004002","requestKey":"AX-3","code":"FX0002","classCode":"04","status":"Pendente"},
+    {"line":"r07","personKey":"004999","requestKey":"AX-4","code":"FX0001","classCode":"01","status":"Pendente"},
+    {"line":"r08","personKey":"004001","requestKey":"","code":"FX0002","classCode":"02","status":"Pendente"},
+    {"line":"r09","personKey":"004001","requestKey":"AX-5","code":"FX0003","classCode":"01","status":"Pendente"},
+    {"line":"r10","personKey":"004001","requestKey":"AX-5","code":"FX0003","classCode":"02","status":"Pendente"},
+    {"line":"r11","personKey":"004001","requestKey":"AX-6","code":"FX0003","classCode":"01","status":"A conferir"}
+  ]
+}

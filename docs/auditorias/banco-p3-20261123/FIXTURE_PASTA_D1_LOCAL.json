@@ -1,0 +1,11 @@
+{
+  "ensaio": "fixture H-31 no D1 local",
+  "ok": true,
+  "wrangler": "4.162.0 real",
+  "migrations": 14,
+  "fixture": "APLICADA",
+  "segunda_aplicacao": "RECUSADA_SEM_DUPLICAR",
+  "violacoes_fk": 0,
+  "chamadas_locais": 6,
+  "operacoes_remotas": 0
+}

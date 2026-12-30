@@ -1,0 +1,13 @@
+{
+ "produto_revisao":"5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+ "controles_runner_d1":{"total":20,"aprovados":20,"Wrangler":"SIMULADO"},
+ "consulta_api_nucleo_codigo_originais_sqlite_real_em_memoria":"APROVADA",
+ "campos_numericos_adulterados_recusados":20,
+ "alteracoes_por_select_local":0,
+ "controles_funcao_drive":{"total":26,"aprovados":26,"Google_Drive":"SIMULADO","sha256":"REAL_LOCAL"},
+ "powershell":"INSPECIONADO_NAO_EXECUTADO_NO_LINUX",
+ "recusas_login_logout_fechamento_reais":"OK_INFORMADO_PELO_RESPONSAVEL",
+ "conferencia_d1_drive_real":"PENDENTE",
+ "H56_application_json_preflight":"PENDENTE",
+ "operacoes_remotas_pelo_auditor":0
+}

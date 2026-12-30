@@ -1,0 +1,37 @@
+{
+  "classe": "LOCAL",
+  "ambiente": "Windows nativo (CAIO-MATERIAIS)",
+  "resultado": "PASS",
+  "tests": 53,
+  "pass": 53,
+  "fail": 0,
+  "skipped": 0,
+  "exit_code": 0,
+  "duration_ms_node": 109992.1258,
+  "duration_ms_cronometro": 110162.94,
+  "node": "v24.18.0",
+  "produto": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+  "laboratorio_preparacao": "55c9deec094d7aa20981cd99b324e7b49a68de3d",
+  "originais_privados": {
+    "junit.xml": {
+      "bytes": 13034,
+      "sha256": "e9c0abadb30f18578251fb39de9a97d7eaf22aa3b2a7bd64c12ebbccb367f643",
+      "encoding": "utf-8",
+      "nota": "contém caminhos do clone; não publicado"
+    },
+    "testes.log": {
+      "bytes": 11966,
+      "sha256": "97e215eb9c93c8ba8d4a5e229175bc824d2242cb6e9cf3a5660a9e5af3a6749a",
+      "encoding": "utf-16le",
+      "nota": "redirecionamento PowerShell; a suíte não foi repetida para trocar a codificação"
+    }
+  },
+  "copias_neste_pacote": {
+    "gate-nativo-junit-sanitizado.xml": {
+      "sha256": "237b76754c53ffbd20ec21ad4052bb5a9199a177e28d9aa3a122c4e0683999c3"
+    },
+    "gate-nativo-testes-utf8-sanitizado.log": {
+      "sha256": "e35093c80040323f2dd437d837779e72b3a9db8938bdd739fd0e51682610a5eb"
+    }
+  }
+}

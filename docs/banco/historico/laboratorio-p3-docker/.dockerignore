@@ -1,0 +1,7 @@
+node_modules
+saidas
+*.log
+.git
+validacao
+.env*
+*.privado.*

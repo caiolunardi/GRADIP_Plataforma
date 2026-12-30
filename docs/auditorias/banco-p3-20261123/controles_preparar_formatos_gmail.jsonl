@@ -1,0 +1,10 @@
+{"caso":"preparo-e-retomada","ok":true}
+{"caso":"dentro-git","ok":true}
+{"caso":"h54-nao-ok","ok":true}
+{"caso":"alvo-errado","ok":true}
+{"caso":"email-divergente","ok":true}
+{"caso":"cliente-invalido","ok":true}
+{"caso":"webapp-invalido","ok":true}
+{"caso":"plano-adulterado","ok":true}
+{"caso":"id-anterior-reutilizado","ok":true}
+{"controles":9,"ok":9,"falhos":0,"operacoes_remotas":0}

@@ -1,0 +1,9 @@
+{"caso":"preparo-estavel-sem-OAuth","ok":true}
+{"caso":"git","ok":true}
+{"caso":"fecho-divergente","ok":true}
+{"caso":"pessoa-divergente","ok":true}
+{"caso":"lote-divergente","ok":true}
+{"caso":"id-reutilizado","ok":true}
+{"caso":"sql-hash-adulterado","ok":true}
+{"caso":"token-fixture-adulterado","ok":true}
+{"controles":8,"ok":8,"falhos":0,"operacoes_remotas":0}

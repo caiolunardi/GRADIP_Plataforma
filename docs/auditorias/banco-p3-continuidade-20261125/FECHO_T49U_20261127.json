@@ -1,0 +1,165 @@
+{
+  "data": "2026-11-27",
+  "rodada": "128",
+  "fonte": {
+    "arquivo_recebido": "relatorio-t49u-final-20261127.md",
+    "sha256_arquivo_recebido": "398053756cff2c17aa155a5f72274f014b3c0f6ef559596905eff387726a0fc5",
+    "bytes_arquivo_recebido": 8279,
+    "copia_sanitizada": "docs/auditorias/banco-p3-continuidade-20261125/T49U_RELATO_SANITIZADO_20261127.md",
+    "sha256_copia": "61d092ea1a280a4cc7e855620d74422b8b42dd7284027b5c7449a5ac16653268",
+    "natureza": "RELATO_DO_EXECUTOR_ANEXADO_PELO_RESPONSAVEL",
+    "originais_D1_tail_capturas": "NAO_RECEBIDOS_NESTA_REVISAO",
+    "limite": "Coerência temporal, critérios e código original conferidos. Sem acesso independente D1/Google, sem recomputar as medições do tail."
+  },
+  "produto_referencia": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+  "runtime_historico_relata": "06949b7beeba4d1d2211ad755722e541b3b74e52",
+  "versao_worker_no_relato": "37d47335",
+  "mapeamento_versao_git": "CONFIRMAR_PELA_PROVA_PRIVADA_EXISTENTE",
+  "nomes_worker_D1_no_relato": "RELATO_NAO_SUBSTITUI_CONFIG_PRIVADA_CONFERIDA",
+  "criterios": {
+    "H-02": {
+      "status": "ENCERRADO",
+      "prova": "Conta institucional sem cadastro: login 200/PENDENTE; leitura de perfil 403/PERFIL_SEM_OPERACAO; sessões encerradas por SAIDA. Aceite documental do relato do executor, sem consulta independente ao D1."
+    },
+    "H-50": {
+      "status": "ENCERRADO",
+      "prova": "Com pes.LEITOR e vínculo AUTOMATICA, leitura 403/VINCULO_NAO_CONFIRMADO; após ACE.IDENTIDADE.VINCULAR administrativa, leitura 200. Perfil temporário revogado às13:02:01. Aceite documental do relato."
+    },
+    "H-06": {
+      "status": "ENCERRADO",
+      "prova": "Credencial Google real reapresentada 213s após exp, além da margem original60s; 401/TOKEN_EXPIRADO e recusa relatada, sem sessão nova. Aceite documental do relato, sem credencial recebida pelo revisor."
+    },
+    "H-01": {
+      "status": "PARCIAL",
+      "falta": "Login AUTOMATICA, cookie HttpOnly/Secure e armazenamento por hash relatados. Falta ler SameSite inteiro e registrar somente atributos/booleanos do contrato do cookie e do hash64hex, sem valores. Pode complementar em login controlado do mesmo runtime, sem desfazer o vínculo MANUAL nem repetir o bloco."
+    },
+    "H-39": {
+      "status": "PARCIAL",
+      "falta": "Primeira recepção real27/11/2026 às12:07:32.663 BRT relatada. Falta comprovar retenção/expurgo natural: limiar de30dias em27/12 às12:07:32.663; primeira diária06:15 posterior, se mantido o cron, em28/12/2026. Não alterar datas/relógio."
+    },
+    "E-2": {
+      "status": "PARCIAL",
+      "falta": "D1 sem erro de cota visível relatado, insuficiente para fechar. Falta painel Execuções do Apps Script na conta executora, contadores/limites e evidência do mapeamento COTA_EXCEDIDA conforme critério original. Não esgotar cotas nem disparar execução/e-mail para esta leitura."
+    },
+    "E-7": {
+      "status": "PARCIAL",
+      "falta": "Login real CPU4–12ms, mediana8,5; cron5min CPU2–24ms relatados. Falta diária real, conferir plano/limite efetivos e reconciliar64linhas versus65amostras da tabela no JSONL já existente. CPU agregada do login inclui a conferência RS256, não isola seu custo. DP16 continua pendente."
+    }
+  },
+  "E7": {
+    "linhas_declaradas": 64,
+    "soma_tabela": 65,
+    "contagem": "DIVERGENTE_A_RECONCILIAR_SEM_NOVA_RODADA",
+    "login": {
+      "n_relatado": 8,
+      "cpu_min_ms": 4,
+      "cpu_mediana_ms": 8.5,
+      "cpu_max_ms": 12,
+      "parede_min_ms": 552,
+      "parede_max_ms": 838
+    },
+    "cron5min": {
+      "n_relatado": 16,
+      "cpu_min_ms": 2,
+      "cpu_max_ms": 24
+    },
+    "excecoes_relatadas": 0,
+    "outcomes_relato": "ok",
+    "reconexao_tail": "UMA; AUSENCIA_DE_PERDA_NAO_DEMONSTRADA",
+    "atribuicao_espera_google_D1": "NAO_ISOLADA_POR_TRACE; HIPOTESE_COMPATIVEL_COM_CPU_MENOR_QUE_PAREDE",
+    "diaria": "PENDENTE",
+    "plano_efetivo": "NAO_CONFERIDO",
+    "DP16": "PENDENTE",
+    "referencia_oficial_free_cpu_ms": {
+      "HTTP": 10,
+      "cron": 10
+    },
+    "fonte_oficial": "https://developers.cloudflare.com/workers/platform/limits/",
+    "consulta_em": "2026-11-27"
+  },
+  "limpeza": {
+    "conta_pessoal_sessoes_ativas_relatadas": 0,
+    "perfil_temporario": "REVOGADO_RELATADO",
+    "cadastro_pessoal": "MANUAL_PRESERVADO; ACEITE_DO_RESPONSAVEL_RELATADO_PELO_EXECUTOR",
+    "quatro_sessoes_orfas": "PENDENTE_CONFIRMACAO_EXPIRACAO_REAL",
+    "cookie_exposto": "SAIDA_12:39:31_RELATADA; CORRELACAO_PRIVADA_EXATA_A_CONFIRMAR",
+    "login_acidental_executora": "SEM_OPERACAO_RELATADO; NAO_REPETIR"
+  },
+  "H39": {
+    "primeira_recepcao_BRT": "2026-11-27T12:07:32.663000-03:00",
+    "limiar_30_dias_BRT": "2026-12-27T12:07:32.663000-03:00",
+    "primeira_diaria_prevista_apos_limiar_BRT": "2026-12-28T06:15:00-03:00",
+    "previsao_nao_e_prova": true
+  },
+  "B5": "INTOCADO_SEGUNDO_EXECUTOR; CHECKPOINT_DIA1_127_PRESERVADO",
+  "saldo": {
+    "data": "2026-11-27",
+    "rodada": "128",
+    "abertos_nao_condicionais": 25,
+    "H_abertos": 20,
+    "E_abertos": 5,
+    "recorte_B5": [
+      "H-35",
+      "H-36",
+      "H-40",
+      "H-45",
+      "E-3"
+    ],
+    "abertos_fora_B5": 20,
+    "funcionais_totais": {
+      "PARCIAL": 3,
+      "ENCERRADO": 33,
+      "PENDENTE": 17,
+      "ENCERRADO_COM_ERRATA": 1
+    },
+    "operacionais_totais": {
+      "PENDENTE": 3,
+      "PARCIAL": 2,
+      "ENCERRADO": 1,
+      "CONDICIONAL_NAO_ACIONADO": 1
+    },
+    "funcionais_abertos": [
+      "H-01",
+      "H-03",
+      "H-04a",
+      "H-04f",
+      "H-04g",
+      "H-04h",
+      "H-05",
+      "H-12",
+      "H-30",
+      "H-32",
+      "H-35",
+      "H-36",
+      "H-37",
+      "H-38",
+      "H-39",
+      "H-40",
+      "H-41",
+      "H-45",
+      "H-48",
+      "H-49"
+    ],
+    "operacionais_abertos": [
+      "E-1",
+      "E-2",
+      "E-3",
+      "E-5",
+      "E-7"
+    ],
+    "condicional": [
+      "E-6"
+    ],
+    "encerrados_nesta_revisao": [
+      "H-02",
+      "H-50",
+      "H-06"
+    ],
+    "criterios_originais_preservados": true,
+    "limite": "Fechos documentais do relato de execução real anexado. Não houve consulta independente aos serviços nem conferência dos originais privados pelo revisor. Pendências operacionais de sessão e consistência E7 não foram convertidas em PASS."
+  },
+  "operacoes_D1_Google_revisor": 0,
+  "novo_teste_produto": 0,
+  "aceite_P3_integral": "PENDENTE",
+  "merge_deploy": false
+}

@@ -1,0 +1,11 @@
+{"caso":"completo-e-reexecucao","ok":true,"arquivos_criados":1,"operações_remotas":0}
+{"caso":"envio-aberto","ok":true,"arquivos_criados":0,"operações_remotas":0}
+{"caso":"ambiente-divergente","ok":true,"arquivos_criados":0,"operações_remotas":0}
+{"caso":"worker-divergente","ok":true,"arquivos_criados":0,"operações_remotas":0}
+{"caso":"trava-ocupada","ok":true,"arquivos_criados":0,"operações_remotas":0}
+{"caso":"token-recusado","ok":true,"arquivos_criados":0,"operações_remotas":0}
+{"caso":"google-falha","ok":true,"arquivos_criados":0,"operações_remotas":0}
+{"caso":"reserva-longa","ok":true,"arquivos_criados":0,"operações_remotas":0}
+{"caso":"retomada-falha-rede","ok":true,"arquivos_criados":1,"operações_remotas":0}
+{"caso":"estado-parcial-preservado","ok":true,"arquivos_criados":0,"operações_remotas":0}
+{"controles":10,"ok":10,"falhos":0,"Nucleo_Codigo":"ORIGINAIS","HTTP_Google_tempo":"SIMULADOS","operacoes_remotas":0}

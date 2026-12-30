@@ -1,0 +1,19 @@
+{
+  "ensaio": "H42_H43_API_NUCLEO_ROTINA_ORIGINAIS",
+  "ok": true,
+  "SQL_fixture_auditado": true,
+  "bilhetes_brutos_no_SQL": false,
+  "SQLite": "REAL_EM_MEMORIA",
+  "Google_Drive": "SIMULADO",
+  "tempo": "RELOGIO_LOCAL_INJETADO_SEM_DATAS_REMOTAS",
+  "criacao_H42": 1,
+  "retomada_mesmo_arquivo": true,
+  "exclusao": "TRANSFERENCIA_EM_CURSO",
+  "repeticao": "JA_CONCLUIDO",
+  "H43": "BILHETE_VENCIDO_FALHA_TRANSFERENCIA_DIVERGENCIA",
+  "criacao_H43": 0,
+  "campos_adulterados_recusados": 46,
+  "SELECT_sem_escritas": true,
+  "FK": 0,
+  "operacoes_remotas": 0
+}

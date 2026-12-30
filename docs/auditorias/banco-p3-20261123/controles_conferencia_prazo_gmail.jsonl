@@ -1,0 +1,23 @@
+{"caso":"somente-leitura","ok":true,"resultado":"OK","gravacoes_remotas":0}
+{"caso":"CRLF","ok":true,"resultado":"OK","gravacoes_remotas":0}
+{"caso":"13-migrations","ok":true,"resultado":"RECUSADO","gravacoes_remotas":0}
+{"caso":"fonte-alterada","ok":true,"resultado":"RECUSADO","gravacoes_remotas":0}
+{"caso":"plano-ausente","ok":true,"resultado":"RECUSADO","gravacoes_remotas":0}
+{"caso":"planos-divergentes","ok":true,"resultado":"RECUSADO","gravacoes_remotas":0}
+{"caso":"uuid-injetado","ok":true,"resultado":"RECUSADO","gravacoes_remotas":0}
+{"caso":"conta-divergente","ok":true,"resultado":"RECUSADO","gravacoes_remotas":0}
+{"caso":"banco-divergente","ok":true,"resultado":"RECUSADO","gravacoes_remotas":0}
+{"caso":"catalogo-adulterado","ok":true,"resultado":"RECUSADO","gravacoes_remotas":0}
+{"caso":"fk-invalida","ok":true,"resultado":"RECUSADO","gravacoes_remotas":0}
+{"caso":"fk-envelope-erro","ok":true,"resultado":"RECUSADO","gravacoes_remotas":0}
+{"caso":"wrangler-divergente","ok":true,"resultado":"RECUSADO","gravacoes_remotas":0}
+{"caso":"plano-muda-apos-preflight","ok":true,"resultado":"RECUSADO","gravacoes_remotas":0}
+{"caso":"fecho-divergente","ok":true,"resultado":"DIVERGENTE","gravacoes_remotas":0}
+{"caso":"fecho-ausente","ok":true,"resultado":"RECUSADO","gravacoes_remotas":0}
+{"caso":"fecho-tipo-invalido","ok":true,"resultado":"RECUSADO","gravacoes_remotas":0}
+{"caso":"fecho-falha-http","ok":true,"resultado":"RECUSADO","gravacoes_remotas":0}
+{"caso":"segredos-locais-ilegíveis","ok":true,"resultado":"OK","gravacoes_remotas":0}
+{"caso":"preparo-no-git","ok":true,"resultado":"RECUSADO","gravacoes_remotas":0}
+{"caso":"aguardando-rotina","ok":true,"resultado":"AGUARDANDO_ROTINA_DIARIA","gravacoes_remotas":0}
+{"caso":"cron-sem-mudar-registro","ok":true,"resultado":"DIVERGENTE","gravacoes_remotas":0}
+{"controles":22,"ok":22,"falhos":0,"Wrangler":"SIMULADO","banco_fixture":"SQLite real em memoria","operacoes_remotas":0}

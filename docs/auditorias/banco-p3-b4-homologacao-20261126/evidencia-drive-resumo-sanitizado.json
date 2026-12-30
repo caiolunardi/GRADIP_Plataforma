@@ -1,0 +1,27 @@
+{
+  "capturado": "2026-11-26T13:05:15-03:00",
+  "metodo": "Função temporária somente leitura no adaptador de homologação; 1 execução; removida; lista de arquivos voltou a 10.",
+  "propriedades": "gradipTarefa e gradipEstado são appProperties (visíveis só ao app que as gravou).",
+  "itens": {
+    "docs": {
+      "gradipEstado": "PRONTO",
+      "texto": "preenchido com valores fictícios 1/2/3, sem {{}}"
+    },
+    "docs_falta": {
+      "gradipEstado": "COPIA",
+      "texto": "marcadores {{NOME}}/{{CURSO}}/{{DATA}} intactos"
+    },
+    "docs_vazio": {
+      "gradipEstado": "COPIA",
+      "texto": "marcadores {{NOME}}/{{CURSO}}/{{DATA}} intactos"
+    },
+    "envio": {
+      "appProperties": "somente gradipTarefa"
+    },
+    "mover": {
+      "appProperties": null,
+      "pai": "pasta destino B4 do ensaio"
+    }
+  },
+  "original_sha256": "2db9be0c4f1e14c1fbcc4a96db9aa51d5118951b0e1947329ce32438726c2bb2"
+}

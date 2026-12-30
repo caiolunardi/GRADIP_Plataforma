@@ -1,0 +1,53 @@
+{
+ "legado": "a08959c557bce551907e75f1db3e1183c5647064",
+ "regras": {
+  "FL-01": [
+   "Estados Pendente e Concluído",
+   "G L449–452, L756–765"
+  ],
+  "FL-02": [
+   "Voltar para Pendente limpa a Data de Conclusão",
+   "G L19, L761–764"
+  ],
+  "FL-03": [
+   "Ciência e confirmação \"Sim\" obrigatórias",
+   "F L554–563"
+  ],
+  "FL-04": [
+   "Pedido pendente do mesmo e-mail exige confirmação, conferida dentro da trava",
+   "F L578, L608–615"
+  ],
+  "FL-05": [
+   "Ano de ingresso de 2000 até o ano atual",
+   "F L463–474"
+  ],
+  "FL-06": [
+   "E-mail para contato obrigatório (até 200 caracteres, formato de e-mail)",
+   "F L476–486"
+  ],
+  "FL-07": [
+   "Recibo depois da gravação; a falha do recibo mantém o pedido",
+   "F L643–653"
+  ],
+  "FL-08": [
+   "Aviso opcional (\"Avisar aluno\") com reserva ENVIANDO…; aviso já feito ou reserva interrompida exige confirmação de reenvio",
+   "G L710, L726–740, L775–806"
+  ],
+  "FL-09": [
+   "Versão conferida e incrementada na gravação",
+   "G L722, L767–769"
+  ],
+  "FL-10": [
+   "Sem janela de período no envio (evidência por ausência: o formulário não consulta período, janela nem prazo)",
+   "F (busca sem ocorrência)"
+  ],
+  "FL-11": [
+   "Sem autorização no servidor; a fronteira é o acesso \"Somente eu\"",
+   "D L30–43"
+  ],
+  "FL-12": [
+   "Sem histórico de estados: a planilha guarda a situação atual, a última data de conclusão e o carimbo do aviso",
+   "G L83–97"
+  ]
+ }
+}

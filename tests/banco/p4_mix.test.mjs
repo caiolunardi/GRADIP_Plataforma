@@ -9,8 +9,8 @@ const env = { ...ENV_P3, MODULOS_HABILITADOS: ENV_P3.MODULOS_HABILITADOS + ',mix
 let serial = 860000;
 const novo = () => uuid(++serial);
 const envio = (modalidade, disciplinas, extra = {}) => ({ id: novo(), chave_envio: novo(), modalidade, disciplinas, ...extra });
-async function base(t) {
-  const c = await cenarioP3({ env });
+async function base(t, modulos = '') {
+  const c = await cenarioP3({ env: { ...env, MODULOS_HABILITADOS: env.MODULOS_HABILITADOS + modulos } });
   t.after(() => c.fechar());
   const login = await entrar(c, { sub: 'sub-ficticio-mix', email: 'um@exemplo.invalid' }, { origem: ORIGEM_ALUNO });
   assert.equal(login.status, 200, JSON.stringify(login.corpo));
@@ -76,6 +76,10 @@ test('MIX: inclusão e exclusão seguem o resultado, a conta e a decisão penden
   assert.equal(fila.inclusao_alunos, 1);
   assert.equal(fila.pedidos.length, 1);
   assert.equal(fila.pedidos[0].protocolo, enviado.protocolo);
+  // O selo da Central conta pedidos (cards), não disciplinas (16/12/2026).
+  const resumo = (await equipe('MIX.PEDIDOS.LISTAR', { resumo: true })).resultado;
+  assert.equal(resumo.pendentes, 2);
+  assert.equal(resumo.pedidos_pendentes, 1);
   const aberto = (await equipe('MIX.PEDIDO.ABRIR', { id: enviado.id })).resultado;
   const parcial = await equipe('MIX.DECISOES.SALVAR', { id: enviado.id, versao: aberto.versao, decisoes: [{ ordem: 1, resultado: 'DEFERIDO' }, { ordem: 2, resultado: 'INDEFERIDO', motivo: 'Turma sem vagas' }] });
   assert.equal(parcial.resposta, 'SUCESSO', JSON.stringify(parcial));
@@ -110,6 +114,35 @@ test('MIX: inclusão e exclusão seguem o resultado, a conta e a decisão penden
   assert.equal(vista.corpo.resultado.email, 'dup@exemplo.invalid');
 });
 
+// Entrada única "Pedidos" (24/12/2026): o intercambista acompanha no mesmo lugar.
+test('MIX: o pedido aparece em Meus pedidos, com a decisão de cada disciplina, só para o dono', async (t) => {
+  const c = await base(t, ',trt');
+  await c.janela('MIX_INC');
+  const proprios = async (dados = {}, cookie = c.cookie) => pedir(c.api, 'POST', '/api/operacoes/TRT.FORMULARIO.CONSULTAR', { corpo: { execucao_id: novo(), dados: { acompanhamento: true, ...dados } }, cookie, origem: ORIGEM_ALUNO });
+  const enviado = await corpo(await c.chamar('MIX.PEDIDO.ENVIAR', envio('INCLUSAO', [{ codigo: 'PSA0001', turma: '1' }, { codigo: 'PSE0003' }], { observacoes: 'OBSERVACAO_RESTRITA_NAO_MOSTRAR' })));
+  const aberto = await corpo(await proprios({ estado: 'ABERTA' }));
+  assert.equal(aberto.total, 1);
+  assert.equal(aberto.pedidos[0].servico, 'MIX');
+  assert.equal(aberto.pedidos[0].tipo, 'Matrícula em disciplinas / Course enrollment');
+  assert.equal(aberto.pedidos[0].protocolo, enviado.protocolo);
+  assert.equal(aberto.pedidos[0].ensaio, 0);
+  assert.deepEqual([aberto.resumo.abertos, aberto.resumo.encerrados], [1, 0]);
+  const equipe = await c.equipe();
+  const ficha = (await equipe('MIX.PEDIDO.ABRIR', { id: enviado.id })).resultado;
+  assert.equal((await equipe('MIX.DECISOES.SALVAR', { id: enviado.id, versao: ficha.versao, decisoes: [{ ordem: 1, resultado: 'DEFERIDO' }, { ordem: 2, resultado: 'INDEFERIDO', motivo: 'Turma sem vagas' }] })).resposta, 'SUCESSO');
+  assert.equal((await corpo(await proprios({ estado: 'ABERTA' }))).total, 0);
+  const fim = await corpo(await proprios({ estado: 'ENCERRADA', pedido_id: enviado.id }));
+  assert.equal(fim.total, 1);
+  assert.deepEqual([fim.resumo.abertos, fim.resumo.encerrados], [0, 1]);
+  assert.deepEqual(fim.detalhe.disciplinas, [{ codigo: 'PSA0001', turma: '1', situacao: 'DEFERIDO', motivo: null }, { codigo: 'PSE0003', turma: null, situacao: 'INDEFERIDO', motivo: 'Turma sem vagas' }]);
+  assert.equal(fim.detalhe.eventos[0].rotulo, 'Pedido recebido');
+  assert.ok(fim.detalhe.eventos.some((e) => e.rotulo === 'Atendimento concluído'), JSON.stringify(fim.detalhe.eventos));
+  assert.ok(!JSON.stringify(fim).includes('OBSERVACAO_RESTRITA'));
+  const alheio = await entrar(c, { sub: 'sub-ficticio-4', email: 'dup@exemplo.invalid' }, { origem: ORIGEM_ALUNO });
+  assert.equal((await corpo(await proprios({}, alheio.enviar))).total, 0);
+  assert.equal((await proprios({ pedido_id: enviado.id }, alheio.enviar)).status, 403);
+});
+
 test('MIX: leitor consulta e não decide; aluno não lista a fila', async (t) => {
   const c = await base(t);
   await c.db.prepare("UPDATE ace_sessoes SET portal='EQUIPE' WHERE id=?1").bind(S.LEITOR).run();
@@ -141,4 +174,21 @@ test('MIX: decisão parcial mantém o pedido pendente e a segunda versão não s
   assert.equal(fecha.resultado.estado_codigo, 'CONCLUIDO');
   const quem = await um(c.db, 'SELECT decidida_por_pessoa_id AS quem FROM mix_itens WHERE solicitacao_id = ?1 AND ordem = 2', enviado.id);
   assert.equal(quem.quem, P.EQUIPE);
+});
+
+test('MIX: "Avisar o aluno por e-mail" desmarcado grava a decisão sem e-mail (16/12/2026)', async (t) => {
+  const c = await base(t);
+  await c.janela('MIX_INC');
+  const enviado = await corpo(await c.chamar('MIX.PEDIDO.ENVIAR', envio('INCLUSAO', [{ codigo: 'PST0004' }, { codigo: 'PSP0008', turma: '1' }])));
+  const equipe = await c.equipe();
+  const avisos = async () => (await um(c.db, "SELECT count(*) AS n FROM sol_notificacoes WHERE solicitacao_id = ?1 AND finalidade = 'AVISO'", enviado.id)).n;
+  const aberto = (await equipe('MIX.PEDIDO.ABRIR', { id: enviado.id })).resultado;
+  assert.equal((await equipe('MIX.DECISOES.SALVAR', { id: enviado.id, versao: aberto.versao, decisoes: [{ ordem: 1, resultado: 'DEFERIDO' }], avisar: 'nao' })).motivo, 'CAMPO_INVALIDO');
+  const sem = await equipe('MIX.DECISOES.SALVAR', { id: enviado.id, versao: aberto.versao, decisoes: [{ ordem: 1, resultado: 'DEFERIDO' }], avisar: false });
+  assert.equal(sem.resposta, 'SUCESSO', JSON.stringify(sem));
+  assert.equal(sem.resultado.avisos, 0);
+  assert.equal(await avisos(), 0);
+  const com = await equipe('MIX.DECISOES.SALVAR', { id: enviado.id, versao: sem.resultado.versao, decisoes: [{ ordem: 2, resultado: 'INDEFERIDO', motivo: 'Turma sem vagas' }], avisar: true });
+  assert.equal(com.resultado.estado_codigo, 'CONCLUIDO');
+  assert.equal(await avisos(), 1);
 });
